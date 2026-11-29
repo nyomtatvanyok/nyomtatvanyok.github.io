@@ -771,6 +771,7 @@ input.bill-jelzes { box-shadow: 0 0 0 4px rgba(122,58,14,.35) !important; }
         <ol>
           <li>Kattints a „Zárás elkészítése, letöltés” gombra.</li>
           <li>A zárós papír magától letöltődik az eszközre, és megnyílik egy új lapon is.</li>
+          <li>Ha nem találod a letöltött képet: az új lapon <b>tartsd rajta az ujjad a képen</b>, és válaszd a <b>„Kép letöltése”</b> pontot (iPhone-on: <b>„Hozzáadás a Fotókhoz”</b>), vagy készíts róla <b>képernyőfotót</b>. Számítógépen: <b>jobb klikk a képen → „Kép mentése másként”</b>.</li>
           <li>Nyisd meg a Messenger alkalmazást, és keresd meg a forgalmas csoportot.</li>
           <li>Küldd be a zárós papírt.</li>
         </ol>
@@ -3287,7 +3288,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261129222627';
+const VALTOZAT = '20261129222748';
 function vanBeirtAdat() { return Object.values(allapot.ertek || {}).some(v => String(v || '').trim()) || (allapot.kiadas || []).length > 0 || !!allapot.alairas; }
 function ujCim(v) { const u = new URL(location.href); u.searchParams.set('v', v); return u.toString(); }
 function nyitottAblak() {
