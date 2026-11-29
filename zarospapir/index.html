@@ -502,14 +502,17 @@ input.cimletes { cursor: pointer; background: var(--feher); }
 .billentyuzet-racs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; max-width: 520px; margin: 0 auto; }
 .billentyuzet button { min-height: 52px; border-radius: 12px; border: 2px solid var(--morzsa); background: var(--feher); color: var(--kakao);
   font: 800 26px/1 var(--cim); box-shadow: 0 2px 0 var(--morzsa); padding: 0; display: grid; place-items: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+/* a kiválasztott mező felirata kiemelve (aláhúzva), a billentyűzet címe is */
+.bill-cim { text-decoration: underline; text-decoration-color: var(--barna); text-decoration-thickness: 3px; text-underline-offset: 4px; color: var(--barna) !important; }
+.billentyuzet-cim { text-decoration: underline; text-decoration-color: var(--barna); text-decoration-thickness: 2px; text-underline-offset: 4px; color: var(--barna) !important; font-size: 16px !important; }
 input.bill-aktiv { border-color: var(--barna) !important; box-shadow: 0 0 0 3px rgba(122,58,14,.28) !important; background: #fffdf8; }
 input.bill-jelzes { box-shadow: 0 0 0 4px rgba(122,58,14,.35) !important; }
 .billentyuzet button.lenyomva { transform: translateY(2px); box-shadow: none; background: var(--liszt); }
 .billentyuzet button.fn { font: 700 16px/1.15 var(--szoveg); color: var(--barna); background: var(--liszt); }
 .billentyuzet button.fn svg { width: 26px; height: 26px; }
-.billentyuzet button.nyil, .billentyuzet button.kov-gomb { display: flex; align-items: center; justify-content: center; gap: 4px; }
+.billentyuzet button.nyil, .billentyuzet button.kov-gomb { gap: 1px !important; display: flex; align-items: center; justify-content: center; gap: 4px; }
 .billentyuzet button.nyil svg, .billentyuzet button.kov-gomb svg { width: 22px; height: 22px; flex: none; }
-.billentyuzet button.kov-gomb { grid-column: span 2; background: var(--barna); border-color: var(--barna); color: var(--feher); box-shadow: 0 2px 0 var(--gomb-hover); font: 700 19px var(--szoveg); }
+.billentyuzet button.kov-gomb { background: var(--barna); border-color: var(--barna); color: var(--feher); box-shadow: 0 2px 0 var(--gomb-hover); font: 700 15.5px var(--szoveg); padding: 0 2px; }
 .billentyuzet button.kov-gomb.lenyomva { background: var(--gomb-hover); }
 .billentyuzet button.kicsi-szam { font-size: 21px; }
 .billentyuzet-rejt { width: 42px; height: 34px; border-radius: 10px !important; border: 2px solid var(--morzsa) !important; background: var(--feher) !important; color: var(--barna) !important; min-height: 0 !important; box-shadow: none !important; }
@@ -959,11 +962,12 @@ input.bill-jelzes { box-shadow: 0 0 0 4px rgba(122,58,14,.35) !important; }
     <button type="button" data-b="1">1</button><button type="button" data-b="2">2</button><button type="button" data-b="3">3</button>
     <button type="button" class="fn" data-b="torol" aria-label="Törlés"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h11v14H9l-6-7 6-7zM12 9l5 6M17 9l-5 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button type="button" data-b="4">4</button><button type="button" data-b="5">5</button><button type="button" data-b="6">6</button>
-    <button type="button" class="kicsi-szam" data-b="000">000</button>
+    <button type="button" class="kicsi-szam" data-b="00">00</button>
     <button type="button" data-b="7">7</button><button type="button" data-b="8">8</button><button type="button" data-b="9">9</button>
-    <button type="button" data-b="," id="billentyu-vesszo">,</button>
+    <button type="button" class="kicsi-szam" data-b="000">000</button>
     <button type="button" class="fn nyil" data-b="elozo" aria-label="Előző mező"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Előző</span></button>
     <button type="button" data-b="0">0</button>
+    <button type="button" data-b="," id="billentyu-vesszo">,</button>
     <button type="button" class="kov-gomb" data-b="kov" aria-label="Következő mező"><span>Következő</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   </div>
 </div>
@@ -3252,7 +3256,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261129204429';
+const VALTOZAT = '20261129212309';
 function vanBeirtAdat() { return Object.values(allapot.ertek || {}).some(v => String(v || '').trim()) || (allapot.kiadas || []).length > 0 || !!allapot.alairas; }
 function ujCim(v) { const u = new URL(location.href); u.searchParams.set('v', v); return u.toString(); }
 function nyitottAblak() {
@@ -3301,9 +3305,15 @@ function billMezoCim(el) {
   if (!t && el.closest('.cimlet-ablak')) { const sor = el.closest('tr, .cimlet-sor, label'); t = sor ? sor.textContent.replace(/\s+/g, ' ').trim().slice(0, 40) : 'Címlet'; }
   return t;
 }
+function billCimek(el) {   // a mező felirata(i) az oldalon: a fő felirat és a kassza neve
+  const m = el.closest('.mezo'), r = el.closest('.resz');
+  return [m && m.querySelector('.mezo-fej > span, :scope > span'), r && r.querySelector('small')].filter(Boolean);
+}
 function billKijelol(el) {   // a régi mező „elhagyása” (a hiányzó-jelzés így működik), az új kiemelése
+  document.querySelectorAll('.bill-cim').forEach(x => x.classList.remove('bill-cim'));
   if (billMezo && billMezo !== el) { billMezo.classList.remove('bill-aktiv'); billMezo.dispatchEvent(new Event('blur')); }
   billMezo = el; el.classList.add('bill-aktiv');
+  billCimek(el).forEach(x => x.classList.add('bill-cim'));
 }
 function billMutat(el) {
   if (document.activeElement && document.activeElement !== document.body && document.activeElement.blur) document.activeElement.blur();
@@ -3318,6 +3328,7 @@ function billMutat(el) {
   if (r.bottom > also || r.top < 60) window.scrollBy(0, r.top - Math.max(70, (also - r.height) / 2));
 }
 function billRejt() {
+  document.querySelectorAll('.bill-cim').forEach(x => x.classList.remove('bill-cim'));
   if (billMezo) { billMezo.classList.remove('bill-aktiv'); billMezo.dispatchEvent(new Event('blur')); }
   billMezo = null; $('billentyuzet').hidden = true; document.body.style.paddingBottom = ''; document.documentElement.style.removeProperty('--billentyu-h');
 }
@@ -3328,7 +3339,7 @@ function billIr(el, k) {
   } else {
     const tiszta = v.replace(/[\s  ]/g, '');
     if (k === ',') { if (tiszta.includes(',') || tiszta === '') return; v = tiszta + ','; }
-    else if ((k === '000' || k === '0') && (tiszta === '' || tiszta === '0')) { if (k === '0' && tiszta === '') v = '0'; else return; }
+    else if ((k === '000' || k === '00' || k === '0') && (tiszta === '' || tiszta === '0')) { if (k === '0' && tiszta === '') v = '0'; else return; }
     else if (tiszta === '0') v = k;
     else v = tiszta + k;
   }
