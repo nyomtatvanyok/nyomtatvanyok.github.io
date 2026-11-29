@@ -3301,7 +3301,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261129223731';
+const VALTOZAT = '20261129223925';
 function vanBeirtAdat() { return Object.values(allapot.ertek || {}).some(v => String(v || '').trim()) || (allapot.kiadas || []).length > 0 || !!allapot.alairas; }
 function ujCim(v) { const u = new URL(location.href); u.searchParams.set('v', v); return u.toString(); }
 function nyitottAblak() {
@@ -3464,44 +3464,50 @@ function kilepesUzenet(t) {
   if (!u) { u = document.createElement('div'); u.id = 'kilepes-uzenet'; u.className = 'kilepes-uzenet'; u.setAttribute('role', 'status'); document.body.appendChild(u); }
   u.textContent = t; u.hidden = false; clearTimeout(u._t); u._t = setTimeout(() => { u.hidden = true; }, 4000);
 }
-let kilepesKesz = false;
-function orAllit() { try { history.pushState({ zarosOr: 1 }, ''); } catch (e) {} }
-function kilepesKerdes(visszaGombbal) {
+let kilepesKesz = false, figyelo = null;
+function orAllit() {   // a vissza gomb „elkapása”: Chrome-ban (Android) CloseWatcherrel, így az előzménylista üres marad és a Kilépés gomb be tudja zárni az appot
+  if ('CloseWatcher' in window) { try { figyelo = new CloseWatcher(); figyelo.onclose = () => { figyelo = null; visszaGomb(); }; return; } catch (e) {} }
+  try { history.pushState({ zarosOr: 1 }, ''); } catch (e) {}
+}
+function bezaras() {
+  kilepesKesz = true;
+  if (figyelo) { try { figyelo.destroy(); } catch (e) {} figyelo = null; }
+  try { window.close(); } catch (e) {}
+  setTimeout(() => {   // ha a telefon (pl. iPhone) nem engedi, hogy az app saját magát bezárja
+    if (document.visibilityState === 'visible') { kilepesKesz = false; orAllit(); kilepesUzenet('Ezen a telefonon az alkalmazást az alkalmazásváltóból tudod bezárni (húzd fel alulról).'); }
+  }, 500);
+}
+function kilepesKerdes() {
   kerdez('Biztosan be akarod zárni az alkalmazást?', 'Ami történik:',
     vanBeirtAdat() ? 'A beírt, még be nem küldött adatok elvesznek' : 'Az alkalmazás bezárul',
     vanBeirtAdat() ? ['Ha most kilépsz, a beírt adatokat legközelebb újra be kell írnod.', 'Ha maradni szeretnél, kattints a „Mégse, maradok” gombra.']
                    : ['Ha maradni szeretnél, kattints a „Mégse, maradok” gombra.'],
-    'Igen, kilépek',
-    () => {
-      kilepesKesz = true;
-      try { window.close(); } catch (e) {}
-      setTimeout(() => {   // ha a telefon nem engedi magától bezárni: a következő vissza gomb kilép
-        if (visszaGombbal) kilepesUzenet('A kilépéshez nyomd meg még egyszer a vissza gombot.');
-        else { kilepesUzenet('A kilépéshez nyomd meg a telefon vissza gombját.'); try { history.back(); } catch (e) {} }
-      }, 350);
-    },
-    { megse: 'Mégse, maradok', megseFn: () => { if (visszaGombbal) orAllit(); } });
+    'Igen, kilépek', bezaras, { megse: 'Mégse, maradok' });
+}
+function visszaGomb() {   // a telefon vissza gombja: előbb a nyitott dolgot zárja be, ha nincs ilyen, rákérdez a kilépésre
+  if (kilepesKesz) return;
+  orAllit();
+  if (!$('atkerdes').hidden) { $('atkerdes-megse').click(); return; }
+  if (typeof billMezo !== 'undefined' && billMezo) { billRejt(); return; }
+  if (!$('nev-panel').hidden) { nevZar(false); return; }
+  if (!$('kereso-panel').hidden) { $('kereso-gomb').click(); return; }
+  const keret = document.getElementById('kep-keret'); if (keret) { keret.remove(); document.body.style.overflow = ''; return; }
+  if ($('kep-nagy') && !$('kep-nagy').hidden) { $('kep-nagy-x').click(); return; }
+  if (nyitottAblak()) {
+    ['sugo-ablak', 'cimlet-ablak', 'alairas-ablak', 'belepo-ablak', 'kezelo-ablak', 'bolt-ablak', 'keplet-ablak'].forEach(id => { const a = $(id); if (a && !a.hidden) { const x = a.querySelector('[id$="-x"]'); if (x) x.click(); } });
+    if (!$('kesz-oldal').hidden) $('kesz-vissza').click();
+    return;
+  }
+  kilepesKerdes();
 }
 if (/^https?:/.test(location.protocol) && !claudeFelulet) {
-  try { if (!(history.state && history.state.zarosOr)) { history.replaceState({ zarosAlap: 1 }, ''); orAllit(); } } catch (e) {}
-  window.addEventListener('popstate', () => {
-    if (kilepesKesz) return;
-    // előbb a nyitott dolgokat zárjuk be, ahogy egy appban megszokott
-    if (!$('atkerdes').hidden) { $('atkerdes-megse').click(); return; }
-    const vissza = () => orAllit();
-    if (typeof billMezo !== 'undefined' && billMezo) { billRejt(); return vissza(); }
-    if (!$('nev-panel').hidden) { nevZar(false); return vissza(); }
-    if (!$('kereso-panel').hidden) { $('kereso-gomb').click(); return vissza(); }
-    const keret = document.getElementById('kep-keret'); if (keret) { keret.remove(); document.body.style.overflow = ''; return vissza(); }
-    if ($('kep-nagy') && !$('kep-nagy').hidden) { $('kep-nagy-x').click(); return vissza(); }
-    if (nyitottAblak()) { document.activeElement && document.activeElement.blur && document.activeElement.blur(); document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-      ['sugo-ablak', 'cimlet-ablak', 'alairas-ablak', 'belepo-ablak', 'kezelo-ablak', 'bolt-ablak', 'keplet-ablak'].forEach(id => { const a = $(id); if (a && !a.hidden) { const x = a.querySelector('[id$="-x"], .x-gomb, [aria-label="Bezárás"], [data-zar]'); if (x) x.click(); } });
-      if (!$('kesz-oldal').hidden) $('kesz-vissza').click();
-      return vissza(); }
-    kilepesKerdes(true);
-  });
+  if ('CloseWatcher' in window) orAllit();
+  else {
+    try { if (!(history.state && history.state.zarosOr)) { history.replaceState({ zarosAlap: 1 }, ''); orAllit(); } } catch (e) {}
+    window.addEventListener('popstate', () => visszaGomb());
+  }
 }
-if (ONALLO) { document.documentElement.classList.add('onallo'); $('kilepes-gomb').hidden = false; $('kilepes-gomb').addEventListener('click', () => kilepesKerdes(false)); }
+if (ONALLO) { document.documentElement.classList.add('onallo'); $('kilepes-gomb').hidden = false; $('kilepes-gomb').addEventListener('click', () => kilepesKerdes()); }
 
 /* ---------- alkalmazás (PWA): háttérszolgáltatás + letöltésre hívó ablak ---------- */
 const WEBES = /^https?:/.test(location.protocol) && !claudeFelulet;
