@@ -502,8 +502,7 @@ input.cimletes { cursor: pointer; background: var(--feher); }
 .billentyuzet-racs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; max-width: 520px; margin: 0 auto; }
 .billentyuzet button { min-height: 52px; border-radius: 12px; border: 2px solid var(--morzsa); background: var(--feher); color: var(--kakao);
   font: 800 26px/1 var(--cim); box-shadow: 0 2px 0 var(--morzsa); padding: 0; display: grid; place-items: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-/* a kiválasztott mező felirata kiemelve (aláhúzva), a billentyűzet címe is */
-.bill-cim { text-decoration: underline; text-decoration-color: var(--barna); text-decoration-thickness: 3px; text-underline-offset: 4px; color: var(--barna) !important; }
+/* a billentyűzet tetején a kiválasztott mező neve kiemelve (aláhúzva) */
 .billentyuzet-cim { text-decoration: underline; text-decoration-color: var(--barna); text-decoration-thickness: 2px; text-underline-offset: 4px; color: var(--barna) !important; font-size: 16px !important; }
 input.bill-aktiv { border-color: var(--barna) !important; box-shadow: 0 0 0 3px rgba(122,58,14,.28) !important; background: #fffdf8; }
 input.bill-jelzes { box-shadow: 0 0 0 4px rgba(122,58,14,.35) !important; }
@@ -3256,7 +3255,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261129212309';
+const VALTOZAT = '20261129212443';
 function vanBeirtAdat() { return Object.values(allapot.ertek || {}).some(v => String(v || '').trim()) || (allapot.kiadas || []).length > 0 || !!allapot.alairas; }
 function ujCim(v) { const u = new URL(location.href); u.searchParams.set('v', v); return u.toString(); }
 function nyitottAblak() {
@@ -3313,7 +3312,6 @@ function billKijelol(el) {   // a régi mező „elhagyása” (a hiányzó-jelz
   document.querySelectorAll('.bill-cim').forEach(x => x.classList.remove('bill-cim'));
   if (billMezo && billMezo !== el) { billMezo.classList.remove('bill-aktiv'); billMezo.dispatchEvent(new Event('blur')); }
   billMezo = el; el.classList.add('bill-aktiv');
-  billCimek(el).forEach(x => x.classList.add('bill-cim'));
 }
 function billMutat(el) {
   if (document.activeElement && document.activeElement !== document.body && document.activeElement.blur) document.activeElement.blur();
