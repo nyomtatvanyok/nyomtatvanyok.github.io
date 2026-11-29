@@ -502,6 +502,8 @@ input.cimletes { cursor: pointer; background: var(--feher); }
 .billentyuzet-racs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; max-width: 520px; margin: 0 auto; }
 .billentyuzet button { min-height: 52px; border-radius: 12px; border: 2px solid var(--morzsa); background: var(--feher); color: var(--kakao);
   font: 800 26px/1 var(--cim); box-shadow: 0 2px 0 var(--morzsa); padding: 0; display: grid; place-items: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+input.bill-aktiv { border-color: var(--barna) !important; box-shadow: 0 0 0 3px rgba(122,58,14,.28) !important; background: #fffdf8; }
+input.bill-jelzes { box-shadow: 0 0 0 4px rgba(122,58,14,.35) !important; }
 .billentyuzet button.lenyomva { transform: translateY(2px); box-shadow: none; background: var(--liszt); }
 .billentyuzet button.fn { font: 700 16px/1.15 var(--szoveg); color: var(--barna); background: var(--liszt); }
 .billentyuzet button.fn svg { width: 26px; height: 26px; }
@@ -2221,7 +2223,7 @@ $('kesz-letolt').addEventListener('click', async () => {
     // iPhone-on a megosztás menü „Kép mentése” pontja teszi a Fotók közé (a sima letöltés a Fájlok közé menne)
     const ios = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
     if (ios && megosztasLehet()) {
-      await navigator.share({ files: [new File([keszBlob], keszFajlNev, { type: 'image/png' })], title: 'Zárós papír' });
+      await navigator.share({ files: [new File([keszBlob], keszFajlNev, { type: 'image/png' })] });
       keszUzenet('✓ Kész. Válaszd a „Kép mentése” pontot, és a kép a Fotók közé kerül.', true); return;
     }
     const url = URL.createObjectURL(keszBlob);
@@ -2236,7 +2238,7 @@ $('kesz-letolt').addEventListener('click', async () => {
   }
 });
 $('kesz-megoszt').addEventListener('click', async () => {
-  try { await navigator.share({ files: [new File([keszBlob], keszFajlNev, { type: 'image/png' })], title: 'Zárós papír' }); keszUzenet('✓ Elküldve. Ha a Messengerben kiválasztottad a forgalmas csoportot, kész is vagy!', true); }
+  try { await navigator.share({ files: [new File([keszBlob], keszFajlNev, { type: 'image/png' })] }); keszUzenet('✓ Elküldve. Ha a Messengerben kiválasztottad a forgalmas csoportot, kész is vagy!', true); }
   catch (e) { if (!e || e.name !== 'AbortError') keszUzenet('Nem nyílt meg a megosztás. Töltsd le a képet, és küldd el a Messengerben.', false); }
 });
 $('kesz-uj-lap').addEventListener('click', kepLapNyit);
@@ -3250,7 +3252,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261128104144';
+const VALTOZAT = '20261129204429';
 function vanBeirtAdat() { return Object.values(allapot.ertek || {}).some(v => String(v || '').trim()) || (allapot.kiadas || []).length > 0 || !!allapot.alairas; }
 function ujCim(v) { const u = new URL(location.href); u.searchParams.set('v', v); return u.toString(); }
 function nyitottAblak() {
@@ -3280,12 +3282,15 @@ valtozatEllenoriz(true);
 setInterval(() => valtozatEllenoriz(false), 30000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) valtozatEllenoriz(false); });
 
-/* ---------- saját számbillentyűzet: telefonon a számmezőknél a rendszer-billentyűzet helyett ---------- */
+/* ---------- saját számbillentyűzet: telefonon a számmezőknél a rendszer-billentyűzet helyett ----------
+   A számmező NEM kap fókuszt (a telefon kurzora és billentyűzete nem jön elő), így nem ugrál, nem tűnik el,
+   és a koppintás nem csúszik át más gombra. A beírás mindig a mező végére történik, a törlés a végéről töröl. */
 const SAJAT_BILL = (() => { try { return matchMedia('(pointer: coarse)').matches; } catch (e) { return false; } })();
+const LASSU2 = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } })();
 let billMezo = null;
 function szamMezoE(el) {
-  return !!(el && el.tagName === 'INPUT' && !el.readOnly && !el.disabled && (el.dataset.billentyu || /^(decimal|numeric)$/.test(el.inputMode || el.getAttribute('inputmode') || ''))
-    && !el.closest('.billentyuzet') && el.id !== 'datum');
+  return !!(el && el.tagName === 'INPUT' && !el.readOnly && !el.disabled && /^(decimal|numeric|none)$/.test(el.dataset.billentyu || el.inputMode || el.getAttribute('inputmode') || '')
+    && !el.closest('.billentyuzet') && el.id !== 'datum' && !el.classList.contains('cimletes'));
 }
 function billMezoCim(el) {
   const m = el.closest('.mezo'), r = el.closest('.resz');
@@ -3293,77 +3298,81 @@ function billMezoCim(el) {
   const al = r && r.querySelector('small');
   let t = (fo ? fo.textContent.trim() : '') + (al ? ' – ' + al.textContent.trim() : '');
   if (!t && el.closest('#kiadas-sorok')) t = 'Kiadás összege';
-  if (!t) { const c = document.querySelector(`label[for="${el.id}"]`); t = c ? c.textContent.trim() : ''; }
+  if (!t && el.closest('.cimlet-ablak')) { const sor = el.closest('tr, .cimlet-sor, label'); t = sor ? sor.textContent.replace(/\s+/g, ' ').trim().slice(0, 40) : 'Címlet'; }
   return t;
 }
+function billKijelol(el) {   // a régi mező „elhagyása” (a hiányzó-jelzés így működik), az új kiemelése
+  if (billMezo && billMezo !== el) { billMezo.classList.remove('bill-aktiv'); billMezo.dispatchEvent(new Event('blur')); }
+  billMezo = el; el.classList.add('bill-aktiv');
+}
 function billMutat(el) {
-  billMezo = el;
+  if (document.activeElement && document.activeElement !== document.body && document.activeElement.blur) document.activeElement.blur();
+  billKijelol(el);
   const b = $('billentyuzet');
   $('billentyuzet-cim').textContent = billMezoCim(el);
   $('billentyu-vesszo').disabled = !/munkaora|probaora/.test(el.id);
-  if (b.hidden) { b.hidden = false; if (!LASSU2) b.animate([{ transform: 'translateY(100%)' }, { transform: 'none' }], { duration: 180, easing: 'ease-out' }); }
+  const ujra = b.hidden; b.hidden = false;
+  if (ujra && !LASSU2) b.animate([{ transform: 'translateY(100%)' }, { transform: 'none' }], { duration: 160, easing: 'ease-out' });
   const h = b.offsetHeight; document.documentElement.style.setProperty('--billentyu-h', h + 'px'); document.body.style.paddingBottom = h + 'px';
-  setTimeout(() => {   // a mező a billentyűzet fölött legyen
-    const r = el.getBoundingClientRect(), also = innerHeight - h - 16;
-    if (r.bottom > also || r.top < 70) window.scrollBy({ top: r.top - (also - r.height) / 2 - 40, behavior: 'smooth' });
-  }, 30);
+  const r = el.getBoundingClientRect(), also = innerHeight - h - 12;   // a mező a billentyűzet fölött legyen (azonnali, nem csúszó görgetés)
+  if (r.bottom > also || r.top < 60) window.scrollBy(0, r.top - Math.max(70, (also - r.height) / 2));
 }
-function billRejt() { $('billentyuzet').hidden = true; billMezo = null; document.body.style.paddingBottom = ''; document.documentElement.style.removeProperty('--billentyu-h'); }
-const LASSU2 = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } })();
-function billIr(el, szoveg) {
-  let a = el.selectionStart ?? el.value.length, v = el.selectionEnd ?? el.value.length;
-  if (szoveg === null) {   // törlés
-    if (a === v) { if (a === 0) return; a--; if (el.value[a] === ' ' || el.value[a] === ' ' || el.value[a] === ' ') a = Math.max(0, a - 1); }
-    el.setRangeText('', a, v, 'end');
-  } else el.setRangeText(szoveg, a, v, 'end');
-  el.dispatchEvent(new Event('input', { bubbles: true }));
-  try { const n = el.value.length; if (szoveg !== null && a >= el.value.length - szoveg.length - 3) el.setSelectionRange(n, n); } catch (e) {}
+function billRejt() {
+  if (billMezo) { billMezo.classList.remove('bill-aktiv'); billMezo.dispatchEvent(new Event('blur')); }
+  billMezo = null; $('billentyuzet').hidden = true; document.body.style.paddingBottom = ''; document.documentElement.style.removeProperty('--billentyu-h');
+}
+function billIr(el, k) {
+  let v = el.value;
+  if (k === null) {   // törlés a végéről (az ezres elválasztó szóközt is átugorja)
+    v = v.replace(/[\s  ]+$/, ''); v = v.slice(0, -1).replace(/[\s  ]+$/, '');
+  } else {
+    const tiszta = v.replace(/[\s  ]/g, '');
+    if (k === ',') { if (tiszta.includes(',') || tiszta === '') return; v = tiszta + ','; }
+    else if ((k === '000' || k === '0') && (tiszta === '' || tiszta === '0')) { if (k === '0' && tiszta === '') v = '0'; else return; }
+    else if (tiszta === '0') v = k;
+    else v = tiszta + k;
+  }
+  el.value = v; el.dispatchEvent(new Event('input', { bubbles: true }));
 }
 function billLeptet(irany) {
   const kont = (billMezo && billMezo.closest('.cimlet-ablak, .sugo-ablak, .bolt-ablak, [role="dialog"]')) || $('urlap');
   const mind = [...kont.querySelectorAll('input')].filter(x => !x.readOnly && !x.disabled && x.offsetParent !== null && x.type !== 'hidden');
-  const i = mind.indexOf(billMezo); const kov = mind[i + irany];
-  if (kov) { kov.focus({ preventScroll: true }); if (!szamMezoE(kov)) { billRejt(); kov.scrollIntoView({ block: 'center', behavior: 'smooth' }); } }
-  else billLezar();
-}
-function billLezar() {   // a billentyűzet még egy pillanatig a helyén marad, hogy a koppintás ne „essen át” az alatta lévő mezőre
-  const el = billMezo; billMezo = null; if (el) el.blur();
-  setTimeout(() => { if (!billMezo) billRejt(); }, 380);
+  let i = mind.indexOf(billMezo) + irany;
+  while (i >= 0 && i < mind.length && !szamMezoE(mind[i])) {   // szöveges mező: odagörgetünk, a billentyűzet elrejtőzik, rá kell koppintani
+    if (irany > 0) { const t = mind[i]; billRejt(); t.scrollIntoView({ block: 'center' }); t.classList.add('bill-jelzes'); setTimeout(() => t.classList.remove('bill-jelzes'), 1600); return; }
+    i += irany;
+  }
+  if (mind[i]) billMutat(mind[i]); else billRejt();
 }
 if (SAJAT_BILL) {
-  // a koppintás pillanatában kikapcsoljuk a rendszer-billentyűzetet a számmezőkön
-  document.addEventListener('pointerdown', e => {
+  // számmező érintése: nem kap fókuszt, a saját billentyűzet jön fel
+  document.addEventListener('touchstart', e => {
     const el = e.target.closest && e.target.closest('input');
-    if (szamMezoE(el) && !el.dataset.billentyu) { el.dataset.billentyu = el.inputMode || 'decimal'; el.setAttribute('inputmode', 'none'); }
-  }, true);
+    if (szamMezoE(el)) { if (e.cancelable) e.preventDefault(); if (!el.dataset.billentyu) { el.dataset.billentyu = el.inputMode || 'decimal'; el.setAttribute('inputmode', 'none'); } billMutat(el); return; }
+    if (billMezo && !e.target.closest('.billentyuzet')) billRejt();   // máshová koppintott: elrejtjük
+  }, { capture: true, passive: false });
+  // egér/toll vagy ha mégis fókuszt kapna: akkor is a saját billentyűzet
   document.addEventListener('focusin', e => {
     const el = e.target;
-    if (szamMezoE(el)) { if (!el.dataset.billentyu) { el.dataset.billentyu = el.inputMode || 'decimal'; el.setAttribute('inputmode', 'none'); } billMutat(el); }
-    else if (!e.target.closest('.billentyuzet')) billRejt();
-  });
-  document.addEventListener('focusout', () => {
-    setTimeout(() => { if (billMezo && document.activeElement !== billMezo && !(document.activeElement && document.activeElement.closest('.billentyuzet'))) billRejt(); }, 120);
+    if (szamMezoE(el)) { if (!el.dataset.billentyu) { el.dataset.billentyu = el.inputMode || 'decimal'; el.setAttribute('inputmode', 'none'); } el.blur(); billMutat(el); }
   });
   const bill = $('billentyuzet');
-  bill.addEventListener('pointerdown', e => {   // a fókusz a mezőn marad, a billentyűzet nem tűnik el
-    const g = e.target.closest('button'); if (!g || g.disabled) return;
-    e.preventDefault(); g.classList.add('lenyomva');
-    const el = billMezo; const k = g.dataset.b;
-    if (k === 'kesz') { billLezar(); return; }
+  const nyom = e => {
+    const g = e.target.closest && e.target.closest('button'); if (!g) return;
+    if (e.cancelable) e.preventDefault();
+    if (g.disabled) return;
+    g.classList.add('lenyomva'); setTimeout(() => g.classList.remove('lenyomva'), 120);
+    const k = g.dataset.b, el = billMezo;
+    if (k === 'kesz') { billRejt(); return; }
     if (!el) return;
     if (k === 'torol') billIr(el, null);
     else if (k === 'elozo') billLeptet(-1);
     else if (k === 'kov') billLeptet(1);
-    else {
-      const tiszta = el.value.replace(/\s|\u00a0|\u202f/g, '');
-      if ((k === '000' || k === '0') && (tiszta === '' || tiszta === '0') && el.selectionStart === el.value.length) { if (k === '0' && tiszta === '') billIr(el, '0'); }   // nem kezdődhet sok nullával
-      else if (/^[1-9]$/.test(k) && tiszta === '0' && el.selectionStart === el.value.length) { el.value = ''; billIr(el, k); }
-      else billIr(el, k);
-    }
+    else billIr(el, k);
     if (navigator.vibrate) { try { navigator.vibrate(8); } catch (er) {} }
-  });
-  const fel = e => { const g = e.target.closest && e.target.closest('button'); bill.querySelectorAll('.lenyomva').forEach(x => x.classList.remove('lenyomva')); };
-  bill.addEventListener('pointerup', fel); bill.addEventListener('pointercancel', fel); bill.addEventListener('pointerleave', fel);
+  };
+  bill.addEventListener('touchstart', nyom, { passive: false });
+  bill.addEventListener('mousedown', e => { if (!e.sourceCapabilities || !e.sourceCapabilities.firesTouchEvents) nyom(e); });
   bill.addEventListener('click', e => e.preventDefault());
 }
 
