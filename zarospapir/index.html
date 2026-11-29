@@ -1375,6 +1375,7 @@ for (const [csoport, lista] of Object.entries(MEZOK)) {
       // a felirat ne „nyomja meg” a lenyíló gombot még egyszer (különben rögtön be is zárna)
       wrap.addEventListener('click', e => { if (!e.target.closest('.kereso, input, button')) { e.preventDefault(); } });
     }
+    if (k === 'probaora') { const f = document.createElement('p'); f.className = 'hiany-uzenet'; f.id = 'figy-probaora'; f.hidden = true; f.setAttribute('role', 'alert'); wrap.appendChild(f); }
     if (k === 'borravalo') { const f = document.createElement('p'); f.className = 'hiany-uzenet'; f.id = 'figy-borravalo'; f.hidden = true; f.setAttribute('role', 'alert'); wrap.appendChild(f); }
     if (auto) {
       const kg = document.createElement('button'); kg.type = 'button'; kg.className = 'keplet-gomb'; kg.dataset.mezo = k; kg.hidden = true;
@@ -1499,6 +1500,9 @@ function osszesErtek(felulir) {
 }
 function szamol() {
   const e = osszesErtek();
+  // borravaló nem lehet mínusz: ha kevesebb a pénz, a borravaló 0, a hiányt külön figyelmeztetés jelzi
+  e.borravaloHiany = (e.borravalo != null && e.borravalo < 0) ? -e.borravalo : 0;
+  if (e.borravaloHiany) e.borravalo = 0;
   return e;
 }
 
@@ -1551,6 +1555,10 @@ function hianyok() {
   if (!datumOlvas(allapot.datum)) lista.push({ cim: 'Dátum', el: $('datum') });
   return lista;
 }
+function probaTul() {   // a próbanapos óra több, mint a teljes munkaóra?
+  const o = szamOlvas(allapot.ertek.munkaora), pr = szamOlvas(allapot.ertek.probaora);
+  return (o != null && pr != null && !isNaN(o) && !isNaN(pr) && pr > o) ? { ossz: o, proba: pr } : null;
+}
 function ellenoriz() {
   const hibak = [];
   for (const [k, info] of Object.entries(mezoInfo)) {
@@ -1568,6 +1576,8 @@ function ellenoriz() {
     if (inp) inp.classList.toggle('rossz', rossz);
     if (rossz) hibak.push(`Napi kiadás ${i + 1}. sor (${r.nev || 'név nélkül'}): az összeg nem szám.`);
   });
+  const tul = probaTul();
+  if (tul) { $('m-probaora').classList.add('rossz'); hibak.push(`Ebből próbanapos munkaóra: nem lehet több, mint a teljes munkaóra (${szamIr(tul.ossz, true)} óra).`); }
   if (!datumOlvas(allapot.datum)) hibak.push('Dátum: írd be így: ÉÉÉÉ.HH.NN., pl. 2026.11.24.');
   return hibak;
 }
@@ -1840,8 +1850,11 @@ function frissit() {
   ellenoriz();
   const hi = hianyok();
   const bf = $('figy-borravalo');
-  if (bf) { const neg = e.borravalo != null && e.borravalo < 0; bf.hidden = !neg;
-    if (neg) bf.textContent = `⚠ A borítékban ${szamIr(-e.borravalo)} Ft-tal kevesebb pénz van, mint a várt készpénz. Számold meg újra a pénzt!`; }
+  if (bf) { const neg = e.borravaloHiany > 0; bf.hidden = !neg;
+    if (neg) bf.textContent = `⚠ A borítékban ${szamIr(e.borravaloHiany)} Ft-tal kevesebb pénz van, mint a várt készpénz. Számold meg újra a pénzt!`; }
+  const pf = $('figy-probaora');
+  if (pf) { const tul = probaTul(); pf.hidden = !tul;
+    if (tul) pf.textContent = `⚠ A próbanapos munkaóra nem lehet több, mint a teljes munkaóra (${szamIr(tul.ossz, true)} óra). Javítsd ki!`; }
   if (allapot.bolt) tarol(mentesKulcs(), { datum: allapot.datum, ertek: allapot.ertek, kiadas: allapot.kiadas, cimlet: allapot.cimlet, alairas: allapot.alairas, alairasVonal: allapot.alairasVonal, reszek: allapot.reszek });
 
 }
@@ -2478,7 +2491,8 @@ function nevListaRajz() {
   nevAktival(Math.max(0, nevLatszo.indexOf(allapot.ertek.nev)));
 }
 function nevAktival(i) { nevAktiv = i; [...$('nev-lista').children].forEach(li => li.classList.toggle('aktiv', li.id === 'nevopt-' + i)); const li = $('nevopt-' + i); if (li) li.scrollIntoView({ block: 'nearest' }); }
-function nevNyit() { $('nev-panel').hidden = false; $('nev-gomb').setAttribute('aria-expanded', 'true'); $('nev-kereso').value = ''; nevListaRajz(); if (!telefonE()) $('nev-kereso').focus(); }
+function nevPanelLathato() { requestAnimationFrame(() => { const r = $('nev-panel').getBoundingClientRect(); const also = innerHeight - 12; if (r.bottom > also) window.scrollBy({ top: Math.min(r.bottom - also, r.top - 70), behavior: 'smooth' }); }); }
+function nevNyit() { $('nev-panel').hidden = false; nevPanelLathato(); $('nev-gomb').setAttribute('aria-expanded', 'true'); $('nev-kereso').value = ''; nevListaRajz(); if (!telefonE()) $('nev-kereso').focus(); }
 function nevZar(f) { $('nev-panel').hidden = true; $('nev-gomb').setAttribute('aria-expanded', 'false'); if (f) $('nev-gomb').focus(); }
 function nevValaszt(i) {
   const n = nevLatszo[i]; if (n == null) return;
@@ -3255,7 +3269,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261129212443';
+const VALTOZAT = '20261129214226';
 function vanBeirtAdat() { return Object.values(allapot.ertek || {}).some(v => String(v || '').trim()) || (allapot.kiadas || []).length > 0 || !!allapot.alairas; }
 function ujCim(v) { const u = new URL(location.href); u.searchParams.set('v', v); return u.toString(); }
 function nyitottAblak() {
@@ -3354,11 +3368,25 @@ function billLeptet(irany) {
   if (mind[i]) billMutat(mind[i]); else billRejt();
 }
 if (SAJAT_BILL) {
-  // számmező érintése: nem kap fókuszt, a saját billentyűzet jön fel
+  // Számmező: csak a valódi KOPPINTÁS nyitja meg (görgetés közben nem). A koppintás végén megakadályozzuk,
+  // hogy a mező fókuszt kapjon, így a telefon billentyűzete nem jön elő.
+  let erintes = null;
   document.addEventListener('touchstart', e => {
+    if (e.target.closest && e.target.closest('.billentyuzet')) { erintes = null; return; }
+    const t = e.touches[0]; erintes = { x: t.clientX, y: t.clientY, ido: Date.now(), cel: e.target };
     const el = e.target.closest && e.target.closest('input');
-    if (szamMezoE(el)) { if (e.cancelable) e.preventDefault(); if (!el.dataset.billentyu) { el.dataset.billentyu = el.inputMode || 'decimal'; el.setAttribute('inputmode', 'none'); } billMutat(el); return; }
-    if (billMezo && !e.target.closest('.billentyuzet')) billRejt();   // máshová koppintott: elrejtjük
+    if (szamMezoE(el) && !el.dataset.billentyu) { el.dataset.billentyu = el.inputMode || 'decimal'; el.setAttribute('inputmode', 'none'); }
+  }, { capture: true, passive: true });
+  document.addEventListener('touchmove', e => {
+    if (!erintes) return; const t = e.touches[0];
+    if (Math.abs(t.clientX - erintes.x) > 10 || Math.abs(t.clientY - erintes.y) > 10) erintes.mozdult = true;
+  }, { capture: true, passive: true });
+  document.addEventListener('touchend', e => {
+    const er = erintes; erintes = null;
+    if (!er || er.mozdult || Date.now() - er.ido > 700) return;   // görgetés vagy hosszú nyomás: nem koppintás
+    const el = er.cel.closest && er.cel.closest('input');
+    if (szamMezoE(el)) { if (e.cancelable) e.preventDefault(); billMutat(el); return; }
+    if (billMezo && !(er.cel.closest && er.cel.closest('.billentyuzet'))) billRejt();   // máshová koppintott: elrejtjük
   }, { capture: true, passive: false });
   // egér/toll vagy ha mégis fókuszt kapna: akkor is a saját billentyűzet
   document.addEventListener('focusin', e => {
