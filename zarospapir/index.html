@@ -97,10 +97,10 @@ input.rossz, input.hianyzik { border-color: var(--hiba); background: #fdf0f0; }
 .kotelezo-jel ul { margin: 0; padding-left: 22px; display: grid; gap: 4px; }
 .bevezeto { display: grid; gap: 10px; background: var(--feher); border: 2px solid var(--morzsa); border-radius: 14px; padding: 20px 22px; text-align: center; }
 .bevezeto h2 { margin: 0; font-size: clamp(16px, 5.4vw, 24px); color: var(--barna); white-space: nowrap; }
-@media (max-width: 560px) { .bevezeto { padding: 16px 10px; } .bevezeto li { font-size: 16px; padding: 5px 12px; } }
 .bevezeto p { margin: 0; font-size: 19px; line-height: 1.5; }
 .bevezeto ul { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .bevezeto li { padding: 6px 14px; border-radius: 999px; background: var(--liszt); border: 1px solid var(--morzsa); color: var(--gomb); font-weight: 700; font-size: 17px; }
+@media (max-width: 560px) { .bevezeto { padding: 16px 10px; } .bevezeto ul { flex-wrap: nowrap; gap: 5px; } .bevezeto li { font-size: clamp(11px, 3.5vw, 15px); padding: 4px 9px; white-space: nowrap; } }   /* telefonon a 3 szó egy sorban, kisebb betűvel */
 .lap-hely { position: relative; }
 .lap-zar { position: absolute; inset: 0; display: grid; place-items: center; padding: 16px; border-radius: 14px; background: rgba(246,234,210,.86); }
 .lap-zar div { width: min(420px, 100%); display: grid; gap: 8px; text-align: center; background: var(--feher); border: 4px solid var(--barna); border-radius: 16px; padding: 20px; }
@@ -3301,7 +3301,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261129223619';
+const VALTOZAT = '20261129223731';
 function vanBeirtAdat() { return Object.values(allapot.ertek || {}).some(v => String(v || '').trim()) || (allapot.kiadas || []).length > 0 || !!allapot.alairas; }
 function ujCim(v) { const u = new URL(location.href); u.searchParams.set('v', v); return u.toString(); }
 function nyitottAblak() {
