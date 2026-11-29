@@ -227,7 +227,9 @@ button { font: inherit; cursor: pointer; }
 .lap { width: min(100%, 760px); aspect-ratio: 210 / 297; background: var(--feher);
   box-shadow: 0 1px 2px rgba(74,40,16,.25), 0 6px 18px rgba(74,40,16,.12); user-select: none; -webkit-user-select: none; }
 .lap canvas { width: 100%; height: 100%; display: block; }
-details.sugo { font-size: 16px; color: var(--tipp); }
+.sugo { font-size: 16px; color: var(--tipp); }
+.sugo .sugo-cim { margin: 0; font-weight: 700; min-height: 36px; display: flex; align-items: center; }
+.sugo ol { margin: 4px 0 0; padding-left: 22px; }
 details.sugo summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; }
 details.sugo ol { margin: 4px 0 0; padding-left: 22px; }
 .alul { display: flex; justify-content: flex-end; }
@@ -764,15 +766,15 @@ input.bill-jelzes { box-shadow: 0 0 0 4px rgba(122,58,14,.35) !important; }
       </div>
       <p class="uzenet" id="letoltes-uzenet" hidden></p>
       <ul class="hibalista" id="hibalista" hidden></ul>
-      <details class="sugo" open>
-        <summary>Hogyan küldjem be a zárást a forgalmas csoportba?</summary>
+      <div class="sugo">
+        <p class="sugo-cim">Hogyan küldjem be a zárást a forgalmas csoportba?</p>
         <ol>
           <li>Kattints a „Zárás elkészítése, letöltés” gombra.</li>
-          <li>Töltsd le a zárós papírt az eszközre.</li>
+          <li>A zárós papír magától letöltődik az eszközre, és megnyílik egy új lapon is.</li>
           <li>Nyisd meg a Messenger alkalmazást, és keresd meg a forgalmas csoportot.</li>
           <li>Küldd be a zárós papírt.</li>
         </ol>
-      </details>
+      </div>
       <canvas id="lap" width="1240" height="1754" hidden aria-hidden="true"></canvas>
       <p class="tipp">A zárás elkészítése után az űrlap magától kiürül, így tisztán kezdheted a következő zárást.</p>
     </section>
@@ -3285,7 +3287,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261129215015';
+const VALTOZAT = '20261129222627';
 function vanBeirtAdat() { return Object.values(allapot.ertek || {}).some(v => String(v || '').trim()) || (allapot.kiadas || []).length > 0 || !!allapot.alairas; }
 function ujCim(v) { const u = new URL(location.href); u.searchParams.set('v', v); return u.toString(); }
 function nyitottAblak() {
