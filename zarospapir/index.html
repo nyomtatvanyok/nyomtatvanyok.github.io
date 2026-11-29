@@ -523,6 +523,13 @@ input.bill-jelzes { box-shadow: 0 0 0 4px rgba(122,58,14,.35) !important; }
 .billentyuzet-kicsi { min-height: 30px !important; padding: 0 12px !important; font: 700 15px var(--szoveg) !important; border-radius: 9px !important; box-shadow: none !important; }
 .valtozat-sor { margin: 4px 0 0; text-align: center; font-size: 14px; color: var(--masodlagos); }
 .valtozat-sor button { background: none; border: 0; padding: 6px 4px; font: 700 14px var(--szoveg); color: var(--barna); text-decoration: underline; cursor: pointer; }
+.kilepes-gomb { position: absolute; top: calc(10px + env(safe-area-inset-top, 0px)); right: max(12px, env(safe-area-inset-right, 0px)); z-index: 40;
+  display: flex; align-items: center; gap: 6px; min-height: 40px; padding: 6px 12px; border-radius: 999px; border: 2px solid var(--morzsa);
+  background: var(--feher); color: var(--barna); font: 700 15px var(--szoveg); cursor: pointer; box-shadow: 0 2px 8px rgba(74,40,16,.12); }
+.kilepes-gomb svg { width: 18px; height: 18px; }
+html.onallo .oldal { padding-top: calc(62px + env(safe-area-inset-top, 0px)); }
+.kilepes-uzenet { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(20px + env(safe-area-inset-bottom, 0px)); z-index: 999;
+  background: var(--kakao); color: #fff; padding: 12px 18px; border-radius: 14px; font: 700 16px var(--szoveg); box-shadow: 0 10px 30px rgba(0,0,0,.25); max-width: calc(100% - 32px); text-align: center; }
 .uj-valtozat.fent { top: calc(10px + env(safe-area-inset-top, 0px)); bottom: auto; }
 
 /* --- alkalmazás (PWA) letöltése: felugró ablak, ami összegyűrődik a bal alsó sarokba --- */
@@ -593,6 +600,7 @@ input.bill-jelzes { box-shadow: 0 0 0 4px rgba(122,58,14,.35) !important; }
 </head>
 <body>
 <div class="oldal">
+  <button type="button" class="kilepes-gomb" id="kilepes-gomb" hidden aria-label="Kilépés az alkalmazásból"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v8M6.3 6.3a8 8 0 1 0 11.4 0" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span>Kilépés</span></button>
   <header class="fejlec">
     <div class="logo" role="img" aria-label="Lipóti"></div>
     <h1>Zárós papír</h1>
@@ -2041,7 +2049,9 @@ $('kiadas-uj').addEventListener('click', () => {
 
 /* ---------- megerősítő ablak ---------- */
 let igenFn = null, elozoFokusz = null;
-function kerdez(cim, tetelCim, tetel, pontok, igenFelirat, fn) {
+let megseFn = null;
+function kerdez(cim, tetelCim, tetel, pontok, igenFelirat, fn, opts) {
+  $('atkerdes-megse').textContent = (opts && opts.megse) || 'Mégse, megtartom'; megseFn = (opts && opts.megseFn) || null;
   $('atkerdes-cim').textContent = cim;
   const t = $('atkerdes-tetel'); t.textContent = '';
   const sm = document.createElement('small'); sm.textContent = tetelCim; t.append(sm, tetel);
@@ -2051,9 +2061,9 @@ function kerdez(cim, tetelCim, tetel, pontok, igenFelirat, fn) {
   igenFn = fn; elozoFokusz = document.activeElement; $('atkerdes').hidden = false; $('atkerdes-megse').focus();
 }
 function kerdesZar() { $('atkerdes').hidden = true; igenFn = null; if (elozoFokusz && elozoFokusz.isConnected) elozoFokusz.focus(); }
-$('atkerdes-megse').addEventListener('click', kerdesZar);
-$('atkerdes-igen').addEventListener('click', () => { const f = igenFn; kerdesZar(); if (f) f(); });
-$('atkerdes').addEventListener('keydown', e => { if (e.key === 'Escape') kerdesZar(); });
+$('atkerdes-megse').addEventListener('click', () => { const f = megseFn; megseFn = null; kerdesZar(); if (f) f(); });
+$('atkerdes-igen').addEventListener('click', () => { const f = igenFn; megseFn = null; kerdesZar(); if (f) f(); });
+$('atkerdes').addEventListener('keydown', e => { if (e.key === 'Escape') $('atkerdes-megse').click(); });
 
 $('urites').addEventListener('click', () => kerdez(
   'Biztosan ki akarod üríteni az összes mezőt?',
@@ -3291,7 +3301,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261129223338';
+const VALTOZAT = '20261129223619';
 function vanBeirtAdat() { return Object.values(allapot.ertek || {}).some(v => String(v || '').trim()) || (allapot.kiadas || []).length > 0 || !!allapot.alairas; }
 function ujCim(v) { const u = new URL(location.href); u.searchParams.set('v', v); return u.toString(); }
 function nyitottAblak() {
@@ -3447,6 +3457,51 @@ if (SAJAT_BILL) {
   bill.addEventListener('mousedown', e => { if (!e.sourceCapabilities || !e.sourceCapabilities.firesTouchEvents) nyom(e); });
   bill.addEventListener('click', e => e.preventDefault());
 }
+
+/* ---------- vissza gomb: nem lép ki véletlenül; előbb a nyitott ablakot zárja, utána rákérdez ---------- */
+function kilepesUzenet(t) {
+  let u = document.getElementById('kilepes-uzenet');
+  if (!u) { u = document.createElement('div'); u.id = 'kilepes-uzenet'; u.className = 'kilepes-uzenet'; u.setAttribute('role', 'status'); document.body.appendChild(u); }
+  u.textContent = t; u.hidden = false; clearTimeout(u._t); u._t = setTimeout(() => { u.hidden = true; }, 4000);
+}
+let kilepesKesz = false;
+function orAllit() { try { history.pushState({ zarosOr: 1 }, ''); } catch (e) {} }
+function kilepesKerdes(visszaGombbal) {
+  kerdez('Biztosan be akarod zárni az alkalmazást?', 'Ami történik:',
+    vanBeirtAdat() ? 'A beírt, még be nem küldött adatok elvesznek' : 'Az alkalmazás bezárul',
+    vanBeirtAdat() ? ['Ha most kilépsz, a beírt adatokat legközelebb újra be kell írnod.', 'Ha maradni szeretnél, kattints a „Mégse, maradok” gombra.']
+                   : ['Ha maradni szeretnél, kattints a „Mégse, maradok” gombra.'],
+    'Igen, kilépek',
+    () => {
+      kilepesKesz = true;
+      try { window.close(); } catch (e) {}
+      setTimeout(() => {   // ha a telefon nem engedi magától bezárni: a következő vissza gomb kilép
+        if (visszaGombbal) kilepesUzenet('A kilépéshez nyomd meg még egyszer a vissza gombot.');
+        else { kilepesUzenet('A kilépéshez nyomd meg a telefon vissza gombját.'); try { history.back(); } catch (e) {} }
+      }, 350);
+    },
+    { megse: 'Mégse, maradok', megseFn: () => { if (visszaGombbal) orAllit(); } });
+}
+if (/^https?:/.test(location.protocol) && !claudeFelulet) {
+  try { if (!(history.state && history.state.zarosOr)) { history.replaceState({ zarosAlap: 1 }, ''); orAllit(); } } catch (e) {}
+  window.addEventListener('popstate', () => {
+    if (kilepesKesz) return;
+    // előbb a nyitott dolgokat zárjuk be, ahogy egy appban megszokott
+    if (!$('atkerdes').hidden) { $('atkerdes-megse').click(); return; }
+    const vissza = () => orAllit();
+    if (typeof billMezo !== 'undefined' && billMezo) { billRejt(); return vissza(); }
+    if (!$('nev-panel').hidden) { nevZar(false); return vissza(); }
+    if (!$('kereso-panel').hidden) { $('kereso-gomb').click(); return vissza(); }
+    const keret = document.getElementById('kep-keret'); if (keret) { keret.remove(); document.body.style.overflow = ''; return vissza(); }
+    if ($('kep-nagy') && !$('kep-nagy').hidden) { $('kep-nagy-x').click(); return vissza(); }
+    if (nyitottAblak()) { document.activeElement && document.activeElement.blur && document.activeElement.blur(); document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      ['sugo-ablak', 'cimlet-ablak', 'alairas-ablak', 'belepo-ablak', 'kezelo-ablak', 'bolt-ablak', 'keplet-ablak'].forEach(id => { const a = $(id); if (a && !a.hidden) { const x = a.querySelector('[id$="-x"], .x-gomb, [aria-label="Bezárás"], [data-zar]'); if (x) x.click(); } });
+      if (!$('kesz-oldal').hidden) $('kesz-vissza').click();
+      return vissza(); }
+    kilepesKerdes(true);
+  });
+}
+if (ONALLO) { document.documentElement.classList.add('onallo'); $('kilepes-gomb').hidden = false; $('kilepes-gomb').addEventListener('click', () => kilepesKerdes(false)); }
 
 /* ---------- alkalmazás (PWA): háttérszolgáltatás + letöltésre hívó ablak ---------- */
 const WEBES = /^https?:/.test(location.protocol) && !claudeFelulet;
