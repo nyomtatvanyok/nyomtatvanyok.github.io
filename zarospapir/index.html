@@ -521,6 +521,8 @@ input.bill-jelzes { box-shadow: 0 0 0 4px rgba(122,58,14,.35) !important; }
 .billentyuzet button.kesz-gomb { background: var(--barna); border-color: var(--barna); color: var(--feher); box-shadow: 0 2px 0 var(--gomb-hover); font: 800 18px/1 var(--cim); }
 .billentyuzet button:disabled { opacity: .35; }
 .billentyuzet-kicsi { min-height: 30px !important; padding: 0 12px !important; font: 700 15px var(--szoveg) !important; border-radius: 9px !important; box-shadow: none !important; }
+.valtozat-sor { margin: 4px 0 0; text-align: center; font-size: 14px; color: var(--masodlagos); }
+.valtozat-sor button { background: none; border: 0; padding: 6px 4px; font: 700 14px var(--szoveg); color: var(--barna); text-decoration: underline; cursor: pointer; }
 .uj-valtozat.fent { top: calc(10px + env(safe-area-inset-top, 0px)); bottom: auto; }
 
 /* --- alkalmazás (PWA) letöltése: felugró ablak, ami összegyűrődik a bal alsó sarokba --- */
@@ -792,6 +794,7 @@ input.bill-jelzes { box-shadow: 0 0 0 4px rgba(122,58,14,.35) !important; }
     </button>
   </footer>
   <p class="uzenet hiba" id="belepes-hiba" hidden style="text-align:right"></p>
+  <p class="valtozat-sor" id="valtozat-sor" hidden><span id="valtozat-szoveg"></span> · <button type="button" id="valtozat-keres">Frissítés keresése</button></p>
 </div>
 
 <div class="sugo-ablak" id="sugo-ablak" hidden role="dialog" aria-modal="true" aria-labelledby="sugo-cim">
@@ -3288,7 +3291,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261129223101';
+const VALTOZAT = '20261129223338';
 function vanBeirtAdat() { return Object.values(allapot.ertek || {}).some(v => String(v || '').trim()) || (allapot.kiadas || []).length > 0 || !!allapot.alairas; }
 function ujCim(v) { const u = new URL(location.href); u.searchParams.set('v', v); return u.toString(); }
 function nyitottAblak() {
@@ -3315,6 +3318,19 @@ $('uj-valtozat-gomb').addEventListener('click', () => {
     ['Ha most frissítesz, mindent elölről kell kezdened.', 'Javasoljuk: előbb fejezd be és töltsd le a zárást, utána frissíts.'], 'Igen, frissítek', tovabb);
 });
 valtozatEllenoriz(true);
+// az oldal alján: melyik változat fut, és kézi frissítés-keresés
+if (/^https?:/.test(location.protocol) && !claudeFelulet && /^\d{14}$/.test(VALTOZAT)) {
+  const v = VALTOZAT, d = new Date(Date.UTC(+v.slice(0, 4), +v.slice(4, 6) - 1, +v.slice(6, 8), +v.slice(8, 10), +v.slice(10, 12)));
+  let ido = ''; try { ido = d.toLocaleString('hu-HU', { timeZone: 'Europe/Budapest', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }); } catch (e) { ido = d.toLocaleString('hu-HU'); }
+  $('valtozat-szoveg').textContent = 'Változat: ' + ido;
+  $('valtozat-sor').hidden = false;
+  $('valtozat-keres').addEventListener('click', async () => {
+    const g = $('valtozat-keres'); g.textContent = 'Keresés…';
+    await valtozatEllenoriz(false);
+    if (!ujValtozat) { g.textContent = '✓ Ez a legfrissebb változat'; setTimeout(() => { g.textContent = 'Frissítés keresése'; }, 3000); }
+    else { g.textContent = 'Frissítés keresése'; $('uj-valtozat').hidden = false; }
+  });
+}
 setInterval(() => valtozatEllenoriz(false), 30000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) valtozatEllenoriz(false); });
 
