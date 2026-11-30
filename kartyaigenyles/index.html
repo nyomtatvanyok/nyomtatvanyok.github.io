@@ -419,7 +419,7 @@ input[type=password] { max-width: none; }
 <script>
 /* Frissítés-ellenőrzés: a GitHub Pages és a böngésző 10 percig tárolhatja az oldalt.
    Betöltéskor gyorsítótár nélkül lekérjük a friss változatot; ha újabb, azonnal azt nyitjuk meg. */
-var OLDAL_VERZIO = '20261130101148';
+var OLDAL_VERZIO = '20261130102745';
 (function () {
   if (!/^https:/.test(location.protocol)) return;
   try {
@@ -810,12 +810,15 @@ var OLDAL_VERZIO = '20261130101148';
       return h('p', { class: 'tipp', style: 'margin:0' }, 'Az Outlookban megnyílik a kész levél, csatolt nyilatkozattal: nyomd meg a Küldés gombot. ' +
         'Tipp: hogy legközelebb magától megnyíljon, a böngésző letöltéseinél a fájl melletti „…” menüben válaszd: „Az ilyen típusú fájlok mindig legyenek megnyitva”.');
     }
+    // A formázott levelet (saját Outlook-aláírás, csatolt PDF) a gépre telepített segéd nyitja meg: lipotikartya:<ID>/<aláírás>
+    function outlookLink() { return 'lipotikartya:' + encodeURIComponent(KESZ.id) + '/' + KESZ.t; }
     function teendo(l) {
       var g = gombElso('E-mail megnyitása az Outlookban', 'kuld');
       g.classList.add('nagy-kuld');
-      g.addEventListener('click', function () { location.href = mailtoLink(l); });
+      g.addEventListener('click', function () { location.href = outlookLink(); });
       return h('div', { class: 'kesz-teendo' }, g,
-        h('p', { class: 'tipp', style: 'margin:0' }, 'Az Outlookban megnyílik a kitöltött levél (benne a nyilatkozat letöltési linkje és az aláírásod). Nyomd meg a Küldés gombot.'));
+        h('p', { class: 'tipp', style: 'margin:0' }, 'Az Outlookban megnyílik a kész levél: formázva, a saját aláírásoddal, csatolt nyilatkozattal. Nyomd meg a Küldés gombot.'),
+        h('a', { class: 'gomb link', href: mailtoLink(l) }, 'Ha nem nyílik meg: egyszerű levél (melléklet nélkül)'));
     }
     function kesz(r, szoveg, l) {
       kartya.appendChild(h('h2', {}, 'A kártya elkészült'));
@@ -834,7 +837,7 @@ var OLDAL_VERZIO = '20261130101148';
       var hibaHely = h('div', { 'aria-live': 'polite' });
       gomb.addEventListener('click', function () {
         hibaHely.innerHTML = '';
-        location.href = mailtoLink(d.level);   // a kattintással együtt, letöltés nélkül nyílik meg az Outlook
+        location.href = outlookLink();   // a kattintással együtt nyílik meg az Outlook a kész levéllel
         call('keszJelzes', KESZ, 'Mentés…').then(function (x) {
           kartya.innerHTML = '';
           if (LOGO) kartya.appendChild(h('img', { class: 'logo', src: LOGO, alt: 'Lipóti' }));
