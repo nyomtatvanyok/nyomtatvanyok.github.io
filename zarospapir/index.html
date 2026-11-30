@@ -556,7 +556,38 @@ html.napsugar .iroda, html.napsugar .bevezeto { box-shadow: 0 0 0 3px rgba(255,1
   100% { transform: translate(60vw, -115vh) rotate(-6deg); }
 }
 @keyframes csillam { 0%, 100% { opacity: 0; transform: scale(.4); } 50% { opacity: .9; transform: scale(1.1); } }
-@media (prefers-reduced-motion: reduce) { .egyszarvu, .csillam { animation: none; display: none; } }
+.beka { position: absolute; font-size: 40px; filter: drop-shadow(0 4px 5px rgba(0,80,0,.3)); animation: beka-ugras var(--ido, 6s) ease-in-out infinite; animation-delay: var(--kesl, 0s); }
+@keyframes beka-ugras {
+  0%   { transform: translate(-12vw, 0) scale(1, 1); }
+  6%   { transform: translate(-6vw, -14vh) scale(.95, 1.08); }
+  12%  { transform: translate(0vw, 0) scale(1.1, .9); }
+  18%  { transform: translate(6vw, -14vh) scale(.95, 1.08); }
+  24%  { transform: translate(12vw, 0) scale(1.1, .9); }
+  30%  { transform: translate(18vw, -14vh) scale(.95, 1.08); }
+  36%  { transform: translate(24vw, 0) scale(1.1, .9); }
+  42%  { transform: translate(30vw, -14vh) scale(.95, 1.08); }
+  48%  { transform: translate(36vw, 0) scale(1.1, .9); }
+  54%  { transform: translate(42vw, -14vh) scale(.95, 1.08); }
+  60%  { transform: translate(48vw, 0) scale(1.1, .9); }
+  66%  { transform: translate(54vw, -14vh) scale(.95, 1.08); }
+  72%  { transform: translate(60vw, 0) scale(1.1, .9); }
+  78%  { transform: translate(66vw, -14vh) scale(.95, 1.08); }
+  84%  { transform: translate(72vw, 0) scale(1.1, .9); }
+  90%  { transform: translate(78vw, -14vh) scale(.95, 1.08); }
+  100% { transform: translate(112vw, 0) scale(1, 1); }
+}
+.kergeto { position: absolute; left: 0; top: var(--magas, 30vh); font-size: 42px; animation: kergetes 7s linear infinite; animation-delay: var(--kesl, 0s); }
+.kergeto.eger { font-size: 34px; }
+@keyframes kergetes {
+  0%   { transform: translate(-20vw, 0) rotate(0); }
+  12%  { transform: translate(5vw, -3vh) rotate(-8deg); }
+  25%  { transform: translate(30vw, 2vh) rotate(8deg); }
+  37%  { transform: translate(55vw, -4vh) rotate(-8deg); }
+  50%  { transform: translate(80vw, 1vh) rotate(8deg); }
+  62%  { transform: translate(105vw, -2vh) rotate(0); }
+  100% { transform: translate(105vw, 0) rotate(0); }
+}
+@media (prefers-reduced-motion: reduce) { .egyszarvu, .csillam, .beka, .kergeto { animation: none; display: none; } }
 .uj-valtozat.fent { top: calc(10px + env(safe-area-inset-top, 0px)); bottom: auto; }
 
 /* --- alkalmazás (PWA) letöltése: felugró ablak, ami összegyűrődik a bal alsó sarokba --- */
@@ -1539,6 +1570,25 @@ function osszesErtek(felulir) {
   e._ertek = ertek;
   return e;
 }
+function kataTema() {   // Tóth-Kállai Kata: ugráló békák és egy macska kergeti az egeret (a színek nem változnak)
+  const n = String(allapot.ertek.nev || '').trim().toLowerCase().replace(/\s+/g, ' ');
+  const be = n === 'tóth-kállai kata' || n === 'tóth-kállai katalin';
+  const r0 = document.getElementById('beka-reteg');
+  if (be === !!r0) return;
+  if (!be) { r0.remove(); return; }
+  const r = document.createElement('div'); r.id = 'beka-reteg'; r.className = 'egyszarvu-reteg'; r.setAttribute('aria-hidden', 'true');
+  for (let i = 0; i < 6; i++) {
+    const b = document.createElement('span'); b.className = 'beka'; b.textContent = '🐸';
+    b.style.left = '0'; b.style.top = (22 + i * 13) + 'vh'; b.style.setProperty('--ido', (5 + (i % 3)) + 's'); b.style.setProperty('--kesl', (-i * 1.3) + 's');
+    if (i % 2) b.style.fontSize = '32px';
+    r.appendChild(b);
+  }
+  [['🐭', 'eger', 0], ['🐱', 'macska', 0.55]].forEach(([jel, cls, kesl]) => {   // a macska kicsit lemaradva üldözi az egeret
+    const k = document.createElement('span'); k.className = 'kergeto ' + cls; k.textContent = jel;
+    k.style.setProperty('--magas', '14vh'); k.style.setProperty('--kesl', kesl + 's'); r.appendChild(k);
+  });
+  document.body.appendChild(r);
+}
 function napsugarTema() {   // Szerencse Napsugár: rózsaszín tündérvilág + ugráló egyszarvúk
   const be = String(allapot.ertek.nev || '').trim().toLowerCase().replace(/\s+/g, ' ') === 'szerencse napsugár';
   const html = document.documentElement;
@@ -1914,7 +1964,7 @@ function frissit() {
   const bf = $('figy-borravalo');
   if (bf) { const neg = e.borravaloHiany > 0; bf.hidden = !neg;
     if (neg) bf.textContent = `⚠ A borítékban ${szamIr(e.borravaloHiany)} Ft-tal kevesebb pénz van, mint a várt készpénz. Számold meg újra a pénzt!`; }
-  napsugarTema();
+  napsugarTema(); kataTema();
   const pf = $('figy-probaora');
   if (pf) { const tul = probaTul(); pf.hidden = !tul;
     if (tul) pf.textContent = `⚠ A próbanapos munkaóra nem lehet több, mint a teljes munkaóra (${szamIr(tul.ossz, true)} óra). Javítsd ki!`; }
@@ -3350,7 +3400,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261130164024';
+const VALTOZAT = '20261130164332';
 function vanBeirtAdat() { return Object.values(allapot.ertek || {}).some(v => String(v || '').trim()) || (allapot.kiadas || []).length > 0 || !!allapot.alairas; }
 function ujCim(v) { const u = new URL(location.href); u.searchParams.set('v', v); return u.toString(); }
 function nyitottAblak() {
