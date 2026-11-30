@@ -415,7 +415,7 @@ input[type=password] { max-width: none; }
 <script>
 /* Frissítés-ellenőrzés: a GitHub Pages és a böngésző 10 percig tárolhatja az oldalt.
    Betöltéskor gyorsítótár nélkül lekérjük a friss változatot; ha újabb, azonnal azt nyitjuk meg. */
-var OLDAL_VERZIO = '20261125145938';
+var OLDAL_VERZIO = '20261130082043';
 (function () {
   if (!/^https:/.test(location.protocol)) return;
   try {
@@ -741,26 +741,37 @@ var OLDAL_VERZIO = '20261125145938';
         ['Igénylő', r.reqName], ['Azonosító', r.id], ['Beküldve', r.ts]];
       return h('dl', { class: 'kesz-adatok' }, sorok.map(function (x) { return [h('dt', {}, x[0]), h('dd', {}, x[1])]; }));
     }
-    function kesz(r, szoveg) {
+    // A „Kártya elkészült” levél a szerkesztő saját levelezőjében nyílik meg (mailto), a saját címéről megy ki.
+    function mailtoLink(l) {
+      return 'mailto:' + encodeURIComponent(l.to).replace(/%40/g, '@') + '?subject=' + encodeURIComponent(l.subject) + '&body=' + encodeURIComponent(l.body.replace(/\n/g, '\r\n'));
+    }
+    function levelGomb(l) {
+      return h('a', { class: 'gomb masod', href: mailtoLink(l), style: 'justify-self:center;text-decoration:none' }, '✉ Az értesítő levél megnyitása újra');
+    }
+    function kesz(r, szoveg, l) {
       kartya.appendChild(h('h2', {}, 'A kártya elkészült'));
       kartya.appendChild(adatok(r));
       kartya.appendChild(h('p', { class: 'kesz-ok', role: 'status' }, szoveg));
+      if (l) {
+        kartya.appendChild(h('p', { class: 'tipp', style: 'text-align:center;margin:0' }, 'Ha a levél nem nyílt meg, vagy közben bezártad, ezzel a gombbal újra megnyithatod:'));
+        kartya.appendChild(levelGomb(l));
+      }
     }
-    call('keszAdat', KESZ, 'Az igénylés betöltése…').then(function (d) {
+    call('keszAdat', KESZ, 'Betöltés…').then(function (d) {
       var r = d.req;
-      if (d.kesz) return kesz(r, '✓ Ezt az igénylést ' + (r.statusAt ? r.statusAt + '-kor ' : '') + 'már elkészültnek jelezted, ' + r.reqName + ' értesítést kapott.');
+      if (d.kesz) return kesz(r, '✓ Ezt az igénylést ' + (r.statusAt ? r.statusAt + '-kor ' : '') + 'már elkészültnek jelölted.', d.level);
       kartya.appendChild(h('h2', {}, 'Elkészült a kártya?'));
-      kartya.appendChild(h('p', { class: 'alcim' }, 'A gombbal e-mailben értesíted ' + r.reqName + ' területi vezetőt.'));
+      kartya.appendChild(h('p', { class: 'alcim' }, 'A gomb elkészültnek jelöli az igénylést, és a leveleződben (Outlook) megnyitja a kitöltött értesítő levelet ' + r.reqName + ' részére. Átnézed, és a saját címedről elküldöd.'));
       kartya.appendChild(adatok(r));
-      var gomb = gombElso('Igen, elkészült – értesítem', 'kuld');
+      var gomb = gombElso('Igen, elkészült – levél megírása', 'kuld');
       var hibaHely = h('div', { 'aria-live': 'polite' });
       gomb.addEventListener('click', function () {
         hibaHely.innerHTML = '';
-        call('keszJelzes', KESZ, 'Az értesítés küldése…').then(function (x) {
+        location.href = mailtoLink(d.level);   // azonnal, a kattintással együtt nyitjuk meg a levelezőt
+        call('keszJelzes', KESZ, 'Mentés…').then(function (x) {
           kartya.innerHTML = '';
           if (LOGO) kartya.appendChild(h('img', { class: 'logo', src: LOGO, alt: 'Lipóti' }));
-          if (x.mailError) { kesz(x.req, 'Elkészültként rögzítve, de az e-mailt nem sikerült elküldeni: ' + x.mailError); return; }
-          kesz(x.req, x.marKorabban ? '✓ Ezt már korábban jelezted, ' + x.req.reqName + ' értesítést kapott.' : '✓ Kész. ' + x.req.reqName + ' e-mailben értesítést kapott. Ezt az oldalt bezárhatod.');
+          kesz(x.req, '✓ Elkészültként rögzítve. A leveleződben megnyílt az értesítő levél ' + x.req.reqName + ' részére: nézd át, és nyomd meg a Küldés gombot.', x.level);
         }).catch(function (e) { hibaHely.appendChild(h('p', { class: 'uzenet-hiba', role: 'alert' }, e.message)); });
       });
       kartya.appendChild(gomb);
