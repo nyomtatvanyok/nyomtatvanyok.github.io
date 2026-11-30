@@ -283,6 +283,8 @@ input[type=password] { max-width: none; }
 .kesz-adatok dt { color: #8a6a4e; font-size: 15px; }
 .kesz-adatok dd { margin: 0; font-weight: 700; }
 .kesz-kartya .gomb.elso { width: 100%; }
+.gomb.nagy-kuld { width: 100%; min-height: 76px; font-size: 23px; background: var(--ok); border-color: var(--ok); }
+.gomb.nagy-kuld:hover { background: #24531f; }
 .kesz-teendo { display: grid; gap: 12px; justify-items: center; text-align: center; border-top: 1px solid var(--morzsa); padding-top: 14px; }
 .kesz-ok { color: var(--ok); font-weight: 700; text-align: center; font-size: 19px; margin: 0; }
 .pirula.st-kesz { background: var(--ok); color: #fff; border-color: var(--ok); }
@@ -416,7 +418,7 @@ input[type=password] { max-width: none; }
 <script>
 /* Frissítés-ellenőrzés: a GitHub Pages és a böngésző 10 percig tárolhatja az oldalt.
    Betöltéskor gyorsítótár nélkül lekérjük a friss változatot; ha újabb, azonnal azt nyitjuk meg. */
-var OLDAL_VERZIO = '20261130090208';
+var OLDAL_VERZIO = '20261130091024';
 (function () {
   if (!/^https:/.test(location.protocol)) return;
   try {
@@ -801,17 +803,18 @@ var OLDAL_VERZIO = '20261130090208';
     function mailtoLink(l) {
       return 'mailto:' + encodeURIComponent(l.to).replace(/%40/g, '@') + '?subject=' + encodeURIComponent(l.subject) + '&body=' + encodeURIComponent(l.body.replace(/\n/g, '\r\n'));
     }
-    // „E-mail küldése”: a kitöltött levél a saját Outlookodban nyílik meg (mailto), ott a Küldés gombbal megy ki a saját címedről.
-    function kuldesGomb(l, felirat) {
-      var g = gombElso(felirat || 'E-mail küldése', 'kuld');
-      g.addEventListener('click', function () { location.href = mailtoLink(l); });
-      return g;
+    // „E-mail megnyitása”: a kész levél (ugyanaz a kinézet, mint a visszaigazolásé, csatolt PDF-fel, aláírással)
+    // .eml piszkozatként nyílik meg az Outlookban, a Küldés gombbal a saját címedről megy ki.
+    function emlTipp() {
+      return h('p', { class: 'tipp', style: 'margin:0' }, 'Az Outlookban megnyílik a kész levél, csatolt nyilatkozattal: nyomd meg a Küldés gombot. ' +
+        'Tipp: hogy legközelebb magától megnyíljon, a böngésző letöltéseinél a fájl melletti „…” menüben válaszd: „Az ilyen típusú fájlok mindig legyenek megnyitva”.');
     }
     function teendo(l) {
-      return h('div', { class: 'kesz-teendo' },
-        kuldesGomb(l, 'E-mail küldése ' + (l.toName || l.to) + ' részére'),
-        h('p', { class: 'tipp', style: 'margin:0' }, 'Az Outlookban megnyílik a kitöltött levél (a nyilatkozat letöltési linkjével és az aláírásoddal). Nyomd meg a Küldés gombot.'),
-        (function () { var g = h('button', { type: 'button', class: 'gomb link' }, 'Levél csatolt nyilatkozattal (.eml letöltése)'); g.addEventListener('click', function () { levelLetoltes(l); }); return g; })());
+      var g = gombElso('E-mail megnyitása az Outlookban', 'kuld');
+      g.classList.add('nagy-kuld');
+      g.addEventListener('click', function () { levelLetoltes(l); });
+      return h('div', { class: 'kesz-teendo' }, g, emlTipp(),
+        h('a', { class: 'gomb link', href: mailtoLink(l) }, 'Egyszerű levél melléklet nélkül'));
     }
     function kesz(r, szoveg, l) {
       kartya.appendChild(h('h2', {}, 'A kártya elkészült'));
@@ -823,17 +826,20 @@ var OLDAL_VERZIO = '20261130090208';
       var r = d.req;
       if (d.kesz) return kesz(r, '✓ Ezt az igénylést ' + (r.statusAt ? r.statusAt + '-kor ' : '') + 'már elkészültnek jelölted.', d.level);
       kartya.appendChild(h('h2', {}, 'Elkészült a kártya?'));
-      kartya.appendChild(h('p', { class: 'alcim' }, 'A gomb elkészültnek jelöli az igénylést, és az Outlookban megnyitja a kitöltött értesítő levelet ' + r.reqName + ' részére. A Küldés gombbal a saját címedről megy ki.'));
+      kartya.appendChild(h('p', { class: 'alcim' }, 'A gomb elkészültnek jelöli az igénylést, és az Outlookban megnyitja a kész értesítő levelet ' + r.reqName + ' részére, csatolt nyilatkozattal és az aláírásoddal.'));
       kartya.appendChild(adatok(r));
-      var gomb = gombElso('Igen, elkészült – e-mail küldése', 'kuld');
+      var gomb = gombElso('Igen, elkészült – e-mail megnyitása', 'kuld');
+      gomb.classList.add('nagy-kuld');
       var hibaHely = h('div', { 'aria-live': 'polite' });
       gomb.addEventListener('click', function () {
         hibaHely.innerHTML = '';
-        location.href = mailtoLink(d.level);   // a kattintással együtt nyílik meg az Outlook
-        call('keszJelzes', KESZ, 'Mentés…').then(function (x) {
+        pdfIgeret.catch(function () { return null; }).then(function () {
+          levelLetoltes(d.level);
+          return call('keszJelzes', KESZ, 'Mentés…');
+        }).then(function (x) {
           kartya.innerHTML = '';
           if (LOGO) kartya.appendChild(h('img', { class: 'logo', src: LOGO, alt: 'Lipóti' }));
-          kesz(x.req, '✓ Elkészültként rögzítve. Az Outlookban megnyílt a levél: nyomd meg a Küldés gombot.', x.level);
+          kesz(x.req, '✓ Elkészültként rögzítve.' + (pdfB64 ? '' : ' A nyilatkozatot nem sikerült csatolni, azt kézzel csatold.'), x.level);
         }).catch(function (e) { hibaHely.appendChild(h('p', { class: 'uzenet-hiba', role: 'alert' }, e.message)); });
       });
       kartya.appendChild(gomb);
