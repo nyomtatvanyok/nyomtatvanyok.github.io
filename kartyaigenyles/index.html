@@ -416,7 +416,7 @@ input[type=password] { max-width: none; }
 <script>
 /* Frissítés-ellenőrzés: a GitHub Pages és a böngésző 10 percig tárolhatja az oldalt.
    Betöltéskor gyorsítótár nélkül lekérjük a friss változatot; ha újabb, azonnal azt nyitjuk meg. */
-var OLDAL_VERZIO = '20261130083805';
+var OLDAL_VERZIO = '20261130090208';
 (function () {
   if (!/^https:/.test(location.protocol)) return;
   try {
@@ -801,11 +801,17 @@ var OLDAL_VERZIO = '20261130083805';
     function mailtoLink(l) {
       return 'mailto:' + encodeURIComponent(l.to).replace(/%40/g, '@') + '?subject=' + encodeURIComponent(l.subject) + '&body=' + encodeURIComponent(l.body.replace(/\n/g, '\r\n'));
     }
+    // „E-mail küldése”: a kitöltött levél a saját Outlookodban nyílik meg (mailto), ott a Küldés gombbal megy ki a saját címedről.
+    function kuldesGomb(l, felirat) {
+      var g = gombElso(felirat || 'E-mail küldése', 'kuld');
+      g.addEventListener('click', function () { location.href = mailtoLink(l); });
+      return g;
+    }
     function teendo(l) {
       return h('div', { class: 'kesz-teendo' },
-        h('p', { class: 'tipp', style: 'margin:0' }, 'Nyisd meg a letöltött „' + l.fajlnev + '” fájlt (a böngésző letöltései között): az Outlook kész, küldhető levélként nyitja meg, a nyilatkozat már csatolva van. Nézd át, és nyomd meg a Küldés gombot.'),
-        (function () { var g = gombMasod('⬇ A levél letöltése újra'); g.addEventListener('click', function () { levelLetoltes(l); }); return g; })(),
-        h('a', { class: 'gomb link', href: mailtoLink(l), style: 'justify-self:center' }, 'Ha nem nyílik meg: egyszerű levél (a nyilatkozatot kézzel csatold)'));
+        kuldesGomb(l, 'E-mail küldése ' + (l.toName || l.to) + ' részére'),
+        h('p', { class: 'tipp', style: 'margin:0' }, 'Az Outlookban megnyílik a kitöltött levél (a nyilatkozat letöltési linkjével és az aláírásoddal). Nyomd meg a Küldés gombot.'),
+        (function () { var g = h('button', { type: 'button', class: 'gomb link' }, 'Levél csatolt nyilatkozattal (.eml letöltése)'); g.addEventListener('click', function () { levelLetoltes(l); }); return g; })());
     }
     function kesz(r, szoveg, l) {
       kartya.appendChild(h('h2', {}, 'A kártya elkészült'));
@@ -817,19 +823,17 @@ var OLDAL_VERZIO = '20261130083805';
       var r = d.req;
       if (d.kesz) return kesz(r, '✓ Ezt az igénylést ' + (r.statusAt ? r.statusAt + '-kor ' : '') + 'már elkészültnek jelölted.', d.level);
       kartya.appendChild(h('h2', {}, 'Elkészült a kártya?'));
-      kartya.appendChild(h('p', { class: 'alcim' }, 'A gomb elkészültnek jelöli az igénylést, és letölti a kész értesítő levelet ' + r.reqName + ' részére, csatolt kártya-elfogadó nyilatkozattal. A levelet az Outlookból, a saját címedről küldöd el.'));
+      kartya.appendChild(h('p', { class: 'alcim' }, 'A gomb elkészültnek jelöli az igénylést, és az Outlookban megnyitja a kitöltött értesítő levelet ' + r.reqName + ' részére. A Küldés gombbal a saját címedről megy ki.'));
       kartya.appendChild(adatok(r));
-      var gomb = gombElso('Igen, elkészült – levél letöltése', 'kuld');
+      var gomb = gombElso('Igen, elkészült – e-mail küldése', 'kuld');
       var hibaHely = h('div', { 'aria-live': 'polite' });
       gomb.addEventListener('click', function () {
         hibaHely.innerHTML = '';
-        pdfIgeret.catch(function () { return null; }).then(function () {
-          levelLetoltes(d.level);
-          return call('keszJelzes', KESZ, 'Mentés…');
-        }).then(function (x) {
+        location.href = mailtoLink(d.level);   // a kattintással együtt nyílik meg az Outlook
+        call('keszJelzes', KESZ, 'Mentés…').then(function (x) {
           kartya.innerHTML = '';
           if (LOGO) kartya.appendChild(h('img', { class: 'logo', src: LOGO, alt: 'Lipóti' }));
-          kesz(x.req, '✓ Elkészültként rögzítve, a levél letöltve.' + (pdfB64 ? '' : ' A nyilatkozatot nem sikerült csatolni, azt kézzel csatold.'), x.level);
+          kesz(x.req, '✓ Elkészültként rögzítve. Az Outlookban megnyílt a levél: nyomd meg a Küldés gombot.', x.level);
         }).catch(function (e) { hibaHely.appendChild(h('p', { class: 'uzenet-hiba', role: 'alert' }, e.message)); });
       });
       kartya.appendChild(gomb);
