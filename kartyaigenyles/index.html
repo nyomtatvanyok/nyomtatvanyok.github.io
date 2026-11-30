@@ -63,6 +63,7 @@ h1 { margin: 0; font: 800 clamp(24px, 4vw, 34px)/1.15 var(--cim); color: var(--b
   border-radius: 50%; background: var(--barna); color: #fff; font-size: 19px; vertical-align: 2px; }
 .lepes.letiltva { opacity: .45; filter: grayscale(1); pointer-events: none; user-select: none; }
 .tipp { font-size: 15px; color: #7a5a3e; margin: 0; }
+.tipp.fontos { color: var(--hiba); font-weight: 700; font-size: 16px; }
 /* Kiemelt figyelmeztetés a mező alatt (a --hiba tokennel) */
 .tipp .fontos { display: block; color: var(--hiba); font-weight: 700; font-size: 16px; text-transform: uppercase; letter-spacing: .02em; line-height: 1.35; }
 .osszeg-elonezet { display: grid; border: 2px solid var(--morzsa); border-radius: 10px; overflow: hidden; }
@@ -418,7 +419,7 @@ input[type=password] { max-width: none; }
 <script>
 /* Frissítés-ellenőrzés: a GitHub Pages és a böngésző 10 percig tárolhatja az oldalt.
    Betöltéskor gyorsítótár nélkül lekérjük a friss változatot; ha újabb, azonnal azt nyitjuk meg. */
-var OLDAL_VERZIO = '20261130092244';
+var OLDAL_VERZIO = '20261130101148';
 (function () {
   if (!/^https:/.test(location.protocol)) return;
   try {
@@ -711,7 +712,7 @@ var OLDAL_VERZIO = '20261130092244';
       var cimEl = isInput ? h('label', { for: vezerlo.id, id: id }, h('span', { class: 'szam' }, n), cim)
         : h('h2', { id: id }, h('span', { class: 'szam' }, n), cim);
       if (!isInput && vezerlo && vezerlo.classList && vezerlo.classList.contains('kereso')) vezerlo.querySelector('.kereso-gomb').setAttribute('aria-labelledby', id);
-      var tippEl = tipp ? h('p', { class: 'tipp', id: id + '-t' }, tipp) : null;
+      var tippEl = tipp ? h('p', { class: 'tipp' + (opts && opts.fontos ? ' fontos' : ''), id: id + '-t' }, tipp) : null;
       if (tippEl && isInput) vezerlo.setAttribute('aria-describedby', id + '-t');
       return h('section', { class: 'lepes' + (opts && opts.letiltva ? ' letiltva' : '') }, cimEl, vezerlo, tippEl);
     };
@@ -1093,7 +1094,8 @@ var OLDAL_VERZIO = '20261130092244';
         h('small', {}, 'Beléptető- és fizetőkártyához • PDF, 2 oldal')),
       letolto);
     wrap.appendChild(lepes('Töltsd le a kártya-elfogadó nyilatkozatot', nyilatkozat,
-      'Nyomtasd ki, és a kártya átadásakor olvastasd el, töltesd ki és írasd alá a munkavállalóval. A kártyák sorszámát az átadáskor kell beírni.'));
+      'Nyomtasd ki 2 példányban, és a kártya átadásakor írasd alá mindkét példányt a munkavállalóval (a kártya sorszámát ekkor kell beírni). ' +
+      'Az egyik aláírt példány a dolgozóé, a másikat szkenneld be, és küldd vissza válaszként a „Kártya elkészült” e-mailre.', { fontos: true }));
 
     var kuld = gombElso('Igénylés beküldése', 'kuld');
     var urit = gombMasod('Űrlap ürítése');
