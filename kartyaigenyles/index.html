@@ -283,6 +283,7 @@ input[type=password] { max-width: none; }
 .kesz-adatok dt { color: #8a6a4e; font-size: 15px; }
 .kesz-adatok dd { margin: 0; font-weight: 700; }
 .kesz-kartya .gomb.elso { width: 100%; }
+.kesz-teendo { display: grid; gap: 12px; justify-items: center; text-align: center; border-top: 1px solid var(--morzsa); padding-top: 14px; }
 .kesz-ok { color: var(--ok); font-weight: 700; text-align: center; font-size: 19px; margin: 0; }
 .pirula.st-kesz { background: var(--ok); color: #fff; border-color: var(--ok); }
 .pirula.st-var { background: var(--liszt); color: var(--gomb); border: 1px solid var(--morzsa); }
@@ -415,7 +416,7 @@ input[type=password] { max-width: none; }
 <script>
 /* Frissítés-ellenőrzés: a GitHub Pages és a böngésző 10 percig tárolhatja az oldalt.
    Betöltéskor gyorsítótár nélkül lekérjük a friss változatot; ha újabb, azonnal azt nyitjuk meg. */
-var OLDAL_VERZIO = '20261130082043';
+var OLDAL_VERZIO = '20261130083805';
 (function () {
   if (!/^https:/.test(location.protocol)) return;
   try {
@@ -741,37 +742,94 @@ var OLDAL_VERZIO = '20261130082043';
         ['Igénylő', r.reqName], ['Azonosító', r.id], ['Beküldve', r.ts]];
       return h('dl', { class: 'kesz-adatok' }, sorok.map(function (x) { return [h('dt', {}, x[0]), h('dd', {}, x[1])]; }));
     }
-    // A „Kártya elkészült” levél a szerkesztő saját levelezőjében nyílik meg (mailto), a saját címéről megy ki.
+    /*
+     * A „Kártya elkészült” levél a szerkesztő saját Outlookjából, a saját címéről megy ki.
+     * A felület egy kész piszkozatot (.eml, „X-Unsent: 1”) tölt le: HTML-levél logóval, aláírással és a csatolt
+     * kártya-elfogadó nyilatkozattal. Megnyitva az Outlook szerkeszthető, elküldhető új levélként nyitja meg.
+     */
+    var pdfB64 = null;
+    var pdfIgeret = fetch(NYILATKOZAT_PDF, { cache: 'no-store' }).then(function (v) {
+      if (!v.ok) throw new Error('A nyilatkozat nem tölthető le.');
+      return v.arrayBuffer();
+    }).then(function (buf) { pdfB64 = b64Bajt(new Uint8Array(buf)); return pdfB64; });
+    function b64Bajt(u8) {
+      var s = '', i, n = 0x8000;
+      for (i = 0; i < u8.length; i += n) s += String.fromCharCode.apply(null, u8.subarray(i, i + n));
+      return btoa(s);
+    }
+    function b64Szoveg(t) { return b64Bajt(new TextEncoder().encode(t)); }
+    function sorokra(b) { return b.replace(/.{1,76}/g, function (x) { return x + '\r\n'; }); }
+    // RFC 2047: legfeljebb 75 karakteres kódolt szavak, karakterhatáron darabolva, összehajtott sorokban
+    function fejlecSzoveg(t) {
+      var d = Array.from(String(t)), r = [];
+      for (var i = 0; i < d.length; i += 20) r.push('=?UTF-8?B?' + b64Szoveg(d.slice(i, i + 20).join('')) + '?=');
+      return r.join('\r\n ');
+    }
+    function emlKeszit(l) {
+      var M = 'lipoti-m-' + Date.now(), R = 'lipoti-r-' + Date.now();
+      var logo = LOGO ? LOGO.split(',')[1] : '';
+      var e = [
+        'X-Unsent: 1',
+        'To: ' + fejlecSzoveg(l.toName || l.to) + ' <' + l.to + '>',
+        'Subject: ' + fejlecSzoveg(l.subject),
+        'MIME-Version: 1.0',
+        'Content-Type: multipart/mixed; boundary="' + M + '"',
+        '',
+        '--' + M,
+        'Content-Type: multipart/related; boundary="' + R + '"',
+        '',
+        '--' + R,
+        'Content-Type: text/html; charset=UTF-8',
+        'Content-Transfer-Encoding: base64',
+        '',
+        sorokra(b64Szoveg(l.html))
+      ];
+      if (logo) e.push('--' + R, 'Content-Type: image/jpeg; name="lipoti-logo.jpg"', 'Content-Transfer-Encoding: base64',
+        'Content-ID: <logo>', 'Content-Disposition: inline; filename="lipoti-logo.jpg"', '', sorokra(logo));
+      e.push('--' + R + '--', '');
+      if (pdfB64) e.push('--' + M, 'Content-Type: application/pdf; name="' + l.melleklet + '"', 'Content-Transfer-Encoding: base64',
+        'Content-Disposition: attachment; filename="' + l.melleklet + '"', '', sorokra(pdfB64));
+      e.push('--' + M + '--', '');
+      return e.join('\r\n');
+    }
+    function levelLetoltes(l) {
+      var url = URL.createObjectURL(new Blob([emlKeszit(l)], { type: 'message/rfc822' }));
+      var a = h('a', { href: url, download: l.fajlnev, style: 'display:none' });
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+    }
     function mailtoLink(l) {
       return 'mailto:' + encodeURIComponent(l.to).replace(/%40/g, '@') + '?subject=' + encodeURIComponent(l.subject) + '&body=' + encodeURIComponent(l.body.replace(/\n/g, '\r\n'));
     }
-    function levelGomb(l) {
-      return h('a', { class: 'gomb masod', href: mailtoLink(l), style: 'justify-self:center;text-decoration:none' }, '✉ Az értesítő levél megnyitása újra');
+    function teendo(l) {
+      return h('div', { class: 'kesz-teendo' },
+        h('p', { class: 'tipp', style: 'margin:0' }, 'Nyisd meg a letöltött „' + l.fajlnev + '” fájlt (a böngésző letöltései között): az Outlook kész, küldhető levélként nyitja meg, a nyilatkozat már csatolva van. Nézd át, és nyomd meg a Küldés gombot.'),
+        (function () { var g = gombMasod('⬇ A levél letöltése újra'); g.addEventListener('click', function () { levelLetoltes(l); }); return g; })(),
+        h('a', { class: 'gomb link', href: mailtoLink(l), style: 'justify-self:center' }, 'Ha nem nyílik meg: egyszerű levél (a nyilatkozatot kézzel csatold)'));
     }
     function kesz(r, szoveg, l) {
       kartya.appendChild(h('h2', {}, 'A kártya elkészült'));
       kartya.appendChild(adatok(r));
       kartya.appendChild(h('p', { class: 'kesz-ok', role: 'status' }, szoveg));
-      if (l) {
-        kartya.appendChild(h('p', { class: 'tipp', style: 'text-align:center;margin:0' }, 'Ha a levél nem nyílt meg, vagy közben bezártad, ezzel a gombbal újra megnyithatod:'));
-        kartya.appendChild(levelGomb(l));
-      }
+      if (l) kartya.appendChild(teendo(l));
     }
     call('keszAdat', KESZ, 'Betöltés…').then(function (d) {
       var r = d.req;
       if (d.kesz) return kesz(r, '✓ Ezt az igénylést ' + (r.statusAt ? r.statusAt + '-kor ' : '') + 'már elkészültnek jelölted.', d.level);
       kartya.appendChild(h('h2', {}, 'Elkészült a kártya?'));
-      kartya.appendChild(h('p', { class: 'alcim' }, 'A gomb elkészültnek jelöli az igénylést, és a leveleződben (Outlook) megnyitja a kitöltött értesítő levelet ' + r.reqName + ' részére. Átnézed, és a saját címedről elküldöd.'));
+      kartya.appendChild(h('p', { class: 'alcim' }, 'A gomb elkészültnek jelöli az igénylést, és letölti a kész értesítő levelet ' + r.reqName + ' részére, csatolt kártya-elfogadó nyilatkozattal. A levelet az Outlookból, a saját címedről küldöd el.'));
       kartya.appendChild(adatok(r));
-      var gomb = gombElso('Igen, elkészült – levél megírása', 'kuld');
+      var gomb = gombElso('Igen, elkészült – levél letöltése', 'kuld');
       var hibaHely = h('div', { 'aria-live': 'polite' });
       gomb.addEventListener('click', function () {
         hibaHely.innerHTML = '';
-        location.href = mailtoLink(d.level);   // azonnal, a kattintással együtt nyitjuk meg a levelezőt
-        call('keszJelzes', KESZ, 'Mentés…').then(function (x) {
+        pdfIgeret.catch(function () { return null; }).then(function () {
+          levelLetoltes(d.level);
+          return call('keszJelzes', KESZ, 'Mentés…');
+        }).then(function (x) {
           kartya.innerHTML = '';
           if (LOGO) kartya.appendChild(h('img', { class: 'logo', src: LOGO, alt: 'Lipóti' }));
-          kesz(x.req, '✓ Elkészültként rögzítve. A leveleződben megnyílt az értesítő levél ' + x.req.reqName + ' részére: nézd át, és nyomd meg a Küldés gombot.', x.level);
+          kesz(x.req, '✓ Elkészültként rögzítve, a levél letöltve.' + (pdfB64 ? '' : ' A nyilatkozatot nem sikerült csatolni, azt kézzel csatold.'), x.level);
         }).catch(function (e) { hibaHely.appendChild(h('p', { class: 'uzenet-hiba', role: 'alert' }, e.message)); });
       });
       kartya.appendChild(gomb);
