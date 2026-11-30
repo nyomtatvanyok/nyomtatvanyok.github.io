@@ -419,7 +419,7 @@ input[type=password] { max-width: none; }
 <script>
 /* Frissítés-ellenőrzés: a GitHub Pages és a böngésző 10 percig tárolhatja az oldalt.
    Betöltéskor gyorsítótár nélkül lekérjük a friss változatot; ha újabb, azonnal azt nyitjuk meg. */
-var OLDAL_VERZIO = '20261130103830';
+var OLDAL_VERZIO = '20261130105254';
 (function () {
   if (!/^https:/.test(location.protocol)) return;
   try {
@@ -814,13 +814,14 @@ var OLDAL_VERZIO = '20261130103830';
     function outlookLink() { return 'lipotikartya:' + encodeURIComponent(KESZ.id) + '/' + KESZ.t; }
     // Valódi hivatkozás (nem JS-navigáció): a Chrome így kérdez rá biztosan a segéd megnyitására
     function outlookGomb(felirat) {
-      return h('a', { class: 'gomb elso nagy-kuld', href: outlookLink(), style: 'text-decoration:none' }, svg(IKON.kuld), felirat);
+      return h('a', { class: 'gomb elso nagy-kuld', href: mailtoLink(KESZ_LEVEL), style: 'text-decoration:none' }, svg(IKON.kuld), felirat);
     }
+    var KESZ_LEVEL = null;
     function teendo(l) {
+      KESZ_LEVEL = l;
       var g = outlookGomb('E-mail megnyitása az Outlookban');
       return h('div', { class: 'kesz-teendo' }, g,
-        h('p', { class: 'tipp', style: 'margin:0' }, 'Az Outlookban megnyílik a kész levél: formázva, a saját aláírásoddal, csatolt nyilatkozattal. Nyomd meg a Küldés gombot.'),
-        h('a', { class: 'gomb link', href: mailtoLink(l) }, 'Ha nem nyílik meg: egyszerű levél (melléklet nélkül)'));
+        h('p', { class: 'tipp', style: 'margin:0' }, 'Az Outlookban megnyílik a kitöltött levél (a nyilatkozat linkjével és az aláírással). A formázott, PDF-es levelet az értesítő e-mail zöld gombja nyitja meg.'));
     }
     function kesz(r, szoveg, l) {
       kartya.appendChild(h('h2', {}, 'A kártya elkészült'));
@@ -834,6 +835,7 @@ var OLDAL_VERZIO = '20261130103830';
       kartya.appendChild(h('h2', {}, 'Elkészült a kártya?'));
       kartya.appendChild(h('p', { class: 'alcim' }, 'A gomb elkészültnek jelöli az igénylést, és az Outlookban megnyitja a kitöltött értesítő levelet ' + r.reqName + ' részére. A Küldés gombbal a saját címedről megy ki.'));
       kartya.appendChild(adatok(r));
+      KESZ_LEVEL = d.level;
       var gomb = outlookGomb('Igen, elkészült – e-mail megnyitása');
       var hibaHely = h('div', { 'aria-live': 'polite' });
       gomb.addEventListener('click', function () {   // a hivatkozás nyitja az Outlookot, közben rögzítjük az elkészültet
