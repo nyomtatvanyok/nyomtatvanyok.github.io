@@ -272,11 +272,11 @@ details.sugo ol { margin: 4px 0 0; padding-left: 22px; }
 .mezo-fej > span { min-width: 0; }   /* a hosszú mezőnév a gomb mellett tördelődik, a gomb ugyanabban a sorban marad */
 .mezo-fej > span { font-size: 17px; font-weight: 700; line-height: 1.25; }
 .info { position: relative; flex: none; display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; min-height: 28px; white-space: nowrap;
-  border-radius: 999px; border: 1.5px solid #c99a06; background: #f7c948; color: var(--kakao);
+  border-radius: 999px; border: 1.5px solid #0050d8; background: #1673ff; color: #fff;
   font: 700 14px/1.1 var(--szoveg); cursor: pointer; }
 .info::before { content: ''; position: absolute; inset: -8px -4px; } /* nagyobb érintési terület */
-.info:hover { background: #f2b90f; }
-.info.ures { background: var(--feher); border: 1.5px dashed #c99a06; color: #a07a05; }
+.info:hover { background: #0a5ee0; }
+.info.ures { background: var(--feher); border: 1.5px dashed #1673ff; color: #0a5ee0; }
 .info.rejtve { opacity: .45; filter: grayscale(1); }
 .kapcsolo { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 2px solid var(--morzsa); border-radius: 12px; background: var(--liszt);
   font-size: 18px; font-weight: 700; cursor: pointer; min-height: 56px; }
@@ -534,6 +534,29 @@ input.bill-jelzes { box-shadow: 0 0 0 4px rgba(122,58,14,.35) !important; }
 html.onallo .oldal { padding-top: calc(62px + env(safe-area-inset-top, 0px)); }
 .kilepes-uzenet { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(20px + env(safe-area-inset-bottom, 0px)); z-index: 999;
   background: var(--kakao); color: #fff; padding: 12px 18px; border-radius: 14px; font: 700 16px var(--szoveg); box-shadow: 0 10px 30px rgba(0,0,0,.25); max-width: calc(100% - 32px); text-align: center; }
+/* --- meglepetés: ha Szerencse Napsugár tölti ki, rózsaszín tündérvilág ugráló egyszarvúkkal (a zárós papírt nem érinti) --- */
+html.napsugar { --krem: #ffe3f1; --barna: #d6337f; --kakao: #7a1f4f; --morzsa: #f7b6d6; --liszt: #fff0f7; --gomb: #e0458f; --gomb-hover: #c22f76;
+  --masodlagos: #b0497e; --tipp: #a2386f; --ures: #9c2f66; --csik: #ffe6f2; --auto-hatter: #ffeaf4; --auto-szoveg: #a0477a; --auto-keret: #f6c3dd; --gyuru-ures: #f9d3e6; }
+html.napsugar body { background: linear-gradient(180deg, #ffe4f2 0%, #fff0f8 40%, #fde4ff 100%) fixed; }
+html.napsugar .iroda, html.napsugar .bevezeto { box-shadow: 0 0 0 3px rgba(255,105,180,.12), 0 8px 24px rgba(214,51,127,.10); }
+.egyszarvu-reteg { position: fixed; inset: 0; pointer-events: none; z-index: 30; overflow: hidden; }
+.egyszarvu { position: absolute; bottom: -80px; font-size: 44px; filter: drop-shadow(0 4px 6px rgba(214,51,127,.35)); animation: egyszarvu-ugral var(--ido, 9s) linear infinite; animation-delay: var(--kesl, 0s); }
+.csillam { position: absolute; font-size: 20px; animation: csillam 2.4s ease-in-out infinite; animation-delay: var(--kesl, 0s); opacity: 0; }
+@keyframes egyszarvu-ugral {
+  0%   { transform: translate(0, 0) rotate(-6deg); }
+  10%  { transform: translate(6vw, -14vh) rotate(6deg); }
+  20%  { transform: translate(12vw, -8vh) rotate(-6deg); }
+  30%  { transform: translate(18vw, -26vh) rotate(6deg); }
+  40%  { transform: translate(24vw, -20vh) rotate(-6deg); }
+  50%  { transform: translate(30vw, -40vh) rotate(6deg); }
+  60%  { transform: translate(36vw, -34vh) rotate(-6deg); }
+  70%  { transform: translate(42vw, -56vh) rotate(6deg); }
+  80%  { transform: translate(48vw, -50vh) rotate(-6deg); }
+  90%  { transform: translate(54vw, -74vh) rotate(6deg); }
+  100% { transform: translate(60vw, -115vh) rotate(-6deg); }
+}
+@keyframes csillam { 0%, 100% { opacity: 0; transform: scale(.4); } 50% { opacity: .9; transform: scale(1.1); } }
+@media (prefers-reduced-motion: reduce) { .egyszarvu, .csillam { animation: none; display: none; } }
 .uj-valtozat.fent { top: calc(10px + env(safe-area-inset-top, 0px)); bottom: auto; }
 
 /* --- alkalmazás (PWA) letöltése: felugró ablak, ami összegyűrődik a bal alsó sarokba --- */
@@ -1516,6 +1539,27 @@ function osszesErtek(felulir) {
   e._ertek = ertek;
   return e;
 }
+function napsugarTema() {   // Szerencse Napsugár: rózsaszín tündérvilág + ugráló egyszarvúk
+  const be = String(allapot.ertek.nev || '').trim().toLowerCase().replace(/\s+/g, ' ') === 'szerencse napsugár';
+  const html = document.documentElement;
+  if (be === html.classList.contains('napsugar')) return;
+  html.classList.toggle('napsugar', be);
+  let r = document.getElementById('egyszarvu-reteg');
+  if (!be) { if (r) r.remove(); return; }
+  r = document.createElement('div'); r.id = 'egyszarvu-reteg'; r.className = 'egyszarvu-reteg'; r.setAttribute('aria-hidden', 'true');
+  for (let i = 0; i < 7; i++) {
+    const e = document.createElement('span'); e.className = 'egyszarvu'; e.textContent = '🦄';
+    e.style.left = (-10 + i * 13) + 'vw'; e.style.setProperty('--ido', (8 + (i % 3) * 2) + 's'); e.style.setProperty('--kesl', (-i * 1.7) + 's');
+    if (i % 2) e.style.fontSize = '34px';
+    r.appendChild(e);
+  }
+  for (let i = 0; i < 14; i++) {
+    const c = document.createElement('span'); c.className = 'csillam'; c.textContent = ['✨', '💖', '🌸', '⭐'][i % 4];
+    c.style.left = Math.round(Math.random() * 92) + 'vw'; c.style.top = Math.round(Math.random() * 92) + 'vh'; c.style.setProperty('--kesl', (i * 0.37).toFixed(2) + 's');
+    r.appendChild(c);
+  }
+  document.body.appendChild(r);
+}
 function szamol() {
   const e = osszesErtek();
   // borravaló nem lehet mínusz: ha kevesebb a pénz, a borravaló 0, a hiányt külön figyelmeztetés jelzi
@@ -1870,6 +1914,7 @@ function frissit() {
   const bf = $('figy-borravalo');
   if (bf) { const neg = e.borravaloHiany > 0; bf.hidden = !neg;
     if (neg) bf.textContent = `⚠ A borítékban ${szamIr(e.borravaloHiany)} Ft-tal kevesebb pénz van, mint a várt készpénz. Számold meg újra a pénzt!`; }
+  napsugarTema();
   const pf = $('figy-probaora');
   if (pf) { const tul = probaTul(); pf.hidden = !tul;
     if (tul) pf.textContent = `⚠ A próbanapos munkaóra nem lehet több, mint a teljes munkaóra (${szamIr(tul.ossz, true)} óra). Javítsd ki!`; }
@@ -3305,7 +3350,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261130163707';
+const VALTOZAT = '20261130164024';
 function vanBeirtAdat() { return Object.values(allapot.ertek || {}).some(v => String(v || '').trim()) || (allapot.kiadas || []).length > 0 || !!allapot.alairas; }
 function ujCim(v) { const u = new URL(location.href); u.searchParams.set('v', v); return u.toString(); }
 function nyitottAblak() {
