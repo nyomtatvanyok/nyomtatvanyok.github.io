@@ -3301,7 +3301,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261129223925';
+const VALTOZAT = '20261130145313';
 function vanBeirtAdat() { return Object.values(allapot.ertek || {}).some(v => String(v || '').trim()) || (allapot.kiadas || []).length > 0 || !!allapot.alairas; }
 function ujCim(v) { const u = new URL(location.href); u.searchParams.set('v', v); return u.toString(); }
 function nyitottAblak() {
@@ -3349,7 +3349,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) valt
    és a koppintás nem csúszik át más gombra. A beírás mindig a mező végére történik, a törlés a végéről töröl. */
 const SAJAT_BILL = (() => { try { return matchMedia('(pointer: coarse)').matches; } catch (e) { return false; } })();
 const LASSU2 = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } })();
-let billMezo = null;
+let billMezo = null, torlesIdozito = null;
 function szamMezoE(el) {
   return !!(el && el.tagName === 'INPUT' && !el.readOnly && !el.disabled && /^(decimal|numeric|none)$/.test(el.dataset.billentyu || el.inputMode || el.getAttribute('inputmode') || '')
     && !el.closest('.billentyuzet') && el.id !== 'datum' && !el.classList.contains('cimletes'));
@@ -3447,13 +3447,19 @@ if (SAJAT_BILL) {
     const k = g.dataset.b, el = billMezo;
     if (k === 'kesz') { billRejt(); return; }
     if (!el) return;
-    if (k === 'torol') billIr(el, null);
+    if (k === 'torol') {   // egy koppintás: egy számjegy; hosszan nyomva (fél mp): az egész mező törlődik
+      billIr(el, null);
+      clearTimeout(torlesIdozito);
+      torlesIdozito = setTimeout(() => { if (billMezo === el && el.value) { el.value = ''; el.dispatchEvent(new Event('input', { bubbles: true })); if (navigator.vibrate) { try { navigator.vibrate(30); } catch (er) {} } } }, 500);
+    }
     else if (k === 'elozo') billLeptet(-1);
     else if (k === 'kov') billLeptet(1);
     else billIr(el, k);
     if (navigator.vibrate) { try { navigator.vibrate(8); } catch (er) {} }
   };
   bill.addEventListener('touchstart', nyom, { passive: false });
+  const torlesVege = () => clearTimeout(torlesIdozito);
+  bill.addEventListener('touchend', torlesVege); bill.addEventListener('touchcancel', torlesVege); bill.addEventListener('mouseup', torlesVege); bill.addEventListener('mouseleave', torlesVege);
   bill.addEventListener('mousedown', e => { if (!e.sourceCapabilities || !e.sourceCapabilities.firesTouchEvents) nyom(e); });
   bill.addEventListener('click', e => e.preventDefault());
 }
