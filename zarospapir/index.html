@@ -509,7 +509,7 @@ input.cimletes { cursor: pointer; background: var(--feher); }
 .billentyuzet .billentyuzet-cim:disabled { opacity: 1; }
 /* ha a mezőhöz be van kapcsolva a „Honnan tudod leírni?” magyarázat: aláhúzva, rákoppintva megnyílik */
 .billentyuzet .billentyuzet-cim:not(:disabled) { text-decoration: underline; text-decoration-color: var(--barna); text-decoration-thickness: 2px; text-underline-offset: 4px; cursor: pointer; }
-.billentyuzet .billentyuzet-cim:not(:disabled)::after { content: ' 👆'; text-decoration: none; display: inline-block; margin-left: 4px; }
+.billentyuzet .billentyuzet-cim:not(:disabled)::after { content: ' 👈'; text-decoration: none; display: inline-block; margin-left: 4px; }
 input.bill-aktiv { border-color: var(--barna) !important; box-shadow: 0 0 0 3px rgba(122,58,14,.28) !important; background: #fffdf8; }
 input.bill-jelzes { box-shadow: 0 0 0 4px rgba(122,58,14,.35) !important; }
 .billentyuzet button.lenyomva { transform: translateY(2px); box-shadow: none; background: var(--liszt); }
@@ -2413,7 +2413,7 @@ document.querySelectorAll('[data-info]').forEach(hely => {
   const k = hely.dataset.info, cim = hely.dataset.cim;
   sugoCimek[k] = cim;
   const b = document.createElement('button');
-  b.type = 'button'; b.className = 'info'; b.textContent = '👆 Honnan tudod leírni?'; b.dataset.kulcs = k;
+  b.type = 'button'; b.className = 'info'; b.textContent = 'Honnan tudod leírni? 👈'; b.dataset.kulcs = k;
   b.setAttribute('aria-label', `Honnan tudod leírni: ${cim}`);
   b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); sugoNyit(k); });
   hely.replaceWith(b);
@@ -3305,7 +3305,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261130163403';
+const VALTOZAT = '20261130163707';
 function vanBeirtAdat() { return Object.values(allapot.ertek || {}).some(v => String(v || '').trim()) || (allapot.kiadas || []).length > 0 || !!allapot.alairas; }
 function ujCim(v) { const u = new URL(location.href); u.searchParams.set('v', v); return u.toString(); }
 function nyitottAblak() {
