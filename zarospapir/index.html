@@ -2042,7 +2042,13 @@ function aktival(i) {
   const li = lista.children[i];
   if (li) { kInput.setAttribute('aria-activedescendant', li.id); li.scrollIntoView({ block: 'nearest' }); }
 }
-function nyit() { panel.hidden = false; gomb.setAttribute('aria-expanded', 'true'); kInput.value = ''; listaRajz(); kInput.focus(); }
+function nyit() {
+  panel.hidden = false; gomb.setAttribute('aria-expanded', 'true'); kInput.value = ''; listaRajz();
+  // telefonon nem ugrik fel magától a billentyűzet (csak ha a keresőre koppint), a lista a képernyőhöz igazodik és végig görgethető
+  if (typeof telefonE === 'function' && telefonE()) { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); }
+  else kInput.focus();
+  listaIgazit(gomb, panel, lista);
+}
 function zar(fokusz) { panel.hidden = true; gomb.setAttribute('aria-expanded', 'false'); if (fokusz) gomb.focus(); }
 function valaszt(i) {
   const b = latszo[i]; if (!b) return;
@@ -2649,6 +2655,15 @@ function nevListaRajz() {
 function nevAktival(i) { nevAktiv = i; [...$('nev-lista').children].forEach(li => li.classList.toggle('aktiv', li.id === 'nevopt-' + i)); const li = $('nevopt-' + i); if (li) li.scrollIntoView({ block: 'nearest' }); }
 // A névlista mindig elfér a képernyőn: ha kevés a hely, az oldal feljebb görget; ha sok a név (akár 30–40),
 // a lista a saját dobozában görgethető a legaljáig, és a „Nem találom magam” sor végig látszik alul.
+function listaIgazit(g, pn, l) {   // lenyíló lista: elfér a képernyőn, a saját dobozában a legaljáig görgethető
+  requestAnimationFrame(() => {
+    l.style.maxHeight = '';
+    const gr = g.getBoundingClientRect(), pr = pn.getBoundingClientRect(), also = innerHeight - 12;
+    if (pr.bottom > also) { const le = Math.min(pr.bottom - also, Math.max(0, gr.top - 70)); if (le > 0) window.scrollBy(0, le); }
+    const lr = l.getBoundingClientRect();
+    l.style.maxHeight = Math.max(200, Math.min(Math.floor(innerHeight - 16 - lr.top), l.scrollHeight)) + 'px';
+  });
+}
 function nevPanelLathato() {
   requestAnimationFrame(() => {
     const l = $('nev-lista'), g = $('nev-gomb');
@@ -3441,7 +3456,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261130164604';
+const VALTOZAT = '20261201182739';
 function vanBeirtAdat() { return Object.values(allapot.ertek || {}).some(v => String(v || '').trim()) || (allapot.kiadas || []).length > 0 || !!allapot.alairas; }
 function ujCim(v) { const u = new URL(location.href); u.searchParams.set('v', v); return u.toString(); }
 function nyitottAblak() {
