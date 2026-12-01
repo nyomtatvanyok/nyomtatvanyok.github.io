@@ -1,7 +1,7 @@
 // Lipóti zárós papír – alkalmazás (PWA) háttérszolgáltatás.
 // Mindig a weboldal legfrissebb változatát tölti (hálózat először), így az alkalmazás és a weboldal 100%-ban ugyanaz.
 // A tárolt másolat csak akkor kell, ha épp nincs internet.
-const TAR = 'zarospapir-v4';
+const TAR = 'zarospapir-v5';
 const BETUK = 'zarospapir-betuk-v1';   // a Google betűtípusok (a papír kék tollas betűje is) offline is megmaradnak
 const BETU_CSS = 'https://fonts.googleapis.com/css2?family=Carlito:ital,wght@0,400;0,700&family=Kalam:wght@700&family=Montserrat:wght@800&display=swap';
 const ALAP = ['./', './index.html', './kep.html', './manifest.webmanifest', './ikon/ikon-192.png', './ikon/ikon-512.png'];
@@ -60,3 +60,33 @@ self.addEventListener('fetch', e => {
     }
   })());
 });
+
+// Háttér-szinkron (Android/Chrome): ha a zárás internet nélkül készült, az alkalmazás bezárása után is
+// feltöltődik az archívumba, amint a telefon újra internetre kerül.
+function kimenoDb() {
+  return new Promise((ok, hiba) => {
+    const r = indexedDB.open('zarospapir-kimeno', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('z', { keyPath: 'id', autoIncrement: true });
+    r.onsuccess = () => ok(r.result); r.onerror = () => hiba(r.error);
+  });
+}
+function kimenoTx(db, mod, fn) {
+  return new Promise((ok, hiba) => { const t = db.transaction('z', mod); const q = fn(t.objectStore('z')); t.oncomplete = () => ok(q && q.result); t.onerror = () => hiba(t.error); });
+}
+async function kimenoKuldSW() {
+  const db = await kimenoDb();
+  const lista = (await kimenoTx(db, 'readonly', st => st.getAll())) || [];
+  let hiba = false;
+  for (const x of lista) {
+    if (!x.api) continue;
+    try {
+      const v = await fetch(x.api, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'zarasArchiv', key: '', payload: x.adat }) });
+      const j = await v.json();
+      if ((j && j.ok) || (j && j.code === 'BAD')) await kimenoTx(db, 'readwrite', st => st.delete(x.id));
+      else hiba = true;
+    } catch (e) { hiba = true; }
+  }
+  (await self.clients.matchAll()).forEach(c => c.postMessage({ kimeno: true }));
+  if (hiba) throw new Error('később újra');   // a rendszer később újrapróbálja
+}
+self.addEventListener('sync', e => { if (e.tag === 'kimeno') e.waitUntil(kimenoKuldSW()); });

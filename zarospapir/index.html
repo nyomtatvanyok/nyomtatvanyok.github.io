@@ -602,6 +602,9 @@ html.napsugar .iroda, html.napsugar .bevezeto { box-shadow: 0 0 0 3px rgba(255,1
 @keyframes farok { from { transform: rotate(-10deg); } to { transform: rotate(14deg); } }
 }
 @media (prefers-reduced-motion: reduce) { .egyszarvu, .csillam, .beka, .kergetes-par { animation: none; display: none; } }
+.kimeno-allapot { position: fixed; z-index: 996; left: 50%; transform: translateX(-50%); bottom: calc(14px + env(safe-area-inset-bottom, 0px) + var(--billentyu-h, 0px));
+  width: min(440px, calc(100% - 24px)); margin: 0; padding: 10px 14px; border-radius: 14px; background: #eef4fd; border: 2px solid #5b8fe0; color: #1f4f99;
+  font-size: 15px; line-height: 1.3; box-shadow: 0 10px 28px rgba(31,79,153,.25); cursor: pointer; }
 .uj-valtozat.fent { top: calc(10px + env(safe-area-inset-top, 0px)); bottom: auto; }
 
 /* --- alkalmazás (PWA) letöltése: felugró ablak, ami összegyűrődik a bal alsó sarokba --- */
@@ -847,7 +850,7 @@ html.napsugar .iroda, html.napsugar .bevezeto { box-shadow: 0 0 0 3px rgba(255,1
         </div>
       </div>
       <p class="uzenet" id="letoltes-uzenet" hidden></p>
-      <p class="uzenet" id="kimeno-allapot" hidden style="background:#eef4fd;border-color:#a9c6ee;color:#1f4f99"></p>
+
       <ul class="hibalista" id="hibalista" hidden></ul>
       <div class="sugo">
         <p class="sugo-cim">Hogyan küldjem be a zárást a forgalmas csoportba?</p>
@@ -1041,6 +1044,7 @@ html.napsugar .iroda, html.napsugar .bevezeto { box-shadow: 0 0 0 3px rgba(255,1
   <button type="button" id="uj-valtozat-gomb">Frissítés</button>
 </div>
 
+<p class="kimeno-allapot" id="kimeno-allapot" hidden role="status"></p>
 <div class="billentyuzet" id="billentyuzet" hidden aria-label="Számbillentyűzet">
   <div class="billentyuzet-fej"><button type="button" class="billentyuzet-cim" id="billentyuzet-cim" data-b="sugo" disabled></button>
     <button type="button" class="billentyuzet-rejt" data-b="kesz" aria-label="Billentyűzet elrejtése" title="Elrejtés"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
@@ -2379,7 +2383,7 @@ async function archivMentes() {
   }
   keszArchivSorban = false;
   if (!keszArchivOk) {   // nincs internet (vagy a szerver nem érhető el): a zárás a telefonon vár, és magától feltöltődik
-    try { await kimeno.tesz({ adat: Object.assign({ png: keszDataUrl.split(',')[1] }, keszAdat), ido: Date.now() }); keszArchivOk = true; keszArchivSorban = true; kimenoAllapot(); }
+    try { await kimeno.tesz({ adat: Object.assign({ png: keszDataUrl.split(',')[1] }, keszAdat), ido: Date.now(), api: SUGO_API }); keszArchivOk = true; keszArchivSorban = true; kimenoAllapot(); hatterSzinkron(); }
     catch (er) { /* ha a telefon tárhelye sem elérhető, marad a kézi újrapróbálás */ }
   }
   await betoltoKesz();
@@ -2394,11 +2398,17 @@ const kimeno = {
   torol(id) { return this.tx('readwrite', st => st.delete(id)); }
 };
 let kimenoFut = false;
+let kimenoElozo = 0;
 async function kimenoAllapot() {
   const p = $('kimeno-allapot'); if (!p) return;
   let db = 0; try { db = (await kimeno.mind() || []).length; } catch (e) {}
+  if (kimenoElozo > 0 && db < kimenoElozo && typeof kilepesUzenet === 'function') kilepesUzenet(`✓ ${kimenoElozo - db} várakozó zárás feltöltődött az archívumba.`);
+  kimenoElozo = db;
   p.hidden = !db;
-  if (db) p.textContent = `📤 ${db} zárás vár feltöltésre az archívumba. ` + (navigator.onLine ? 'Feltöltés folyamatban…' : 'Nincs internet: magától feltöltődik, amint lesz internet.');
+  if (db) p.innerHTML = `<b>📤 ${db} zárás vár feltöltésre az archívumba.</b><br>` + (navigator.onLine ? 'Feltöltés folyamatban… (koppints ide az újrapróbáláshoz)' : 'Nincs internet: magától feltöltődik, amint lesz internet. Nem vész el.');
+}
+function hatterSzinkron() {   // Androidon az alkalmazás bezárása után is feltöltődik, amint lesz internet
+  try { if ('serviceWorker' in navigator) navigator.serviceWorker.ready.then(r => r.sync && r.sync.register('kimeno')).catch(() => {}); } catch (e) {}
 }
 async function kimenoKuld() {
   if (!gasMod || kimenoFut || !navigator.onLine) { kimenoAllapot(); return; }
@@ -2412,7 +2422,10 @@ async function kimenoKuld() {
   kimenoFut = false; kimenoAllapot();
 }
 window.addEventListener('online', () => { kimenoAllapot(); setTimeout(kimenoKuld, 1500); });
+if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.kimeno) kimenoAllapot(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { kimenoAllapot(); kimenoKuld(); } });
 window.addEventListener('offline', kimenoAllapot);
+$('kimeno-allapot').addEventListener('click', () => kimenoKuld());
 setTimeout(kimenoKuld, 4000);
 setInterval(kimenoKuld, 60000);
 function archivAllapot() {
@@ -2513,8 +2526,11 @@ let gasToken = olvas('zarospapir:token') || '';
 const kepGyorsitotar = {};   // kepId -> megjeleníthető cím
 
 function gasHivas(action, payload) {
+  const ac = typeof AbortController === 'function' ? new AbortController() : null;   // gyenge térerőnél se akadjon be: legfeljebb 25 mp-et vár
+  const ido = ac ? setTimeout(() => ac.abort(), action === 'zarasArchiv' ? 25000 : 15000) : null;
   return fetch(SUGO_API, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify({ action, key: gasToken || '', payload: payload || {} }) })
+    body: JSON.stringify({ action, key: gasToken || '', payload: payload || {} }), signal: ac ? ac.signal : undefined })
+    .finally(() => { if (ido) clearTimeout(ido); })
     .then(r => { if (!r.ok) throw new Error('A szerver most nem érhető el. Próbáld újra pár perc múlva.'); return r.json(); })
     .then(r => {
       if (r && r.ok) return r.data;
@@ -3505,7 +3521,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261201210718';
+const VALTOZAT = '20261201211636';
 function vanBeirtAdat() { return Object.values(allapot.ertek || {}).some(v => String(v || '').trim()) || (allapot.kiadas || []).length > 0 || !!allapot.alairas; }
 function ujCim(v) { const u = new URL(location.href); u.searchParams.set('v', v); return u.toString(); }
 function nyitottAblak() {
