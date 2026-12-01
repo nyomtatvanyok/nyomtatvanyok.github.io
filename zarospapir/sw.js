@@ -1,7 +1,9 @@
 // Lipóti zárós papír – alkalmazás (PWA) háttérszolgáltatás.
 // Mindig a weboldal legfrissebb változatát tölti (hálózat először), így az alkalmazás és a weboldal 100%-ban ugyanaz.
 // A tárolt másolat csak akkor kell, ha épp nincs internet.
-const TAR = 'zarospapir-v3';
+const TAR = 'zarospapir-v4';
+const BETUK = 'zarospapir-betuk-v1';   // a Google betűtípusok (a papír kék tollas betűje is) offline is megmaradnak
+const BETU_CSS = 'https://fonts.googleapis.com/css2?family=Carlito:ital,wght@0,400;0,700&family=Kalam:wght@700&family=Montserrat:wght@800&display=swap';
 const ALAP = ['./', './index.html', './kep.html', './manifest.webmanifest', './ikon/ikon-192.png', './ikon/ikon-512.png'];
 
 // ha se a szerver, se tárolt másolat nincs: barátságos magyar üzenet, magától újrapróbál
@@ -11,16 +13,34 @@ const HIBA_OLDAL = `<!doctype html><html lang="hu"><head><meta charset="utf-8"><
 <body><div class="d"><h1>Egy pillanat…</h1><p>A tárhely (GitHub) most átmenetileg nem elérhető. Pár perc múlva magától újra próbálkozik.</p><button onclick="location.reload()">Újrapróbálom most</button></div>
 <script>setTimeout(()=>location.reload(),30000)</script></body></html>`;
 
+async function betukElore() {   // telepítéskor a betűtípusokat is letöltjük, hogy offline is szép legyen a felület és a papír
+  try {
+    const c = await caches.open(BETUK);
+    const v = await fetch(BETU_CSS, { mode: 'cors' }); if (!v.ok) return;
+    await c.put(BETU_CSS, v.clone());
+    const css = await v.text();
+    const urls = [...css.matchAll(/url\((https:[^)]+)\)/g)].map(m => m[1]);
+    await Promise.all(urls.map(u => fetch(u, { mode: 'cors' }).then(r => r.ok && c.put(u, r)).catch(() => {})));
+  } catch (e) {}
+}
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(TAR).then(c => c.addAll(ALAP)).catch(() => {}).then(() => self.skipWaiting()));
+  e.waitUntil(Promise.all([caches.open(TAR).then(c => c.addAll(ALAP)).catch(() => {}), betukElore()]).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n !== TAR).map(n => caches.delete(n)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n !== TAR && n !== BETUK).map(n => caches.delete(n)))).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', e => {
   const k = e.request;
   if (k.method !== 'GET') return;
   const u = new URL(k.url);
+  if (u.hostname === 'fonts.googleapis.com' || u.hostname === 'fonts.gstatic.com') {   // betűtípus: tárolt először, háttérben frissít
+    e.respondWith(caches.open(BETUK).then(async c => {
+      const t = await c.match(k);
+      const friss = fetch(k).then(r => { if (r && (r.ok || r.type === 'opaque')) c.put(k, r.clone()); return r; }).catch(() => null);
+      return t || (await friss) || Response.error();
+    }));
+    return;
+  }
   if (u.origin !== location.origin) return;   // a Google (súgók, archívum) kérései érintetlenül mennek
   e.respondWith((async () => {
     try {

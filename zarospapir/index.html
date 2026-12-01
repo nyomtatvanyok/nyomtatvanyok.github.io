@@ -847,6 +847,7 @@ html.napsugar .iroda, html.napsugar .bevezeto { box-shadow: 0 0 0 3px rgba(255,1
         </div>
       </div>
       <p class="uzenet" id="letoltes-uzenet" hidden></p>
+      <p class="uzenet" id="kimeno-allapot" hidden style="background:#eef4fd;border-color:#a9c6ee;color:#1f4f99"></p>
       <ul class="hibalista" id="hibalista" hidden></ul>
       <div class="sugo">
         <p class="sugo-cim">Hogyan küldjem be a zárást a forgalmas csoportba?</p>
@@ -2316,7 +2317,7 @@ $('letoltes').addEventListener('click', async () => {
   // Rendes eset: a dolgozó már az új lapon van (letöltve + kép). Ide csak akkor kell a kész oldal, ha az új lap nem nyílt meg, vagy az archiválás nem sikerült.
   const iosE = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
   if (lapOk && keszArchivOk && !iosE) {   // iPhone-on biztonsági tartalékként a régi lapon is ott marad a kép a mentéshez
-    uzenet('✓ A zárás elkészült: a kép letöltődött, és új lapon megnyílt. Az űrlap kiürült, kezdheted a következő zárást.', true);
+    uzenet('✓ A zárás elkészült: a kép letöltődött, és új lapon megnyílt. Az űrlap kiürült, kezdheted a következő zárást.' + (keszArchivSorban ? ' Nincs internet: az archívumba magától feltöltődik, amint lesz internet.' : ''), true);
     window.scrollTo({ top: 0 });
   } else {
     uzenet('✓ A zárás elkészült. Az űrlap kiürült, kezdheted a következő zárást.', true);
@@ -2325,7 +2326,7 @@ $('letoltes').addEventListener('click', async () => {
 });
 
 /* ---------- kész oldal: kép, letöltés, megosztás ---------- */
-let keszBlob = null, keszFajlNev = '', keszAdat = null, keszDataUrl = '', keszArchivOk = false;
+let keszBlob = null, keszFajlNev = '', keszAdat = null, keszDataUrl = '', keszArchivOk = false, keszArchivSorban = false;
 let kepLap = null, keszAutoLetoltve = false, keszUrl = '';
 function keszObjUrl() { if (!keszUrl) keszUrl = URL.createObjectURL(keszBlob); return keszUrl; }
 // a kép letöltése az eszközre (telefonon a Letöltések / Download mappába, ezt a galéria is mutatja)
@@ -2373,14 +2374,51 @@ async function archivMentes() {
     catch (e) {
       keszArchivOk = !!(e && e.code === 'BAD' && /Ismeretlen kérés/.test(e.message));
       if (keszArchivOk || (e && (e.code === 'BAD' || e.code === 'LOCKED'))) break;   // ezeken az újrapróbálás nem segít
+      if (!navigator.onLine) break;   // nincs internet: nem várunk tovább, sorba tesszük
     }
+  }
+  keszArchivSorban = false;
+  if (!keszArchivOk) {   // nincs internet (vagy a szerver nem érhető el): a zárás a telefonon vár, és magától feltöltődik
+    try { await kimeno.tesz({ adat: Object.assign({ png: keszDataUrl.split(',')[1] }, keszAdat), ido: Date.now() }); keszArchivOk = true; keszArchivSorban = true; kimenoAllapot(); }
+    catch (er) { /* ha a telefon tárhelye sem elérhető, marad a kézi újrapróbálás */ }
   }
   await betoltoKesz();
 }
+/* ---------- offline: a be nem küldött zárások a telefonon várnak (IndexedDB), és internet esetén magától feltöltődnek ---------- */
+const kimeno = {
+  db: null,
+  nyit() { return this.db || (this.db = new Promise((ok, hiba) => { const r = indexedDB.open('zarospapir-kimeno', 1); r.onupgradeneeded = () => r.result.createObjectStore('z', { keyPath: 'id', autoIncrement: true }); r.onsuccess = () => ok(r.result); r.onerror = () => hiba(r.error); })); },
+  async tx(mod, fn) { const db = await this.nyit(); return new Promise((ok, hiba) => { const t = db.transaction('z', mod); const res = fn(t.objectStore('z')); t.oncomplete = () => ok(res && res.result); t.onerror = () => hiba(t.error); }); },
+  tesz(x) { return this.tx('readwrite', st => st.add(x)); },
+  mind() { return this.tx('readonly', st => st.getAll()); },
+  torol(id) { return this.tx('readwrite', st => st.delete(id)); }
+};
+let kimenoFut = false;
+async function kimenoAllapot() {
+  const p = $('kimeno-allapot'); if (!p) return;
+  let db = 0; try { db = (await kimeno.mind() || []).length; } catch (e) {}
+  p.hidden = !db;
+  if (db) p.textContent = `📤 ${db} zárás vár feltöltésre az archívumba. ` + (navigator.onLine ? 'Feltöltés folyamatban…' : 'Nincs internet: magától feltöltődik, amint lesz internet.');
+}
+async function kimenoKuld() {
+  if (!gasMod || kimenoFut || !navigator.onLine) { kimenoAllapot(); return; }
+  kimenoFut = true;
+  try {
+    for (const x of (await kimeno.mind()) || []) {
+      try { await gasHivas('zarasArchiv', x.adat); await kimeno.torol(x.id); }
+      catch (e) { if (e && e.code === 'BAD') { await kimeno.torol(x.id); continue; } break; }   // hibás adat: eldobjuk; hálózati hiba: később újra
+    }
+  } catch (e) {}
+  kimenoFut = false; kimenoAllapot();
+}
+window.addEventListener('online', () => { kimenoAllapot(); setTimeout(kimenoKuld, 1500); });
+window.addEventListener('offline', kimenoAllapot);
+setTimeout(kimenoKuld, 4000);
+setInterval(kimenoKuld, 60000);
 function archivAllapot() {
   const a = $('kesz-archiv');
   a.hidden = !gasMod; a.className = 'uzenet ' + (keszArchivOk ? 'ok' : 'hiba');
-  a.textContent = keszArchivOk ? '✓ A zárás elmentve az archívumba.' : '⚠ Az archívumba mentés most nem sikerült. Töltsd le a képet, és próbáld újra az alábbi gombbal.';
+  a.textContent = keszArchivSorban ? '📤 Nincs internet: a zárás a telefonon vár, és magától feltöltődik az archívumba, amint lesz internet.' : keszArchivOk ? '✓ A zárás elmentve az archívumba.' : '⚠ Az archívumba mentés most nem sikerült. Töltsd le a képet, és próbáld újra az alábbi gombbal.';
   $('kesz-ujra-archiv').hidden = !gasMod || keszArchivOk;
 }
 function keszOldalMutat() {
@@ -3467,7 +3505,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261201183540';
+const VALTOZAT = '20261201210718';
 function vanBeirtAdat() { return Object.values(allapot.ertek || {}).some(v => String(v || '').trim()) || (allapot.kiadas || []).length > 0 || !!allapot.alairas; }
 function ujCim(v) { const u = new URL(location.href); u.searchParams.set('v', v); return u.toString(); }
 function nyitottAblak() {
