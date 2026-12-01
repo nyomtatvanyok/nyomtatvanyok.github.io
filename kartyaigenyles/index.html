@@ -142,7 +142,7 @@ input.auto.rogzitett { width: 100%; max-width: 560px; font-size: 20px; font-weig
 .gomb.kicsi { min-height: 46px; padding: 8px 14px; font-size: 17px; }
 
 /* Szerkesztői belépés gomb (4.5) – az oldal alján, jobbra */
-.lablec { display: flex; justify-content: flex-end; margin-top: 40px; }
+.lablec { display: flex; justify-content: flex-end; max-width: 760px; margin: 40px auto 0; }   /* az űrlap oszlopához igazítva */
 .belepes-gomb { display: inline-flex; align-items: center; gap: 12px; background: #fff; color: var(--kakao); border: 2px solid var(--barna);
   border-radius: 14px; min-height: 58px; padding: 8px 18px 8px 10px; cursor: pointer; text-align: left; }
 .belepes-gomb:hover { border-color: var(--gomb); background: var(--liszt); }
@@ -184,14 +184,21 @@ input[type=password] { max-width: none; }
 .adatok { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 16px; color: #8a6a4e; }
 .adatok b { color: var(--kakao); }
 /* Igénylések listája: sűrű, egysoros táblázat */
-.oszlop.szeles.teljes { max-width: 1280px; }
+.oszlop.szeles.teljes { max-width: min(1760px, 100%); }
+.oldal:has(.oszlop.teljes) { max-width: 1800px; }
+.oszlop.teljes > div, .oszlop.teljes > div > * { min-width: 0; }
+.szurok.negy { grid-template-columns: minmax(220px, 2fr) repeat(3, minmax(150px, 1fr)); margin-bottom: 0; }
+.szurok.negy > * { min-height: 52px; font-size: 17px; }
+@media (max-width: 900px) { .szurok.negy { grid-template-columns: 1fr 1fr; } .szurok.negy > :first-child { grid-column: 1 / -1; } }
 .oszlop.szeles.vezetok-nezet, .oszlop.szeles.teruletek-nezet { max-width: 900px; }
 .oszlop.teljes > * { min-width: 0; }
-.ig-hely { border: 1px solid var(--morzsa); border-radius: 10px; overflow: auto; max-height: 74vh; background: #fff; }
+.ig-hely { border: 1px solid var(--morzsa); border-radius: 10px; overflow: auto; max-height: 72vh; background: #fff; max-width: 100%; }
+.ig-tabla { table-layout: auto; }
+@media (max-width: 1500px) { .ig-tabla { font-size: 14px; } .ig-tabla .dolgozo { font-size: 15px; } .ig-tabla td { padding: 5px 6px; } .ig-tabla th { padding: 7px 6px; } }
 .ig-tabla { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 15px; }
 .ig-tabla th { position: sticky; top: 0; z-index: 1; background: var(--liszt); font-size: 12px; font-weight: 700; text-transform: uppercase;
   letter-spacing: .05em; color: #8a6a4e; text-align: left; padding: 8px 8px; white-space: nowrap; border-bottom: 1px solid var(--morzsa); }
-.ig-tabla td { padding: 7px 8px; border-bottom: 1px solid var(--morzsa); vertical-align: middle; line-height: 1.25; }
+.ig-tabla td { padding: 6px 7px; border-bottom: 1px solid var(--morzsa); vertical-align: middle; line-height: 1.25; }
 .ig-tabla tbody tr:nth-child(even) td { background: #efedea; }
 .ig-tabla tbody tr:last-child td { border-bottom: 0; }
 .ig-tabla th + th, .ig-tabla td + td { border-left: 1px solid var(--morzsa); }
@@ -432,7 +439,7 @@ input[type=password] { max-width: none; }
 <script>
 /* Frissítés-ellenőrzés: a GitHub Pages és a böngésző 10 percig tárolhatja az oldalt.
    Betöltéskor gyorsítótár nélkül lekérjük a friss változatot; ha újabb, azonnal azt nyitjuk meg. */
-var OLDAL_VERZIO = '20261201083407';
+var OLDAL_VERZIO = '20261201084352';
 (function () {
   if (!/^https:/.test(location.protocol)) return;
   try {
@@ -1261,9 +1268,14 @@ var OLDAL_VERZIO = '20261201083407';
     F.status = '';
     var ty = valaszto([{ value: 'belepteto', label: 'Beléptető kártya' }, { value: 'fizeto', label: 'Fizető kártya' }], F.type, function (v) { F.type = v; tolt(); }, 'a típust', { 'aria-label': 'Típus szűrő' });
     ty.options[0].textContent = 'Minden típus';
+    F.allapot = F.allapot || ''; F.dolgozo = F.dolgozo || '';
+    var al = valaszto([{ value: 'var', label: 'Elkészítésre vár' }, { value: 'kesz', label: 'Kész' }], F.allapot, function (v) { F.allapot = v; tolt(); }, 'az állapotot', { 'aria-label': 'Állapot szűrő' });
+    al.options[0].textContent = 'Minden állapot';
+    var dg = valaszto([{ value: 'aktiv', label: 'Aktív dolgozók' }, { value: 'inaktiv', label: 'Inaktív dolgozók' }], F.dolgozo, function (v) { F.dolgozo = v; tolt(); }, 'a dolgozókat', { 'aria-label': 'Dolgozó szűrő' });
+    dg.options[0].textContent = 'Minden dolgozó';
     var idozito;
     q.addEventListener('input', function () { F.q = q.value; clearTimeout(idozito); idozito = setTimeout(tolt, 450); });
-    wrap.appendChild(h('div', { class: 'szurok ketto' }, q, ty));
+    wrap.appendChild(h('div', { class: 'szurok negy' }, q, ty, al, dg));
     var db = h('p', { class: 'talalat' }), lista = h('div');
     wrap.appendChild(db); wrap.appendChild(lista);
     function rajz(sorok) {
@@ -1274,7 +1286,7 @@ var OLDAL_VERZIO = '20261201083407';
     }
     var sorszam = 0;
     function tolt() {
-      var ures = !F.q && !F.type, en = ++sorszam;
+      var ures = !F.q && !F.type && !F.allapot && !F.dolgozo, en = ++sorszam;
       if (ures && S.listaCache) rajz(S.listaCache); else db.textContent = 'Keresés…';
       apiHivas('listRequests', F, S.token || S.key).then(function (res) {
         if (en !== sorszam) return;            // közben újabb keresés indult
