@@ -196,6 +196,19 @@ input[type=password] { max-width: none; }
 .ig-tabla tbody tr:last-child td { border-bottom: 0; }
 .ig-tabla th + th, .ig-tabla td + td { border-left: 1px solid var(--morzsa); }
 .ig-tabla .nw { white-space: nowrap; }
+.ig-tabla .kozep { text-align: center; }
+.ig-tabla tr.inaktiv td:not(:last-child) { opacity: .45; }
+.ig-tabla tr.inaktiv td.dolgozo { text-decoration: line-through; }
+.aktiv-kapcsolo { position: relative; display: inline-flex; align-items: center; gap: 6px; padding: 6px 4px; cursor: pointer; white-space: nowrap; font-size: 13px; font-weight: 700; }
+.aktiv-kapcsolo input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.aktiv-kapcsolo .csuszka { position: relative; width: 34px; height: 20px; border-radius: 10px; background: #d6cbbb; transition: background .15s; flex: none; }
+.aktiv-kapcsolo .csuszka::after { content: ''; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .15s; box-shadow: 0 1px 2px rgba(74,40,16,.3); }
+.aktiv-kapcsolo input:checked + .csuszka { background: var(--ok); }
+.aktiv-kapcsolo input:checked + .csuszka::after { transform: translateX(14px); }
+.aktiv-kapcsolo input:focus-visible + .csuszka { outline: 3px solid var(--gomb); outline-offset: 2px; }
+.aktiv-kapcsolo .aktiv-felirat { min-width: 44px; text-align: left; color: #8a6a4e; }
+.aktiv-kapcsolo input:checked ~ .aktiv-felirat { color: var(--ok); }
+@media (prefers-reduced-motion: reduce) { .aktiv-kapcsolo .csuszka, .aktiv-kapcsolo .csuszka::after { transition: none; } }
 .ig-tabla .dolgozo { font-weight: 700; font-size: 16px; white-space: nowrap; }
 .ig-tabla td.sorsz { width: 1%; }
 .ig-tabla .halvany { color: #8a6a4e; font-size: 13px; }
@@ -419,7 +432,7 @@ input[type=password] { max-width: none; }
 <script>
 /* Frissítés-ellenőrzés: a GitHub Pages és a böngésző 10 percig tárolhatja az oldalt.
    Betöltéskor gyorsítótár nélkül lekérjük a friss változatot; ha újabb, azonnal azt nyitjuk meg. */
-var OLDAL_VERZIO = '20261130105254';
+var OLDAL_VERZIO = '20261201083407';
 (function () {
   if (!/^https:/.test(location.protocol)) return;
   try {
@@ -1178,27 +1191,52 @@ var OLDAL_VERZIO = '20261130105254';
   }
   function igenylesTabla(sorok) {
     var csakNap = function (t) { return String(t || '').replace(/\s+\d{1,2}:\d{2}$/, ''); };
-    var cim = ['Dátum', 'Dolgozó', 'Kártya', 'Sorszám', 'Bolt / terület', 'Beosztás', 'Óra · összeg', 'Ok', 'Igénylő', 'Állapot'];
+    var cim = ['Dátum', 'Dolgozó', 'Kártya', 'Sorszám', 'Bolt / terület', 'Beosztás', 'Óra · összeg', 'Ok', 'Igénylő', 'Állapot', 'Dolgozó aktív'];
     var tb = h('tbody');
     sorok.forEach(function (r) {
       var fiz = /fizet/i.test(r.type);
       var kesz = r.status === 'Elkészült';
       var ora = fiz && r.hours ? r.hours + ' óra' + (r.amount ? ' · ' + String(r.amount).replace(' / hónap', '') : '') : '–';
       var datum = csakNap(r.tsHosszu || r.ts);
-      tb.appendChild(h('tr', { title: r.id + (kesz && r.statusAt ? ' · Elkészült: ' + csakNap(r.statusAt) : '') },
+      var sor = h('tr', { class: r.empActive === false ? 'inaktiv' : '', title: r.id + (kesz && r.statusAt ? ' · Elkészült: ' + csakNap(r.statusAt) : '') },
         h('td', { class: 'nw', 'data-c': 'Dátum' }, datum),
         h('td', { class: 'dolgozo' }, r.empName),
-        h('td', { 'data-c': 'Kártya' }, h('span', { class: 'tipus-jel ' + (fiz ? 'fizeto' : 'belepto') }, fiz ? 'Fizető' : 'Beléptető')),
+        h('td', { class: 'kozep', 'data-c': 'Kártya' }, h('span', { class: 'tipus-jel ' + (fiz ? 'fizeto' : 'belepto') }, fiz ? 'Fizető' : 'Beléptető')),
         h('td', { class: 'sorsz nw', 'data-c': 'Sorszám' }, r.serial),
         h('td', { class: 'nw', 'data-c': r.store ? 'Bolt' : 'Terület', title: r.store ? r.area : '' }, r.store || r.area),
         h('td', { 'data-c': 'Beosztás' }, r.position || '–'),
         h('td', { class: 'nw', 'data-c': 'Óra · összeg' }, ora),
         h('td', { class: 'nw', 'data-c': 'Ok', title: r.reason || '' }, rovidOk(r.reason) || '–'),
         h('td', { class: 'nw', 'data-c': 'Igénylő' }, r.reqName),
-        h('td', { 'data-c': 'Állapot' }, h('span', { class: 'allapot-jel ' + (kesz ? 'kesz' : 'var') }, kesz ? 'Kész' : 'Vár'))));
+        h('td', { class: 'kozep', 'data-c': 'Állapot' }, h('span', { class: 'allapot-jel ' + (kesz ? 'kesz' : 'var') }, kesz ? 'Kész' : 'Vár')),
+        h('td', { class: 'kozep', 'data-c': 'Dolgozó' }, aktivKapcsolo(r)));
+      tb.appendChild(sor);
     });
     return h('div', { class: 'ig-hely' }, h('table', { class: 'ig-tabla' },
-      h('thead', {}, h('tr', {}, cim.map(function (c) { return h('th', { scope: 'col' }, c); }))), tb));
+      h('thead', {}, h('tr', {}, cim.map(function (c, i) { return h('th', { scope: 'col', class: /^(Kártya|Állapot|Dolgozó aktív)$/.test(c) ? 'kozep' : '' }, c); }))), tb));
+  }
+
+  /** Dolgozó aktív/inaktív kapcsoló a listában (csak nyilvántartás, az igénylést nem érinti). */
+  function aktivKapcsolo(r) {
+    var be = h('input', { type: 'checkbox', role: 'switch', 'aria-label': r.empName + ' aktív dolgozó' });
+    be.checked = r.empActive !== false;
+    var cimke = h('span', { class: 'aktiv-felirat' }, be.checked ? 'Aktív' : 'Inaktív');
+    var lbl = h('label', { class: 'aktiv-kapcsolo', title: 'Kattints az átállításhoz' }, be, h('span', { class: 'csuszka', 'aria-hidden': 'true' }), cimke);
+    be.addEventListener('change', function () {
+      var uj = be.checked, sor = lbl.closest('tr');
+      be.disabled = true; cimke.textContent = 'Mentés…';
+      apiHivas('dolgozoAllapot', { id: r.id, aktiv: uj }, S.token || S.key).then(function (res) {
+        if (!res || !res.ok) throw new Error((res && res.error) || 'Nem sikerült menteni.');
+        r.empActive = uj;
+        (S.listaCache || []).forEach(function (x) { if (x.id === r.id) x.empActive = uj; });
+        cimke.textContent = uj ? 'Aktív' : 'Inaktív';
+        if (sor) sor.classList.toggle('inaktiv', !uj);
+      }).catch(function (e) {
+        be.checked = !uj; cimke.textContent = be.checked ? 'Aktív' : 'Inaktív';
+        jelzes(e.message, true);
+      }).then(function () { be.disabled = false; });
+    });
+    return lbl;
   }
 
   function igenylesSor(r, admin) {
