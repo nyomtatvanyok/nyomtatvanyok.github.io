@@ -4229,6 +4229,7 @@ function kitoltottCellak() {
 }
 
 function sorokra(ctx, szoveg, szel) {
+  const sorok = [];
   for (const bekezdes of String(szoveg).split('\n')) {
     const szavak = bekezdes.trim().split(/\s+/).filter(Boolean);
     let akt = '';
@@ -4769,13 +4770,25 @@ $('letoltes').addEventListener('click', async () => {
     } catch (e) { kepLap = null; }
   }
   betoltoMutat('A zárós papír elkészítése…');
+  try { await zarasKeszites(); }
+  catch (er) {   // soha ne fagyjon le a töltő: a hiba kiírva, a beírt adatok megmaradnak
+    clearInterval(kuszIdozito); $('betolto').classList.remove('lathato');
+    const kk = document.getElementById('kep-keret'); if (kk) kk.remove(); document.body.style.overflow = '';
+    try { if (kepLap && !kepLap.closed && kepLap.close) kepLap.close(); } catch (e) {}
+    uzenet('⚠ Nem sikerült elkészíteni a képet. A beírt adatok megmaradtak, próbáld újra a letöltés gombbal. Ha újra előjön, küldj képet erről az üzenetről. (Hiba: ' + ((er && er.message) || er) + ')', false);
+    window.scrollTo({ top: $('letoltes-uzenet').getBoundingClientRect().top + scrollY - 120, behavior: 'smooth' });
+  }
+});
+async function zarasKeszites() {
   merfold(30);
-  try { await Promise.race([Promise.all([document.fonts.load(`700 40px Carlito`), document.fonts.load(`700 40px Kalam`, '0123456789 Ftdbóra őű')]), varj(3500)]); await document.fonts.ready; } catch (e) {}
+  try { await Promise.race([Promise.all([document.fonts.load(`700 40px Carlito`), document.fonts.load(`700 40px Kalam`, '0123456789 Ftdbóra őű')]), varj(3500)]); await Promise.race([document.fonts.ready, varj(2000)]); } catch (e) {}
   merfold(70); await varj(120);
   const nagy = document.createElement('canvas'); nagy.width = 2480; nagy.height = 3508; // A4, 300 dpi
   rajzol(nagy);
   merfold(96);
-  const blob = await new Promise(r => nagy.toBlob(r, 'image/png'));
+  let blob = await new Promise(r => nagy.toBlob(r, 'image/png'));
+  if (!blob) blob = await (await fetch(nagy.toDataURL('image/png'))).blob();   // egyes telefonokon a toBlob üresen tér vissza
+  if (!blob) throw new Error('a kép nem készült el (kevés memória)');
   const d = datumOlvas(allapot.datum);
   const fajl = `${String(d.y).slice(-2)}${String(d.mo).padStart(2, '0')}${String(d.d).padStart(2, '0')}._${allapot.bolt.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\\/:*?"<>|]/g, '')}_zaros papir.png`;   // pl. 261126._Bp, Bekasmegyeri Piac_zaros papir.png (a letöltött fájl ékezet nélkül, mert egyes telefonok az ékezetes nevet „download”-ra cserélik; az archívumban ékezetes)
   await betoltoKesz();
@@ -4797,7 +4810,7 @@ $('letoltes').addEventListener('click', async () => {
     uzenet('✓ A zárás elkészült. Az űrlap kiürült, kezdheted a következő zárást.', true);
     keszOldalMutat();
   }
-});
+}
 
 /* ---------- kész oldal: kép, letöltés, megosztás ---------- */
 let keszBlob = null, keszFajlNev = '', keszAdat = null, keszDataUrl = '', keszArchivOk = false, keszArchivSorban = false;
@@ -5360,7 +5373,6 @@ const LOGO_KEP = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAASQAAACPCAYAAABT
 const BK_CSOPORTOK = [['aktiv', 'Aktív boltok'], ['hamarosan', 'Hamarosan'], ['rejtett', 'Rejtve']];
 function bkRajz(kiemelt) {   // minden bolt: Aktív / Hamarosan / Rejtve – csoportonként, ABC-sorrendben, elválasztva
   const ul = $('bk-lista'), gorgetes = ul.scrollTop; ul.textContent = '';
-  const sorok = [];
   BK_CSOPORTOK.forEach(([csop, cim]) => {
     const tagok = BOLTOK.filter(b => bkUj.get(b) === csop).sort((a, b) => a.localeCompare(b, 'hu'));
     if (!tagok.length) return;
@@ -6371,7 +6383,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261202162530';
+const VALTOZAT = '20261202164540';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
