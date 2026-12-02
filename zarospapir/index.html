@@ -288,6 +288,7 @@ details.sugo ol { margin: 4px 0 0; padding-left: 22px; }
 @media (prefers-reduced-motion: reduce) { .siker-jel circle, .siker-jel path { animation: none; stroke-dashoffset: 0; } }
 .atkerdes-gombok .siker-gomb { background: #2e7d32; border: 2px solid #2e7d32; color: #fff; border-radius: 12px; padding: 10px 18px; flex: 0 1 260px; }
 .atkerdes-gombok .siker-gomb:hover { background: #256628; }
+.atkerdes-gombok .torles.visszaallit, .atkerdes-gombok .torles.visszaallit:hover { background: #2e7d32; border-color: #2e7d32; }
 .atkerdes-gombok .torles:hover { background: var(--rozsa-hover); border-color: var(--rozsa-hover); }
 
 /* sárga „i” súgógomb (a felhasználó kérésére sárga) */
@@ -4674,7 +4675,7 @@ function kerdez(cim, tetelCim, tetel, pontok, igenFelirat, fn, opts) {
   const sm = document.createElement('small'); sm.textContent = tetelCim; t.append(sm, tetel);
   const ul = $('atkerdes-szoveg'); ul.textContent = '';
   pontok.forEach(p => { const li = document.createElement('li'); li.textContent = p; ul.appendChild(li); });
-  $('atkerdes-igen').textContent = igenFelirat;
+  $('atkerdes-igen').textContent = igenFelirat; $('atkerdes-igen').className = 'torles' + (opts && opts.igenOsztaly ? ' ' + opts.igenOsztaly : '');
   igenFn = fn; elozoFokusz = document.activeElement; $('atkerdes').hidden = false; $('atkerdes-megse').focus();
 }
 function sikerMutat(cim, tetelCim, tetel, sorok, megj) {   // középen megjelenő siker-visszajelzés
@@ -4769,6 +4770,7 @@ $('letoltes').addEventListener('click', async () => {
       kepLap = (ONALLO || IOS) ? kepKeretNyit() : window.open('kep.html?v=' + VALTOZAT, '_blank');   // külön oldal: töltő + a kép (alkalmazásban az alkalmazáson belül)
     } catch (e) { kepLap = null; }
   }
+  mentoIr();   // mentőmásolat: ha a kép készítése közben bármi történik (lefagy, bezárják, újratöltik), az adatok visszaállíthatók
   betoltoMutat('A zárós papír elkészítése…');
   try { await zarasKeszites(); }
   catch (er) {   // soha ne fagyjon le a töltő: a hiba kiírva, a beírt adatok megmaradnak
@@ -4779,6 +4781,11 @@ $('letoltes').addEventListener('click', async () => {
     window.scrollTo({ top: $('letoltes-uzenet').getBoundingClientRect().top + scrollY - 120, behavior: 'smooth' });
   }
 });
+const MENTO = 'zarospapir:mento';
+function mentoIr() {
+  try { localStorage.setItem(MENTO, JSON.stringify({ bolt: allapot.bolt, ido: Date.now(), adat: { datum: allapot.datum, ertek: allapot.ertek, kiadas: allapot.kiadas, cimlet: allapot.cimlet, alairas: allapot.alairas, alairasVonal: allapot.alairasVonal, reszek: allapot.reszek } })); } catch (e) {}
+}
+function mentoTorol() { try { localStorage.removeItem(MENTO); } catch (e) {} }
 async function zarasKeszites() {
   merfold(30);
   try { await Promise.race([Promise.all([document.fonts.load(`700 40px Carlito`), document.fonts.load(`700 40px Kalam`, '0123456789 Ftdbóra őű')]), varj(3500)]); await Promise.race([document.fonts.ready, varj(2000)]); } catch (e) {}
@@ -4800,7 +4807,7 @@ async function zarasKeszites() {
   keszAutoLetoltve = lapOk || autoLetoltes();
   if (lapOk) { try { kepLap.focus(); } catch (e) {} }
   await archivMentes();
-  urlapUrites();
+  urlapUrites(); mentoTorol();   // a zárás elkészült és el is mentődött: a mentőmásolatra már nincs szükség
   // Rendes eset: a dolgozó már az új lapon van (letöltve + kép). Ide csak akkor kell a kész oldal, ha az új lap nem nyílt meg, vagy az archiválás nem sikerült.
   const iosE = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
   if (lapOk && keszArchivOk && !iosE) {   // iPhone-on biztonsági tartalékként a régi lapon is ott marad a kép a mentéshez
@@ -6383,7 +6390,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261202164540';
+const VALTOZAT = '20261202164818';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
@@ -6762,6 +6769,24 @@ try {   // automatikus frissítés után: a korábban választott nap visszaáll
 const eredetiBolt = boltBeallit;
 gomb.addEventListener('click', () => {}, { once: true });
 new MutationObserver(() => tarol('zaras:utolsoBolt', allapot.bolt)).observe($('kereso-felirat'), { childList: true, characterData: true, subtree: true });
+// Félbemaradt zárás: ha a kép készítése közben lefagyott / bezárták / újratöltötték, felajánljuk a beírt adatok visszaállítását
+try {
+  const m = JSON.parse(localStorage.getItem(MENTO) || 'null');
+  if (m && m.adat && m.bolt && Date.now() - m.ido < 36 * 3600000 && KESZ.has(m.bolt) && (!ZAROLT || ZAROLT === m.bolt)) {
+    const db = Object.values(m.adat.ertek || {}).filter(v => String(v || '').trim() !== '').length;
+    setTimeout(() => kerdez('Visszaállítsuk a félbemaradt zárást?', 'Félbemaradt zárás:',
+      `${m.bolt}, ${m.adat.datum}${m.adat.ertek && m.adat.ertek.nev ? ' – ' + m.adat.ertek.nev : ''} (${db} kitöltött mező)`,
+      ['A zárós papír letöltése legutóbb nem fejeződött be, de a beírt adatokat a telefon megőrizte.',
+       'Az „Igen, visszaállítom” gombbal minden beírt szám, kiadás, név és aláírás visszakerül, és újra megnyomhatod a letöltést.',
+       'A „Nem, új zárást kezdek” gombbal a mentés törlődik, és üres lappal kezdesz.'],
+      'Igen, visszaállítom', () => {
+        tarol('zaras:' + m.bolt, Object.assign({}, m.adat, { datum: maiDatum() }));
+        boltBeallit(m.bolt);
+        if (m.adat.datum && datumOlvas(m.adat.datum)) { allapot.datum = m.adat.datum; $('datum').value = m.adat.datum; datumFrissit(); frissit(); }
+        mentoTorol();
+      }, { megse: 'Nem, új zárást kezdek', megseFn: mentoTorol, igenOsztaly: 'visszaallit' }), 600);
+  }
+} catch (e) {}
 })();
 </script>
 
