@@ -346,8 +346,8 @@ function kepMappa() {
 
 /* ===================== Zárások archívuma ===================== */
 /**
- * Minden letöltött zárós papír közvetlenül ide kerül, almappák nélkül:
- *   Zárási papírok archívuma / 261125._Oroszlány_zárós papír.png
+ * Minden letöltött zárós papír a bolt saját mappájába kerül (ha nincs, a program létrehozza):
+ *   Zárási papírok archívuma / Oroszlány / 261125._Oroszlány_zárós papír.png
  * Ha ugyanarra a napra többször töltik le, a név végére „_2. változat”, „_3. változat” kerül.
  */
 function zarasArchiv(p) {
@@ -381,7 +381,7 @@ function zarasArchiv(p) {
 
   // Sok egyidejű mentésnél se akadjon: a zár csak a fájlnév lefoglalásáig tart (pár tized mp),
   // maga a feltöltés (a lassú rész) már zár nélkül, párhuzamosan megy.
-  var mappa = DriveApp.getFolderById(ARCHIV_MAPPA);
+  var mappa = almappa(DriveApp.getFolderById(ARCHIV_MAPPA), bolt);   // minden boltnak saját mappája van az archívumban
   var datumSzoveg = ev + '.' + (ho < 10 ? '0' : '') + ho + '.' + (nap < 10 ? '0' : '') + nap + '.';
   // rövid név, pl. „261126._Bp, Békásmegyeri Piac_zárós papír.png”, ismétlésnél „…_zárós papír_2. változat.png”
   var alap = String(ev).slice(-2) + (ho < 10 ? '0' : '') + ho + (nap < 10 ? '0' : '') + nap + '._' + bolt + '_zárós papír';
@@ -442,4 +442,24 @@ function regiNevekAtnevezese() {
     db++;
   }
   Logger.log(db + ' fájl átnevezve.');
+}
+
+
+/**
+ * EGYSZERI: az archívum gyökerében lévő zárásokat a boltok saját mappájába rendezi.
+ *   „261126._Bp, Békásmegyeri Piac_zárós papír.png” → „Bp, Békásmegyeri Piac” mappa
+ * Futtatás: az Apps Script szerkesztőben válaszd ki a „boltMappakbaRendezes” függvényt, és nyomd meg a Futtatás gombot.
+ */
+function boltMappakbaRendezes() {
+  var gyoker = DriveApp.getFolderById(ARCHIV_MAPPA), it = gyoker.getFiles(), db = 0;
+  while (it.hasNext()) {
+    var f = it.next(), n = f.getName(), bolt = '';
+    var m = /^\d{6}\._(.+?)_zárós papír/.exec(n);                         // új, rövid név
+    var r = /^\d{4}\.\d{2}\.\d{2}\. \S+ – (.+?) – zárós papír/.exec(n);   // régi, hosszú név
+    if (m) bolt = m[1]; else if (r) bolt = r[1];
+    if (!bolt || BOLTOK.indexOf(bolt) < 0) continue;
+    f.moveTo(almappa(gyoker, bolt));
+    db++;
+  }
+  Logger.log(db + ' zárás áthelyezve a boltok mappáiba.');
 }
