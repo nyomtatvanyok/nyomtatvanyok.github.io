@@ -52,7 +52,7 @@ function doPost(e) {
     var p = keres.payload || {};
     var kulcs = String(keres.key || '');
     switch (action) {
-      case 'sugok':   return ok(sugokOlvas());
+      case 'sugok':   sugokepekRendezeseEgyszer(); return ok(sugokOlvas());
       case 'kep':     return ok(kepOlvas(p.id));
       case 'belepes': return ok(belepes(p.email, p.jelszo));
       case 'en':      var t = szerkesztoKell(kulcs); return ok({ email: t.email, nev: t.nev, admin: t.admin });
@@ -128,7 +128,8 @@ function mentes(szerk, p) {
       if (!/^image\/(jpeg|png|webp|gif)$/.test(mime)) dob('Csak JPG vagy PNG képet tölthetsz fel.', 'BAD');
       var bajtok = Utilities.base64Decode(p.kep.base64);
       if (bajtok.length > MAX_KEP_BAJT) dob('A kép túl nagy. Válassz kisebb képet.', 'BAD');
-      var fajl = kepMappa().createFile(Utilities.newBlob(bajtok, mime, sugokepNev(BOLTOK.indexOf(String(p.bolt || '')) >= 0 ? p.bolt : '', kulcs, cim, mime)));   // beszédes név: bolt + melyik mező magyarázata
+      var kepBolt = BOLTOK.indexOf(String(p.bolt || '')) >= 0 ? String(p.bolt) : '';
+      var fajl = sugokepBoltMappa(kepBolt).createFile(Utilities.newBlob(bajtok, mime, sugokepNev(kepBolt, kulcs, cim, mime)));   // a bolt saját mappájába, beszédes névvel: bolt + melyik mező magyarázata
       kepId = fajl.getId();
     }
     if (regiKep && regiKep !== kepId) { try { DriveApp.getFileById(regiKep).setTrashed(true); } catch (e) {} }
@@ -367,6 +368,33 @@ function kepMappa() {
   var m = DriveApp.createFolder('Zárós papír – súgóképek');
   p.setProperty('kepMappa', m.getId());
   return m;
+}
+
+// A súgóképek boltonként külön mappában vannak: Zárós papír – súgóképek / Budakalász / Budakalász_NAV0%.png
+function sugokepBoltMappa(bolt) { return bolt ? almappa(kepMappa(), bolt) : kepMappa(); }
+
+/**
+ * A súgóképek mappájában ömlesztve lévő képeket a bolt saját mappájába rakja (a név eleje alapján: „Bolt_KÓD”).
+ * Magától lefut egyszer, az új verzió első használatakor; kézzel is futtatható („sugokepekBoltMappakba”).
+ */
+function sugokepekBoltMappakba() {
+  var gyoker = kepMappa(), it = gyoker.getFiles(), db = 0;
+  while (it.hasNext()) {
+    var f = it.next(), nev = f.getName(), i = nev.indexOf('_');
+    var bolt = i > 0 ? nev.slice(0, i) : '';
+    if (BOLTOK.indexOf(bolt) < 0) continue;
+    try { f.moveTo(almappa(gyoker, bolt)); db++; } catch (e) {}
+  }
+  Logger.log(db + ' súgókép áthelyezve a bolt mappájába.');
+  return db;
+}
+function sugokepekRendezeseEgyszer() {
+  var p = PropertiesService.getScriptProperties();
+  if (p.getProperty('sugokepBoltMappa_v1')) return;
+  var zar = LockService.getScriptLock();
+  if (!zar.tryLock(5000)) return;
+  try { if (!p.getProperty('sugokepBoltMappa_v1')) { sugokepekBoltMappakba(); p.setProperty('sugokepBoltMappa_v1', new Date().toISOString()); } }
+  catch (e) {} finally { zar.releaseLock(); }
 }
 
 /* ===================== Zárások archívuma ===================== */
