@@ -295,6 +295,10 @@ details.sugo ol { margin: 4px 0 0; padding-left: 22px; }
 .valto-kartya .vk-jel { font-size: 13px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: #fff3d6; color: #7a4f00; border: 1px solid #f0c97a; }
 .valto-kartya .vk-jel.kesz { background: #eaf6ea; color: #1f6b2a; border-color: #9fd3a2; }
 .valto-kartya p { margin: 0; font-size: 15px; color: var(--tipp); }
+.valto-kartya .valto-lista { display: grid; gap: 10px; }
+.vk-boritek section { border-color: #9fd3a2 !important; }
+.vk-boritek .vl-fej { background: #eaf6ea !important; }
+.vk-boritek .vl-fej b { color: #1f6b2a !important; }
 .valto-ablak { z-index: 96; }
 .valto-ablak-kartya { width: min(460px, 100%) !important; max-height: calc(100dvh - 24px); overflow-y: auto; gap: 12px !important; }
 .valto-ablak-fej { display: flex; align-items: center; gap: 12px; }
@@ -4860,38 +4864,54 @@ function kerdez(cim, tetelCim, tetel, pontok, igenFelirat, fn, opts) {
   $('atkerdes-igen').textContent = igenFelirat; $('atkerdes-igen').className = 'torles' + (opts && opts.igenOsztaly ? ' ' + opts.igenOsztaly : '');
   igenFn = fn; elozoFokusz = document.activeElement; $('atkerdes').hidden = false; $('atkerdes-megse').focus();
 }
+function valtoListaEpit(hova, kiosztas) {   // kasszánként: címlet balra, darabszám jobbra
+  hova.textContent = '';
+  kiosztas.forEach(k => {
+    const sec = document.createElement('section');
+    sec.innerHTML = '<div class="vl-fej"><span></span><b></b></div><ul></ul>';
+    sec.querySelector('span').textContent = k.nev; sec.querySelector('b').textContent = szamIr(k.ossz) + ' Ft';
+    cimletSorok(sec.querySelector('ul'), k.db);
+    hova.appendChild(sec);
+  });
+}
+function cimletSorok(ul, db) {
+  Object.keys(db).map(Number).filter(c => db[c] > 0).sort((x, y) => y - x).forEach(c => {
+    const li = document.createElement('li');
+    li.innerHTML = '<span class="vl-c"><b></b><small></small></span><span class="vl-db"></span>';
+    li.querySelector('b').textContent = szamIr(c) + ' Ft'; li.querySelector('small').textContent = c >= 500 ? 'bankjegy' : 'érme';
+    li.querySelector('.vl-db').textContent = db[c] + ' db'; ul.appendChild(li); });
+}
+function boritekCimletek(van, kiosztas) {   // a leszámolt pénzből ami nem megy vissza a kasszákba
+  const ki = Object.assign({}, van || {});
+  kiosztas.forEach(k => Object.keys(k.db).forEach(c => { ki[c] = (ki[c] || 0) - k.db[c]; }));
+  Object.keys(ki).forEach(c => { if (!(ki[c] > 0)) delete ki[c]; });
+  return ki;
+}
 function valtoGombFelirat(n) { return n <= 1 ? '✓ A fenti váltópénzt visszaraktam a kasszába' : n === 2 ? '✓ A fenti váltópénzt visszaraktam mindkét kasszába' : `✓ A fenti váltópénzt visszaraktam mind a ${n} kasszába`; }
-function valtoKartyaRajz() {   // az aláírás alatt: a váltópénz visszahelyezésének állapota
+function valtoKartyaRajz() {   // az aláírás alatt: a váltópénz visszahelyezésének állapota, jóváhagyás után részletezve
   const d = $('valto-kartya'); if (!d) return;
   const v = allapot.bolt ? boltValto(allapot.bolt) : null;
   if (!v || !v.beallitva) { d.hidden = true; return; }
   d.hidden = false;
-  const kesz = allapot.ertek.valtoVissza === '1', n = v.kasszak.length, tk = szamOlvas(allapot.ertek.teljesKp);
-  d.innerHTML = '<div class="vk-fej"><b>Váltópénz visszahelyezése</b><span class="vk-jel"></span></div><p></p><button type="button" class="gomb-2" id="valto-nyit">Váltópénz megnézése</button>';
+  const kesz = allapot.ertek.valtoVissza === '1', n = v.kasszak.length;
+  d.innerHTML = '<div class="vk-fej"><b>Váltópénz visszahelyezése</b><span class="vk-jel"></span></div><p></p>';
   d.querySelector('.vk-jel').textContent = kesz ? '✓ Kész' : 'Teendő'; d.querySelector('.vk-jel').classList.toggle('kesz', kesz);
-  d.querySelector('p').textContent = kesz ? (n === 1 ? '✓ A váltópénz visszakerült a kasszába.' : n === 2 ? '✓ A váltópénz visszakerült mindkét kasszába.' : `✓ A váltópénz visszakerült mind a ${n} kasszába.`)
-    : `${n === 1 ? 'A kasszába' : n === 2 ? 'A 2 kasszába' : `A ${n} kasszába`} összesen ${szamIr(v.ossz)} Ft váltópénz kerül vissza. Aláírás után ez az ablak magától felugrik.`;
-  const g = d.querySelector('#valto-nyit'); g.disabled = tk == null || isNaN(tk);
-  if (g.disabled) g.title = 'Előbb számold le a teljes készpénzt.';
-  g.addEventListener('click', valtoAblakNyit);
+  if (!kesz) { d.querySelector('p').textContent = `Számold le fent a teljes készpénzt, és a „Váltópénz megnézése” gombbal nézd meg, mit kell visszatenni ${n === 1 ? 'a kasszába' : n === 2 ? 'a 2 kasszába' : `a ${n} kasszába`} (összesen ${szamIr(v.ossz)} Ft).`; return; }
+  d.querySelector('p').textContent = n === 1 ? '✓ Ez került vissza a kasszába:' : n === 2 ? '✓ Ez került vissza a két kasszába:' : `✓ Ez került vissza a ${n} kasszába:`;
+  const kiosztas = valtoKiosztas(v.kasszak, allapot.cimlet.teljesKp || {});
+  const lista = document.createElement('div'); lista.className = 'valto-lista'; valtoListaEpit(lista, kiosztas); d.appendChild(lista);
+  const bor = szamOlvas(allapot.ertek.boritek), bc = boritekCimletek(allapot.cimlet.teljesKp, kiosztas);
+  const bs = document.createElement('div'); bs.className = 'valto-lista vk-boritek';
+  bs.innerHTML = '<section><div class="vl-fej"><span>A borítékba került</span><b></b></div><ul></ul></section>';
+  bs.querySelector('b').textContent = (bor == null || isNaN(bor) ? '–' : szamIr(bor)) + ' Ft';
+  cimletSorok(bs.querySelector('ul'), bc); d.appendChild(bs);
 }
 let valtoElozo = null;
 function valtoAblakNyit() {
   const v = boltValto(allapot.bolt); if (!v.beallitva) return;
   const lista = $('valto-lista'); lista.textContent = '';
   const kiosztas = valtoKiosztas(v.kasszak, allapot.cimlet.teljesKp || {});
-  kiosztas.forEach(k => {
-    const sec = document.createElement('section');
-    sec.innerHTML = '<div class="vl-fej"><span></span><b></b></div><ul></ul>';
-    sec.querySelector('span').textContent = k.nev; sec.querySelector('b').textContent = szamIr(k.ossz) + ' Ft';
-    const ul = sec.querySelector('ul');
-    Object.keys(k.db).map(Number).sort((x, y) => y - x).forEach(c => {
-      const li = document.createElement('li');   // előbb a címlet, utána a darabszám, jól elkülönítve
-      li.innerHTML = '<span class="vl-c"><b></b><small></small></span><span class="vl-db"></span>';
-      li.querySelector('b').textContent = szamIr(c) + ' Ft'; li.querySelector('small').textContent = c >= 500 ? 'bankjegy' : 'érme';
-      li.querySelector('.vl-db').textContent = k.db[c] + ' db'; ul.appendChild(li); });
-    lista.appendChild(sec);
-  });
+  valtoListaEpit(lista, kiosztas);
   const bor = szamOlvas(allapot.ertek.boritek);
   $('valto-boritek').innerHTML = '<span>A borítékba kerül (a többi pénz)</span><b></b>';
   $('valto-boritek').lastChild.textContent = (bor == null || isNaN(bor) ? '–' : szamIr(bor)) + ' Ft';
@@ -6647,15 +6667,17 @@ function cimletNyit(k) {
   const valtoGomb = k === 'teljesKp' && allapot.bolt && boltValto(allapot.bolt).beallitva;   // a teljes készpénz után: rögtön a váltópénz
   $('cimlet-kesz').textContent = valtoGomb ? 'Váltópénz megnézése' : 'Kész, beírom';
   $('cimlet-nullaz').hidden = valtoGomb; $('cimlet-kesz').classList.toggle('kozep', valtoGomb);
+  cimletKotelezo = valtoGomb; $('cimlet-x').hidden = valtoGomb;   // teljes készpénz: csak a „Váltópénz megnézése” gombbal lehet továbblépni
   cimletRajz();
   $('cimlet-ablak').hidden = false;
   $('cimlet-lista').scrollTop = 0;
-  $('cimlet-x').focus();
+  if (cimletKotelezo) { const elso = $('cimlet-lista').querySelector('input'); if (elso) elso.focus({ preventScroll: true }); } else $('cimlet-x').focus();
 }
+let cimletKotelezo = false;
 function cimletZar() { if (cimletKulcs) erintett.add(cimletKulcs); $('cimlet-ablak').hidden = true; if (cimletElozo && cimletElozo.isConnected) cimletElozo.focus(); cimletKulcs = null; }
-$('cimlet-x').addEventListener('click', cimletZar);
-$('cimlet-ablak').addEventListener('mousedown', e => { if (e.target === $('cimlet-ablak')) cimletZar(); });
-$('cimlet-ablak').addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); cimletZar(); } });
+$('cimlet-x').addEventListener('click', () => { if (!cimletKotelezo) cimletZar(); });
+$('cimlet-ablak').addEventListener('mousedown', e => { if (e.target === $('cimlet-ablak') && !cimletKotelezo) cimletZar(); });
+$('cimlet-ablak').addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); if (!cimletKotelezo) cimletZar(); } });
 $('cimlet-nullaz').addEventListener('click', () => { cimletDb = {}; cimletRajz(); });
 $('cimlet-kesz').addEventListener('click', () => {
   const k = cimletKulcs; if (!k) return;
@@ -6763,7 +6785,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261202224238';
+const VALTOZAT = '20261202224707';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
