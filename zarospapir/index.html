@@ -459,7 +459,7 @@ input.cimletes { cursor: pointer; background: var(--feher); }
 .cimlet-ossz { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 20px; font-weight: 700; }
 .cimlet-ossz strong { font: 800 28px/1.1 var(--cim); color: var(--barna); font-variant-numeric: tabular-nums; }
 .cimlet-lab .parban button { flex: 1 1 150px; }
-.cimlet-lab .parban button.kozep { flex: 0 1 340px; margin: 0 auto; }
+.cimlet-lab .parban button.kozep { flex: 0 1 440px; margin: 0 auto; white-space: nowrap; padding-inline: 18px; }
 .cimlet-kezi { justify-self: center; background: none; border: 0; color: var(--link); text-decoration: underline; font-size: 16px; min-height: 44px; padding: 0 8px; }
 
 /* belépő ablak */
@@ -4901,7 +4901,7 @@ function valtoKartyaRajz() {   // az aláírás alatt: a váltópénz visszahely
   const kesz = allapot.ertek.valtoVissza === '1', n = v.kasszak.length;
   d.innerHTML = '<div class="vk-fej"><b>Váltópénz visszahelyezése</b><span class="vk-jel"></span></div><p></p>';
   d.querySelector('.vk-jel').textContent = kesz ? '✓ Kész' : 'Teendő'; d.querySelector('.vk-jel').classList.toggle('kesz', kesz);
-  if (!kesz) { d.querySelector('p').textContent = `Számold le fent a teljes készpénzt, és a „Váltópénz megnézése” gombbal nézd meg, mit kell visszatenni ${n === 1 ? 'a kasszába' : n === 2 ? 'a 2 kasszába' : `a ${n} kasszába`} (összesen ${szamIr(v.ossz)} Ft).`; return; }
+  if (!kesz) { d.querySelector('p').textContent = `Számold le fent a teljes készpénzt, és a „Tovább: mit tegyek vissza…?” gombbal nézd meg, mit kell visszatenni ${n === 1 ? 'a kasszába' : n === 2 ? 'a 2 kasszába' : `a ${n} kasszába`} (összesen ${szamIr(v.ossz)} Ft).`; return; }
   d.querySelector('p').textContent = n === 1 ? '✓ Ez került vissza a kasszába:' : n === 2 ? '✓ Ez került vissza a két kasszába:' : `✓ Ez került vissza a ${n} kasszába:`;
   const kiosztas = valtoKiosztas(v.kasszak, allapot.cimlet.teljesKp || {});
   const lista = document.createElement('div'); lista.className = 'valto-lista'; valtoListaEpit(lista, kiosztas); d.appendChild(lista);
@@ -6670,7 +6670,7 @@ function cimletNyit(k) {
   cimletDb = Object.assign({}, allapot.cimlet[k] || {});
   $('cimlet-cim').textContent = k === 'borravalo' ? 'Borravaló megszámolása' : k === 'teljesKp' ? 'Teljes készpénz leszámolása' : 'A borítékba tett pénz megszámolása';
   const valtoGomb = k === 'teljesKp' && allapot.bolt && boltValto(allapot.bolt).beallitva;   // a teljes készpénz után: rögtön a váltópénz
-  $('cimlet-kesz').textContent = valtoGomb ? 'Váltópénz megnézése' : 'Kész, beírom';
+  $('cimlet-kesz').textContent = valtoGomb ? (boltValto(allapot.bolt).kasszak.length > 1 ? 'Tovább: mit tegyek vissza a kasszákba?' : 'Tovább: mit tegyek vissza a kasszába?') : 'Kész, beírom';
   $('cimlet-nullaz').hidden = valtoGomb; $('cimlet-kesz').classList.toggle('kozep', valtoGomb);
   cimletKotelezo = valtoGomb; $('cimlet-x').hidden = valtoGomb;   // teljes készpénz: csak a „Váltópénz megnézése” gombbal lehet továbblépni
   cimletRajz();
@@ -6692,7 +6692,7 @@ $('cimlet-kesz').addEventListener('click', () => {
   allapot.ertek[k] = tagolSzoveg(String(ossz));
   $('m-' + k).value = allapot.ertek[k];
   if (valtott) allapot.ertek.valtoVissza = '';   // más lett a leszámolt pénz: a váltópénzt újra jóvá kell hagyni
-  const valtoUtana = $('cimlet-kesz').textContent === 'Váltópénz megnézése';
+  const valtoUtana = cimletKotelezo;
   frissit(); cimletZar();
   if (valtoUtana) { allapot.ertek.valtoVissza = ''; frissit(); setTimeout(valtoAblakNyit, 150); }   // mindig felugrik, és mindig újra jóvá kell hagyni
 });
@@ -6790,7 +6790,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261202225025';
+const VALTOZAT = '20261202225149';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
