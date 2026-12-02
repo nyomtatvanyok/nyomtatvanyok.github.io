@@ -3955,6 +3955,13 @@ function kepletKulcs(bolt, mezo) { return 'k-' + boltSlug(bolt) + '-' + mezo; }
 function boltKeplete(mezo, bolt) {
   const t = sugok[kepletKulcs(bolt || allapot.bolt, mezo)];
   if (t && t.szoveg) { try { const j = JSON.parse(t.szoveg); if (j && j.keplet) return { keplet: j.keplet, leiras: j.leiras || '', sajat: true }; } catch (e) {} }
+  // Összekötött pénztárgépnél a fizető kártyás (saját fogyasztás) vásárlás is benne van a NAV-os forgalomban, de pénz nem jön be utána,
+  // ezért a „nagyobb forgalom” összevetésben a NAV oldaláról levonjuk (az R_keeper összesen már fizető kártya nélküli).
+  if (['borravalo', 'kosar', 'eladora'].includes(mezo) && boltBeall(bolt || allapot.bolt).navTipus === 'osszekotott') {
+    const a = ALAP_KEPLETEK[mezo];
+    return { keplet: a.keplet.replace('NAGYOBB({navTeljes}; {forgOssz})', 'NAGYOBB({navTeljes} − {fizeto}; {forgOssz})'),
+      leiras: a.leiras.replace('NAV teljes', 'NAV teljes − fizető kártya').replace('nagyobb forgalom −', 'nagyobb forgalom (NAV oldalon fizető kártya nélkül) −') + ' (összekötött pénztárgép)', sajat: false };
+  }
   if (mezo === 'navTeljes' && boltBeall(bolt || allapot.bolt).navTipus === 'osszekotott')   // összekötött pénztárgép: a számla már benne van, nem adjuk hozzá újra
     return { keplet: '{navOssz} + {munch} − {hibas}', leiras: 'NAV összesen + MUNCH − hibás bevitel (összekötött pénztárgép: a számla már benne van a NAV-os forgalomban)', sajat: false };
   return Object.assign({ sajat: false }, ALAP_KEPLETEK[mezo]);
@@ -6390,7 +6397,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261202164818';
+const VALTOZAT = '20261202165127';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
