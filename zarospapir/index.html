@@ -6061,7 +6061,10 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261202122329';
+const VALTOZAT = '20261202122720';
+function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
+  try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
+}
 function vanBeirtAdat() { return Object.values(allapot.ertek || {}).some(v => String(v || '').trim()) || (allapot.kiadas || []).length > 0 || !!allapot.alairas; }
 function ujCim(v) { const u = new URL(location.href); u.searchParams.set('v', v); return u.toString(); }
 function nyitottAblak() {
@@ -6076,8 +6079,9 @@ async function valtozatEllenoriz(elso) {
     const m = /const VALTOZAT = '([^']+)'/.exec(t);
     if (!m || m[1] === VALTOZAT) return;
     ujValtozat = m[1];
-    const gepel = (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) || !!utolsoMezo;
-    if (elso || (!ONALLO && !nyitottAblak() && !gepel && !vanBeirtAdat())) location.replace(ujCim(ujValtozat));   // kitöltés közben sosem frissül magától
+    // A fő oldal magától frissül, ha még nincs beírt adat (a bolt és a dátum választása nem számít, azok megmaradnak).
+    // Ha már van beírt szám, kiadás vagy aláírás, nem frissül: ekkor jelenik meg a „Frissítés” kártya.
+    if (elso || (!ONALLO && !nyitottAblak() && !vanBeirtAdat())) { onFrissitesElott(); location.replace(ujCim(ujValtozat)); }
     else $('uj-valtozat').hidden = false;   // az alkalmazásban csak szólunk (fent), a frissítés gombra frissül
   } catch (e) { /* offline: marad a mostani */ }
 }
@@ -6429,6 +6433,10 @@ const utolso = olvas('zaras:utolsoBolt');
 })();
 if (ZAROLT) boltBeallit(ZAROLT); else boltBeallit(KESZ.has(utolso) ? utolso : [...KESZ][0]);
 zaroltUI();
+try {   // automatikus frissítés után: a korábban választott nap visszaáll
+  const m = JSON.parse(sessionStorage.getItem('zarospapir:datum') || 'null'); sessionStorage.removeItem('zarospapir:datum');
+  if (m && m.datum && Date.now() - m.ido < 120000 && m.bolt === allapot.bolt && datumOlvas(m.datum)) { allapot.datum = m.datum; $('datum').value = m.datum; datumFrissit(); }
+} catch (e) {}
 const eredetiBolt = boltBeallit;
 gomb.addEventListener('click', () => {}, { once: true });
 new MutationObserver(() => tarol('zaras:utolsoBolt', allapot.bolt)).observe($('kereso-felirat'), { childList: true, characterData: true, subtree: true });
