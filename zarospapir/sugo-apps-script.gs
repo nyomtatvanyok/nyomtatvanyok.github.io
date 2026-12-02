@@ -455,6 +455,8 @@ function qrMentes(szerk, p) {
   [alap + '_QR.png', alap + '_QR_csak kód.png'].forEach(function (n) { var it = mappa.getFilesByName(n); while (it.hasNext()) { try { it.next().setTrashed(true); } catch (e) {} } });
   var f = qrFajl(mappa, alap + '_QR.pdf', bajtok, 'Zárós papír QR-kód (1. oldal: feliratos lap, 2. oldal: csak a QR-kód) · ' + bolt + ' · ' + String(p.link || '') +
     ' · Készítette: ' + (szerk.nev || szerk.email) + ' · ' + Utilities.formatDate(new Date(), 'Europe/Budapest', 'yyyy.MM.dd. HH:mm'), 'application/pdf');
+  // a bolt aktiválásakor az archívumban is létrejön a saját mappája (ha még nincs), így az első zárás előtt is ott van
+  try { almappa(DriveApp.getFolderById(ARCHIV_MAPPA), bolt); } catch (e) {}
   return { nev: f.getName(), url: f.getUrl() };
 }
 
