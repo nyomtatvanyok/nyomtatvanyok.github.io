@@ -126,7 +126,7 @@ function mentes(szerk, p) {
       if (!/^image\/(jpeg|png|webp|gif)$/.test(mime)) dob('Csak JPG vagy PNG képet tölthetsz fel.', 'BAD');
       var bajtok = Utilities.base64Decode(p.kep.base64);
       if (bajtok.length > MAX_KEP_BAJT) dob('A kép túl nagy. Válassz kisebb képet.', 'BAD');
-      var fajl = kepMappa().createFile(Utilities.newBlob(bajtok, mime, kulcs + '_' + Date.now() + (mime === 'image/png' ? '.png' : '.jpg')));
+      var fajl = kepMappa().createFile(Utilities.newBlob(bajtok, mime, sugokepNev(BOLTOK.indexOf(String(p.bolt || '')) >= 0 ? p.bolt : '', cim, mime)));   // beszédes név: bolt + melyik mező magyarázata
       kepId = fajl.getId();
     }
     if (regiKep && regiKep !== kepId) { try { DriveApp.getFileById(regiKep).setTrashed(true); } catch (e) {} }
@@ -335,6 +335,11 @@ function formaz(lap) {
   lap.getRange(1, 1, sor, oszlop).setBorder(true, true, true, true, true, true, '#C9B79C', SpreadsheetApp.BorderStyle.SOLID);
 }
 
+function sugokepNev(bolt, cim, mime) {   // pl. „Bp, Békásmegyeri Piac – Forgalom 0% (AM).jpg” (bolt neve + a magyarázat kategóriája)
+  var t = function (x) { return String(x || '').replace(/[\\/:*?"<>|]/g, '').trim(); };
+  return (t(bolt) ? t(bolt) + ' – ' : '') + (t(cim) || 'ismeretlen mező') + (mime === 'image/png' ? '.png' : '.jpg');
+}
+
 function kepMappa() {
   var p = PropertiesService.getScriptProperties();
   var id = p.getProperty('kepMappa');
@@ -462,4 +467,21 @@ function boltMappakbaRendezes() {
     db++;
   }
   Logger.log(db + ' zárás áthelyezve a boltok mappáiba.');
+}
+
+
+/**
+ * EGYSZERI: a már feltöltött súgóképeket átnevezi beszédes névre a táblázat alapján (bolt neve + a magyarázat kategóriája).
+ *   „f0_1795760412706.jpg” → „Bp, Békásmegyeri Piac – Forgalom 0% (AM).jpg”
+ * Futtatás: az Apps Script szerkesztőben válaszd ki a „sugokepekAtnevezese” függvényt, és nyomd meg a Futtatás gombot.
+ */
+function sugokepekAtnevezese() {
+  var bolt = 'Bp, Békásmegyeri Piac';   // eddig csak ebben a boltban töltöttek fel súgóképet
+  var adat = lapKell(LAP_SUGOK).getDataRange().getValues(), db = 0;
+  for (var i = 1; i < adat.length; i++) {
+    var cim = String(adat[i][1] || adat[i][0] || '').trim(), id = String(adat[i][3] || '').trim();
+    if (!id) continue;
+    try { var f = DriveApp.getFileById(id); f.setName(sugokepNev(bolt, cim, f.getMimeType())); db++; } catch (e) {}
+  }
+  Logger.log(db + ' súgókép átnevezve.');
 }
