@@ -569,12 +569,19 @@ input.cimletes { cursor: pointer; background: var(--feher); }
 input.bill-aktiv { border-color: var(--barna) !important; box-shadow: 0 0 0 3px rgba(122,58,14,.28) !important; background: #fffdf8; }
 input.bill-jelzes { box-shadow: 0 0 0 4px rgba(122,58,14,.35) !important; }
 .billentyuzet-betu { display: grid; gap: 6px; max-width: 560px; margin: 0 auto; }
-.billentyuzet-betu .sor { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; }
-.billentyuzet .billentyuzet-betu button { min-height: 46px; border-radius: 9px; font: 700 19px/1 var(--szoveg); padding: 0; }
+.billentyuzet-betu .sor { display: grid; grid-template-columns: repeat(20, 1fr); gap: 6px 5px; }
+.billentyuzet-betu .sor > button { grid-column: span 2; }
+.billentyuzet-betu .sor1 > button:first-child { grid-column: 2 / span 2; }   /* a középső sor fél gombbal beljebb, mint a telefonokon */
+.billentyuzet-betu .sor2 > button.szeles { grid-column: span 3; }
+.billentyuzet .billentyuzet-betu button { min-height: 54px; border-radius: 9px; font: 600 24px/1 var(--szoveg); padding: 0; position: relative; }
+.billentyuzet .billentyuzet-betu button.van-ekezet::after { content: '•'; position: absolute; top: 2px; right: 5px; font-size: 11px; color: var(--masodlagos); opacity: .7; }
+.ekezet-buborek { position: absolute; z-index: 5; display: flex; gap: 4px; padding: 6px; background: var(--feher); border: 2px solid var(--barna); border-radius: 14px; box-shadow: 0 8px 22px rgba(74,40,16,.3); }
+.ekezet-buborek span { min-width: 46px; height: 56px; display: grid; place-items: center; border-radius: 10px; font: 700 26px/1 var(--szoveg); color: var(--kakao); background: var(--liszt); }
+.ekezet-buborek span.kijelolt { background: var(--barna); color: #fff; }
 .billentyuzet .billentyuzet-betu button.fn { font: 700 14px/1 var(--szoveg); }
-.billentyuzet .billentyuzet-betu button.ket { grid-column: span 2; }
+.billentyuzet .billentyuzet-betu button.ket { grid-column: span 4; }
 .billentyuzet .billentyuzet-betu button.kesz-gomb { font: 800 15px/1 var(--szoveg); white-space: nowrap; }
-.billentyuzet .billentyuzet-betu button.ot { grid-column: span 5; }
+.billentyuzet .billentyuzet-betu button.ot { grid-column: span 6; }
 .billentyuzet .billentyuzet-betu button.aktiv-shift { background: var(--barna); color: var(--feher); border-color: var(--barna); }
 .billentyuzet button.lenyomva { transform: translateY(2px); box-shadow: none; background: var(--liszt); }
 .billentyuzet button.fn { font: 700 16px/1.15 var(--szoveg); color: var(--barna); background: var(--liszt); }
@@ -6478,7 +6485,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261202173016';
+const VALTOZAT = '20261202195132';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
@@ -6547,24 +6554,30 @@ function billElokeszit(gyoker) {   // érintőképernyőn minden mezőről előr
     else if (szovegMezoE(el)) { el.dataset.billentyu = 'szoveg'; el.setAttribute('inputmode', 'none'); }
   });
 }
-const BETU_SOROK = [['q','w','e','r','t','z','u','i','o','p','ő','ú'], ['a','s','d','f','g','h','j','k','l','é','á','ű'], ['SHIFT','y','x','c','v','b','n','m','ö','ü','ó','DEL']];
-const JEL_SOROK = [['1','2','3','4','5','6','7','8','9','0','@','_'], ['-','/',':',';','(',')','&','+','!','?','"','\''], ['#','%','*','=','€','$','<','>','[',']','í','DEL']];
+// Magyar QWERTZ, mint a telefonokon: az ékezetes betűk hosszan nyomva jönnek elő (csak a magyar ábécé betűi)
+const BETU_SOROK = [['q','w','e','r','t','z','u','i','o','p'], ['a','s','d','f','g','h','j','k','l'], ['SHIFT','y','x','c','v','b','n','m','DEL']];
+const JEL_SOROK = [['1','2','3','4','5','6','7','8','9','0'], ['-','/',':',';','(',')','&','+','!','?'], ['SHIFT0','@','_','#','%','*','=','"','DEL']];
+const EKEZETEK = { a: ['á'], e: ['é'], i: ['í'], o: ['ó', 'ö', 'ő'], u: ['ú', 'ü', 'ű'] };
 let billNagy = false, billJelek = false;
 function betuRajz() {
   const d = $('bill-betu'); d.textContent = '';
   const torolSvg = '<svg viewBox="0 0 24 24" aria-hidden="true" style="width:22px;height:22px"><path d="M9 5h11v14H9l-6-7 6-7zM12 9l5 6M17 9l-5 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  (billJelek ? JEL_SOROK : BETU_SOROK).forEach(sor => {
-    const r = document.createElement('div'); r.className = 'sor';
+  (billJelek ? JEL_SOROK : BETU_SOROK).forEach((sor, si) => {
+    const r = document.createElement('div'); r.className = 'sor sor' + si;
     sor.forEach(k => {
       const g = document.createElement('button'); g.type = 'button';
-      if (k === 'SHIFT') { g.className = 'fn' + (billNagy ? ' aktiv-shift' : ''); g.dataset.b = 'shift'; g.innerHTML = '⇧'; g.setAttribute('aria-label', 'Nagybetű'); }
-      else if (k === 'DEL') { g.className = 'fn'; g.dataset.b = 'torol'; g.innerHTML = torolSvg; g.setAttribute('aria-label', 'Törlés'); }
-      else { const t = billNagy && !billJelek ? k.toUpperCase() : k; g.dataset.b = t; g.textContent = t; }
+      if (k === 'SHIFT') { g.className = 'fn szeles' + (billNagy ? ' aktiv-shift' : ''); g.dataset.b = 'shift'; g.innerHTML = '⇧'; g.setAttribute('aria-label', 'Nagybetű'); }
+      else if (k === 'SHIFT0') { g.className = 'fn szeles'; g.dataset.b = '\''; g.textContent = '\''; }
+      else if (k === 'DEL') { g.className = 'fn szeles'; g.dataset.b = 'torol'; g.innerHTML = torolSvg; g.setAttribute('aria-label', 'Törlés'); }
+      else {
+        const t = billNagy && !billJelek ? k.toUpperCase() : k; g.dataset.b = t; g.textContent = t;
+        if (!billJelek && EKEZETEK[k]) { g.dataset.valt = EKEZETEK[k].map(x => billNagy ? x.toUpperCase() : x).join(''); g.classList.add('van-ekezet'); g.setAttribute('aria-label', `${t} (hosszan nyomva: ${g.dataset.valt.split('').join(', ')})`); }
+      }
       r.appendChild(g);
     });
     d.appendChild(r);
   });
-  const r4 = document.createElement('div'); r4.className = 'sor';
+  const r4 = document.createElement('div'); r4.className = 'sor sor3';
   r4.innerHTML = `<button type="button" class="fn ket" data-b="jelek">${billJelek ? 'ABC' : '123?'}</button><button type="button" data-b=",">,</button>`
     + '<button type="button" class="ot fn" data-b=" " aria-label="Szóköz">szóköz</button><button type="button" data-b=".">.</button><button type="button" data-b="-">-</button>'
     + '<button type="button" class="kesz-gomb ket" data-b="kesz">Kész ✓</button>';
@@ -6705,9 +6718,47 @@ if (SAJAT_BILL) {
     }
     else if (k === 'elozo') billLeptet(-1);
     else if (k === 'kov') billLeptet(1);
+    else if (g.dataset.valt) {   // ékezetes változat: röviden koppintva az alapbetű, hosszan nyomva választható (á, é, í, ó ö ő, ú ü ű)
+      ekezetVege(false);
+      ekezet = { g, el, alap: k, valt: g.dataset.valt.split(''), buborek: null, jel: 0 };
+      ekezet.idozito = setTimeout(ekezetBuborek, 330);
+      if (navigator.vibrate) { try { navigator.vibrate(8); } catch (er) {} }
+      return;
+    }
     else billIr(el, k);
     if (navigator.vibrate) { try { navigator.vibrate(8); } catch (er) {} }
   };
+  let ekezet = null;
+  function ekezetBuborek() {
+    if (!ekezet) return;
+    const b = document.createElement('div'); b.className = 'ekezet-buborek'; b.setAttribute('role', 'listbox');
+    ekezet.valt.forEach((v, i) => { const sp = document.createElement('span'); sp.textContent = v; sp.dataset.i = i; if (i === 0) sp.className = 'kijelolt'; b.appendChild(sp); });
+    bill.appendChild(b);
+    const br = bill.getBoundingClientRect(), gr = ekezet.g.getBoundingClientRect(), w = b.offsetWidth;
+    b.style.left = Math.max(4, Math.min(br.width - w - 4, gr.left - br.left + gr.width / 2 - w / 2)) + 'px';
+    b.style.top = (gr.top - br.top - b.offsetHeight - 6) + 'px';
+    ekezet.buborek = b; ekezet.jel = 0;
+    if (navigator.vibrate) { try { navigator.vibrate(15); } catch (er) {} }
+  }
+  function ekezetJelol(x, y) {   // ujjal végighúzva a buborékon kiválasztható a betű
+    if (!ekezet || !ekezet.buborek) return;
+    const spanok = [...ekezet.buborek.children];
+    let legjobb = 0, tav = Infinity;
+    spanok.forEach((sp, i) => { const r = sp.getBoundingClientRect(); const d = Math.abs(x - (r.left + r.width / 2)); if (d < tav) { tav = d; legjobb = i; } });
+    if (legjobb !== ekezet.jel) { ekezet.jel = legjobb; spanok.forEach((sp, i) => sp.classList.toggle('kijelolt', i === legjobb)); }
+  }
+  function ekezetVege(ir) {
+    if (!ekezet) return;
+    const e0 = ekezet; ekezet = null; clearTimeout(e0.idozito);
+    if (e0.buborek) e0.buborek.remove();
+    if (ir && billMezo === e0.el) billIr(e0.el, e0.buborek ? e0.valt[e0.jel] : e0.alap);
+  }
+  bill.addEventListener('touchmove', e => { if (ekezet && ekezet.buborek) { if (e.cancelable) e.preventDefault(); const t = e.touches[0]; ekezetJelol(t.clientX, t.clientY); } }, { passive: false });
+  bill.addEventListener('mousemove', e => { if (ekezet && ekezet.buborek) ekezetJelol(e.clientX, e.clientY); });
+  bill.addEventListener('touchend', () => ekezetVege(true));
+  bill.addEventListener('mouseup', () => ekezetVege(true));
+  bill.addEventListener('touchcancel', () => ekezetVege(false));
+  document.addEventListener('mouseup', () => { if (ekezet) ekezetVege(true); });
   bill.addEventListener('touchstart', nyom, { passive: false });
   const torlesVege = () => clearTimeout(torlesIdozito);
   bill.addEventListener('touchend', torlesVege); bill.addEventListener('touchcancel', torlesVege); bill.addEventListener('mouseup', torlesVege); bill.addEventListener('mouseleave', torlesVege);
