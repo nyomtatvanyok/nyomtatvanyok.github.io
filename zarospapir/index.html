@@ -5160,9 +5160,11 @@ function boltBeall(bolt) {
   const ki = { navKassza: 1, tartalek: 0, kavegep: 1, fagyigep: 1 };
   let dolgozok = [];
   const t = sugok[boltBeallKulcs(bolt)];
-  if (t && t.szoveg) { try { const j = JSON.parse(t.szoveg); for (const k of Object.keys(ki)) if (j[k] != null) ki[k] = Math.max(BOLT_MIN[k], Math.min(5, Math.floor(+j[k]) || BOLT_MIN[k]));
+  let tartalekMentve = false;
+  if (t && t.szoveg) { try { const j = JSON.parse(t.szoveg); tartalekMentve = j.tartalek != null; for (const k of Object.keys(ki)) if (j[k] != null) ki[k] = Math.max(BOLT_MIN[k], Math.min(5, Math.floor(+j[k]) || BOLT_MIN[k]));
     if (Array.isArray(j.dolgozok)) dolgozok = j.dolgozok.map(x => String(x).trim()).filter(Boolean); } catch (e) {} }
   ki.dolgozok = [...new Set(dolgozok)].sort((a, b) => a.localeCompare(b, 'hu'));
+  if (!tartalekMentve) ki.tartalek = ki.navKassza;   // alapbeállítás: annyi tartalék terminál, amennyi kassza (1-1-1-1)
   return ki;
 }
 function reszDb(k) {
@@ -5351,7 +5353,10 @@ $('szerk-bolt').addEventListener('click', () => {
   $('bolt-ablak').hidden = false; $('bolt-x').focus();
 });
 document.querySelectorAll('#bolt-urlap .pm').forEach(b => b.addEventListener('click', () => {
-  boltUj[b.dataset.cel] = Math.max(BOLT_MIN[b.dataset.cel], Math.min(5, boltUj[b.dataset.cel] + (+b.dataset.lep))); boltAblakRajz();
+  const cel = b.dataset.cel, regiKassza = boltUj.navKassza;
+  boltUj[cel] = Math.max(BOLT_MIN[cel], Math.min(5, boltUj[cel] + (+b.dataset.lep)));
+  if (cel === 'navKassza' && boltUj.tartalek === regiKassza) boltUj.tartalek = boltUj.navKassza;   // ha eddig annyi tartalék volt, amennyi kassza, együtt változik
+  boltAblakRajz();
 }));
 function dolgozoListaRajz() {
   const ul = $('bb-dolgozok'); ul.textContent = '';
@@ -6025,7 +6030,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261202120536';
+const VALTOZAT = '20261202121303';
 function vanBeirtAdat() { return Object.values(allapot.ertek || {}).some(v => String(v || '').trim()) || (allapot.kiadas || []).length > 0 || !!allapot.alairas; }
 function ujCim(v) { const u = new URL(location.href); u.searchParams.set('v', v); return u.toString(); }
 function nyitottAblak() {
