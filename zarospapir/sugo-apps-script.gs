@@ -355,7 +355,8 @@ var SUGO_KODOK = {
 };
 function sugokepNev(bolt, kulcs, cim, mime) {
   var t = function (x) { return String(x || '').replace(/[\\/:*?"<>|]/g, '').trim(); };
-  var kod = SUGO_KODOK[kulcs] || t(cim) || t(kulcs) || 'Súgó';
+  var m = /^s-.+-([A-Za-z0-9]+)$/.exec(String(kulcs || ''));   // boltonkénti magyarázat: „s-<bolt>-<mező>”
+  var kod = SUGO_KODOK[m ? m[1] : kulcs] || t(cim) || t(kulcs) || 'Súgó';
   return (t(bolt) ? t(bolt) + '_' : '') + kod + (mime === 'image/png' ? '.png' : '.jpg');
 }
 

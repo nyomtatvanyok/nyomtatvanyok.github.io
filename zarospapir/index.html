@@ -397,6 +397,22 @@ input.cimletes { cursor: pointer; background: var(--feher); }
 
 /* szerkesztők kezelése */
 .kezelo-kartya { width: min(640px, 100%); max-height: calc(100dvh - 32px); overflow-y: auto; overscroll-behavior: contain; }
+/* görgetősáv a keret ívén belül maradjon (ne lógjon ki a lekerekített sarkoknál) */
+.kezelo-kartya { scrollbar-width: thin; scrollbar-color: var(--morzsa) transparent; }
+.kezelo-kartya::-webkit-scrollbar { width: 8px; }
+.kezelo-kartya::-webkit-scrollbar-track { background: transparent; margin: 18px 0; }
+.kezelo-kartya::-webkit-scrollbar-thumb { background: var(--morzsa); border-radius: 8px; }
+.kezelo-kartya::-webkit-scrollbar-button { display: none; height: 0; }
+.bolt-valaszto-sor { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+#bolt-ablak .belepo-fej { padding-right: 56px; margin-bottom: 4px; }   /* a cím ne csússzon az X gomb alá */
+.bolt-valaszto-sor { margin: 4px 0 6px; }
+#bolt-ablak-valaszto { width: auto !important; flex: 0 1 auto; min-height: 42px; padding: 0 34px 0 14px; border-radius: 999px; border: 2px solid var(--morzsa); background: var(--liszt); color: var(--gomb); font: 700 17px var(--szoveg); max-width: 100%; }
+.atvetel-sor { display: grid; gap: 8px; padding: 12px 14px; border: 2px solid var(--morzsa); border-radius: 12px; background: var(--liszt); }
+.atvetel-sor .cim { font-weight: 700; font-size: 17px; }
+.atvetel-sor small { display: block; font-weight: 400; font-size: 14px; color: var(--tipp); margin-top: 2px; }
+.atvetel-sor .sor2 { display: flex; gap: 8px; flex-wrap: wrap; }
+.atvetel-sor select { flex: 1 1 200px; min-height: 48px; border: 2px solid var(--morzsa); border-radius: 10px; padding: 0 10px; font: 700 17px var(--szoveg); color: var(--kakao); background: var(--feher); }
+.atvetel-sor button { flex: 0 0 auto; }
 .kezelo-lista { list-style: none; margin: 0; padding: 0; display: grid; border: 2px solid var(--morzsa); border-radius: 12px; overflow: hidden; }
 .kezelo-lista li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 12px 14px; }
 .kezelo-lista li:nth-child(even) { background: var(--csik); }
@@ -1216,7 +1232,11 @@ html.napsugar .iroda, html.napsugar .bevezeto { box-shadow: 0 0 0 3px rgba(255,1
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
     </button>
     <div class="belepo-fej"><h3 id="bolt-ablak-cim">Bolt beállításai</h3></div>
-    <p class="tipp" style="margin-top:-6px">Bolt: <span class="pirula" id="bolt-ablak-bolt"></span> &nbsp;Csak ennél a boltnál érvényes.</p>
+    <p class="tipp bolt-valaszto-sor"><span>Bolt:</span> <select id="bolt-ablak-valaszto" aria-label="Melyik bolt beállításait szerkeszted"></select> <span>Csak ennél a boltnál érvényes.</span></p>
+    <div class="atvetel-sor">
+      <span class="cim">Beállítások átvétele másik boltból<small>Átveszi: a „Honnan tudod leírni?” magyarázatokat és képeiket, a kasszák és terminálok számát, a gépeket, a NAV-os pénztárgép típusát és a saját képleteket. A <b>dolgozókat nem</b> veszi át.</small></span>
+      <div class="sor2"><select id="bb-forras" aria-label="Melyik boltból vegye át"></select><button type="button" class="gomb-2" id="bb-atvetel">Átvétel</button></div>
+    </div>
     <div class="szamlalo-sor">
       <span class="cim">NAV-os pénztárgép típusa<small><b>Különálló:</b> a kiállított számla nincs benne a NAV-os forgalomban, a gép hozzáadja. <b>Összekötött:</b> a számla már benne van, a gép nem adja hozzá újra.</small></span>
       <span class="bk-valaszto" id="bb-navTipus" role="radiogroup" aria-label="NAV-os pénztárgép típusa"><button type="button" data-tipus="kulon">Különálló</button><button type="button" data-tipus="osszekotott">Összekötött</button></span>
@@ -4483,6 +4503,7 @@ function boltBeallit(b) {
   $('urlap').classList.remove('letiltva');
   frissit();
   if (window.__kepletKesz) { reszekRajz(); kepletekFrissit(); }
+  try { infoFrissit(); } catch (e) {}
 }
 function datumFrissit() {
   const d = datumOlvas($('datum').value);
@@ -4968,7 +4989,7 @@ const kesobb = (fn, ms) => setTimeout(() => (window.requestIdleCallback ? window
 /* Háttérbetöltés: a látható magyarázatok képeit előre letöltjük, így kattintásra azonnal ott vannak. */
 async function kepekElore() {
   if (!gasMod) return;
-  const idk = Object.keys(sugok).filter(k => lathatoE(k) && sugok[k].kepId).map(k => sugok[k].kepId);
+  const idk = Object.keys(sugok).filter(k => sugok[k] && sugok[k].kepId && sugok[k].lathato !== false).map(k => sugok[k].kepId);
   for (const id of idk) { try { await kepForras(id); } catch (e) {} }
 }
 async function sugoMent(k, szoveg, ujBlob, kepId, lathato) {
@@ -4992,10 +5013,15 @@ async function sugoMent(k, szoveg, ujBlob, kepId, lathato) {
   return adat;
 }
 const sugoCimek = {};
-const vanTartalom = k => !!(sugok[k] && (!szovegUres(sugok[k].szoveg) || sugok[k].kepId));
+// A magyarázatok (súgók) boltonként külön vannak: „s-<bolt-rövid-neve>-<mező>”. A régi, közös magyarázatok a Bp, Békásmegyeri Piacé.
+const SUGO_REGI_BOLT = 'Bp, Békásmegyeri Piac';
+function sugoKulcsa(k, bolt) { return 's-' + boltSlug(bolt || allapot.bolt) + '-' + k; }
+function sugoAdat(k, bolt) { const b = bolt || allapot.bolt; return sugok[sugoKulcsa(k, b)] || (b === SUGO_REGI_BOLT ? sugok[k] : undefined); }
+function sugoMentesKulcs(k) { const sk = sugoKulcsa(k); return sugok[sk] ? sk : (allapot.bolt === SUGO_REGI_BOLT && sugok[k] ? k : sk); }
+const vanTartalom = k => { const a = sugoAdat(k); return !!(a && (!szovegUres(a.szoveg) || a.kepId)); };
 /* Alapból az automatikusan számolt mezőknél nincs „i”; a szerkesztő soronként átállíthatja. */
 const alapLathato = k => !(mezoInfo[k] && mezoInfo[k].auto);
-const lathatoE = k => (sugok[k] && typeof sugok[k].lathato === 'boolean') ? sugok[k].lathato : alapLathato(k);
+const lathatoE = k => { const a = sugoAdat(k); return (a && typeof a.lathato === 'boolean') ? a.lathato : alapLathato(k); };
 
 document.querySelectorAll('[data-info]').forEach(hely => {
   const k = hely.dataset.info, cim = hely.dataset.cim;
@@ -5056,7 +5082,7 @@ function sugoNyit(k) {
   sugoElozo = document.activeElement;
   szerkKulcs = k;
   $('sugo-cim').textContent = sugoCimek[k] || '';
-  const adat = sugok[k] || {};
+  const adat = sugoAdat(k) || {};
   if (szerkMod) {
     $('sugo-nezet').hidden = true; $('sugo-szerk').hidden = false;
     $('sugo-textarea').innerHTML = tisztit(adat.szoveg || '');
@@ -5392,9 +5418,83 @@ $('boltok-urlap').addEventListener('submit', async e => {
   }
 });
 
+/* --- Boltváltás a „Bolt beállításai” ablakon belül (mentés nélküli módosításnál figyelmeztet) --- */
+let boltUjAlap = '';
+function boltValasztoRajz() {
+  const sel = $('bolt-ablak-valaszto'); sel.textContent = '';
+  const lista = BOLTOK.filter(b => !TOROLT.has(b));
+  const add = (b, jel) => { const o = document.createElement('option'); o.value = b; o.textContent = b + (jel ? ' – ' + jel : ''); sel.appendChild(o); };
+  lista.filter(b => KESZ.has(b)).forEach(b => add(b, ''));
+  lista.filter(b => !KESZ.has(b)).forEach(b => add(b, REJTETT.has(b) ? 'rejtve' : 'hamarosan'));
+  sel.value = allapot.bolt; sel.disabled = !!ZAROLT;
+}
+function boltAblakValt(uj) {
+  boltBeallit(uj);
+  boltUj = boltBeall(); boltUj.dolgozok = boltUj.dolgozok.slice(); $('bb-uj-dolgozo').value = '';
+  boltValasztoRajz(); $('bolt-hiba').hidden = true; $('bolt-hiba').className = 'uzenet hiba'; forrasListaRajz(); boltAblakRajz(); boltUjAlap = JSON.stringify(boltUj);
+}
+$('bolt-ablak-valaszto').addEventListener('change', () => {
+  const sel = $('bolt-ablak-valaszto'), uj = sel.value, regi = allapot.bolt;
+  if (!uj || uj === regi) return;
+  if (JSON.stringify(boltUj) === boltUjAlap) return boltAblakValt(uj);
+  kerdez('Biztosan átváltasz másik boltra?', 'Nem mentett módosítás ennél a boltnál:', regi,
+    ['Ha most átváltasz, a mentés nélküli módosítások elvesznek.', 'Ha meg akarod tartani őket, kattints a „Mégse, maradok” gombra, majd a „Mentés” gombra.'],
+    'Igen, átváltok', () => boltAblakValt(uj), { megse: 'Mégse, maradok', megseFn: () => { sel.value = regi; } });
+});
+
+/* --- Beállítások átvétele másik boltból (sablon): magyarázatok + képek, kasszák, gépek, pénztárgép típusa, képletek; dolgozók nélkül --- */
+function sugoMezoKulcsok() { return Object.keys(sugoCimek).filter(k => !/^(s-|k-|b-)/.test(k) && k !== 'aktiv-boltok'); }
+function boltnakVanBeallitasa(b) {
+  return !!sugok[boltBeallKulcs(b)] || sugoMezoKulcsok().some(k => sugoAdat(k, b)) || Object.keys(sugok).some(k => k.startsWith('k-' + boltSlug(b) + '-'));
+}
+function forrasListaRajz() {
+  const sel = $('bb-forras'); sel.textContent = '';
+  const o0 = document.createElement('option'); o0.value = ''; o0.textContent = '– Válaszd ki, melyik boltból –'; sel.appendChild(o0);
+  BOLTOK.filter(b => b !== allapot.bolt && !TOROLT.has(b) && (KESZ.has(b) || boltnakVanBeallitasa(b))).forEach(b => { const o = document.createElement('option'); o.value = b; o.textContent = b; sel.appendChild(o); });
+}
+async function beallitasAtvetel(forras) {
+  const cel = allapot.bolt;
+  betoltoMutat(`Beállítások átvétele: ${forras} → ${cel}`); merfold(20);
+  // 1) kasszák, terminálok, gépek, pénztárgép típusa (a dolgozók maradnak)
+  const f = boltBeall(forras);
+  ['navKassza', 'tartalek', 'kavegep', 'fagyigep', 'navTipus'].forEach(k => { boltUj[k] = f[k]; });
+  const bk = boltBeallKulcs(cel); sugoCimek[bk] = `Bolt beállítás – ${cel}`;
+  const bsz = JSON.stringify(Object.assign({ t: 'bolt' }, boltUj));
+  sugok[bk] = Object.assign({}, await sugoMent(bk, bsz, null, null, false), { szoveg: bsz });
+  // 2) saját képletek
+  const fk = 'k-' + boltSlug(forras) + '-';
+  for (const k of Object.keys(sugok).filter(k => k.startsWith(fk))) {
+    const ck = kepletKulcs(cel, k.slice(fk.length)); sugoCimek[ck] = sugoCimek[k] || ck;
+    sugok[ck] = Object.assign({}, await sugoMent(ck, sugok[k].szoveg, null, null, false), { szoveg: sugok[k].szoveg });
+  }
+  merfold(50);
+  // 3) magyarázatok és képeik (a kép új példányként kerül át, így a két bolt képe külön kezelhető)
+  for (const k of sugoMezoKulcsok()) {
+    const a = sugoAdat(k, forras); if (!a) continue;
+    const ck = sugoKulcsa(k, cel); sugoCimek[ck] = sugoCimek[k];
+    let blob = null;
+    if (a.kepId) { try { const u = await kepForras(a.kepId); blob = await (await fetch(u)).blob(); } catch (e) { blob = null; } }
+    sugok[ck] = await sugoMent(ck, a.szoveg || '', blob, null, typeof a.lathato === 'boolean' ? a.lathato : undefined);
+  }
+  if (gasMod) tarol('zarospapir:sugok', sugok);
+  await betoltoKesz();
+  boltAblakRajz(); reszekRajz(); kepletekFrissit(); infoFrissit(); frissit(); boltUjAlap = JSON.stringify(boltUj);
+}
+$('bb-atvetel').addEventListener('click', () => {
+  const forras = $('bb-forras').value;
+  if (!forras) { $('bolt-hiba').textContent = 'Előbb válaszd ki, melyik boltból vegye át a beállításokat.'; $('bolt-hiba').hidden = false; return; }
+  kerdez('Átveszed a beállításokat?', 'Innen → ide:', `${forras} → ${allapot.bolt}`,
+    ['Átkerülnek: a magyarázatok és képeik, a kasszák és terminálok száma, a gépek, a NAV-os pénztárgép típusa és a saját képletek.',
+     `A(z) „${allapot.bolt}” jelenlegi ilyen beállításait felülírja. A dolgozók listája nem változik.`],
+    'Igen, átveszem', async () => {
+      try { $('bolt-hiba').hidden = true; await beallitasAtvetel(forras); $('bolt-hiba').className = 'uzenet ok'; $('bolt-hiba').textContent = `✓ Kész: a(z) „${forras}” beállításai átkerültek.`; $('bolt-hiba').hidden = false; }
+      catch (er) { await betoltoKesz(); $('bolt-hiba').className = 'uzenet hiba'; $('bolt-hiba').textContent = er && er.code === 'AUTH' ? 'Lejárt a belépésed. Lépj be újra.' : 'Nem sikerült az átvétel. Ellenőrizd az internetet, és próbáld újra.'; $('bolt-hiba').hidden = false; }
+    }, { megse: 'Mégse' });
+});
+
 $('szerk-bolt').addEventListener('click', () => {
   boltElozo = document.activeElement; boltUj = boltBeall(); boltUj.dolgozok = boltUj.dolgozok.slice(); $('bb-uj-dolgozo').value = '';
-  $('bolt-ablak-bolt').textContent = allapot.bolt; $('bolt-hiba').hidden = true; boltAblakRajz();
+  boltValasztoRajz(); $('bolt-hiba').hidden = true; $('bolt-hiba').className = 'uzenet hiba'; forrasListaRajz(); boltAblakRajz(); boltUjAlap = JSON.stringify(boltUj);
   $('bolt-ablak').hidden = false; $('bolt-x').focus();
 });
 document.querySelectorAll('#bb-navTipus button').forEach(g => g.addEventListener('click', () => { boltUj.navTipus = g.dataset.tipus; navTipusRajz(); }));
@@ -5714,8 +5814,9 @@ $('szerk-mentes').addEventListener('click', async () => {
   try {
     const html = szovegUres($('sugo-textarea').innerHTML) ? '' : tisztit($('sugo-textarea').innerHTML);
     if (html.length > 5000) throw { code: 'hosszu' };
-    const adat = await sugoMent(k, html, szerkUjBlob, szerkKep, $('sugo-lathato').checked);
-    sugok[k] = adat;
+    const mk = sugoMentesKulcs(k); sugoCimek[mk] = sugoCimek[k];
+    const adat = await sugoMent(mk, html, szerkUjBlob, szerkKep, $('sugo-lathato').checked);
+    sugok[mk] = adat;
     if (gasMod) tarol('zarospapir:sugok', sugok);
     await betoltoKesz();
     szerkPiszkosAllit(false); infoFrissit(); sugoZarValoban();
@@ -6077,7 +6178,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261202124640';
+const VALTOZAT = '20261202135440';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
