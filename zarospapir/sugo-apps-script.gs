@@ -157,37 +157,46 @@ function atvetel(szerk, p) {
   if (BOLTOK.indexOf(cel) < 0) dob('Ismeretlen bolt.', 'BAD');
   var parok = Array.isArray(p.parok) ? p.parok.slice(0, 200) : [];
   var jo = /^[A-Za-z0-9_-]{1,60}$/;
+  // 1) olvasás és képmásolás zár nélkül, így több kérés párhuzamosan dolgozhat
+  var adat = lapKell(LAP_SUGOK).getDataRange().getValues(), sorok = {};
+  for (var i = 1; i < adat.length; i++) sorok[String(adat[i][0]).trim()] = i;
+  var most = Utilities.formatDate(new Date(), 'Europe/Budapest', 'yyyy.MM.dd. HH:mm'), ki = {}, irando = [], kukaba = [], mappa = null;
+  parok.forEach(function (par) {
+    var honnan = String(par.honnan || ''), hova = String(par.hova || '');
+    if (!jo.test(honnan) || !jo.test(hova) || !(honnan in sorok)) return;
+    var f = adat[sorok[honnan]], cim = String(par.cim || f[1] || hova).slice(0, 200), kepId = '';
+    if (String(f[3] || '')) {
+      try {
+        var forras = DriveApp.getFileById(String(f[3]));
+        if (!mappa) mappa = sugokepBoltMappa(cel);
+        kepId = forras.makeCopy(sugokepNev(cel, hova, cim, forras.getMimeType()), mappa).getId();
+      } catch (e) { kepId = ''; }
+    }
+    irando.push([hova, cim, String(f[2] || ''), kepId, most, szerk.nev || szerk.email, String(f[6] || '')]);
+    ki[hova] = { szoveg: String(f[2] || ''), kepId: kepId || null, lathato: String(f[6] || '') === '' ? null : String(f[6]) === 'igen' };
+  });
+  // 2) a táblázat írása röviden, zárral
   var zar = LockService.getScriptLock();
   zar.waitLock(30000);
   try {
-    var lap = lapKell(LAP_SUGOK), adat = lap.getDataRange().getValues(), sorok = {};
-    for (var i = 1; i < adat.length; i++) sorok[String(adat[i][0]).trim()] = i;
-    var most = Utilities.formatDate(new Date(), 'Europe/Budapest', 'yyyy.MM.dd. HH:mm'), ki = {}, ujSorok = [], mappa = null;
-    parok.forEach(function (par) {
-      var honnan = String(par.honnan || ''), hova = String(par.hova || '');
-      if (!jo.test(honnan) || !jo.test(hova) || !(honnan in sorok)) return;
-      var f = adat[sorok[honnan]], cim = String(par.cim || f[1] || hova).slice(0, 200);
-      var kepId = '';
-      if (String(f[3] || '')) {
-        try {
-          var forras = DriveApp.getFileById(String(f[3]));
-          if (!mappa) mappa = sugokepBoltMappa(cel);
-          kepId = forras.makeCopy(sugokepNev(cel, hova, cim, forras.getMimeType()), mappa).getId();
-        } catch (e) { kepId = ''; }
-      }
-      var regiKep = hova in sorok ? String(adat[sorok[hova]][3] || '') : '';
-      if (regiKep && regiKep !== kepId) { try { DriveApp.getFileById(regiKep).setTrashed(true); } catch (e) {} }
-      var ertek = [hova, cim, String(f[2] || ''), kepId, most, szerk.nev || szerk.email, String(f[6] || '')];
-      if (hova in sorok) { adat[sorok[hova]] = ertek; lap.getRange(sorok[hova] + 1, 1, 1, 7).setValues([ertek]); }
-      else ujSorok.push(ertek);
-      ki[hova] = { szoveg: ertek[2], kepId: kepId || null, lathato: ertek[6] === '' ? null : ertek[6] === 'igen' };
+    var lap = lapKell(LAP_SUGOK), friss = lap.getDataRange().getValues(), hol = {}, uj = [];
+    for (var j = 1; j < friss.length; j++) hol[String(friss[j][0]).trim()] = j;
+    irando.forEach(function (ertek) {
+      var k = ertek[0];
+      if (k in hol) {
+        var regi = String(friss[hol[k]][3] || '');
+        if (regi && regi !== ertek[3]) kukaba.push(regi);
+        lap.getRange(hol[k] + 1, 1, 1, 7).setValues([ertek]);
+      } else uj.push(ertek);
     });
-    if (ujSorok.length) { lap.getRange(lap.getLastRow() + 1, 1, ujSorok.length, 7).setValues(ujSorok); formaz(lap); }
+    if (uj.length) { lap.getRange(lap.getLastRow() + 1, 1, uj.length, 7).setValues(uj); formaz(lap); }
     CacheService.getScriptCache().remove('sugok');
-    return ki;
   } finally {
     zar.releaseLock();
   }
+  // 3) a lecserélt régi képek a kukába
+  kukaba.forEach(function (id) { try { DriveApp.getFileById(id).setTrashed(true); } catch (e) {} });
+  return ki;
 }
 
 /* ===================== Belépés ===================== */
