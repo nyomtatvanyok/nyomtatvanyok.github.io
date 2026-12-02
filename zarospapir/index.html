@@ -471,6 +471,14 @@ input.cimletes { cursor: pointer; background: var(--feher); }
 .keplet-allapot.hiba { color: var(--hiba); background: #fdf0f0; border-color: #e2b4b4; }
 
 /* kasszánkénti rublikák */
+.terminal-blokk { grid-column: 1 / -1; padding: 12px 14px 14px; box-shadow: 0 1px 0 var(--morzsa); display: grid; gap: 10px; }
+.terminal-fej b { display: block; font-size: 18px; }
+.terminal-fej small { display: block; font-size: 15px; color: var(--tipp); margin-top: 2px; }
+.terminal-racs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 10px; }
+.terminal { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 10px 12px 12px; border: 2px solid var(--morzsa); border-radius: 12px; background: var(--liszt); }
+.terminal.tartalek { border-style: dashed; }
+.terminal-cim { grid-column: 1 / -1; font-weight: 800; color: var(--barna); font-size: 16px; }
+.terminal .resz small { font-weight: 700; color: var(--masodlagos); }
 .reszek { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 8px; }
 .resz { display: grid; gap: 2px; min-width: 0; }
 .resz small { font-size: 14px; font-weight: 700; color: var(--masodlagos); }
@@ -1286,11 +1294,11 @@ html.napsugar .iroda, html.napsugar .bevezeto { box-shadow: 0 0 0 3px rgba(255,1
       <span class="bk-valaszto" id="bb-navTipus" role="radiogroup" aria-label="NAV-os pénztárgép típusa"><button type="button" data-tipus="kulon">Különálló</button><button type="button" data-tipus="osszekotott">Összekötött</button></span>
     </div>
     <div class="szamlalo-sor">
-      <span class="cim">Kasszák száma<small>Ennyi rublikára bomlik minden kasszánként rögzített szám. A kártyáknál ennyi „Kábeles terminál” rublika lesz.</small></span>
+      <span class="cim">Kasszák száma<small>Ennyi rublikára bomlik minden kasszánként rögzített szám. A kártyás forgalomnál ennyi „Kábeles terminál” lesz.</small></span>
       <span class="vezerlo"><button type="button" class="pm" data-cel="navKassza" data-lep="-1" aria-label="Eggyel kevesebb kassza">−</button><input type="text" id="bb-navKassza" readonly aria-label="NAV-os kasszák száma"><button type="button" class="pm" data-cel="navKassza" data-lep="1" aria-label="Eggyel több kassza">+</button></span>
     </div>
     <div class="szamlalo-sor">
-      <span class="cim">Tartalék terminálok száma<small>A Szépkártya és a Bankkártya mezőben a kábeles terminálok után ennyi „Tartalék terminál” rublika lesz. Lehet 0 is.</small></span>
+      <span class="cim">Tartalék terminálok száma<small>A kártyás forgalomnál a kábeles terminálok után ennyi „Tartalék terminál” lesz (mindegyikben Bankkártya és SZÉP kártya). Lehet 0 is.</small></span>
       <span class="vezerlo"><button type="button" class="pm" data-cel="tartalek" data-lep="-1" aria-label="Eggyel kevesebb tartalék terminál">−</button><input type="text" id="bb-tartalek" readonly aria-label="Tartalék terminálok száma"><button type="button" class="pm" data-cel="tartalek" data-lep="1" aria-label="Eggyel több tartalék terminál">+</button></span>
     </div>
     <div class="szamlalo-sor">
@@ -3685,10 +3693,10 @@ const TOROLT = new Set();   // a szerkesztő által törölt boltok: sehol nem j
 /* tipus: ft = forint, db = darab, ora = óra, szam = sima szám, szoveg */
 const MEZOK = {
   'g-nav': [
-    ['f0', 'B2', 'Forgalom 0% (AM)', 'ft'],
-    ['f5', 'B3', 'Forgalom 5% (04,76%)', 'ft'],
+    ['f5', 'B3', 'Forgalom 5% (04,76%)', 'ft'],   // kitöltési sorrend = a NAV-os zárás sorrendje (a papíron a sorrend nem változik)
     ['f18', 'B4', 'Forgalom 18% (15,25%)', 'ft'],
     ['f27', 'B5', 'Forgalom 27% (21,26%)', 'ft'],
+    ['f0', 'B2', 'Forgalom 0% (AM)', 'ft'],
     ['hibas', 'B6', 'Hibás bevitel (NAV)', 'ft'],
     ['szamla', 'B7', 'Általunk kiállított számla (Rkeeper)', 'ft'],
     ['munch', 'B8', 'MUNCH', 'ft'],
@@ -3700,16 +3708,16 @@ const MEZOK = {
     ['megszDb', 'E13', 'Nyugta megszakítások száma', 'db']
   ],
   'g-rk': [
+    ['bank', 'E4', 'Bankkártya', 'ft'],   // a kártyás forgalmat terminálonként írják be (Bankkártya, SZÉP kártya), a gép adja össze
     ['szep', 'E3', 'Szépkártya', 'ft'],
-    ['bank', 'E4', 'Bankkártya', 'ft'],
     ['=kartya', 'E5', 'SZÉP + Bankkártya összesen', 'ft', 'Automata kiszámolás: SZÉP + bankkártya'],
-    ['vevoDe', 'E6', 'Vevőszám délelőtt R_keeper', 'db'],
-    ['vevoDu', 'E7', 'Vevőszám délután R_keeper', 'db'],
-    ['forgDe', 'E8', 'Forgalom délelőtt R_keeper', 'ft'],
-    ['forgDu', 'E9', 'Forgalom délután R_keeper', 'ft'],
-    ['=vevoOssz', 'E10', 'Vevőszám összesen R_keeper', 'db', 'Automata kiszámolás: délelőtt + délután'],
-    ['=forgOssz', 'E11', 'Forgalom összesen R_keeper (fizető kártya NÉLKÜL)', 'ft', 'Automata kiszámolás: délelőtt + délután − fizető kártya'],
     ['fizeto', 'E12', 'Fizető kártya (saját fogyasztás)', 'ft'],
+    ['forgDe', 'E8', 'Forgalom délelőtt R_keeper', 'ft'],   // R_keeper: délelőtt forgalom + vevőszám, utána délután (párban, egy sorban)
+    ['vevoDe', 'E6', 'Vevőszám délelőtt R_keeper', 'db'],
+    ['forgDu', 'E9', 'Forgalom délután R_keeper', 'ft'],
+    ['vevoDu', 'E7', 'Vevőszám délután R_keeper', 'db'],
+    ['=forgOssz', 'E11', 'Forgalom összesen R_keeper (fizető kártya NÉLKÜL)', 'ft', 'Automata kiszámolás: délelőtt + délután − fizető kártya'],
+    ['=vevoOssz', 'E10', 'Vevőszám összesen R_keeper', 'db', 'Automata kiszámolás: délelőtt + délután'],
     ['=kosar', 'E15', 'Kosárérték (átlagos vásárlás)', 'ft', 'Automata kiszámolás: a nagyobb forgalom (NAV teljes vagy R_keeper összesen) ÷ a nagyobb vevőszám (Vevőszám NAV vagy Vevőszám összesen R_keeper)']
   ],
   'g-ora': [
@@ -4467,7 +4475,7 @@ function frissit() {
   const hi = hianyok();
   const bf = $('figy-borravalo');
   if (bf) { const neg = e.borravaloHiany > 0; bf.hidden = !neg;
-    if (neg) bf.textContent = `⚠ A borítékban ${szamIr(e.borravaloHiany)} Ft-tal kevesebb pénz van, mint a várt készpénz. Számold meg újra a pénzt!`; }
+    if (neg) bf.textContent = `⚠ Pénztárhiány: a borítékban ${szamIr(e.borravaloHiany)} Ft-tal kevesebb pénz van, mint a várt készpénz. Kérjük, számold meg újra a borítékban lévő pénzt, és ellenőrizd a beírt adatokat (NAV- és R_keeper-forgalom, kártyás forgalom, kiadások), mert egy elírás is okozhat eltérést.`; }
   napsugarTema(); kataTema();
   try {   // a „Forgalom összesen NAV” felirata a pénztárgép típusához igazodik
     const m = $('m-navTeljes') && $('m-navTeljes').closest('.mezo'), sp = m && m.querySelector('.mezo-fej > span, :scope > span');
@@ -5322,7 +5330,7 @@ function reszDb(k) {
   const b = boltBeall();
   return KASSZAS[k] === 'kartya' ? b.navKassza + b.tartalek : b[KASSZAS[k]];
 }
-function reszesE(k) { return k === 'hibas' || MINDIG_RESZES.has(k) || reszDb(k) > 1; }
+function reszesE(k) { return k === 'hibas' || MINDIG_RESZES.has(k) || KASSZAS[k] === 'kartya' || reszDb(k) > 1; }
 function reszOssz(k) {
   const db = reszDb(k), r = (allapot.reszek[k] = (allapot.reszek[k] || []).slice(0, db));
   const szamok = r.map(x => szamOlvas(x));
@@ -5343,7 +5351,7 @@ function reszekRajz() {
     rh.textContent = '';
     if (reszesE(k)) {
       if (!allapot.reszek[k]) allapot.reszek[k] = [];
-      for (let i = 0; i < db; i++) {
+      for (let i = 0; i < db && KASSZAS[k] !== 'kartya'; i++) {
         const d = document.createElement('div'); d.className = 'resz';
         const sm = document.createElement('small'); sm.textContent = reszCimke(k, i);
         const be = document.createElement('div'); be.className = 'bemenet';
@@ -5357,12 +5365,13 @@ function reszekRajz() {
         d.append(sm, be); rh.appendChild(d);
       }
       rh.classList.toggle('szeles', KASSZAS[k] === 'kartya');
-      rh.hidden = db === 0; $('osszcim-' + k).hidden = false;
+      rh.hidden = db === 0 || KASSZAS[k] === 'kartya'; $('osszcim-' + k).hidden = false;
       $('osszcim-' + k).textContent = MEROORA.has(KASSZAS[k]) ? 'A papírra így kerül (gépenként):'
+        : KASSZAS[k] === 'kartya' ? 'Összesen, az összes terminálról (automata kiszámolás):'
         : k === 'navVevo' ? 'Összesen, a rontott blokkok nélkül (automata kiszámolás):'
         : k === 'hibas' ? 'Hibás bevitel összesen (automata kiszámolás):' : 'Összesen (automata kiszámolás):';
       fo.readOnly = true; fo.tabIndex = -1; fo.classList.add('auto');
-      wrap.htmlFor = k === 'hibas' ? 'm-rontottDb' : `m-${k}-0`;
+      wrap.htmlFor = k === 'hibas' ? 'm-rontottDb' : KASSZAS[k] === 'kartya' ? '' : `m-${k}-0`;
       reszOssz(k);
     } else {
       rh.hidden = true; $('osszcim-' + k).hidden = true;
@@ -5371,6 +5380,42 @@ function reszekRajz() {
       if (allapot.reszek[k]) { delete allapot.reszek[k]; }
     }
   }
+  terminalRajz();
+}
+/* Kártyás forgalom terminálonként: Kábeles terminál – 1, 2…, Tartalék terminál – 1…; mindegyikben Bankkártya és SZÉP kártya.
+   A gép adja össze: Bankkártya összesen, Szépkártya összesen, SZÉP + Bankkártya összesen (a papír sorrendje nem változik). */
+function terminalRajz() {
+  let blokk = $('terminal-blokk');
+  if (!blokk) {
+    blokk = document.createElement('div'); blokk.className = 'terminal-blokk'; blokk.id = 'terminal-blokk';
+    const bankWrap = $('m-bank').closest('.mezo'); bankWrap.parentNode.insertBefore(blokk, bankWrap);
+  }
+  blokk.textContent = '';
+  const h = document.createElement('div'); h.className = 'terminal-fej';
+  h.innerHTML = '<b>Kártyás forgalom terminálonként</b><small>Minden terminál napi zárásáról írd le a Bankkártya és a SZÉP kártya összegét. Ha valamelyik nem volt, írj be 0-t. Az összesítést a gép végzi.</small>';
+  blokk.appendChild(h);
+  if (!allapot.bolt) return;
+  const db = reszDb('bank'), racs = document.createElement('div'); racs.className = 'terminal-racs';
+  for (let i = 0; i < db; i++) {
+    const kartya = document.createElement('div'); kartya.className = 'terminal' + (i >= boltBeall().navKassza ? ' tartalek' : '');
+    const cim = document.createElement('div'); cim.className = 'terminal-cim'; cim.textContent = reszCimke('bank', i); kartya.appendChild(cim);
+    for (const [k, felirat] of [['bank', 'Bankkártya'], ['szep', 'SZÉP kártya']]) {
+      if (!allapot.reszek[k]) allapot.reszek[k] = [];
+      const d = document.createElement('label'); d.className = 'resz';
+      const sm = document.createElement('small'); sm.textContent = felirat;
+      const be = document.createElement('div'); be.className = 'bemenet';
+      const inp = document.createElement('input'); inp.type = 'text'; inp.id = `m-${k}-${i}`; inp.autocomplete = 'off'; inp.inputMode = 'decimal';
+      inp.className = 'szamos vanme'; inp.value = tagolSzoveg(allapot.reszek[k][i] || '');
+      inp.setAttribute('aria-label', `${reszCimke('bank', i)} – ${felirat}`); d.htmlFor = inp.id;
+      inp.addEventListener('input', () => { tagolva(inp); allapot.reszek[k][i] = inp.value; reszOssz(k); frissit(); });
+      inp.addEventListener('blur', () => { if (alkalmazasValtas()) return; erintett.add(k + '#' + i); frissit(); });
+      const me = document.createElement('span'); me.className = 'me'; me.textContent = 'Ft';
+      be.append(inp, me); d.append(sm, be); kartya.appendChild(d);
+    }
+    racs.appendChild(kartya);
+  }
+  blokk.appendChild(racs);
+  ['bank', 'szep'].forEach(k => reszOssz(k));
 }
 let boltUj = null, boltElozo = null;
 function boltAblakRajz() { for (const k of Object.keys(boltUj)) { const el = $('bb-' + k); if (el) el.value = boltUj[k]; }
@@ -6392,7 +6437,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261202165647';
+const VALTOZAT = '20261202172557';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
