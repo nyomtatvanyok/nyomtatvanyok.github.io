@@ -306,7 +306,13 @@ details.sugo ol { margin: 4px 0 0; padding-left: 22px; }
 .valto-lista section { border: 2px solid var(--morzsa); border-radius: 14px; overflow: hidden; }
 .valto-lista .vl-fej { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 9px 14px; background: var(--krem); font-weight: 700; font-size: 18px; }
 .valto-lista .vl-fej b { color: var(--barna); }
-.valto-lista ul { list-style: none; margin: 0; padding: 10px 14px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 14px; font-size: 17px; }
+.valto-lista ul { list-style: none; margin: 0; padding: 0; display: grid; font-size: 18px; }
+.valto-lista li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 14px; border-top: 1px solid var(--morzsa); }
+.valto-lista li:nth-child(even) { background: var(--liszt); }
+.valto-lista .vl-c { display: flex; align-items: baseline; gap: 8px; }
+.valto-lista .vl-c b { font-size: 19px; color: var(--kakao); min-width: 86px; text-align: right; font-variant-numeric: tabular-nums; }
+.valto-lista .vl-c small { font-size: 13px; color: var(--masodlagos); }
+.valto-lista .vl-db { min-width: 76px; text-align: center; padding: 4px 12px; border-radius: 999px; background: var(--barna); color: #fff; font-weight: 800; font-size: 18px; font-variant-numeric: tabular-nums; }
 .valto-boritek { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 12px; background: #eaf6ea; border: 2px solid #9fd3a2; font-size: 16px; }
 .valto-boritek b { color: #1f6b2a; font-size: 19px; }
 .valto-figy { padding: 10px 14px; border-radius: 12px; background: #fff3d6; border: 2px solid #f0c97a; font-size: 15px; line-height: 1.4; color: #5e4000; }
@@ -4879,7 +4885,10 @@ function valtoAblakNyit() {
     sec.querySelector('span').textContent = k.nev; sec.querySelector('b').textContent = szamIr(k.ossz) + ' Ft';
     const ul = sec.querySelector('ul');
     Object.keys(k.db).map(Number).sort((x, y) => y - x).forEach(c => {
-      const li = document.createElement('li'); li.innerHTML = '<b></b> '; li.firstChild.textContent = k.db[c] + ' db'; li.append(szamIr(c) + ' Ft'); ul.appendChild(li); });
+      const li = document.createElement('li');   // előbb a címlet, utána a darabszám, jól elkülönítve
+      li.innerHTML = '<span class="vl-c"><b></b><small></small></span><span class="vl-db"></span>';
+      li.querySelector('b').textContent = szamIr(c) + ' Ft'; li.querySelector('small').textContent = c >= 500 ? 'bankjegy' : 'érme';
+      li.querySelector('.vl-db').textContent = k.db[c] + ' db'; ul.appendChild(li); });
     lista.appendChild(sec);
   });
   const bor = szamOlvas(allapot.ertek.boritek);
@@ -6746,7 +6755,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261202222532';
+const VALTOZAT = '20261202223202';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
