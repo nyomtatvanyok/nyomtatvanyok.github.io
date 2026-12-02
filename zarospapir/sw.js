@@ -1,7 +1,7 @@
 // Lipóti zárós papír – alkalmazás (PWA) háttérszolgáltatás.
 // Mindig a weboldal legfrissebb változatát tölti (hálózat először), így az alkalmazás és a weboldal 100%-ban ugyanaz.
 // A tárolt másolat csak akkor kell, ha épp nincs internet.
-const TAR = 'zarospapir-v5';
+const TAR = 'zarospapir-v6';
 const BETUK = 'zarospapir-betuk-v1';   // a Google betűtípusok (a papír kék tollas betűje is) offline is megmaradnak
 const BETU_CSS = 'https://fonts.googleapis.com/css2?family=Carlito:ital,wght@0,400;0,700&family=Kalam:wght@700&family=Montserrat:wght@800&display=swap';
 const ALAP = ['./', './index.html', './kep.html', './manifest.webmanifest', './ikon/ikon-192.png', './ikon/ikon-512.png'];
@@ -42,6 +42,9 @@ self.addEventListener('fetch', e => {
     return;
   }
   if (u.origin !== location.origin) return;   // a Google (súgók, archívum) kérései érintetlenül mennek
+  // bolthoz rögzített link (QR-kód): /zarospapir/<bolt-rövid-neve> → /zarospapir/?bolt=<bolt-rövid-neve>
+  const boltUt = k.mode === 'navigate' && /^\/zarospapir\/([a-z0-9-]+)\/?$/.exec(u.pathname);
+  if (boltUt && boltUt[1] !== 'ikon') { e.respondWith(Response.redirect(u.origin + '/zarospapir/?bolt=' + boltUt[1], 302)); return; }
   e.respondWith((async () => {
     try {
       const v = k.mode === 'navigate' ? await fetch(k) : await fetch(k, { cache: 'no-store' });   // Safari-ban a navigációs kérés nem kaphat beállítást

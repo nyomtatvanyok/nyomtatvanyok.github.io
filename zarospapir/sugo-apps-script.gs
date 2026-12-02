@@ -27,6 +27,7 @@ var TOKEN_NAP = 30;            // ennyi napig marad bejelentkezve a szerkesztő
 var MAX_HIBA = 5;              // ennyi rossz jelszó után 15 percre zár
 var MAX_KEP_BAJT = 4 * 1024 * 1024;
 var ARCHIV_MAPPA = '1WFVhxwyJulvW56b_wpZUspuMtuSIhTKa';   // „Zárási papírok archívuma” a Google Drive-on
+var QR_MAPPA = '1o6mVFTy7PP7uqqzYu9-vT4rdeHtUH45Y';    // „Zárós papír – QR kódok” a Google Drive-on (boltonként egy QR-kód)
 var MAX_ZARAS_BAJT = 12 * 1024 * 1024;
 var MAX_ARCHIV_ORANKENT = 150;   // az összes bolt együtt, óránként
 /* Csak ezekbe a boltmappákba lehet menteni (a Zárási melléklet füleinek nevei). */
@@ -62,6 +63,7 @@ function doPost(e) {
       case 'szerkesztoTorol':  return ok(szerkesztoTorol(adminKell(kulcs), p));
       case 'sajatJelszo':      return ok(sajatJelszo(szerkesztoKell(kulcs), p));
       case 'zarasArchiv':      return ok(zarasArchiv(p));
+      case 'qrMentes':         return ok(qrMentes(szerkesztoKell(kulcs), p));
       default:        return hiba('Ismeretlen kérés.', 'BAD');
     }
   } catch (err) {
@@ -435,6 +437,27 @@ function zarasArchiv(p) {
   var ered = { nev: nev, url: fajl.getUrl() };
   if (azon) cache.put(azon, JSON.stringify(ered), 21600);   // 6 óráig emlékszik rá (a Google gyorsítótár maximuma)
   return ered;
+}
+
+/* ===================== QR-kódok ===================== */
+/**
+ * A szerkesztő a „Boltok és QR-kódok” ablakban menti az aktív boltokat; az új aktív boltok QR-kódját a weboldal elkészíti,
+ * és ide küldi. Név: „<bolt neve>_QR.png”, pl. „Bp, Békásmegyeri Piac_QR.png”. A régi, azonos nevű kép a kukába kerül.
+ */
+function qrMentes(szerk, p) {
+  var bolt = String(p.bolt || '').trim();
+  if (BOLTOK.indexOf(bolt) < 0) dob('Ismeretlen üzlet.', 'BAD');
+  var bajtok = Utilities.base64Decode(String(p.png || ''));
+  if (bajtok.length < 500 || bajtok.length > 5 * 1024 * 1024) dob('Hibás kép.', 'BAD');
+  if ((bajtok[0] & 255) !== 0x89 || bajtok[1] !== 0x50) dob('A kép nem PNG.', 'BAD');
+  var mappa = DriveApp.getFolderById(QR_MAPPA);
+  var nev = bolt.replace(/[\\/:*?"<>|]/g, '') + '_QR.png';
+  var regi = mappa.getFilesByName(nev);
+  while (regi.hasNext()) { try { regi.next().setTrashed(true); } catch (e) {} }
+  var f = mappa.createFile(Utilities.newBlob(bajtok, 'image/png', nev));
+  f.setDescription('Zárós papír QR-kód · ' + bolt + ' · ' + String(p.link || '') + ' · Készítette: ' + (szerk.nev || szerk.email) + ' · ' +
+    Utilities.formatDate(new Date(), 'Europe/Budapest', 'yyyy.MM.dd. HH:mm'));
+  return { nev: nev, url: f.getUrl() };
 }
 
 function almappa(szulo, nev) {
