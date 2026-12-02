@@ -6694,7 +6694,7 @@ $('cimlet-kesz').addEventListener('click', () => {
   if (valtott) allapot.ertek.valtoVissza = '';   // más lett a leszámolt pénz: a váltópénzt újra jóvá kell hagyni
   const valtoUtana = $('cimlet-kesz').textContent === 'Váltópénz megnézése';
   frissit(); cimletZar();
-  if (valtoUtana && valtoKellNyitni()) setTimeout(valtoAblakNyit, 150);
+  if (valtoUtana) { allapot.ertek.valtoVissza = ''; frissit(); setTimeout(valtoAblakNyit, 150); }   // mindig felugrik, és mindig újra jóvá kell hagyni
 });
 
 /* ---------- aláírás ---------- */
@@ -6790,7 +6790,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261202224810';
+const VALTOZAT = '20261202225025';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
