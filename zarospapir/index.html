@@ -412,7 +412,14 @@ input.cimletes { cursor: pointer; background: var(--feher); }
 .atvetel-sor small { display: block; font-weight: 400; font-size: 14px; color: var(--tipp); margin-top: 2px; }
 .atvetel-sor .sor2 { display: flex; gap: 8px; flex-wrap: wrap; }
 .atvetel-sor select { flex: 1 1 200px; min-height: 48px; border: 2px solid var(--morzsa); border-radius: 10px; padding: 0 10px; font: 700 17px var(--szoveg); color: var(--kakao); background: var(--feher); }
-.atvetel-sor button { flex: 0 0 auto; }
+.atvetel-sor .sor2 button { flex: 0 0 auto; }
+.atvetel-resz { display: grid; gap: 8px; }
+.atvetel-sor .mod-info { display: block; font-size: 14px; color: var(--tipp); line-height: 1.35; }
+.atvetel-sor [hidden] { display: none !important; }
+.mod-valaszto { display: flex; border: 2px solid var(--morzsa); border-radius: 12px; overflow: hidden; }
+.mod-valaszto button { flex: 1 1 0; border: 0; background: var(--feher); color: var(--masodlagos); font: 700 16px var(--szoveg); padding: 8px 10px; min-height: 46px; cursor: pointer; }
+.mod-valaszto button + button { border-left: 2px solid var(--morzsa); }
+.mod-valaszto button.be-aktiv { background: var(--barna); color: #fff; }
 .kezelo-lista { list-style: none; margin: 0; padding: 0; display: grid; border: 2px solid var(--morzsa); border-radius: 12px; overflow: hidden; }
 .kezelo-lista li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 12px 14px; }
 .kezelo-lista li:nth-child(even) { background: var(--csik); }
@@ -1234,8 +1241,14 @@ html.napsugar .iroda, html.napsugar .bevezeto { box-shadow: 0 0 0 3px rgba(255,1
     <div class="belepo-fej"><h3 id="bolt-ablak-cim">Bolt beállításai</h3></div>
     <p class="tipp bolt-valaszto-sor"><span>Bolt:</span> <select id="bolt-ablak-valaszto" aria-label="Melyik bolt beállításait szerkeszted"></select> <span>Csak ennél a boltnál érvényes.</span></p>
     <div class="atvetel-sor">
-      <span class="cim">Beállítások átvétele másik boltból<small>Átveszi: a „Honnan tudod leírni?” magyarázatokat és képeiket, a kasszák és terminálok számát, a gépeket, a NAV-os pénztárgép típusát és a saját képleteket. A <b>dolgozókat nem</b> veszi át.</small></span>
-      <div class="sor2"><select id="bb-forras" aria-label="Melyik boltból vegye át"></select><button type="button" class="gomb-2" id="bb-atvetel">Átvétel</button></div>
+      <span class="cim">Beállítások forrása<small>Válaszd ki, hogy ez a bolt saját beállításokkal működjön, vagy egy meglévő bolt beállításait vegye át mintaként.</small></span>
+      <span class="mod-valaszto" id="bb-mod-valaszto" role="radiogroup" aria-label="Beállítások forrása"><button type="button" data-mod="onallo">Új, önálló beállítás</button><button type="button" data-mod="atvetel">Átvétel másik boltból</button></span>
+      <small class="mod-info" id="bb-onallo-info">Ennél a boltnál minden beállítást <b>külön, egyedileg</b> kell megadni: a magyarázatokat és képeiket, a kasszák és terminálok számát, a gépeket, a NAV-os pénztárgép típusát és a képleteket. Más bolt beállításai <b>nem kerülnek át</b>.</small>
+      <div id="bb-atvetel-resz" class="atvetel-resz">
+        <small class="mod-info">Átveszi: a „Honnan tudod leírni?” magyarázatokat és képeiket, a kasszák és terminálok számát, a gépeket, a NAV-os pénztárgép típusát és a saját képleteket. A <b>dolgozókat nem</b> veszi át. Átvétel után minden tovább szerkeszthető, a másik boltot nem érinti.</small>
+        <small class="mod-info" id="bb-sablon-info" hidden></small>
+        <div class="sor2"><select id="bb-forras" aria-label="Melyik boltból vegye át"></select><button type="button" class="gomb-2" id="bb-atvetel">Átvétel</button></div>
+      </div>
     </div>
     <div class="szamlalo-sor">
       <span class="cim">NAV-os pénztárgép típusa<small><b>Különálló:</b> a kiállított számla nincs benne a NAV-os forgalomban, a gép hozzáadja. <b>Összekötött:</b> a számla már benne van, a gép nem adja hozzá újra.</small></span>
@@ -5219,12 +5232,13 @@ function boltBeall(bolt) {
   const ki = { navKassza: 1, tartalek: 0, kavegep: 1, fagyigep: 1 };
   let dolgozok = [];
   const t = sugok[boltBeallKulcs(bolt)];
-  let tartalekMentve = false, navTipusMentett = null;
-  if (t && t.szoveg) { try { const j = JSON.parse(t.szoveg); tartalekMentve = j.tartalek != null; navTipusMentett = j.navTipus || null; for (const k of Object.keys(ki)) if (j[k] != null) ki[k] = Math.max(BOLT_MIN[k], Math.min(5, Math.floor(+j[k]) || BOLT_MIN[k]));
+  let tartalekMentve = false, navTipusMentett = null, sablonMentett = '', modMentett = null;
+  if (t && t.szoveg) { try { const j = JSON.parse(t.szoveg); tartalekMentve = j.tartalek != null; navTipusMentett = j.navTipus || null; sablonMentett = typeof j.sablon === 'string' ? j.sablon : ''; modMentett = j.mod === 'atvetel' || j.mod === 'onallo' ? j.mod : null; for (const k of Object.keys(ki)) if (j[k] != null) ki[k] = Math.max(BOLT_MIN[k], Math.min(5, Math.floor(+j[k]) || BOLT_MIN[k]));
     if (Array.isArray(j.dolgozok)) dolgozok = j.dolgozok.map(x => String(x).trim()).filter(Boolean); } catch (e) {} }
   ki.dolgozok = [...new Set(dolgozok)].sort((a, b) => a.localeCompare(b, 'hu'));
   if (!tartalekMentve) ki.tartalek = ki.navKassza;
-  ki.navTipus = (navTipusMentett === 'kulon' || navTipusMentett === 'osszekotott') ? navTipusMentett : (NAV_TIPUS_ALAP[bolt || allapot.bolt] || 'kulon');   // alapbeállítás: annyi tartalék terminál, amennyi kassza (1-1-1-1)
+  ki.navTipus = (navTipusMentett === 'kulon' || navTipusMentett === 'osszekotott') ? navTipusMentett : (NAV_TIPUS_ALAP[bolt || allapot.bolt] || 'kulon');
+  ki.mod = modMentett || (sablonMentett ? 'atvetel' : 'onallo'); ki.sablon = sablonMentett;   // új bolt: önálló beállítás, semmi nem jön át magától   // alapbeállítás: annyi tartalék terminál, amennyi kassza (1-1-1-1)
   return ki;
 }
 function reszDb(k) {
@@ -5285,7 +5299,7 @@ function reszekRajz() {
 }
 let boltUj = null, boltElozo = null;
 function boltAblakRajz() { for (const k of Object.keys(boltUj)) { const el = $('bb-' + k); if (el) el.value = boltUj[k]; }
-  dolgozoListaRajz(); navTipusRajz();
+  dolgozoListaRajz(); navTipusRajz(); modRajz();
   document.querySelectorAll('#bolt-urlap .pm').forEach(b => { const v = boltUj[b.dataset.cel] + (+b.dataset.lep); b.disabled = v < BOLT_MIN[b.dataset.cel] || v > 5; }); }
 /* --- Boltok és QR-kódok: mely boltok aktívak, saját link és QR-kód boltonként --- */
 let bkUj = null, bkElozo = null;
@@ -5458,6 +5472,7 @@ async function beallitasAtvetel(forras) {
   // 1) kasszák, terminálok, gépek, pénztárgép típusa (a dolgozók maradnak)
   const f = boltBeall(forras);
   ['navKassza', 'tartalek', 'kavegep', 'fagyigep', 'navTipus'].forEach(k => { boltUj[k] = f[k]; });
+  boltUj.mod = 'atvetel'; boltUj.sablon = forras;
   const bk = boltBeallKulcs(cel); sugoCimek[bk] = `Bolt beállítás – ${cel}`;
   const bsz = JSON.stringify(Object.assign({ t: 'bolt' }, boltUj));
   sugok[bk] = Object.assign({}, await sugoMent(bk, bsz, null, null, false), { szoveg: bsz });
@@ -5497,6 +5512,14 @@ $('szerk-bolt').addEventListener('click', () => {
   boltValasztoRajz(); $('bolt-hiba').hidden = true; $('bolt-hiba').className = 'uzenet hiba'; forrasListaRajz(); boltAblakRajz(); boltUjAlap = JSON.stringify(boltUj);
   $('bolt-ablak').hidden = false; $('bolt-x').focus();
 });
+function modRajz() {
+  const m = boltUj.mod === 'atvetel' ? 'atvetel' : 'onallo';
+  document.querySelectorAll('#bb-mod-valaszto button').forEach(g => { const be = g.dataset.mod === m; g.className = be ? 'be-aktiv' : ''; g.setAttribute('role', 'radio'); g.setAttribute('aria-checked', String(be)); });
+  $('bb-onallo-info').hidden = m !== 'onallo'; $('bb-atvetel-resz').hidden = m !== 'atvetel';
+  const si = $('bb-sablon-info'); si.hidden = !boltUj.sablon;
+  if (boltUj.sablon) { si.innerHTML = '✓ Legutóbb átvéve innen: <b></b>'; si.querySelector('b').textContent = boltUj.sablon; }
+}
+document.querySelectorAll('#bb-mod-valaszto button').forEach(g => g.addEventListener('click', () => { boltUj.mod = g.dataset.mod; $('bolt-hiba').hidden = true; modRajz(); }));
 document.querySelectorAll('#bb-navTipus button').forEach(g => g.addEventListener('click', () => { boltUj.navTipus = g.dataset.tipus; navTipusRajz(); }));
 function navTipusRajz() { document.querySelectorAll('#bb-navTipus button').forEach(g => { const be = boltUj.navTipus === g.dataset.tipus; g.className = be ? 'be-aktiv' : ''; g.setAttribute('aria-checked', String(be)); g.setAttribute('role', 'radio'); }); }
 document.querySelectorAll('#bolt-urlap .pm').forEach(b => b.addEventListener('click', () => {
@@ -6178,7 +6201,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261202135440';
+const VALTOZAT = '20261202140303';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
