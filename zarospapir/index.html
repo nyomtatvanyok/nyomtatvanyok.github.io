@@ -2370,23 +2370,37 @@ async function archivMentes() {
   keszArchivOk = !gasMod || TESZT;
   if (!gasMod || TESZT) return;   // teszt: nem kerül az archívumba
   betoltoMutat('Mentés az archívumba…'); merfold(92);
+  // Egyedi azonosító: ha ugyanaz a zárás kétszer érkezik be (pl. a háttérfeltöltés és az alkalmazás egyszerre küldi), a szerver csak egyszer menti.
+  if (!keszAdat.azon) keszAdat.azon = ujAzon();
+  const adat = Object.assign({ png: keszDataUrl.split(',')[1] }, keszAdat);
+  // ELŐSZÖR a telefonra mentjük (várakozó sor), és csak utána küldjük. Így ha a dolgozó feltöltés közben kilép
+  // vagy elmegy a térerő, a zárás akkor sem vész el: a háttérben, illetve a következő megnyitáskor feltöltődik.
+  let sorId = null;
+  try { sorId = await kimeno.tesz({ adat, ido: Date.now(), api: SUGO_API }); kimenoKuldes.add(sorId); } catch (er) { sorId = null; }
   // Ha sokan mentenek egyszerre és a szerver épp foglalt, magától újrapróbálja (szétszórt várakozással), a dolgozónak nem kell semmit tennie.
   const varakozas = [0, 2000, 4500, 8000];
+  let kesz = false;
   for (let i = 0; i < varakozas.length; i++) {
     if (varakozas[i]) await varj(varakozas[i] + Math.random() * 1500);
-    try { await gasHivas('zarasArchiv', Object.assign({ png: keszDataUrl.split(',')[1] }, keszAdat)); keszArchivOk = true; break; }
+    try { await gasHivas('zarasArchiv', adat); kesz = true; break; }
     catch (e) {
-      keszArchivOk = !!(e && e.code === 'BAD' && /Ismeretlen kérés/.test(e.message));
-      if (keszArchivOk || (e && (e.code === 'BAD' || e.code === 'LOCKED'))) break;   // ezeken az újrapróbálás nem segít
-      if (!navigator.onLine) break;   // nincs internet: nem várunk tovább, sorba tesszük
+      kesz = !!(e && e.code === 'BAD' && /Ismeretlen kérés/.test(e.message));
+      if (kesz || (e && (e.code === 'BAD' || e.code === 'LOCKED'))) break;   // ezeken az újrapróbálás nem segít
+      if (!navigator.onLine) break;   // nincs internet: nem várunk tovább, a sorban marad
     }
   }
-  keszArchivSorban = false;
-  if (!keszArchivOk) {   // nincs internet (vagy a szerver nem érhető el): a zárás a telefonon vár, és magától feltöltődik
-    try { await kimeno.tesz({ adat: Object.assign({ png: keszDataUrl.split(',')[1] }, keszAdat), ido: Date.now(), api: SUGO_API }); keszArchivOk = true; keszArchivSorban = true; kimenoAllapot(); hatterSzinkron(); }
-    catch (er) { /* ha a telefon tárhelye sem elérhető, marad a kézi újrapróbálás */ }
+  if (sorId != null) {
+    if (kesz) { try { await kimeno.torol(sorId); } catch (er) {} }
+    kimenoKuldes.delete(sorId);
   }
+  keszArchivOk = kesz || sorId != null;          // vagy fent van, vagy a telefonon vár, és magától feltöltődik
+  keszArchivSorban = !kesz && sorId != null;
+  kimenoAllapot();
   await betoltoKesz();
+}
+function ujAzon() {
+  try { if (crypto.randomUUID) return crypto.randomUUID(); } catch (e) {}
+  return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
 }
 /* ---------- offline: a be nem küldött zárások a telefonon várnak (IndexedDB), és internet esetén magától feltöltődnek ---------- */
 const kimeno = {
@@ -2399,11 +2413,13 @@ const kimeno = {
 };
 let kimenoFut = false;
 let kimenoElozo = 0;
+const kimenoKuldes = new Set();   // amit épp most küld az archivMentes, azt a sor-feltöltő kihagyja
 async function kimenoAllapot() {
   const p = $('kimeno-allapot'); if (!p) return;
-  let db = 0; try { db = (await kimeno.mind() || []).length; } catch (e) {}
+  let db = 0; try { db = (await kimeno.mind() || []).filter(x => !kimenoKuldes.has(x.id)).length; } catch (e) {}
   if (kimenoElozo > 0 && db < kimenoElozo && typeof kilepesUzenet === 'function') kilepesUzenet(`✓ ${kimenoElozo - db} várakozó zárás feltöltődött az archívumba.`);
   kimenoElozo = db;
+  if (db) hatterSzinkron();   // minden megnyitáskor újra kérjük a háttérfeltöltést (ha a rendszer korábban feladta)
   p.hidden = !db;
   if (db) p.innerHTML = `<b>📤 ${db} zárás vár feltöltésre az archívumba.</b><br>` + (navigator.onLine ? 'Feltöltés folyamatban… (koppints ide az újrapróbáláshoz)' : 'Nincs internet: magától feltöltődik, amint lesz internet. Nem vész el.');
 }
@@ -2415,6 +2431,7 @@ async function kimenoKuld() {
   kimenoFut = true;
   try {
     for (const x of (await kimeno.mind()) || []) {
+      if (kimenoKuldes.has(x.id)) continue;
       try { await gasHivas('zarasArchiv', x.adat); await kimeno.torol(x.id); }
       catch (e) { if (e && e.code === 'BAD') { await kimeno.torol(x.id); continue; } break; }   // hibás adat: eldobjuk; hálózati hiba: később újra
     }
@@ -2423,7 +2440,11 @@ async function kimenoKuld() {
 }
 window.addEventListener('online', () => { kimenoAllapot(); setTimeout(kimenoKuld, 1500); });
 if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.kimeno) kimenoAllapot(); });
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { kimenoAllapot(); kimenoKuld(); } });
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) { kimenoAllapot(); kimenoKuld(); }
+  else if (kimenoKuldes.size) hatterSzinkron();   // kilépés épp feltöltés közben: a háttér fejezi be (Androidon bezárt appból is)
+});
+window.addEventListener('pagehide', () => { if (kimenoKuldes.size) hatterSzinkron(); });
 window.addEventListener('offline', kimenoAllapot);
 $('kimeno-allapot').addEventListener('click', () => kimenoKuld());
 setTimeout(kimenoKuld, 4000);

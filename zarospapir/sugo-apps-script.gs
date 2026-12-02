@@ -362,8 +362,18 @@ function zarasArchiv(p) {
   if (bajtok.length < 1000 || bajtok.length > MAX_ZARAS_BAJT) dob('Hibás kép.', 'BAD');
   if ((bajtok[0] & 255) !== 0x89 || bajtok[1] !== 0x50 || bajtok[2] !== 0x4E || bajtok[3] !== 0x47) dob('A kép nem PNG.', 'BAD');
 
+  // Ugyanaz a zárás kétszer: a telefon minden záráshoz egyedi azonosítót küld. Ha ez már fent van
+  // (pl. a háttérfeltöltés és az alkalmazás egyszerre küldte, vagy elveszett a válasz), nem mentjük újra.
+  var cache = CacheService.getScriptCache();
+  var azon = /^[A-Za-z0-9-]{8,64}$/.test(String(p.azon || '')) ? 'az_' + p.azon : '';
+  if (azon) {
+    var mar = cache.get(azon);
+    if (mar && mar !== 'folyamatban') return JSON.parse(mar);
+    if (mar) dob('Ez a zárás épp most töltődik fel. Pár másodperc múlva újra próbálja.', 'BUSY');
+  }
+
   // visszaélés ellen: üzletenként óránként legfeljebb 20, összesen óránként legfeljebb MAX_ARCHIV_ORANKENT mentés
-  var cache = CacheService.getScriptCache(), ck = 'arch_' + Utilities.base64EncodeWebSafe(bolt);
+  var ck = 'arch_' + Utilities.base64EncodeWebSafe(bolt);
   var db = Number(cache.get(ck) || 0), ossz = Number(cache.get('arch_osszes') || 0);
   if (db >= 20 || ossz >= MAX_ARCHIV_ORANKENT) dob('Túl sok mentés rövid idő alatt. Próbáld újra később.', 'LOCKED');
   cache.put(ck, String(db + 1), 3600);
@@ -380,17 +390,29 @@ function zarasArchiv(p) {
   if (!zar.tryLock(30000)) dob('Most sokan mentenek egyszerre. Próbáld újra pár másodperc múlva.', 'BUSY');
   var nev;
   try {
+    if (azon) {   // a zár alatt még egyszer: két egyszerre érkező példányból csak az egyik megy tovább
+      var most = cache.get(azon);
+      if (most && most !== 'folyamatban') return JSON.parse(most);
+      if (most) dob('Ez a zárás épp most töltődik fel. Pár másodperc múlva újra próbálja.', 'BUSY');
+      cache.put(azon, 'folyamatban', 600);
+    }
     var nk = 'nev_' + Utilities.base64EncodeWebSafe(alap);
     var kov = Math.max(1, Number(cache.get(nk) || 1));
     while (mappa.getFilesByName(nevE(kov)).hasNext()) kov++;
     nev = nevE(kov);
     cache.put(nk, String(kov + 1), 1800);   // a következő mentés ugyanerre a napra már a következő számot kapja
   } finally { zar.releaseLock(); }
-  var fajl = mappa.createFile(Utilities.newBlob(bajtok, 'image/png', nev));
+  var fajl;
+  try { fajl = mappa.createFile(Utilities.newBlob(bajtok, 'image/png', nev)); }
+  catch (e) { if (azon) cache.remove(azon); throw e; }   // nem sikerült: a telefon később újra küldheti
   var kitolto = String(p.nev || '').trim().slice(0, 100);
-  fajl.setDescription('Zárós papír · ' + bolt + ' · ' + datumSzoveg + (kitolto ? ' · Kitöltötte: ' + kitolto : '') +
-    ' · Feltöltve: ' + Utilities.formatDate(new Date(), 'Europe/Budapest', 'yyyy.MM.dd. HH:mm'));
-  return { nev: nev, url: fajl.getUrl() };
+  try {
+    fajl.setDescription('Zárós papír · ' + bolt + ' · ' + datumSzoveg + (kitolto ? ' · Kitöltötte: ' + kitolto : '') +
+      ' · Feltöltve: ' + Utilities.formatDate(new Date(), 'Europe/Budapest', 'yyyy.MM.dd. HH:mm'));
+  } catch (e) {}
+  var ered = { nev: nev, url: fajl.getUrl() };
+  if (azon) cache.put(azon, JSON.stringify(ered), 21600);   // 6 óráig emlékszik rá (a Google gyorsítótár maximuma)
+  return ered;
 }
 
 function almappa(szulo, nev) {
