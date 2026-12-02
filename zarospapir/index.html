@@ -310,6 +310,11 @@ details.sugo ol { margin: 4px 0 0; padding-left: 22px; }
 .valto-lista section { border: 2px solid var(--morzsa); border-radius: 14px; overflow: hidden; }
 .valto-lista .vl-fej { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 7px 14px; background: var(--krem); font-weight: 700; font-size: 18px; }
 .valto-lista .vl-fej b { color: var(--barna); }
+.valto-lista .vl-nev { font-size: 18px; }
+.valto-lista .vl-osszeg { display: inline-flex; align-items: baseline; gap: 6px; padding: 3px 12px; border-radius: 999px; background: var(--feher); border: 1px solid var(--morzsa); }
+.valto-lista .vl-osszeg small { font-size: 13px; font-weight: 700; color: var(--masodlagos); }
+.valto-lista .vl-osszeg b { font-size: 18px; }
+.valto-lista .vl-oszlop { display: flex; justify-content: space-between; padding: 6px 14px 2px; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--masodlagos); border-bottom: 1px solid var(--morzsa); }
 .valto-lista ul { list-style: none; margin: 0; padding: 2px 0; display: grid; font-size: 16px; }
 .valto-lista li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 3px 14px; }
 .valto-lista li:nth-child(even) { background: var(--liszt); }
@@ -4868,8 +4873,8 @@ function valtoListaEpit(hova, kiosztas) {   // kasszánként: címlet balra, dar
   hova.textContent = '';
   kiosztas.forEach(k => {
     const sec = document.createElement('section');
-    sec.innerHTML = '<div class="vl-fej"><span></span><b></b></div><ul></ul>';
-    sec.querySelector('span').textContent = k.nev; sec.querySelector('b').textContent = szamIr(k.ossz) + ' Ft';
+    sec.innerHTML = '<div class="vl-fej"><span class="vl-nev"></span><span class="vl-osszeg"><small>váltópénze:</small> <b></b></span></div><div class="vl-oszlop" aria-hidden="true"><span>Címlet</span><span>Darab</span></div><ul></ul>';
+    sec.querySelector('.vl-nev').textContent = k.nev; sec.querySelector('.vl-osszeg b').textContent = szamIr(k.ossz) + ' Ft';
     cimletSorok(sec.querySelector('ul'), k.db);
     hova.appendChild(sec);
   });
@@ -4902,8 +4907,8 @@ function valtoKartyaRajz() {   // az aláírás alatt: a váltópénz visszahely
   const lista = document.createElement('div'); lista.className = 'valto-lista'; valtoListaEpit(lista, kiosztas); d.appendChild(lista);
   const bor = szamOlvas(allapot.ertek.boritek), bc = boritekCimletek(allapot.cimlet.teljesKp, kiosztas);
   const bs = document.createElement('div'); bs.className = 'valto-lista vk-boritek';
-  bs.innerHTML = '<section><div class="vl-fej"><span>A borítékba került</span><b></b></div><ul></ul></section>';
-  bs.querySelector('b').textContent = (bor == null || isNaN(bor) ? '–' : szamIr(bor)) + ' Ft';
+  bs.innerHTML = '<section><div class="vl-fej"><span class="vl-nev">A borítékba került</span><span class="vl-osszeg"><b></b></span></div><div class="vl-oszlop" aria-hidden="true"><span>Címlet</span><span>Darab</span></div><ul></ul></section>';
+  bs.querySelector('.vl-osszeg b').textContent = (bor == null || isNaN(bor) ? '–' : szamIr(bor)) + ' Ft';
   cimletSorok(bs.querySelector('ul'), bc); d.appendChild(bs);
 }
 let valtoElozo = null;
@@ -6785,7 +6790,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261202224707';
+const VALTOZAT = '20261202224810';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
