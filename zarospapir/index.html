@@ -4951,7 +4951,7 @@ const kepGyorsitotar = {};   // kepId -> megjeleníthető cím
 
 function gasHivas(action, payload) {
   const ac = typeof AbortController === 'function' ? new AbortController() : null;   // gyenge térerőnél se akadjon be: legfeljebb 25 mp-et vár
-  const ido = ac ? setTimeout(() => ac.abort(), action === 'zarasArchiv' ? 25000 : 15000) : null;
+  const ido = ac ? setTimeout(() => ac.abort(), action === 'atvetel' ? 240000 : action === 'zarasArchiv' ? 25000 : 15000) : null;
   return fetch(SUGO_API, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
     body: JSON.stringify({ action, key: gasToken || '', payload: payload || {} }), signal: ac ? ac.signal : undefined })
     .finally(() => { if (ido) clearTimeout(ido); })
@@ -5532,20 +5532,38 @@ async function beallitasAtvetel(forras) {
   const bk = boltBeallKulcs(cel); sugoCimek[bk] = `Bolt beállítás – ${cel}`;
   const bsz = JSON.stringify(Object.assign({ t: 'bolt' }, boltUj));
   sugok[bk] = Object.assign({}, await sugoMent(bk, bsz, null, null, false), { szoveg: bsz });
-  // 2) saját képletek
-  const fk = 'k-' + boltSlug(forras) + '-';
-  for (const k of Object.keys(sugok).filter(k => k.startsWith(fk))) {
-    const ck = kepletKulcs(cel, k.slice(fk.length)); sugoCimek[ck] = sugoCimek[k] || ck;
-    sugok[ck] = Object.assign({}, await sugoMent(ck, sugok[k].szoveg, null, null, false), { szoveg: sugok[k].szoveg });
-  }
-  merfold(50);
-  // 3) magyarázatok és képeik (a kép új példányként kerül át, így a két bolt képe külön kezelhető)
+  // 2) saját képletek és 3) magyarázatok + képeik: a párosítás (honnan → hova)
+  const parok = [], fk = 'k-' + boltSlug(forras) + '-';
+  Object.keys(sugok).filter(k => k.startsWith(fk)).forEach(k => { const ck = kepletKulcs(cel, k.slice(fk.length)); sugoCimek[ck] = sugoCimek[k] || ck; parok.push({ honnan: k, hova: ck, cim: sugoCimek[ck], kepletE: true }); });
   for (const k of sugoMezoKulcsok()) {
     const a = sugoAdat(k, forras); if (!a) continue;
-    const ck = sugoKulcsa(k, cel); sugoCimek[ck] = sugoCimek[k];
-    let blob = null;
-    if (a.kepId) { try { const u = await kepForras(a.kepId); blob = await (await fetch(u)).blob(); } catch (e) { blob = null; } }
-    sugok[ck] = await sugoMent(ck, a.szoveg || '', blob, null, typeof a.lathato === 'boolean' ? a.lathato : undefined);
+    const honnan = sugok[sugoKulcsa(k, forras)] ? sugoKulcsa(k, forras) : k, ck = sugoKulcsa(k, cel); sugoCimek[ck] = sugoCimek[k];
+    parok.push({ honnan, hova: ck, cim: sugoCimek[k], kepletE: false });
+  }
+  merfold(40);
+  let kesz = false;
+  if (gasMod) {   // gyors út: a szerver egyetlen kéréssel másol mindent, a képeket a Drive-on belül
+    try {
+      const d = await gasHivas('atvetel', { cel, parok: parok.map(({ honnan, hova, cim }) => ({ honnan, hova, cim })) });
+      for (const pr of parok) if (d && d[pr.hova]) sugok[pr.hova] = Object.assign({}, sugok[pr.honnan], d[pr.hova]);
+      kesz = true;
+    } catch (er) { if (!(er && er.code === 'BAD' && /Ismeretlen kérés/.test(er.message || ''))) throw er; }   // régi szerverkód: tartalék út
+  }
+  if (!kesz) {   // tartalék: egyesével, de egyszerre 4 párhuzamosan
+    let i = 0, db = 0;
+    const munkas = async () => {
+      while (i < parok.length) {
+        const pr = parok[i++], a = sugok[pr.honnan];
+        if (pr.kepletE) sugok[pr.hova] = Object.assign({}, await sugoMent(pr.hova, a.szoveg, null, null, false), { szoveg: a.szoveg });
+        else {
+          let blob = null;
+          if (a.kepId) { try { const u = await kepForras(a.kepId); blob = await (await fetch(u)).blob(); } catch (e) { blob = null; } }
+          sugok[pr.hova] = await sugoMent(pr.hova, a.szoveg || '', blob, null, typeof a.lathato === 'boolean' ? a.lathato : undefined);
+        }
+        merfold(40 + Math.round(55 * (++db) / parok.length));
+      }
+    };
+    await Promise.all([munkas(), munkas(), munkas(), munkas()]);
   }
   if (gasMod) tarol('zarospapir:sugok', sugok);
   await betoltoKesz();
@@ -6257,7 +6275,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261202160243';
+const VALTOZAT = '20261202160853';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }

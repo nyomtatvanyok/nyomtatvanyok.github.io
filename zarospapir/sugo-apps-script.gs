@@ -58,6 +58,7 @@ function doPost(e) {
       case 'en':      var t = szerkesztoKell(kulcs); return ok({ email: t.email, nev: t.nev, admin: t.admin });
       case 'kilepes': tokenTorol(kulcs); return ok({});
       case 'mentes':  return ok(mentes(szerkesztoKell(kulcs), p));
+      case 'atvetel': return ok(atvetel(szerkesztoKell(kulcs), p));
       case 'szerkesztok':      return ok(szerkesztokLista(adminKell(kulcs)));
       case 'szerkesztoMent':   return ok(szerkesztoMent(adminKell(kulcs), p));
       case 'szerkesztoTorol':  return ok(szerkesztoTorol(adminKell(kulcs), p));
@@ -141,6 +142,49 @@ function mentes(szerk, p) {
     else { lap.appendRow(ertek[0]); formaz(lap); }
     CacheService.getScriptCache().remove('sugok');
     return { szoveg: szoveg, kepId: kepId || null, lathato: lathato === '' ? null : lathato === 'igen' };
+  } finally {
+    zar.releaseLock();
+  }
+}
+
+/**
+ * Beállítások átvétele másik boltból EGY kéréssel: a magyarázatok, képletek sorait átmásolja,
+ * a képeket a Drive-on belül másolja (letöltés/feltöltés nélkül) a cél bolt mappájába, beszédes névvel.
+ * p.cel: a cél bolt neve; p.parok: [{ honnan, hova, cim }]
+ */
+function atvetel(szerk, p) {
+  var cel = String(p.cel || '');
+  if (BOLTOK.indexOf(cel) < 0) dob('Ismeretlen bolt.', 'BAD');
+  var parok = Array.isArray(p.parok) ? p.parok.slice(0, 200) : [];
+  var jo = /^[A-Za-z0-9_-]{1,60}$/;
+  var zar = LockService.getScriptLock();
+  zar.waitLock(30000);
+  try {
+    var lap = lapKell(LAP_SUGOK), adat = lap.getDataRange().getValues(), sorok = {};
+    for (var i = 1; i < adat.length; i++) sorok[String(adat[i][0]).trim()] = i;
+    var most = Utilities.formatDate(new Date(), 'Europe/Budapest', 'yyyy.MM.dd. HH:mm'), ki = {}, ujSorok = [], mappa = null;
+    parok.forEach(function (par) {
+      var honnan = String(par.honnan || ''), hova = String(par.hova || '');
+      if (!jo.test(honnan) || !jo.test(hova) || !(honnan in sorok)) return;
+      var f = adat[sorok[honnan]], cim = String(par.cim || f[1] || hova).slice(0, 200);
+      var kepId = '';
+      if (String(f[3] || '')) {
+        try {
+          var forras = DriveApp.getFileById(String(f[3]));
+          if (!mappa) mappa = sugokepBoltMappa(cel);
+          kepId = forras.makeCopy(sugokepNev(cel, hova, cim, forras.getMimeType()), mappa).getId();
+        } catch (e) { kepId = ''; }
+      }
+      var regiKep = hova in sorok ? String(adat[sorok[hova]][3] || '') : '';
+      if (regiKep && regiKep !== kepId) { try { DriveApp.getFileById(regiKep).setTrashed(true); } catch (e) {} }
+      var ertek = [hova, cim, String(f[2] || ''), kepId, most, szerk.nev || szerk.email, String(f[6] || '')];
+      if (hova in sorok) { adat[sorok[hova]] = ertek; lap.getRange(sorok[hova] + 1, 1, 1, 7).setValues([ertek]); }
+      else ujSorok.push(ertek);
+      ki[hova] = { szoveg: ertek[2], kepId: kepId || null, lathato: ertek[6] === '' ? null : ertek[6] === 'igen' };
+    });
+    if (ujSorok.length) { lap.getRange(lap.getLastRow() + 1, 1, ujSorok.length, 7).setValues(ujSorok); formaz(lap); }
+    CacheService.getScriptCache().remove('sugok');
+    return ki;
   } finally {
     zar.releaseLock();
   }
