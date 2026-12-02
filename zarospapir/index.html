@@ -272,6 +272,12 @@ details.sugo ol { margin: 4px 0 0; padding-left: 22px; }
 .qr-nyomtat { width: 100%; min-height: 56px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; font-size: 18px; }
 .qr-nyomtat svg { width: 24px; height: 24px; flex: none; }
 .siker-ablak { z-index: 95; }
+.szerk-zaras-jel { display: none; }
+html.szerk-mod .szerk-zaras-jel { display: block; margin: 0; padding: 12px 16px; border-radius: 12px; background: #eef3ff; border: 2px solid #9db4f0; color: #1d3a7a; font-size: 16px; line-height: 1.45; font-weight: 400; }
+html.szerk-mod #urlap input, html.szerk-mod #l-datum input, html.szerk-mod #urlap .alairas-doboz, html.szerk-mod #urlap .kereso-gomb,
+html.szerk-mod #urlap button:not(.info):not(.keplet-gomb), html.szerk-mod #l-datum button { pointer-events: none; opacity: .55; }
+html.szerk-mod #urlap .hianyzik, html.szerk-mod #l-datum .hianyzik { border-color: var(--morzsa) !important; background: var(--feher) !important; box-shadow: none !important; }
+html.szerk-mod #urlap .hiany-uzenet, html.szerk-mod #hibalista, html.szerk-mod #letoltes-uzenet, html.szerk-mod #urlap .valto-kartya { display: none !important; }
 .valto-blokk { display: grid; gap: 12px; padding: 14px; border: 2px solid var(--barna); border-radius: 14px; background: var(--feher); }
 .valto-blokk .cim { font-weight: 700; font-size: 18px; color: var(--barna); }
 .valto-blokk .cim small { display: block; font-weight: 400; font-size: 14px; color: var(--tipp); margin-top: 3px; line-height: 1.4; }
@@ -930,6 +936,7 @@ html.napsugar .iroda, html.napsugar .bevezeto { box-shadow: 0 0 0 3px rgba(255,1
   </section>
 
   <div id="urlap" class="lepes letiltva" style="gap:28px">
+    <p class="uzenet szerk-zaras-jel" role="note">🔒 <b>Szerkesztői mód:</b> itt csak a beállításokat és a „Honnan tudod leírni?” magyarázatokat szerkesztheted. A mezők nem tölthetők ki, és zárás nem készíthető. Zárás készítéséhez lépj ki a szerkesztésből.</p>
     <div class="kotelezo-jel" role="note">
       <span class="jel" aria-hidden="true">!</span>
       <div>
@@ -4627,7 +4634,7 @@ function mentesUtemez() { clearTimeout(mentesIdozito); mentesIdozito = setTimeou
 function mentesMost() {
   clearTimeout(mentesIdozito); mentesIdozito = 0;
   if (allapot.bolt) tarol(mentesKulcs(), { datum: allapot.datum, ertek: allapot.ertek, kiadas: allapot.kiadas, cimlet: allapot.cimlet, alairas: allapot.alairas, alairasVonal: allapot.alairasVonal, reszek: allapot.reszek });
-  if (allapot.bolt && !TESZT && vanBeirtAdat()) mentoIr();   // a be nem küldött adatok megmaradnak, ha a lapot bezárják / újranyitják (pl. QR-kóddal)
+  if (allapot.bolt && !TESZT && !szerkMod && vanBeirtAdat()) mentoIr();   // a be nem küldött adatok megmaradnak, ha a lapot bezárják / újranyitják (pl. QR-kóddal)
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden && mentesIdozito) mentesMost(); });
 window.addEventListener('pagehide', () => { if (mentesIdozito) mentesMost(); });
@@ -4884,7 +4891,7 @@ function valtoListaEpit(hova, kiosztas, multIdo) {   // kasszánként: címlet b
   hova.textContent = '';
   kiosztas.forEach(k => {
     const sec = document.createElement('section');
-    sec.innerHTML = '<div class="vl-fej"><div class="vl-fej-sor"><span class="vl-nev"></span><span class="vl-osszeg"><small>váltópénze:</small> <b></b></span></div><div class="vl-teendo"></div></div><div class="vl-oszlop" aria-hidden="true"><span>Címlet</span><span>Darab</span></div><ul></ul>';
+    sec.innerHTML = '<div class="vl-fej"><div class="vl-fej-sor"><span class="vl-nev"></span><span class="vl-osszeg"><small>váltópénz ehhez a kasszához:</small> <b></b></span></div><div class="vl-teendo"></div></div><div class="vl-oszlop" aria-hidden="true"><span>Címlet</span><span>Darab</span></div><ul></ul>';
     sec.querySelector('.vl-nev').textContent = k.nev; sec.querySelector('.vl-osszeg b').textContent = szamIr(k.ossz) + ' Ft';
     sec.querySelector('.vl-teendo').textContent = (multIdo ? 'Ennyi került vissza ' : 'Ennyit rakj vissza ') + kasszabaNev(k.nev) + ':';
     cimletSorok(sec.querySelector('ul'), k.db);
@@ -5014,6 +5021,7 @@ if (window.claude && typeof window.claude.use === 'function') {
 function uzenet(szoveg, ok) { const u = $('letoltes-uzenet'); u.hidden = !szoveg; u.textContent = szoveg; u.className = 'uzenet ' + (ok ? 'ok' : 'hiba'); }
 
 $('letoltes').addEventListener('click', async () => {
+  if (szerkMod) return;   // szerkesztői módban zárás nem készíthető
   uzenet('');
   const hl = $('hibalista'); hl.textContent = '';
   mindetJelol = true;
@@ -6448,6 +6456,18 @@ $('szerk-mentes').addEventListener('click', async () => {
 /* --- belépés --- */
 function belepesHiba(t) { $('belepes-hiba').textContent = t; $('belepes-hiba').hidden = !t; }
 let szerkAdmin = false;
+// Szerkesztői módban zárás nem készíthető: a mezők nem tölthetők ki, nincs hiány-jelzés, nincs letöltés (a beállítások, magyarázatok, képletek működnek)
+function szerkZarasTiltas(be) {
+  document.documentElement.classList.toggle('szerk-mod', be);
+  if (be) {
+    try { if (typeof billMezo !== 'undefined' && billMezo) billRejt(); } catch (e) {}
+    mindetJelol = false; erintett.clear();
+    $('hibalista').hidden = true; uzenet('');
+    if (document.activeElement && document.activeElement.closest && document.activeElement.closest('#urlap, #l-datum')) document.activeElement.blur();
+  }
+  frissit();
+}
+document.addEventListener('beforeinput', e => { if (szerkMod && e.target.closest && e.target.closest('#urlap, #l-datum')) e.preventDefault(); }, true);
 function szerkesztoBe(nev, admin) {
   szerkAdmin = !!admin;
   $('szerk-kezeles').hidden = !(gasMod && szerkAdmin);
@@ -6455,10 +6475,12 @@ function szerkesztoBe(nev, admin) {
   szerkMod = true; $('szerk-nev').textContent = nev || 'Szerkesztő mód';
   if (window.__kepletKesz) setTimeout(kepletekFrissit, 0);
   $('szerk-sav').hidden = false; $('lablec').hidden = true; infoFrissit();
+  szerkZarasTiltas(true);
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 function szerkesztoKi() {
   szerkMod = false; $('szerk-sav').hidden = true; $('lablec').hidden = false; infoFrissit();
+  szerkZarasTiltas(false);
   if (gasMod) { gasToken = ''; tarol('zarospapir:token', ''); }
 }
 $('belepes').addEventListener('click', async () => {
@@ -6803,7 +6825,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261202225816';
+const VALTOZAT = '20261202230418';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
@@ -6857,10 +6879,12 @@ const SAJAT_BILL = (() => { try { return matchMedia('(pointer: coarse)').matches
 const LASSU2 = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } })();
 let billMezo = null, torlesIdozito = null;
 function szamMezoE(el) {
+  if (szerkMod && el && el.closest && el.closest('#urlap, #l-datum')) return false;   // szerkesztői módban a zárás mezői nem tölthetők ki
   return !!(el && el.tagName === 'INPUT' && !el.readOnly && !el.disabled && /^(decimal|numeric|none)$/.test(el.dataset.billentyu || el.inputMode || el.getAttribute('inputmode') || '')
     && !el.closest('.billentyuzet') && el.id !== 'datum' && !el.classList.contains('cimletes'));
 }
 function szovegMezoE(el) {   // szöveges beviteli mező (név, keresés, kiadás neve, e-mail, jelszó): a saját betűbillentyűzet kezeli
+  if (szerkMod && el && el.closest && el.closest('#urlap, #l-datum')) return false;   // szerkesztői módban a zárás mezői nem tölthetők ki
   if (!(el && el.tagName === 'INPUT' && !el.readOnly && !el.disabled && /^(text|email|password|search)$/.test(el.type) && el.id !== 'datum' && !el.closest('.billentyuzet'))) return false;
   if (el.dataset.billentyu) return el.dataset.billentyu === 'szoveg';
   return !/^(decimal|numeric|none)$/.test(el.inputMode || el.getAttribute('inputmode') || '');
