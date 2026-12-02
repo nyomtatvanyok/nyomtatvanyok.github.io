@@ -3955,13 +3955,6 @@ function kepletKulcs(bolt, mezo) { return 'k-' + boltSlug(bolt) + '-' + mezo; }
 function boltKeplete(mezo, bolt) {
   const t = sugok[kepletKulcs(bolt || allapot.bolt, mezo)];
   if (t && t.szoveg) { try { const j = JSON.parse(t.szoveg); if (j && j.keplet) return { keplet: j.keplet, leiras: j.leiras || '', sajat: true }; } catch (e) {} }
-  // Összekötött pénztárgépnél a fizető kártyás (saját fogyasztás) vásárlás is benne van a NAV-os forgalomban, de pénz nem jön be utána,
-  // ezért a „nagyobb forgalom” összevetésben a NAV oldaláról levonjuk (az R_keeper összesen már fizető kártya nélküli).
-  if (['borravalo', 'kosar', 'eladora'].includes(mezo) && boltBeall(bolt || allapot.bolt).navTipus === 'osszekotott') {
-    const a = ALAP_KEPLETEK[mezo];
-    return { keplet: a.keplet.replace('NAGYOBB({navTeljes}; {forgOssz})', 'NAGYOBB({navTeljes} − {fizeto}; {forgOssz})'),
-      leiras: a.leiras.replace('NAV teljes', 'NAV teljes − fizető kártya').replace('nagyobb forgalom −', 'nagyobb forgalom (NAV oldalon fizető kártya nélkül) −') + ' (összekötött pénztárgép)', sajat: false };
-  }
   if (mezo === 'navTeljes' && boltBeall(bolt || allapot.bolt).navTipus === 'osszekotott')   // összekötött pénztárgép: a számla már benne van, nem adjuk hozzá újra
     return { keplet: '{navOssz} + {munch} − {hibas}', leiras: 'NAV összesen + MUNCH − hibás bevitel (összekötött pénztárgép: a számla már benne van a NAV-os forgalomban)', sajat: false };
   return Object.assign({ sajat: false }, ALAP_KEPLETEK[mezo]);
@@ -4484,6 +4477,7 @@ function frissit() {
   if (pf) { const tul = probaTul(); pf.hidden = !tul;
     if (tul) pf.textContent = `⚠ A próbanapos munkaóra nem lehet több, mint a teljes munkaóra (${szamIr(tul.ossz, true)} óra). Javítsd ki!`; }
   if (allapot.bolt) tarol(mentesKulcs(), { datum: allapot.datum, ertek: allapot.ertek, kiadas: allapot.kiadas, cimlet: allapot.cimlet, alairas: allapot.alairas, alairasVonal: allapot.alairasVonal, reszek: allapot.reszek });
+  if (allapot.bolt && !TESZT && vanBeirtAdat()) mentoIr();   // a be nem küldött adatok megmaradnak, ha a lapot bezárják / újranyitják (pl. QR-kóddal)
 
 }
 
@@ -4714,6 +4708,7 @@ $('urites').addEventListener('click', () => kerdez(
   'Igen, törlöm',
   () => { urlapUrites(); window.scrollTo({ top: 0, behavior: 'smooth' }); }));
 function urlapUrites() {
+  mentoTorol();
   allapot.reszek = {};
   allapot.ertek = {}; allapot.kiadas = []; allapot.cimlet = {}; allapot.alairas = null; allapot.alairasVonal = null; alairasMutat(); erintett.clear(); mindetJelol = false;
   for (const [k, info] of Object.entries(mezoInfo)) if (!info.auto) { const i = $('m-' + k); i.value = ''; i.classList.remove('hianyzik'); }
@@ -6397,7 +6392,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261202165127';
+const VALTOZAT = '20261202165647';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
@@ -6781,16 +6776,17 @@ try {
   const m = JSON.parse(localStorage.getItem(MENTO) || 'null');
   if (m && m.adat && m.bolt && Date.now() - m.ido < 36 * 3600000 && KESZ.has(m.bolt) && (!ZAROLT || ZAROLT === m.bolt)) {
     const db = Object.values(m.adat.ertek || {}).filter(v => String(v || '').trim() !== '').length;
-    setTimeout(() => kerdez('Visszaállítsuk a félbemaradt zárást?', 'Félbemaradt zárás:',
+    setTimeout(() => kerdez('Folytatod a be nem küldött zárást?', 'Be nem küldött zárás:',
       `${m.bolt}, ${m.adat.datum}${m.adat.ertek && m.adat.ertek.nev ? ' – ' + m.adat.ertek.nev : ''} (${db} kitöltött mező)`,
-      ['A zárós papír letöltése legutóbb nem fejeződött be, de a beírt adatokat a telefon megőrizte.',
-       'Az „Igen, visszaállítom” gombbal minden beírt szám, kiadás, név és aláírás visszakerül, és újra megnyomhatod a letöltést.',
+      ['Ezen a telefonon legutóbb beírt adatok még nem lettek elküldve (a zárós papír nem készült el), de a telefon megőrizte őket.',
+       'Az „Igen, folytatom” gombbal minden beírt szám, kiadás, név és aláírás visszakerül, és ott folytathatod, ahol abbahagytad.',
        'A „Nem, új zárást kezdek” gombbal a mentés törlődik, és üres lappal kezdesz.'],
-      'Igen, visszaállítom', () => {
+      'Igen, folytatom', () => {
         tarol('zaras:' + m.bolt, Object.assign({}, m.adat, { datum: maiDatum() }));
         boltBeallit(m.bolt);
-        if (m.adat.datum && datumOlvas(m.adat.datum)) { allapot.datum = m.adat.datum; $('datum').value = m.adat.datum; datumFrissit(); frissit(); }
-        mentoTorol();
+        if (m.adat.datum && datumOlvas(m.adat.datum)) { allapot.datum = m.adat.datum; $('datum').value = m.adat.datum; datumFrissit(); }
+        if (window.__kepletKesz) { reszekRajz(); kepletekFrissit(); }
+        frissit();   // a mentőmásolat megmarad, amíg a zárás el nem készül
       }, { megse: 'Nem, új zárást kezdek', megseFn: mentoTorol, igenOsztaly: 'visszaallit' }), 600);
   }
 } catch (e) {}
