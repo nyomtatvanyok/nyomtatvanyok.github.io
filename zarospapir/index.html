@@ -1218,6 +1218,10 @@ html.napsugar .iroda, html.napsugar .bevezeto { box-shadow: 0 0 0 3px rgba(255,1
     <div class="belepo-fej"><h3 id="bolt-ablak-cim">Bolt beállításai</h3></div>
     <p class="tipp" style="margin-top:-6px">Bolt: <span class="pirula" id="bolt-ablak-bolt"></span> &nbsp;Csak ennél a boltnál érvényes.</p>
     <div class="szamlalo-sor">
+      <span class="cim">NAV-os pénztárgép típusa<small><b>Különálló:</b> a kiállított számla nincs benne a NAV-os forgalomban, a gép hozzáadja. <b>Összekötött:</b> a számla már benne van, a gép nem adja hozzá újra.</small></span>
+      <span class="bk-valaszto" id="bb-navTipus" role="radiogroup" aria-label="NAV-os pénztárgép típusa"><button type="button" data-tipus="kulon">Különálló</button><button type="button" data-tipus="osszekotott">Összekötött</button></span>
+    </div>
+    <div class="szamlalo-sor">
       <span class="cim">Kasszák száma<small>Ennyi rublikára bomlik minden kasszánként rögzített szám. A kártyáknál ennyi „Kábeles terminál” rublika lesz.</small></span>
       <span class="vezerlo"><button type="button" class="pm" data-cel="navKassza" data-lep="-1" aria-label="Eggyel kevesebb kassza">−</button><input type="text" id="bb-navKassza" readonly aria-label="NAV-os kasszák száma"><button type="button" class="pm" data-cel="navKassza" data-lep="1" aria-label="Eggyel több kassza">+</button></span>
     </div>
@@ -3877,6 +3881,8 @@ function kepletKulcs(bolt, mezo) { return 'k-' + boltSlug(bolt) + '-' + mezo; }
 function boltKeplete(mezo, bolt) {
   const t = sugok[kepletKulcs(bolt || allapot.bolt, mezo)];
   if (t && t.szoveg) { try { const j = JSON.parse(t.szoveg); if (j && j.keplet) return { keplet: j.keplet, leiras: j.leiras || '', sajat: true }; } catch (e) {} }
+  if (mezo === 'navTeljes' && boltBeall(bolt || allapot.bolt).navTipus === 'osszekotott')   // összekötött pénztárgép: a számla már benne van, nem adjuk hozzá újra
+    return { keplet: '{navOssz} + {munch} − {hibas}', leiras: 'NAV összesen + MUNCH − hibás bevitel (összekötött pénztárgép: a számla már benne van a NAV-os forgalomban)', sajat: false };
   return Object.assign({ sajat: false }, ALAP_KEPLETEK[mezo]);
 }
 function kepletTokenek(sz) {
@@ -4252,6 +4258,7 @@ function rajzol(canvas) {
     const [cs, rs] = osszevonas[nev] || [1, 1];
     const x1 = xs[c], x2 = xs[c + cs], y1 = ys[r], y2 = ys[r + rs];
     let cimke = cell[0], felk = cell[1], igazit = cell[3];
+    if (cimke === 'Forgalom összesen NAV (számlával, MUNCH-val együtt, hibás bevitel nélkül)' && allapot.bolt && boltBeall().navTipus === 'osszekotott') cimke = 'Forgalom összesen NAV (MUNCH-val együtt, hibás bevitel nélkül)';
     let vanErtek = false;
     let elotag = '';   // nyomtatott felirat a kitöltött érték előtt (pl. „Dátum: ”)
     if (nev === 'D1' || nev === 'E1') { elotag = cell[0] + ' '; cimke = String(ertek[nev] || '').slice(cell[0].length).trim(); vanErtek = !!cimke; }
@@ -4388,6 +4395,10 @@ function frissit() {
   if (bf) { const neg = e.borravaloHiany > 0; bf.hidden = !neg;
     if (neg) bf.textContent = `⚠ A borítékban ${szamIr(e.borravaloHiany)} Ft-tal kevesebb pénz van, mint a várt készpénz. Számold meg újra a pénzt!`; }
   napsugarTema(); kataTema();
+  try {   // a „Forgalom összesen NAV” felirata a pénztárgép típusához igazodik
+    const m = $('m-navTeljes') && $('m-navTeljes').closest('.mezo'), sp = m && m.querySelector('.mezo-fej > span, :scope > span');
+    if (sp) { const t = allapot.bolt && boltBeall().navTipus === 'osszekotott' ? 'Forgalom összesen NAV (MUNCH-val)' : 'Forgalom összesen NAV (számlával, MUNCH-val)'; if (sp.firstChild && sp.firstChild.nodeType === 3) sp.firstChild.nodeValue = t; else if (sp.textContent !== t) sp.textContent = t; }
+  } catch (e) {}
   const pf = $('figy-probaora');
   if (pf) { const tul = probaTul(); pf.hidden = !tul;
     if (tul) pf.textContent = `⚠ A próbanapos munkaóra nem lehet több, mint a teljes munkaóra (${szamIr(tul.ossz, true)} óra). Javítsd ki!`; }
@@ -5175,16 +5186,19 @@ document.addEventListener('click', e => { if (!$('nev-panel').hidden && !$('nev-
 
 /* --- Bolt beállításai: kasszák és kártyaterminálok száma (boltonként, a szerkesztő állítja) --- */
 const BOLT_MIN = { navKassza: 1, tartalek: 0, kavegep: 1, fagyigep: 1 };
+// NAV-os pénztárgép típusa: „kulon” = különálló (a számlát hozzá kell adni), „osszekotott” = összekötött (a számla már benne van a NAV-os forgalomban)
+const NAV_TIPUS_ALAP = { 'Budakalász': 'osszekotott' };
 function boltBeallKulcs(bolt) { return 'b-' + boltSlug(bolt || allapot.bolt); }
 function boltBeall(bolt) {
   const ki = { navKassza: 1, tartalek: 0, kavegep: 1, fagyigep: 1 };
   let dolgozok = [];
   const t = sugok[boltBeallKulcs(bolt)];
-  let tartalekMentve = false;
-  if (t && t.szoveg) { try { const j = JSON.parse(t.szoveg); tartalekMentve = j.tartalek != null; for (const k of Object.keys(ki)) if (j[k] != null) ki[k] = Math.max(BOLT_MIN[k], Math.min(5, Math.floor(+j[k]) || BOLT_MIN[k]));
+  let tartalekMentve = false, navTipusMentett = null;
+  if (t && t.szoveg) { try { const j = JSON.parse(t.szoveg); tartalekMentve = j.tartalek != null; navTipusMentett = j.navTipus || null; for (const k of Object.keys(ki)) if (j[k] != null) ki[k] = Math.max(BOLT_MIN[k], Math.min(5, Math.floor(+j[k]) || BOLT_MIN[k]));
     if (Array.isArray(j.dolgozok)) dolgozok = j.dolgozok.map(x => String(x).trim()).filter(Boolean); } catch (e) {} }
   ki.dolgozok = [...new Set(dolgozok)].sort((a, b) => a.localeCompare(b, 'hu'));
-  if (!tartalekMentve) ki.tartalek = ki.navKassza;   // alapbeállítás: annyi tartalék terminál, amennyi kassza (1-1-1-1)
+  if (!tartalekMentve) ki.tartalek = ki.navKassza;
+  ki.navTipus = (navTipusMentett === 'kulon' || navTipusMentett === 'osszekotott') ? navTipusMentett : (NAV_TIPUS_ALAP[bolt || allapot.bolt] || 'kulon');   // alapbeállítás: annyi tartalék terminál, amennyi kassza (1-1-1-1)
   return ki;
 }
 function reszDb(k) {
@@ -5245,7 +5259,7 @@ function reszekRajz() {
 }
 let boltUj = null, boltElozo = null;
 function boltAblakRajz() { for (const k of Object.keys(boltUj)) { const el = $('bb-' + k); if (el) el.value = boltUj[k]; }
-  dolgozoListaRajz();
+  dolgozoListaRajz(); navTipusRajz();
   document.querySelectorAll('#bolt-urlap .pm').forEach(b => { const v = boltUj[b.dataset.cel] + (+b.dataset.lep); b.disabled = v < BOLT_MIN[b.dataset.cel] || v > 5; }); }
 /* --- Boltok és QR-kódok: mely boltok aktívak, saját link és QR-kód boltonként --- */
 let bkUj = null, bkElozo = null;
@@ -5383,6 +5397,8 @@ $('szerk-bolt').addEventListener('click', () => {
   $('bolt-ablak-bolt').textContent = allapot.bolt; $('bolt-hiba').hidden = true; boltAblakRajz();
   $('bolt-ablak').hidden = false; $('bolt-x').focus();
 });
+document.querySelectorAll('#bb-navTipus button').forEach(g => g.addEventListener('click', () => { boltUj.navTipus = g.dataset.tipus; navTipusRajz(); }));
+function navTipusRajz() { document.querySelectorAll('#bb-navTipus button').forEach(g => { const be = boltUj.navTipus === g.dataset.tipus; g.className = be ? 'be-aktiv' : ''; g.setAttribute('aria-checked', String(be)); g.setAttribute('role', 'radio'); }); }
 document.querySelectorAll('#bolt-urlap .pm').forEach(b => b.addEventListener('click', () => {
   const cel = b.dataset.cel, regiKassza = boltUj.navKassza;
   boltUj[cel] = Math.max(BOLT_MIN[cel], Math.min(5, boltUj[cel] + (+b.dataset.lep)));
@@ -6061,7 +6077,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261202122720';
+const VALTOZAT = '20261202124640';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
