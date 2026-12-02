@@ -450,6 +450,7 @@ input.cimletes { cursor: pointer; background: var(--feher); }
 .cimlet-ossz { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 20px; font-weight: 700; }
 .cimlet-ossz strong { font: 800 28px/1.1 var(--cim); color: var(--barna); font-variant-numeric: tabular-nums; }
 .cimlet-lab .parban button { flex: 1 1 150px; }
+.cimlet-lab .parban button.kozep { flex: 0 1 340px; margin: 0 auto; }
 .cimlet-kezi { justify-self: center; background: none; border: 0; color: var(--link); text-decoration: underline; font-size: 16px; min-height: 44px; padding: 0 8px; }
 
 /* belépő ablak */
@@ -6643,6 +6644,9 @@ function cimletNyit(k) {
   cimletKulcs = k; cimletElozo = document.activeElement;
   cimletDb = Object.assign({}, allapot.cimlet[k] || {});
   $('cimlet-cim').textContent = k === 'borravalo' ? 'Borravaló megszámolása' : k === 'teljesKp' ? 'Teljes készpénz leszámolása' : 'A borítékba tett pénz megszámolása';
+  const valtoGomb = k === 'teljesKp' && allapot.bolt && boltValto(allapot.bolt).beallitva;   // a teljes készpénz után: rögtön a váltópénz
+  $('cimlet-kesz').textContent = valtoGomb ? 'Váltópénz megnézése' : 'Kész, beírom';
+  $('cimlet-nullaz').hidden = valtoGomb; $('cimlet-kesz').classList.toggle('kozep', valtoGomb);
   cimletRajz();
   $('cimlet-ablak').hidden = false;
   $('cimlet-lista').scrollTop = 0;
@@ -6656,10 +6660,14 @@ $('cimlet-nullaz').addEventListener('click', () => { cimletDb = {}; cimletRajz()
 $('cimlet-kesz').addEventListener('click', () => {
   const k = cimletKulcs; if (!k) return;
   const ossz = cimletOssz();
+  const valtott = k === 'teljesKp' && JSON.stringify(allapot.cimlet[k] || {}) !== JSON.stringify(cimletDb);
   allapot.cimlet[k] = Object.assign({}, cimletDb);
   allapot.ertek[k] = tagolSzoveg(String(ossz));
   $('m-' + k).value = allapot.ertek[k];
+  if (valtott) allapot.ertek.valtoVissza = '';   // más lett a leszámolt pénz: a váltópénzt újra jóvá kell hagyni
+  const valtoUtana = $('cimlet-kesz').textContent === 'Váltópénz megnézése';
   frissit(); cimletZar();
+  if (valtoUtana && valtoKellNyitni()) setTimeout(valtoAblakNyit, 150);
 });
 
 /* ---------- aláírás ---------- */
@@ -6755,7 +6763,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261202223508';
+const VALTOZAT = '20261202224238';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
