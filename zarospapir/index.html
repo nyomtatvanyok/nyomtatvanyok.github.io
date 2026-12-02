@@ -115,6 +115,8 @@ select:focus-visible, input:focus-visible, button:focus-visible, [tabindex]:focu
   padding: 10px 14px 10px 18px; background: var(--feher); color: var(--kakao); border: 2px solid var(--morzsa); border-radius: 10px;
   font: 700 24px/1.2 var(--szoveg); text-align: left; cursor: pointer; }
 .kereso-gomb.ures-valasztas { color: var(--ures); font-size: 21px; }
+.kereso-lista li.kereso-nincs-valasztva { color: var(--ures); font-style: italic; cursor: pointer; border-bottom: 1px dashed var(--morzsa); }
+.kereso-lista li.kereso-nincs-valasztva.kivalasztva { font-weight: 700; }
 .kereso-gomb:hover, .kereso-gomb[aria-expanded="true"] { border-color: var(--gomb); }
 .kereso-gomb svg { width: 26px; height: 26px; flex: none; color: var(--gomb); transition: transform .15s; }
 .kereso-gomb[aria-expanded="true"] svg { transform: rotate(180deg); }
@@ -814,7 +816,7 @@ html.napsugar .iroda, html.napsugar .bevezeto { box-shadow: 0 0 0 3px rgba(255,1
     <label id="bolt-cim" for="kereso-gomb"><span class="szam">1</span>Válaszd ki az üzletet<span data-info="bolt" data-cim="Üzlet kiválasztása"></span></label>
     <div class="kereso" id="kereso">
       <button type="button" class="kereso-gomb ures-valasztas" id="kereso-gomb" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="bolt-cim kereso-gomb">
-        <span id="kereso-felirat">– Kattints ide, és válaszd ki az üzletet –</span>
+        <span id="kereso-felirat">– Válaszd ki az üzletet –</span>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
       <div class="kereso-panel" id="kereso-panel" hidden>
@@ -829,7 +831,8 @@ html.napsugar .iroda, html.napsugar .bevezeto { box-shadow: 0 0 0 3px rgba(255,1
     <ul class="tipp">
       <li>Kattints a fehér mezőre. Kinyílik a boltok listája.</li>
       <li>Kattints a saját boltod nevére.</li>
-      <li>Most még csak a <b>Bp, Békásmegyeri Piac</b> boltot lehet választani. A többi bolt később jön.</li>
+      <li>Amíg nem választasz üzletet, a többi lépés nem tölthető ki.</li>
+      <li>A „Hamarosan” jelű boltok még nem választhatók, ezek később jönnek.</li>
     </ul>
   </section>
 
@@ -4569,6 +4572,12 @@ function listaRajz() {
   latszo = fent.concat(lent);
   lista.textContent = '';
   if (!latszo.length) { const li = document.createElement('li'); li.className = 'kereso-nincs'; li.textContent = 'Nincs ilyen üzlet'; li.setAttribute('aria-disabled', 'true'); lista.appendChild(li); aktivIndex = -1; return; }
+  if (!ZAROLT && !q) {   // első opció: nincs kiválasztott üzlet
+    const li0 = document.createElement('li'); li0.className = 'kereso-nincs-valasztva' + (allapot.bolt ? '' : ' kivalasztva'); li0.setAttribute('role', 'option');
+    li0.setAttribute('aria-selected', String(!allapot.bolt)); li0.textContent = '– Válaszd ki az üzletet –';
+    li0.addEventListener('click', () => { zar(true); boltNelkul(true); });
+    lista.appendChild(li0);
+  }
   latszo.forEach((b, i) => {
     if (i === fent.length && fent.length) { const v = document.createElement('li'); v.className = 'kereso-elvalaszto'; v.setAttribute('role', 'presentation'); v.textContent = 'Hamarosan'; lista.appendChild(v); }
     const li = document.createElement('li');
@@ -4600,6 +4609,18 @@ function nyit() {
   listaIgazit(gomb, panel, lista);
 }
 function zar(fokusz) { panel.hidden = true; gomb.setAttribute('aria-expanded', 'false'); if (fokusz) gomb.focus(); }
+function boltNelkul(kerdezzen) {   // „– Válaszd ki az üzletet –”: nincs kiválasztott bolt, a többi lépés zárolva
+  if (!allapot.bolt) return;
+  const vegrehajt = () => {
+    urlapUrites(); allapot.bolt = '';
+    $('kereso-felirat').textContent = '– Válaszd ki az üzletet –'; gomb.classList.add('ures-valasztas');
+    $('l-datum').classList.add('letiltva'); $('urlap').classList.add('letiltva');
+    try { infoFrissit(); } catch (e) {}
+  };
+  if (kerdezzen && vanBeirtAdat()) kerdez('Biztosan elveted a beírt adatokat?', 'Ennél a boltnál:', allapot.bolt,
+    ['Ha nem választasz üzletet, a beírt adatok törlődnek, és a többi lépés nem lesz kitölthető.', 'Ha meg akarod tartani őket, kattints a „Mégse, megtartom” gombra.'], 'Igen, elvetem', vegrehajt);
+  else vegrehajt();
+}
 function valaszt(i) {
   const b = latszo[i]; if (!b) return;
   if (!KESZ.has(b)) return; // ez a bolt még nem készült el
@@ -6507,7 +6528,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261202200036';
+const VALTOZAT = '20261202215021';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
@@ -6929,20 +6950,20 @@ $('datum').value = allapot.datum;
 datumFrissit();
 kiadasRajz();
 
-const utolso = olvas('zaras:utolsoBolt');
 // Minden megnyitáskor és újratöltéskor (frissítéskor is) tiszta lappal indul: az eszköz elfelejti a be nem küldött adatokat.
 (function () {
   try { Object.keys(localStorage).filter(k => /^zaras(-teszt)?:/.test(k) && k !== 'zaras:utolsoBolt').forEach(k => localStorage.removeItem(k)); } catch (e) {}
 })();
-if (ZAROLT) boltBeallit(ZAROLT); else boltBeallit(KESZ.has(utolso) ? utolso : [...KESZ][0]);
+// Induláskor nincs kiválasztott üzlet („– Válaszd ki az üzletet –”), a többi lépés addig zárolva. Kivétel: a bolt saját linkje (QR-kód),
+// és az automatikus frissítés, amely után a korábban választott bolt és nap visszaáll.
+let frissitesUtan = null;
+try { frissitesUtan = JSON.parse(sessionStorage.getItem('zarospapir:datum') || 'null'); sessionStorage.removeItem('zarospapir:datum'); } catch (e) {}
+if (ZAROLT) boltBeallit(ZAROLT);
+else if (frissitesUtan && frissitesUtan.bolt && Date.now() - frissitesUtan.ido < 120000 && KESZ.has(frissitesUtan.bolt)) boltBeallit(frissitesUtan.bolt);
 zaroltUI();
-try {   // automatikus frissítés után: a korábban választott nap visszaáll
-  const m = JSON.parse(sessionStorage.getItem('zarospapir:datum') || 'null'); sessionStorage.removeItem('zarospapir:datum');
-  if (m && m.datum && Date.now() - m.ido < 120000 && m.bolt === allapot.bolt && datumOlvas(m.datum)) { allapot.datum = m.datum; $('datum').value = m.datum; datumFrissit(); }
-} catch (e) {}
+if (frissitesUtan && frissitesUtan.datum && Date.now() - frissitesUtan.ido < 120000 && frissitesUtan.bolt === allapot.bolt && datumOlvas(frissitesUtan.datum)) { allapot.datum = frissitesUtan.datum; $('datum').value = frissitesUtan.datum; datumFrissit(); }
 const eredetiBolt = boltBeallit;
 gomb.addEventListener('click', () => {}, { once: true });
-new MutationObserver(() => tarol('zaras:utolsoBolt', allapot.bolt)).observe($('kereso-felirat'), { childList: true, characterData: true, subtree: true });
 // Félbemaradt zárás: ha a kép készítése közben lefagyott / bezárták / újratöltötték, felajánljuk a beírt adatok visszaállítását
 try {
   const m = JSON.parse(localStorage.getItem(MENTO) || 'null');
