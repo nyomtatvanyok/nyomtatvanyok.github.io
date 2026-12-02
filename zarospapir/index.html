@@ -398,11 +398,12 @@ input.cimletes { cursor: pointer; background: var(--feher); }
 /* szerkesztők kezelése */
 .kezelo-kartya { width: min(640px, 100%); max-height: calc(100dvh - 32px); overflow-y: auto; overscroll-behavior: contain; }
 /* görgetősáv a keret ívén belül maradjon (ne lógjon ki a lekerekített sarkoknál) */
-.kezelo-kartya { scrollbar-width: thin; scrollbar-color: var(--morzsa) transparent; }
-.kezelo-kartya::-webkit-scrollbar { width: 8px; }
-.kezelo-kartya::-webkit-scrollbar-track { background: transparent; margin: 18px 0; }
-.kezelo-kartya::-webkit-scrollbar-thumb { background: var(--morzsa); border-radius: 8px; }
-.kezelo-kartya::-webkit-scrollbar-button { display: none; height: 0; }
+/* görgetősáv az ablakokban: vékony, a lekerekített keretből nem lóg ki, nincsenek nyilak */
+.kezelo-kartya::-webkit-scrollbar, .sugo-kartya::-webkit-scrollbar, .belepo-kartya::-webkit-scrollbar { width: 8px; }
+.kezelo-kartya::-webkit-scrollbar-track, .sugo-kartya::-webkit-scrollbar-track, .belepo-kartya::-webkit-scrollbar-track { background: transparent; margin: 22px 0; }
+.kezelo-kartya::-webkit-scrollbar-thumb, .sugo-kartya::-webkit-scrollbar-thumb, .belepo-kartya::-webkit-scrollbar-thumb { background: var(--morzsa); border-radius: 8px; }
+.kezelo-kartya::-webkit-scrollbar-button, .sugo-kartya::-webkit-scrollbar-button, .belepo-kartya::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+@supports (-moz-appearance: none) { .kezelo-kartya, .sugo-kartya, .belepo-kartya { scrollbar-width: thin; scrollbar-color: var(--morzsa) transparent; } }
 .bolt-valaszto-sor { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
 #bolt-ablak .belepo-fej { padding-right: 56px; margin-bottom: 4px; }   /* a cím ne csússzon az X gomb alá */
 .bolt-valaszto-sor { margin: 4px 0 6px; }
@@ -649,12 +650,6 @@ html.napsugar .iroda, html.napsugar .bevezeto { box-shadow: 0 0 0 3px rgba(255,1
 .bk-lista .kuka { flex: none; width: 36px; height: 36px; }
 .bk-lista .kuka svg { width: 18px; height: 18px; }
 .bk-lista .bk-qr { min-height: 36px; padding: 4px 10px; font-size: 14px; }
-.kapcsolo { position: relative; flex: none; width: 46px; height: 28px; }
-.kapcsolo input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
-.kapcsolo .csuszka { position: absolute; inset: 0; border-radius: 999px; background: #d9cfc0; transition: background .15s; pointer-events: none; }
-.kapcsolo .csuszka::after { content: ''; position: absolute; left: 3px; top: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .15s; }
-.kapcsolo input:checked + .csuszka { background: var(--barna); }
-.kapcsolo input:checked + .csuszka::after { transform: translateX(18px); }
 .kereso-gomb.zarolt { opacity: 1; cursor: default; background: var(--liszt); }
 .kereso-gomb.zarolt svg { display: none; }
 .uj-valtozat.fent { top: calc(10px + env(safe-area-inset-top, 0px)); bottom: auto; }
@@ -6201,7 +6196,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261202140303';
+const VALTOZAT = '20261202141212';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
