@@ -5562,12 +5562,18 @@ $('boltok-urlap').addEventListener('submit', async e => {
 
 /* --- Boltváltás a „Bolt beállításai” ablakon belül (mentés nélküli módosításnál figyelmeztet) --- */
 let boltUjAlap = '';
+// Legördülő listák boltjai a szokásos csoportokban: Aktív boltok / Hamarosan / Rejtve, csoportonként ABC-sorrendben
+function boltCsoportokba(sel, lista) {
+  [['Aktív boltok', b => KESZ.has(b)], ['Hamarosan', b => !KESZ.has(b) && !REJTETT.has(b)], ['Rejtve', b => !KESZ.has(b) && REJTETT.has(b)]].forEach(([cim, f]) => {
+    const tagok = lista.filter(f).sort((a, b) => a.localeCompare(b, 'hu')); if (!tagok.length) return;
+    const g = document.createElement('optgroup'); g.label = `${cim} (${tagok.length})`;
+    tagok.forEach(b => { const o = document.createElement('option'); o.value = b; o.textContent = b; g.appendChild(o); });
+    sel.appendChild(g);
+  });
+}
 function boltValasztoRajz() {
   const sel = $('bolt-ablak-valaszto'); sel.textContent = '';
-  const lista = BOLTOK.filter(b => !TOROLT.has(b));
-  const add = (b, jel) => { const o = document.createElement('option'); o.value = b; o.textContent = b + (jel ? ' – ' + jel : ''); sel.appendChild(o); };
-  lista.filter(b => KESZ.has(b)).forEach(b => add(b, ''));
-  lista.filter(b => !KESZ.has(b)).forEach(b => add(b, REJTETT.has(b) ? 'rejtve' : 'hamarosan'));
+  boltCsoportokba(sel, BOLTOK.filter(b => !TOROLT.has(b)));
   sel.value = allapot.bolt; sel.disabled = !!ZAROLT;
 }
 function boltAblakValt(uj) {
@@ -5592,7 +5598,7 @@ function boltnakVanBeallitasa(b) {
 function forrasListaRajz() {
   const sel = $('bb-forras'); sel.textContent = '';
   const o0 = document.createElement('option'); o0.value = ''; o0.textContent = '– Válaszd ki, melyik boltból –'; sel.appendChild(o0);
-  BOLTOK.filter(b => b !== allapot.bolt && !TOROLT.has(b) && (KESZ.has(b) || boltnakVanBeallitasa(b))).forEach(b => { const o = document.createElement('option'); o.value = b; o.textContent = b; sel.appendChild(o); });
+  boltCsoportokba(sel, BOLTOK.filter(b => b !== allapot.bolt && !TOROLT.has(b) && (KESZ.has(b) || boltnakVanBeallitasa(b))));
 }
 async function beallitasAtvetel(forras) {
   const cel = allapot.bolt;
@@ -6365,7 +6371,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261202162119';
+const VALTOZAT = '20261202162530';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
