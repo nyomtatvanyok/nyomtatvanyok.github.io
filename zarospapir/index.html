@@ -1194,7 +1194,8 @@ html.napsugar .iroda, html.napsugar .bevezeto { box-shadow: 0 0 0 3px rgba(255,1
     <div class="belepo-fej"><h3 id="qr-ablak-cim">QR-kód</h3></div>
     <img id="qr-kep" alt="QR-kód" style="width:100%;max-width:360px;margin:0 auto;display:block;border-radius:12px;border:2px solid var(--morzsa)">
     <p class="tipp" style="text-align:center;word-break:break-all"><a id="qr-link" target="_blank" rel="noopener"></a></p>
-    <div class="parban"><button type="button" class="gomb-2" id="qr-masol">Link másolása</button><button type="button" class="gomb-fo" id="qr-letolt">Kép letöltése</button></div>
+    <div class="parban"><button type="button" class="gomb-2" id="qr-masol">Link másolása</button><button type="button" class="gomb-2" id="qr-letolt-tiszta">Csak a QR-kód</button></div>
+    <button type="button" class="gomb-fo" id="qr-letolt" style="width:100%">Kép letöltése (felirattal)</button>
   </div>
 </div>
 <div class="belepo-ablak" id="bolt-ablak" hidden role="dialog" aria-modal="true" aria-labelledby="bolt-ablak-cim">
@@ -3585,7 +3586,7 @@ const KESZ = new Set(['Bp, Békásmegyeri Piac']);   // alapértelmezés; a szer
 const ZAROLT = (() => { try { const s = new URL(location.href).searchParams.get('bolt'); if (!s) return null; const sl = boltSlug(s); return BOLTOK.find(b => boltSlug(b) === sl) || null; } catch (e) { return null; } })();
 const QR_ALAP = 'https://nyomtatvanyok.github.io/zarospapir/';
 function boltLink(b) { return QR_ALAP + boltSlug(b); }
-let aktivAdat = { boltok: ['Bp, Békásmegyeri Piac'], qr: [] };
+let aktivAdat = { boltok: ['Bp, Békásmegyeri Piac'], qr2: [] };
 
 /* tipus: ft = forint, db = darab, ora = óra, szam = sima szám, szoveg */
 const MEZOK = {
@@ -4981,7 +4982,7 @@ function aktivFrissit() {   // az aktív boltok listája a szerverről (a szerke
   try {
     const j = JSON.parse(t.szoveg);
     if (!j || !Array.isArray(j.boltok)) return;
-    aktivAdat = { boltok: j.boltok.filter(b => BOLTOK.includes(b)), qr: Array.isArray(j.qr) ? j.qr : [] };
+    aktivAdat = { boltok: j.boltok.filter(b => BOLTOK.includes(b)), qr2: Array.isArray(j.qr2) ? j.qr2 : [] };
     const regi = [...KESZ].sort().join('|');
     KESZ.clear(); aktivAdat.boltok.forEach(b => KESZ.add(b));
     if (regi !== [...KESZ].sort().join('|') && typeof allapot !== 'undefined') aktivValtozott();
@@ -5259,6 +5260,14 @@ async function qrPng(b) {   // nyomtatható QR-lap: logó, bolt neve, QR-kód, l
   x.fillStyle = '#4a2810'; x.font = "700 32px 'Carlito', Arial, sans-serif"; x.fillText(url.replace('https://', ''), W / 2, qy + qw + 125);
   return c.toDataURL('image/png');
 }
+async function qrPngTiszta(b) {   // csak maga a QR-kód, szöveg nélkül (fehér szegéllyel, hogy jól beolvasható legyen)
+  const q = qrcode(0, 'M'); q.addData(boltLink(b)); q.make();
+  const n = q.getModuleCount(), cella = Math.floor(1000 / (n + 8)), W = cella * (n + 8);
+  const c = document.createElement('canvas'); c.width = W; c.height = W; const x = c.getContext('2d');
+  x.fillStyle = '#fff'; x.fillRect(0, 0, W, W); x.fillStyle = '#000';
+  for (let r = 0; r < n; r++) for (let o = 0; o < n; o++) if (q.isDark(r, o)) x.fillRect((o + 4) * cella, (r + 4) * cella, cella, cella);
+  return c.toDataURL('image/png');
+}
 async function qrMutat(b) {
   $('qr-ablak-cim').textContent = 'QR-kód – ' + b;
   $('qr-link').textContent = boltLink(b); $('qr-link').href = boltLink(b);
@@ -5268,6 +5277,7 @@ async function qrMutat(b) {
 $('qr-x').addEventListener('click', () => { $('qr-ablak').hidden = true; });
 $('qr-masol').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('qr-link').href); $('qr-masol').textContent = '✓ Kimásolva'; setTimeout(() => { $('qr-masol').textContent = 'Link másolása'; }, 2000); } catch (e) {} });
 $('qr-letolt').addEventListener('click', () => { const a = document.createElement('a'); a.href = $('qr-kep').src; a.download = ($('qr-kep').dataset.bolt || 'bolt').replace(/[\\/:*?"<>|]/g, '') + '_QR.png'; document.body.appendChild(a); a.click(); a.remove(); });
+$('qr-letolt-tiszta').addEventListener('click', async () => { const b = $('qr-kep').dataset.bolt || 'bolt'; const a = document.createElement('a'); a.href = await qrPngTiszta(b); a.download = b.replace(/[\\/:*?"<>|]/g, '') + '_QR_csak kód.png'; document.body.appendChild(a); a.click(); a.remove(); });
 $('szerk-boltok').addEventListener('click', () => {
   bkElozo = document.activeElement; bkUj = new Set(KESZ); $('bk-hiba').hidden = true; bkRajz();
   $('boltok-ablak').hidden = false; $('boltok-x').focus();
@@ -5279,15 +5289,15 @@ $('boltok-urlap').addEventListener('submit', async e => {
   e.preventDefault();
   const hiba = t => { $('bk-hiba').textContent = t; $('bk-hiba').hidden = false; };
   if (!bkUj.size) return hiba('Legalább egy boltnak aktívnak kell lennie.');
-  const boltok = BOLTOK.filter(b => bkUj.has(b)), qr = aktivAdat.qr.filter(b => boltok.includes(b));
+  const boltok = BOLTOK.filter(b => bkUj.has(b)), qr = (aktivAdat.qr2 || []).filter(b => boltok.includes(b));
   betoltoMutat('Boltok mentése, QR-kódok készítése…'); merfold(50);
   let qrHiba = '';
   if (gasMod) for (const b of boltok) if (!qr.includes(b)) {   // az új aktív boltok QR-kódja a Drive-ra kerül
-    try { await gasHivas('qrMentes', { bolt: b, png: (await qrPng(b)).split(',')[1] }); qr.push(b); }
+    try { await gasHivas('qrMentes', { bolt: b, link: boltLink(b), png: (await qrPng(b)).split(',')[1], tiszta: (await qrPngTiszta(b)).split(',')[1] }); qr.push(b); }
     catch (er) { qrHiba = er && er.code === 'BAD' && /Ismeretlen kérés/.test(er.message) ? 'A boltok elmentve, de a QR-kódok Drive-ba mentéséhez frissíteni kell a szerverkódot (Apps Script). Utána mentsd el újra ezt az ablakot.' : 'A boltok elmentve, de néhány QR-kódot nem sikerült a Drive-ra menteni. Mentsd el újra az ablakot.'; break; }
   }
   const kulcs = 'aktiv-boltok'; sugoCimek[kulcs] = 'Aktív boltok';
-  const szoveg = JSON.stringify({ t: 'aktiv', boltok, qr });
+  const szoveg = JSON.stringify({ t: 'aktiv', boltok, qr2: qr });
   try {
     const adat = await sugoMent(kulcs, szoveg, null, null, false);
     sugok[kulcs] = Object.assign({}, adat, { szoveg });
@@ -5980,7 +5990,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261202105554';
+const VALTOZAT = '20261202110149';
 function vanBeirtAdat() { return Object.values(allapot.ertek || {}).some(v => String(v || '').trim()) || (allapot.kiadas || []).length > 0 || !!allapot.alairas; }
 function ujCim(v) { const u = new URL(location.href); u.searchParams.set('v', v); return u.toString(); }
 function nyitottAblak() {
