@@ -442,29 +442,26 @@ function zarasArchiv(p) {
 /* ===================== QR-kódok ===================== */
 /**
  * A szerkesztő a „Boltok és QR-kódok” ablakban menti az aktív boltokat; az új aktív boltok QR-kódját a weboldal elkészíti,
- * és ide küldi. Boltonként 2 kép: „<bolt neve>_QR.png” (feliratos lap) és „<bolt neve>_QR_csak kód.png”. A régi, azonos nevű kép a kukába kerül.
+ * és ide küldi. Boltonként 1 PDF, 2 oldallal: „<bolt neve>_QR.pdf” (1. oldal feliratos lap, 2. oldal csak a QR-kód). A régi a kukába kerül.
  */
 function qrMentes(szerk, p) {
   var bolt = String(p.bolt || '').trim();
   if (BOLTOK.indexOf(bolt) < 0) dob('Ismeretlen üzlet.', 'BAD');
-  var bajtok = Utilities.base64Decode(String(p.png || ''));
-  if (bajtok.length < 500 || bajtok.length > 5 * 1024 * 1024) dob('Hibás kép.', 'BAD');
-  if ((bajtok[0] & 255) !== 0x89 || bajtok[1] !== 0x50) dob('A kép nem PNG.', 'BAD');
+  var bajtok = Utilities.base64Decode(String(p.pdf || ''));
+  if (bajtok.length < 1000 || bajtok.length > 8 * 1024 * 1024) dob('Hibás fájl.', 'BAD');
+  if (bajtok[0] !== 0x25 || bajtok[1] !== 0x50 || bajtok[2] !== 0x44 || bajtok[3] !== 0x46) dob('A fájl nem PDF.', 'BAD');
   var mappa = DriveApp.getFolderById(QR_MAPPA), alap = bolt.replace(/[\\/:*?"<>|]/g, '');
-  var leiras = ' · ' + bolt + ' · ' + String(p.link || '') + ' · Készítette: ' + (szerk.nev || szerk.email) + ' · ' + Utilities.formatDate(new Date(), 'Europe/Budapest', 'yyyy.MM.dd. HH:mm');
-  // boltonként mindig 2 kép: a feliratos QR-lap és csak maga a QR-kód
-  var f = qrFajl(mappa, alap + '_QR.png', bajtok, 'Zárós papír QR-lap' + leiras);
-  if (p.tiszta) {
-    var t = Utilities.base64Decode(String(p.tiszta));
-    if (t.length > 200 && (t[0] & 255) === 0x89 && t[1] === 0x50) qrFajl(mappa, alap + '_QR_csak kód.png', t, 'Zárós papír QR-kód (szöveg nélkül)' + leiras);
-  }
+  // boltonként 1 dokumentum, 2 oldallal; a korábbi külön képek a kukába kerülnek
+  [alap + '_QR.png', alap + '_QR_csak kód.png'].forEach(function (n) { var it = mappa.getFilesByName(n); while (it.hasNext()) { try { it.next().setTrashed(true); } catch (e) {} } });
+  var f = qrFajl(mappa, alap + '_QR.pdf', bajtok, 'Zárós papír QR-kód (1. oldal: feliratos lap, 2. oldal: csak a QR-kód) · ' + bolt + ' · ' + String(p.link || '') +
+    ' · Készítette: ' + (szerk.nev || szerk.email) + ' · ' + Utilities.formatDate(new Date(), 'Europe/Budapest', 'yyyy.MM.dd. HH:mm'), 'application/pdf');
   return { nev: f.getName(), url: f.getUrl() };
 }
 
-function qrFajl(mappa, nev, bajtok, leiras) {   // az azonos nevű régi kép a kukába kerül, az új a helyére
+function qrFajl(mappa, nev, bajtok, leiras, mime) {   // az azonos nevű régi kép a kukába kerül, az új a helyére
   var regi = mappa.getFilesByName(nev);
   while (regi.hasNext()) { try { regi.next().setTrashed(true); } catch (e) {} }
-  var f = mappa.createFile(Utilities.newBlob(bajtok, 'image/png', nev));
+  var f = mappa.createFile(Utilities.newBlob(bajtok, mime || 'image/png', nev));
   f.setDescription(leiras);
   return f;
 }
