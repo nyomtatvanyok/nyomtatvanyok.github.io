@@ -267,6 +267,8 @@ details.sugo ol { margin: 4px 0 0; padding-left: 22px; }
 .atkerdes-gombok { display: flex; flex-wrap: wrap; gap: 12px; justify-content: flex-end; }
 .atkerdes-gombok button { flex: 1 1 170px; min-height: 56px; min-width: 150px; font-size: 18px; font-weight: 700; }
 .atkerdes-gombok .torles { background: var(--rozsa); border: 2px solid var(--rozsa); color: var(--feher); border-radius: 12px; padding: 10px 18px; }
+.qr-nyomtat { width: 100%; min-height: 56px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; font-size: 18px; }
+.qr-nyomtat svg { width: 24px; height: 24px; flex: none; }
 .siker-ablak { z-index: 95; }
 .siker-kartya { width: min(360px, 100%) !important; padding: 22px 20px 18px !important; gap: 10px !important; text-align: center; justify-items: center; }
 .siker-kartya h3 { font-size: 22px !important; }
@@ -1257,7 +1259,8 @@ html.napsugar .iroda, html.napsugar .bevezeto { box-shadow: 0 0 0 3px rgba(255,1
     <div class="belepo-fej"><h3 id="qr-ablak-cim">QR-kód</h3></div>
     <img id="qr-kep" alt="QR-kód" style="width:100%;max-width:360px;margin:0 auto;display:block;border-radius:12px;border:2px solid var(--morzsa)">
     <p class="tipp" style="text-align:center;word-break:break-all"><a id="qr-link" target="_blank" rel="noopener"></a></p>
-    <div class="parban"><button type="button" class="gomb-2" id="qr-masol">Link másolása</button><button type="button" class="gomb-fo" id="qr-letolt">PDF letöltése (2 oldal)</button></div>
+    <button type="button" class="gomb-fo qr-nyomtat" id="qr-nyomtat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3h10v6M7 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-3M7 14h10v7H7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Nyomtatás (A/4, 8 db A/7-es kártya)</button>
+    <div class="parban"><button type="button" class="gomb-2" id="qr-masol">Link másolása</button><button type="button" class="gomb-2" id="qr-letolt">PDF letöltése</button></div>
   </div>
 </div>
 <div class="belepo-ablak" id="bolt-ablak" hidden role="dialog" aria-modal="true" aria-labelledby="bolt-ablak-cim">
@@ -5496,6 +5499,32 @@ async function qrMutat(b) {
   $('qr-ablak').hidden = false; $('qr-x').focus();
 }
 $('qr-x').addEventListener('click', () => { $('qr-ablak').hidden = true; });
+// Nyomtatás letöltés nélkül: egy rejtett lapon A/4 fekvő, 8 db A/7-es kártya (felül 4 feliratos, alul 4 csak QR), vágóvonallal
+$('qr-nyomtat').addEventListener('click', async () => {
+  const g = $('qr-nyomtat'), b = $('qr-kep').dataset.bolt; if (!b || g.disabled) return;
+  const regi = g.lastChild.textContent; g.disabled = true; g.lastChild.textContent = 'Nyomtatás előkészítése…';
+  try {
+    const [fel, qr] = [await qrA7(b), await qrA7Tiszta(b)];
+    const kartya = src => `<div class="k"><img src="${src}" alt=""></div>`;
+    const html = `<!doctype html><html lang="hu"><head><meta charset="utf-8"><title>${b.replace(/[<>&]/g, '')} – QR-kód</title><style>
+      @page { size: A4 landscape; margin: 0; }
+      * { box-sizing: border-box; } html, body { margin: 0; padding: 0; background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .lap { width: 297mm; height: 210mm; display: grid; grid-template-columns: repeat(4, 74.25mm); grid-template-rows: repeat(2, 105mm); overflow: hidden; }
+      .k { width: 74.25mm; height: 105mm; border-right: 0.2mm dashed #999; border-bottom: 0.2mm dashed #999; }
+      .k:nth-child(4n) { border-right: 0; } .k:nth-child(n+5) { border-bottom: 0; }
+      .k img { display: block; width: 100%; height: 100%; }
+    </style></head><body><div class="lap">${kartya(fel).repeat(4)}${kartya(qr).repeat(4)}</div></body></html>`;
+    const ifr = document.createElement('iframe'); ifr.setAttribute('aria-hidden', 'true'); ifr.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden';
+    document.body.appendChild(ifr);
+    const d = ifr.contentDocument; d.open(); d.write(html); d.close();
+    await Promise.all([...d.images].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })));
+    await new Promise(r => setTimeout(r, 150));
+    ifr.contentWindow.focus(); ifr.contentWindow.print();
+    setTimeout(() => ifr.remove(), 60000);
+  } catch (e) {   // ha a böngésző nem tud így nyomtatni: a PDF megnyílik új lapon, onnan nyomtatható
+    try { const url = URL.createObjectURL(new Blob([await qrPdf(b)], { type: 'application/pdf' })); window.open(url, '_blank'); setTimeout(() => URL.revokeObjectURL(url), 120000); } catch (e2) {}
+  } finally { g.disabled = false; g.lastChild.textContent = regi; }
+});
 $('qr-masol').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('qr-link').href); $('qr-masol').textContent = '✓ Kimásolva'; setTimeout(() => { $('qr-masol').textContent = 'Link másolása'; }, 2000); } catch (e) {} });
 $('qr-letolt').addEventListener('click', async () => { const b = $('qr-kep').dataset.bolt || 'bolt'; const url = URL.createObjectURL(new Blob([await qrPdf(b)], { type: 'application/pdf' })); const a = document.createElement('a'); a.href = url; a.download = b.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\\/:*?"<>|]/g, '') + '_QR.pdf'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000); });
 $('szerk-boltok').addEventListener('click', () => {
@@ -6336,7 +6365,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261202161819';
+const VALTOZAT = '20261202162119';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
