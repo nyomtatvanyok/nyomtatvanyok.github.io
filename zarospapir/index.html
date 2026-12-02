@@ -657,7 +657,18 @@ html.napsugar .iroda, html.napsugar .bevezeto { box-shadow: 0 0 0 3px rgba(255,1
 @keyframes lab { from { transform: rotate(-28deg); } to { transform: rotate(28deg); } }
 @keyframes farok { from { transform: rotate(-10deg); } to { transform: rotate(14deg); } }
 }
-@media (prefers-reduced-motion: reduce) { .egyszarvu, .csillam, .beka, .kergetes-par { animation: none; display: none; } }
+.kezis { position: absolute; font-size: 42px; filter: drop-shadow(0 4px 5px rgba(0,60,140,.3)); animation: beka-ugras var(--ido, 7s) ease-in-out infinite; animation-delay: var(--kesl, 0s); }
+.kezilabda { position: absolute; font-size: 22px; opacity: .85; animation: labda-pattan var(--ido, 1.6s) cubic-bezier(.3,0,.7,1) infinite alternate; animation-delay: var(--kesl, 0s); }
+@keyframes labda-pattan { from { transform: translateY(0) rotate(0); } to { transform: translateY(-16vh) rotate(200deg); } }
+.dobas { position: absolute; right: 2vw; bottom: 5vh; width: min(360px, 80vw); height: 170px; }
+.dobas .jatekos { position: absolute; left: 0; bottom: 0; font-size: 58px; animation: dobo 3s ease-in-out infinite; transform-origin: 50% 100%; }
+.dobas .kapu { position: absolute; right: 0; bottom: 0; width: 120px; height: 84px; }
+.dobas .repulo { position: absolute; left: 46px; bottom: 60px; font-size: 26px; animation: repul 3s ease-in infinite; }
+.dobas .gol { position: absolute; right: 8px; bottom: 96px; font: 900 26px/1 var(--cim); color: #d62828; text-shadow: 0 2px 0 #fff, 0 0 8px #fff; opacity: 0; animation: gol 3s ease-out infinite; }
+@keyframes dobo { 0%, 30% { transform: translateY(0) rotate(0); } 40% { transform: translateY(-22px) rotate(-8deg); } 55% { transform: translateY(-30px) rotate(10deg); } 70%, 100% { transform: translateY(0) rotate(0); } }
+@keyframes repul { 0%, 45% { transform: translate(0, 0) rotate(0); opacity: 0; } 47% { opacity: 1; } 62% { transform: translate(min(130px, 30vw), -70px) rotate(360deg); } 78% { transform: translate(min(250px, 58vw), 8px) rotate(720deg); opacity: 1; } 84%, 100% { transform: translate(min(250px, 58vw), 30px) rotate(760deg); opacity: 0; } }
+@keyframes gol { 0%, 76% { opacity: 0; transform: scale(.4); } 82% { opacity: 1; transform: scale(1.25); } 94% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .egyszarvu, .csillam, .beka, .kergetes-par, .kezis, .kezilabda, .dobas { animation: none; display: none; } }
 .kimeno-allapot { position: fixed; z-index: 996; left: 50%; transform: translateX(-50%); bottom: calc(14px + env(safe-area-inset-bottom, 0px) + var(--billentyu-h, 0px));
   width: min(440px, calc(100% - 24px)); margin: 0; padding: 10px 14px; border-radius: 14px; background: #eef4fd; border: 2px solid #5b8fe0; color: #1f4f99;
   font-size: 15px; line-height: 1.3; box-shadow: 0 10px 28px rgba(31,79,153,.25); cursor: pointer; }
@@ -4100,6 +4111,36 @@ function kataTema() {   // Tóth-Kállai Kata: ugráló békák és egy macska k
   r.appendChild(par);
   document.body.appendChild(r);
 }
+const KAPU_SVG = `<svg class="kapu" viewBox="0 0 120 84" aria-hidden="true">
+  <defs><pattern id="halo" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M0 0L10 10M10 0L0 10" stroke="#9aa6b8" stroke-width="1"/></pattern></defs>
+  <rect x="6" y="6" width="108" height="78" fill="url(#halo)" opacity=".9"/>
+  <path d="M6 84V6h108v78" fill="none" stroke="#d62828" stroke-width="7" stroke-dasharray="12 10"/>
+  <path d="M6 84V6h108v78" fill="none" stroke="#fff" stroke-width="7" stroke-dasharray="10 12" stroke-dashoffset="12"/>
+</svg>`;
+function juliaTema() {   // Ossik Júlia: kézilabda – ugráló kézilabdázók, pattogó labdák, és egy játékos gólt dob (a színek nem változnak)
+  const n = String(allapot.ertek.nev || '').trim().toLowerCase().replace(/\s+/g, ' ').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const be = n === 'ossik julia' || n === 'ossik julianna';
+  const r0 = document.getElementById('kezi-reteg');
+  if (be === !!r0) return;
+  if (!be) { r0.remove(); return; }
+  const r = document.createElement('div'); r.id = 'kezi-reteg'; r.className = 'egyszarvu-reteg'; r.setAttribute('aria-hidden', 'true');
+  for (let i = 0; i < 4; i++) {
+    const j = document.createElement('span'); j.className = 'kezis'; j.textContent = i % 2 ? '🤾' : '🤾‍♀️';
+    j.style.left = '0'; j.style.top = (18 + i * 17) + 'vh'; j.style.setProperty('--ido', (6 + (i % 3)) + 's'); j.style.setProperty('--kesl', (-i * 1.6) + 's');
+    if (i % 2) j.style.fontSize = '34px';
+    r.appendChild(j);
+  }
+  for (let i = 0; i < 4; i++) {
+    const l = document.createElement('span'); l.className = 'kezilabda'; l.textContent = '🏐';
+    l.style.left = (3 + i * 24) + 'vw'; l.style.top = (62 + (i % 2) * 14) + 'vh';
+    l.style.setProperty('--ido', (1.2 + (i % 4) * 0.25).toFixed(2) + 's'); l.style.setProperty('--kesl', (-i * 0.4).toFixed(2) + 's');
+    r.appendChild(l);
+  }
+  const d = document.createElement('div'); d.className = 'dobas';
+  d.innerHTML = '<span class="jatekos">🤾‍♀️</span><span class="repulo">🏐</span>' + KAPU_SVG + '<span class="gol">GÓL! 🎉</span>';
+  r.appendChild(d);
+  document.body.appendChild(r);
+}
 function napsugarTema() {   // Szerencse Napsugár: rózsaszín tündérvilág + ugráló egyszarvúk
   const be = String(allapot.ertek.nev || '').trim().toLowerCase().replace(/\s+/g, ' ') === 'szerencse napsugár';
   const html = document.documentElement;
@@ -4476,7 +4517,7 @@ function frissit() {
   const bf = $('figy-borravalo');
   if (bf) { const neg = e.borravaloHiany > 0; bf.hidden = !neg;
     if (neg) bf.textContent = `⚠ Pénztárhiány: a borítékban ${szamIr(e.borravaloHiany)} Ft-tal kevesebb pénz van, mint a várt készpénz. Kérjük, számold meg újra a borítékban lévő pénzt, és ellenőrizd a beírt adatokat (NAV- és R_keeper-forgalom, kártyás forgalom, kiadások), mert egy elírás is okozhat eltérést.`; }
-  napsugarTema(); kataTema();
+  napsugarTema(); kataTema(); juliaTema();
   try {   // a „Forgalom összesen NAV” felirata a pénztárgép típusához igazodik
     const m = $('m-navTeljes') && $('m-navTeljes').closest('.mezo'), sp = m && m.querySelector('.mezo-fej > span, :scope > span');
     if (sp) { const t = allapot.bolt && boltBeall().navTipus === 'osszekotott' ? 'Forgalom összesen NAV (MUNCH-val)' : 'Forgalom összesen NAV (számlával, MUNCH-val)'; if (sp.firstChild && sp.firstChild.nodeType === 3) sp.firstChild.nodeValue = t; else if (sp.textContent !== t) sp.textContent = t; }
@@ -6437,7 +6478,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261202172557';
+const VALTOZAT = '20261202173016';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
