@@ -126,7 +126,7 @@ function mentes(szerk, p) {
       if (!/^image\/(jpeg|png|webp|gif)$/.test(mime)) dob('Csak JPG vagy PNG képet tölthetsz fel.', 'BAD');
       var bajtok = Utilities.base64Decode(p.kep.base64);
       if (bajtok.length > MAX_KEP_BAJT) dob('A kép túl nagy. Válassz kisebb képet.', 'BAD');
-      var fajl = kepMappa().createFile(Utilities.newBlob(bajtok, mime, sugokepNev(BOLTOK.indexOf(String(p.bolt || '')) >= 0 ? p.bolt : '', cim, mime)));   // beszédes név: bolt + melyik mező magyarázata
+      var fajl = kepMappa().createFile(Utilities.newBlob(bajtok, mime, sugokepNev(BOLTOK.indexOf(String(p.bolt || '')) >= 0 ? p.bolt : '', kulcs, cim, mime)));   // beszédes név: bolt + melyik mező magyarázata
       kepId = fajl.getId();
     }
     if (regiKep && regiKep !== kepId) { try { DriveApp.getFileById(regiKep).setTrashed(true); } catch (e) {} }
@@ -335,9 +335,26 @@ function formaz(lap) {
   lap.getRange(1, 1, sor, oszlop).setBorder(true, true, true, true, true, true, '#C9B79C', SpreadsheetApp.BorderStyle.SOLID);
 }
 
-function sugokepNev(bolt, cim, mime) {   // pl. „Bp, Békásmegyeri Piac – Forgalom 0% (AM).jpg” (bolt neve + a magyarázat kategóriája)
+// Rövid, egységes kódok a súgóképek nevéhez: „Bolt_KÓD”, pl. „Bp, Békásmegyeri Piac_NAV5%.jpg”
+var SUGO_KODOK = {
+  bolt: 'ÁLT_Üzlet', datum: 'ÁLT_Dátum', kiadas: 'KIADÁS', letoltes: 'ÁLT_Letöltés', alairas: 'ZÁRÓ_Aláírás',
+  f0: 'NAV0%', f5: 'NAV5%', f18: 'NAV18%', f27: 'NAV27%', hibas: 'NAV_Hibás bevitel', szamla: 'NAV_Számla',
+  munch: 'NAV_MUNCH', navOssz: 'NAV_Összesen', navVevo: 'NAV_Vevőszám', navTeljes: 'NAV_Teljes forgalom',
+  elteres: 'NAV_Eltérés', megszOssz: 'NAV_Nyugtamegszakítás összeg', megszDb: 'NAV_Nyugtamegszakítás db',
+  szep: 'KÁRTYA_SZÉP', bank: 'KÁRTYA_Bank', kartya: 'KÁRTYA_Összesen', fizeto: 'KÁRTYA_Fizető',
+  vevoDe: 'RK_Vevőszám DE', vevoDu: 'RK_Vevőszám DU', forgDe: 'RK_Forgalom DE', forgDu: 'RK_Forgalom DU',
+  vevoOssz: 'RK_Vevőszám össz', forgOssz: 'RK_Forgalom össz', kosar: 'RK_Kosárérték',
+  munkaora: 'ÓRA_Munkaóra', probaora: 'ÓRA_Próbanapos', eladora: 'ÓRA_Egy eladóra jutó',
+  t1: 'TÖRLÉS_Maradék eltétel', t2: 'TÖRLÉS_Selejt lejárt', t3: 'TÖRLÉS_Selejt hibás', t4: 'TÖRLÉS_Előző napi maradék',
+  t5: 'TÖRLÉS_Aznapi maradék', t6: 'TÖRLÉS_Átvitel', t7: 'TÖRLÉS_Maradék átvitel', t8: 'TÖRLÉS_Ajándék', t9: 'TÖRLÉS_Adomány',
+  t10: 'TÖRLÉS_Próbavásárlás', t11: 'TÖRLÉS_Vásárló elállás', t12: 'TÖRLÉS_Leltár', t13: 'TÖRLÉS_Alapanyag', t14: 'TÖRLÉS_NAV nyugta nem jött',
+  kifli: 'TERMÉK_Kifli', szendvics: 'TERMÉK_Szendvics', matcha: 'TERMÉK_Matcha', kave: 'TERMÉK_Kávé', kavegep: 'TERMÉK_Kávégép óra',
+  fagyi: 'TERMÉK_Fagyi', fagyigep: 'TERMÉK_Fagyigép óra', boritek: 'ZÁRÓ_Boríték', borravalo: 'ZÁRÓ_Borravaló', nev: 'ZÁRÓ_Név'
+};
+function sugokepNev(bolt, kulcs, cim, mime) {
   var t = function (x) { return String(x || '').replace(/[\\/:*?"<>|]/g, '').trim(); };
-  return (t(bolt) ? t(bolt) + ' – ' : '') + (t(cim) || 'ismeretlen mező') + (mime === 'image/png' ? '.png' : '.jpg');
+  var kod = SUGO_KODOK[kulcs] || t(cim) || t(kulcs) || 'Súgó';
+  return (t(bolt) ? t(bolt) + '_' : '') + kod + (mime === 'image/png' ? '.png' : '.jpg');
 }
 
 function kepMappa() {
@@ -472,16 +489,16 @@ function boltMappakbaRendezes() {
 
 /**
  * EGYSZERI: a már feltöltött súgóképeket átnevezi beszédes névre a táblázat alapján (bolt neve + a magyarázat kategóriája).
- *   „f0_1795760412706.jpg” → „Bp, Békásmegyeri Piac – Forgalom 0% (AM).jpg”
+ *   „f0_1795760412706.jpg” → „Bp, Békásmegyeri Piac_NAV0%.jpg”
  * Futtatás: az Apps Script szerkesztőben válaszd ki a „sugokepekAtnevezese” függvényt, és nyomd meg a Futtatás gombot.
  */
 function sugokepekAtnevezese() {
   var bolt = 'Bp, Békásmegyeri Piac';   // eddig csak ebben a boltban töltöttek fel súgóképet
   var adat = lapKell(LAP_SUGOK).getDataRange().getValues(), db = 0;
   for (var i = 1; i < adat.length; i++) {
-    var cim = String(adat[i][1] || adat[i][0] || '').trim(), id = String(adat[i][3] || '').trim();
+    var kulcs = String(adat[i][0] || '').trim(), cim = String(adat[i][1] || '').trim(), id = String(adat[i][3] || '').trim();
     if (!id) continue;
-    try { var f = DriveApp.getFileById(id); f.setName(sugokepNev(bolt, cim, f.getMimeType())); db++; } catch (e) {}
+    try { var f = DriveApp.getFileById(id); f.setName(sugokepNev(bolt, kulcs, cim, f.getMimeType())); db++; } catch (e) {}
   }
   Logger.log(db + ' súgókép átnevezve.');
 }
