@@ -3580,7 +3580,9 @@ const BOLTOK = ['Oroszlány','Tatabánya','Bp, Bécsi út','Bp, Kőris utca','Du
   'Bp, Gazdagrét','Bp, Rózsakert','Szhely, Fő tér','Szhely, Király','Szhely, Szűrcsapó','Szhely, Tesco','Győr, Arany','Győr, Bercsényi Liget',
   'Győr, ETO Park','Győr, Pláza','Győr, Interspar','Győr, Rónay','Győr, Vásárcsarnok','Balatonfüred','Sopron, Ágfalvi út',
   'Sopron, Buszpályaudvar','Sopron, Tesco','Móvár, Magyar utca','Móvár, Kossuth utca'].sort((a, b) => a.localeCompare(b, 'hu'));
-const KESZ = new Set(['Bp, Békásmegyeri Piac']);   // alapértelmezés; a szerkesztő a „Boltok és QR-kódok” ablakban állítja (a szerveren tárolva)
+// Kódból elindított boltok: aktívak lesznek, amíg a szerkesztő a „Boltok és QR-kódok” ablakban egyszer el nem menti a saját döntését róluk.
+const KODBOL_INDITVA = ['Budakalász'];
+const KESZ = new Set(['Bp, Békásmegyeri Piac', ...KODBOL_INDITVA]);   // alapértelmezés; a szerkesztő a „Boltok és QR-kódok” ablakban állítja (a szerveren tárolva)
 // Bolthoz rögzített link (QR-kód): …/zarospapir/<bolt-rövid-neve> vagy ?bolt=<rövid név>. Ilyenkor csak ez a bolt választható.
 const ZAROLT = (() => { try { const s = new URL(location.href).searchParams.get('bolt'); if (!s) return null; const sl = boltSlug(s); return BOLTOK.find(b => boltSlug(b) === sl) || null; } catch (e) { return null; } })();
 const QR_ALAP = 'https://nyomtatvanyok.github.io/zarospapir/';
@@ -4981,7 +4983,9 @@ function aktivFrissit() {   // az aktív boltok listája a szerverről (a szerke
   try {
     const j = JSON.parse(t.szoveg);
     if (!j || !Array.isArray(j.boltok)) return;
-    aktivAdat = { boltok: j.boltok.filter(b => BOLTOK.includes(b)), qr3: Array.isArray(j.qr3) ? j.qr3 : [] };
+    const boltok = j.boltok.filter(b => BOLTOK.includes(b)), ellenorzott = Array.isArray(j.ellenorzott) ? j.ellenorzott : [];
+    KODBOL_INDITVA.forEach(b => { if (!ellenorzott.includes(b) && !boltok.includes(b)) boltok.push(b); });
+    aktivAdat = { boltok, qr3: Array.isArray(j.qr3) ? j.qr3 : [] };
     const regi = [...KESZ].sort().join('|');
     KESZ.clear(); aktivAdat.boltok.forEach(b => KESZ.add(b));
     if (regi !== [...KESZ].sort().join('|') && typeof allapot !== 'undefined') aktivValtozott();
@@ -5328,7 +5332,7 @@ $('boltok-urlap').addEventListener('submit', async e => {
     catch (er) { qrHiba = er && er.code === 'BAD' && /Ismeretlen kérés/.test(er.message) ? 'A boltok elmentve, de a QR-kódok Drive-ba mentéséhez frissíteni kell a szerverkódot (Apps Script). Utána mentsd el újra ezt az ablakot.' : 'A boltok elmentve, de néhány QR-kódot nem sikerült a Drive-ra menteni. Mentsd el újra az ablakot.'; break; }
   }
   const kulcs = 'aktiv-boltok'; sugoCimek[kulcs] = 'Aktív boltok';
-  const szoveg = JSON.stringify({ t: 'aktiv', boltok, qr3: qr });
+  const szoveg = JSON.stringify({ t: 'aktiv', boltok, qr3: qr, ellenorzott: BOLTOK.slice() });
   try {
     const adat = await sugoMent(kulcs, szoveg, null, null, false);
     sugok[kulcs] = Object.assign({}, adat, { szoveg });
@@ -6021,7 +6025,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261202111005';
+const VALTOZAT = '20261202120536';
 function vanBeirtAdat() { return Object.values(allapot.ertek || {}).some(v => String(v || '').trim()) || (allapot.kiadas || []).length > 0 || !!allapot.alairas; }
 function ujCim(v) { const u = new URL(location.href); u.searchParams.set('v', v); return u.toString(); }
 function nyitottAblak() {
