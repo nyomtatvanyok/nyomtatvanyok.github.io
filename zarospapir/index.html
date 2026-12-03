@@ -967,7 +967,7 @@ html.napsugar .iroda, html.napsugar .bevezeto { box-shadow: 0 0 0 3px rgba(255,1
     </div>
     <ul class="tipp">
       <li>A mai nap <b>automatikusan ott van</b>.</li>
-      <li><b>Ha egy másik nap forgalmát csinálod:</b> kattints a dátumra. Feljön egy naptár, abban kattints a jó napra.</li>
+      <li><b>Ha egy másik nap forgalmát csinálod:</b> kattints a dátumra. Naptárban válaszd ki a napot.</li>
       <li>Elrontottad? Kattints a <b>„Mai nap”</b> gombra.</li>
     </ul>
     <p class="uzenet hiba" id="datum-hiba" hidden></p>
@@ -6952,7 +6952,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261203103341';
+const VALTOZAT = '20261203103606';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
