@@ -1037,10 +1037,8 @@ html.napsugar .iroda, html.napsugar .bevezeto { box-shadow: 0 0 0 3px rgba(255,1
       <div class="iroda"><div class="mezok" id="g-zaro"></div>
         <ul class="tipp">
           <li>Koppints a „Teljes leszámolt készpénz” mezőre, és számold le <b>az összes készpénzt egyben</b>: kasszafiók(ok), borravaló, egyéb pénz.</li>
-          <li>A <b>váltópénzt, a borítékba tett összeget és a borravalót a gép számolja ki</b>, neked nem kell külön beírnod.</li>
-          <li>Válaszd ki a neved a listából. Ha nem találod, válaszd a lista alján a <b>„Nem találom magam, még új vagyok”</b> pontot, és írd be a neved.</li>
-          <li>Kattints az <b>Aláírás rögzítése</b> dobozra, és rögzítsd az aláírásod. Felugrik egy ablak: ott írd alá <b>az ujjaddal</b> (számítógépen egérrel).</li>
-          <li>Aláírás után megmutatjuk, <b>milyen címleteket tegyél vissza a kasszákba</b> váltópénznek.</li>
+          <li>A <b>váltót, a borítékba kerülő pénzt és a borravalót</b> a gép számolja.</li>
+          <li>Aláírás rögzítése után megmutatjuk, <b>milyen címleteket tegyél vissza a kasszákba</b> váltópénznek, és <b>mit rakj be a borítékba</b>.</li>
         </ul>
         <div class="mezo">
           <div class="mezo-fej"><span>Aláírás rögzítése</span><span data-info="alairas" data-cim="Aláírás"></span></div>
@@ -6961,7 +6959,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261203120338';
+const VALTOZAT = '20261203143047';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
