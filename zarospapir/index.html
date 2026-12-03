@@ -1123,11 +1123,7 @@ html.napsugar .iroda, html.napsugar .bevezeto { box-shadow: 0 0 0 3px rgba(255,1
 
     <section class="lepes">
       <h2><span class="szam">10</span>Lépj ki, és írd be a munkaórákat</h2>
-      <div class="iroda"><div class="mezok" id="g-ora"></div>
-        <ul class="tipp">
-          <li>Ha ma nem volt próbanapos, írj be <b>0</b>-t.</li>
-        </ul>
-      </div>
+      <div class="iroda"><div class="mezok" id="g-ora"></div></div>
     </section>
 
     <section class="lepes">
@@ -3955,7 +3951,7 @@ const MEZOK = {
   ],
   'g-ora': [
     ['munkaora', 'E16', 'Értékesítés munkaóra (próbanapossal együtt)', 'ora'],
-    ['probaora', 'E17', 'Ebből próbanapos munkaóra', 'ora'],
+    ['probaora', 'E17', 'Ebből próbanapos munkaóra', 'ora', 'Ha ma nem volt próbanapos, írj be 0-t.'],
     ['=eladora', 'E19', 'Egy eladóra jutó árbevétel', 'ft', 'Automata kiszámolás: a nagyobb forgalom (NAV teljes vagy R_keeper összesen) ÷ munkaóra × 8']
   ],
   'g-torles': [
@@ -7194,7 +7190,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261203224313';
+const VALTOZAT = '20261203224501';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
