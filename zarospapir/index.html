@@ -1023,7 +1023,7 @@ html.napsugar .iroda, html.napsugar .bevezeto { box-shadow: 0 0 0 3px rgba(255,1
         </div>
         <div class="kiadas-lab">
           <button type="button" class="gomb-2" id="kiadas-uj">+ Új kiadás</button>
-          <span class="kiadas-ossz-doboz"><strong id="kiadas-ossz">Kiadás összesen: 0 Ft</strong><small>(Automatán kiszámolva)</small></span>
+          <span class="kiadas-ossz-doboz"><strong id="kiadas-ossz">Kiadás összesen: 0 Ft</strong><small>(Automata kiszámolás)</small></span>
         </div>
         <ul class="tipp">
           <li><b>Ha ma nem volt kiadás:</b> ne csinálj semmit.</li>
@@ -6961,7 +6961,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261203113809';
+const VALTOZAT = '20261203115310';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
