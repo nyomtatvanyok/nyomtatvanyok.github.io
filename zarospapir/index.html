@@ -3904,7 +3904,7 @@ const TOROLT = new Set();   // a szerkesztő által törölt boltok: sehol nem j
 /* tipus: ft = forint, db = darab, ora = óra, szam = sima szám, szoveg */
 const MEZOK = {
   'g-kassza': [
-    ['teljesKp', '', 'Teljes leszámolt készpénz', 'ft', 'Koppints ide, és egyben számold le címletenként: a kasszafiók(ok) teljes tartalmát (váltópénz + napi bevétel), a borravalót és minden egyéb készpénzt.']
+    ['teljesKp', '', 'Teljes leszámolt készpénz', 'ft', 'Koppints ide, és egyben számold le címletenként: az összes kasszafiók(ok) teljes tartalmát (váltópénz + napi bevétel), a borravalót és minden egyéb készpénzt.']
   ],
   'g-nav': [
     ['f5', 'B3', 'A – 04,76%', 'ft'],   // kitöltési sorrend = a NAV-os zárás sorrendje (a papíron a sorrend nem változik)
@@ -7160,7 +7160,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261203220606';
+const VALTOZAT = '20261203220651';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
