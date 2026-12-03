@@ -367,7 +367,8 @@ html.szerk-mod #urlap .hiany-uzenet, html.szerk-mod #hibalista, html.szerk-mod #
 .valto-figy { padding: 10px 14px; border-radius: 12px; background: #fff3d6; border: 2px solid #f0c97a; font-size: 15px; line-height: 1.4; color: #5e4000; }
 .valto-ok { min-height: 60px; border-radius: 14px; border: 0; background: #2e7d32; color: #fff; font: 700 18px var(--szoveg); padding: 8px 14px; cursor: pointer; }
 .valto-ok:hover { background: #256628; }
-.valto-megj { text-align: center; font-size: 13px; color: var(--tipp); }
+.valto-megj { text-align: center; font-size: 15px; font-weight: 700; color: var(--hiba); }
+.piros-kiemel { color: var(--hiba); }
 .siker-kartya { width: min(360px, 100%) !important; padding: 22px 20px 18px !important; gap: 10px !important; text-align: center; justify-items: center; }
 .siker-kartya h3 { font-size: 22px !important; }
 .siker-kartya .atkerdes-gombok { justify-self: stretch; justify-content: center; }
@@ -503,9 +504,9 @@ input.cimletes { cursor: pointer; background: var(--feher); }
 .cimlet-lista { list-style: none; margin: 0; padding: 6px 12px; overflow-y: auto; overscroll-behavior: contain; }
 .cimlet-sor { display: grid; grid-template-columns: minmax(0,1fr) auto 84px; grid-template-areas: "cimlet vezerlo resz"; align-items: center; gap: 8px; padding: 2px 8px; border-radius: 8px; }
 .cimlet-sor.csik { background: var(--csik); }
-.cimlet-csoport { margin: 4px 4px 0; padding: 4px 4px 2px; border-top: 1px solid var(--morzsa); font-size: 14px; font-weight: 600; line-height: 1.2; color: var(--kakao); text-decoration: underline; text-underline-offset: 3px; }
+.cimlet-csoport { margin: 2px 4px 0; padding: 3px 4px 0; border-top: 1px solid var(--morzsa); font-size: 14px; font-weight: 600; line-height: 1.2; color: var(--kakao); text-decoration: underline; text-underline-offset: 3px; }
 .cimlet-csoport:first-child { margin-top: 0; padding-top: 2px; border-top: 0; }
-.cimlet-sor .c { grid-area: cimlet; display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 6px; font-size: 17px; font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cimlet-sor .c { grid-area: cimlet; display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 6px; font-size: 17px; font-weight: 400; -webkit-text-stroke: .35px currentColor; line-height: 1.15; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .cimlet-sor .c small { font-size: 13px; font-weight: 700; color: var(--masodlagos); }
 .cimlet-sor .r { grid-area: resz; text-align: right; white-space: nowrap; font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--masodlagos); }
 .cimlet-sor .r.van { color: var(--kakao); }
@@ -518,6 +519,12 @@ input.cimletes { cursor: pointer; background: var(--feher); }
 .cimlet-sor .pm { width: 40px; height: 38px; font-size: 22px; border-radius: 9px; }
 .cimlet-sor .vezerlo { gap: 4px; }
 .cimlet-sor .vezerlo input { width: 56px; height: 38px; min-height: 38px; padding: 2px 4px; font-size: 18px; }
+.cimlet-lista .cimlet-sor { min-height: var(--sor, 42px); padding-top: 0; padding-bottom: 0; }
+.cimlet-lista .cimlet-sor .pm, .cimlet-lista .cimlet-sor .vezerlo input { height: calc(var(--sor, 42px) - 6px); min-height: 0; }
+.cimlet-lista .cimlet-sor .pm { width: calc(var(--sor, 42px) - 2px); max-width: 46px; font-size: calc(var(--sor, 42px) * .55); }
+.cimlet-lista .cimlet-sor .vezerlo input { font-size: clamp(17px, calc(var(--sor, 42px) * .45), 22px); }
+.cimlet-lista .cimlet-sor .c { font-size: clamp(16px, calc(var(--sor, 42px) * .42), 21px); }
+.cimlet-lista .cimlet-sor .r { font-size: clamp(14px, calc(var(--sor, 42px) * .36), 18px); }
 .cimlet-lab { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 10px 16px calc(16px + env(safe-area-inset-bottom, 0px)); border-top: 2px solid var(--morzsa); background: var(--liszt); }
 .cimlet-ossz { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 20px; font-weight: 700; }
 .cimlet-ossz strong { font: 800 28px/1.1 var(--cim); color: var(--barna); font-variant-numeric: tabular-nums; }
@@ -1020,7 +1027,7 @@ html.napsugar .iroda, html.napsugar .bevezeto { box-shadow: 0 0 0 3px rgba(255,1
           </div>
         </div>
       </div>
-      <span class="pirula" id="nap-jel">–</span>
+      <span class="pirula" id="nap-jel" hidden>–</span>
       <button type="button" class="gomb-2" id="ma-gomb">Mai nap</button>
     </div>
     <ul class="tipp">
@@ -1132,7 +1139,7 @@ html.napsugar .iroda, html.napsugar .bevezeto { box-shadow: 0 0 0 3px rgba(255,1
         <ol>
           <li>Koppints a <b>„Zárás elkészítése, letöltés”</b> gombra.</li>
           <li>A kép letöltődik és új lapon megnyílik. <b>Nyomd hosszan → „Kép letöltése”</b> (iPhone: „Hozzáadás a Fotókhoz”), vagy fotózd le a képernyőt.</li>
-          <li>Küldd el a képet <b>Messengeren a forgalmas csoportba</b>.</li>
+          <li>Küldd el a képet a <b>Lipóti - Forgalom</b> messenger csoportba.</li>
         </ol>
       </div>
       <canvas id="lap" width="1240" height="1754" hidden aria-hidden="true"></canvas>
@@ -1215,7 +1222,7 @@ html.napsugar .iroda, html.napsugar .bevezeto { box-shadow: 0 0 0 3px rgba(255,1
   <div class="cimlet-kartya" id="cimlet-kartya">
     <div class="cimlet-fej">
       <h3 id="cimlet-cim">Címletszámláló</h3>
-      <p>Írd be, <b>hány darab</b> van az egyes pénzekből. A <b>+</b> eggyel többet, a <b>−</b> eggyel kevesebbet ír.</p>
+      <p>Írd be, <b>hány darab</b> van az egyes pénzekből.</p>
     </div>
     <button type="button" class="bezar-x" id="cimlet-x" aria-label="Címletszámláló bezárása">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
@@ -1543,13 +1550,13 @@ html.napsugar .iroda, html.napsugar .bevezeto { box-shadow: 0 0 0 3px rgba(255,1
 </div>
 <div class="atkerdes valto-ablak" id="valto-ablak" hidden role="dialog" aria-modal="true" aria-labelledby="valto-cim">
   <div class="atkerdes-kartya valto-ablak-kartya">
-    <div class="valto-ablak-fej"><span class="valto-ikon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 11h18M8 4h8l2 3H6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span>
+    <div class="valto-ablak-fej"><span class="valto-ikon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 9h18v10a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 19z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M3 9l2-4h14l2 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M7 9v4h3V9M10.5 9v4h3V9M14 9v4h3V9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M10 16.5h4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span>
       <div><h3 id="valto-cim">Váltópénz visszahelyezése</h3><small id="valto-alcim">Tedd vissza ezeket a címleteket a kasszákba.</small></div></div>
     <div id="valto-lista" class="valto-lista"></div>
     <div class="valto-boritek" id="valto-boritek"></div>
     <div class="valto-figy" id="valto-figy" hidden></div>
     <button type="button" class="valto-ok" id="valto-ok"></button>
-    <small class="valto-megj">Ezt az ablakot csak ez a gomb zárja be. Utána tudod letölteni a zárós papírt.</small>
+    <small class="valto-megj">Ezt az ablakot csak a fenti gomb zárja be.</small>
   </div>
 </div>
 <div class="atkerdes kv-ablak" id="kv-ablak" hidden role="alertdialog" aria-modal="true" aria-labelledby="kv-cim" aria-describedby="kv-szoveg">
@@ -3904,7 +3911,7 @@ const TOROLT = new Set();   // a szerkesztő által törölt boltok: sehol nem j
 /* tipus: ft = forint, db = darab, ora = óra, szam = sima szám, szoveg */
 const MEZOK = {
   'g-kassza': [
-    ['teljesKp', '', 'Teljes leszámolt készpénz', 'ft', 'Koppints ide, és egyben számold le címletenként: az összes kasszafiók(ok) teljes tartalmát (váltópénz + napi bevétel), a borravalót és minden egyéb készpénzt.']
+    ['teljesKp', '', 'Teljes leszámolt készpénz', 'ft', 'Koppints ide, és egyben számold le címletenként: <span class="piros-kiemel"><b><u>az összes kasszafiók(ok)</u></b> teljes tartalmát (váltópénz + napi bevétel), a <u>borravalót</u> és minden <u>egyéb készpénzt</u>.</span>']
   ],
   'g-nav': [
     ['f5', 'B3', 'A – 04,76%', 'ft'],   // kitöltési sorrend = a NAV-os zárás sorrendje (a papíron a sorrend nem változik)
@@ -4129,7 +4136,7 @@ for (const [csoport, lista] of Object.entries(MEZOK)) {
       const ol = document.createElement('small'); ol.className = 'ossz-cim'; ol.id = 'osszcim-' + k; ol.textContent = 'Összesen:'; ol.hidden = true; wrap.appendChild(ol);
     }
     wrap.appendChild(be);
-    if (megj) { const sm = document.createElement('small'); sm.id = 'megj-' + k; sm.textContent = megj; if (auto || k === 'boritek') sm.className = 'auto-megj'; wrap.appendChild(sm); }   // automata mezőknél a magyarázat helyett a cellában halvány felirat
+    if (megj) { const sm = document.createElement('small'); sm.id = 'megj-' + k; if (k === 'teljesKp') sm.innerHTML = megj; else sm.textContent = megj; if (auto || k === 'boritek') sm.className = 'auto-megj'; wrap.appendChild(sm); }   // automata mezőknél a magyarázat helyett a cellában halvány felirat
     if (auto || k === 'boritek') inp.placeholder = 'NEM TUDSZ BELE ÍRNI, AUTOMATA KISZÁMOLÁS';
     if (k === 'nev') {   // név: legördülő lista a bolt dolgozóival + „Új dolgozó” kézi beírással
       const kv = document.createElement('div'); kv.className = 'kereso nev-valaszto'; kv.id = 'nev-valaszto';
@@ -7016,6 +7023,21 @@ function cimletRajz() {
   });
   $('cimlet-ossz').textContent = szamIr(cimletOssz()) + ' Ft';
 }
+function cimletMeretez() {   // a sorok magassága úgy, hogy (billentyűzet nélkül) mind a 12 címlet egyszerre, a lehető legnagyobban látszódjon
+  const ab = $('cimlet-ablak'); if (ab.hidden) return;
+  const html = document.documentElement, nyit = html.classList.contains('bill-nyitva'), bh = html.style.getPropertyValue('--billentyu-h');
+  if (nyit) html.classList.remove('bill-nyitva'); if (bh) html.style.removeProperty('--billentyu-h');
+  const kartya = ab.querySelector('.cimlet-kartya'), lista = $('cimlet-lista'), sorok = lista.querySelectorAll('.cimlet-sor');
+  lista.style.setProperty('--sor', '40px');
+  const maxH = parseFloat(getComputedStyle(kartya).maxHeight) || innerHeight * 0.94;
+  const fix = kartya.offsetHeight - lista.offsetHeight;
+  let sorOssz = 0; sorok.forEach(x => { sorOssz += x.offsetHeight; });
+  const egyeb = lista.scrollHeight - sorOssz;
+  const h = Math.max(40, Math.min(60, Math.floor((maxH - fix - egyeb - 2) / sorok.length)));
+  lista.style.setProperty('--sor', h + 'px');
+  if (nyit) html.classList.add('bill-nyitva'); if (bh) html.style.setProperty('--billentyu-h', bh);
+}
+addEventListener('resize', () => { if (!document.documentElement.classList.contains('bill-nyitva')) cimletMeretez(); });
 function cimletNyit(k) {
   cimletKulcs = k; cimletElozo = document.activeElement;
   cimletDb = Object.assign({}, allapot.cimlet[k] || {});
@@ -7025,7 +7047,7 @@ function cimletNyit(k) {
   $('cimlet-nullaz').hidden = valtoGomb; $('cimlet-kesz').classList.toggle('kozep', valtoGomb);
   cimletKotelezo = valtoGomb; $('cimlet-x').hidden = valtoGomb;   // teljes készpénz: csak a „Váltópénz megnézése” gombbal lehet továbblépni
   cimletRajz();
-  $('cimlet-ablak').hidden = false;
+  $('cimlet-ablak').hidden = false; cimletMeretez();
   $('cimlet-lista').scrollTop = 0;
   if (cimletKotelezo) { const elso = $('cimlet-lista').querySelector('input'); if (elso) elso.focus({ preventScroll: true }); } else $('cimlet-x').focus();
 }
@@ -7160,7 +7182,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261203220651';
+const VALTOZAT = '20261203221813';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
