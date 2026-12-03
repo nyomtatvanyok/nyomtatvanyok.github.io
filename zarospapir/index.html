@@ -1004,23 +1004,27 @@ html.napsugar .iroda, html.napsugar .bevezeto { box-shadow: 0 0 0 3px rgba(255,1
       </div>
     </div>
     <section class="lepes">
-      <h2><span class="szam">3</span>Írd be a NAV-os (pénztárgépes) adatokat</h2>
+      <h2><span class="szam">3</span>Számold le a kasszát címletenként</h2>
+      <div class="iroda"><div class="mezok" id="g-kassza"></div></div>
+    </section>
+    <section class="lepes">
+      <h2><span class="szam">4</span>Írd be a NAV-os (pénztárgépes) adatokat</h2>
       <div class="iroda"><div class="mezok" id="g-nav"></div></div>
     </section>
     <section class="lepes">
-      <h2><span class="szam">4</span>Írd be a kártyás és az R_keeper adatokat</h2>
+      <h2><span class="szam">5</span>Írd be a kártyás és az R_keeper adatokat</h2>
       <div class="iroda"><div class="mezok" id="g-rk"></div></div>
     </section>
     <section class="lepes">
-      <h2><span class="szam">5</span>Írd be a törlési indokokat</h2>
+      <h2><span class="szam">6</span>Írd be a törlési indokokat</h2>
       <div class="iroda"><div class="mezok" id="g-torles"></div></div>
     </section>
     <section class="lepes">
-      <h2><span class="szam">6</span>Írd be a termék eladásokat</h2>
+      <h2><span class="szam">7</span>Írd be a termék eladásokat</h2>
       <div class="iroda"><div class="mezok" id="g-termek"></div></div>
     </section>
     <section class="lepes">
-      <h2><span class="szam">7</span>Írd be a napi készpénzes kiadásokat<span data-info="kiadas" data-cim="Napi kiadás"></span></h2>
+      <h2><span class="szam">8</span>Írd be a napi készpénzes kiadásokat<span data-info="kiadas" data-cim="Napi kiadás"></span></h2>
       <div class="iroda">
         <div class="attabla-hely">
           <table class="attabla">
@@ -1040,7 +1044,7 @@ html.napsugar .iroda, html.napsugar .bevezeto { box-shadow: 0 0 0 3px rgba(255,1
       </div>
     </section>
     <section class="lepes">
-      <h2><span class="szam">8</span>Számold le a teljes készpénzt, és válaszd ki a neved</h2>
+      <h2><span class="szam">9</span>Ellenőrizd a borítékot, és válaszd ki a neved</h2>
       <div class="iroda"><div class="mezok" id="g-zaro"></div>
         <ul class="tipp">
           <li><b>Számold le az összes készpénzt egyben</b> (kassza, borravaló, egyéb).</li>
@@ -1065,7 +1069,7 @@ html.napsugar .iroda, html.napsugar .bevezeto { box-shadow: 0 0 0 3px rgba(255,1
     </section>
 
     <section class="lepes">
-      <h2><span class="szam">9</span>Blokkolj ki, és írd be a munkaórát</h2>
+      <h2><span class="szam">10</span>Blokkolj ki, és írd be a munkaórát</h2>
       <div class="iroda"><div class="mezok" id="g-ora"></div>
         <ul class="tipp">
           <li>Ezt a lépést hagyd <b>a végére</b>: előbb blokkolj ki, utána írd be a munkaórát.</li>
@@ -1076,7 +1080,7 @@ html.napsugar .iroda, html.napsugar .bevezeto { box-shadow: 0 0 0 3px rgba(255,1
 
     <section class="lepes">
       <div class="elonezet-fej">
-        <h2><span class="szam">10</span>Töltsd le a zárós papírt<span data-info="letoltes" data-cim="Letöltés és beküldés"></span></h2>
+        <h2><span class="szam">11</span>Töltsd le a zárós papírt<span data-info="letoltes" data-cim="Letöltés és beküldés"></span></h2>
         <div class="elonezet-gombok">
           <button type="button" class="gomb-fo" id="letoltes">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 19h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -3854,6 +3858,9 @@ const TOROLT = new Set();   // a szerkesztő által törölt boltok: sehol nem j
 
 /* tipus: ft = forint, db = darab, ora = óra, szam = sima szám, szoveg */
 const MEZOK = {
+  'g-kassza': [
+    ['teljesKp', '', 'Teljes leszámolt készpénz', 'ft', 'Koppints ide, és egyben számold le címletenként: a kasszafiók(ok) teljes tartalmát (váltópénz + napi bevétel), a borravalót és minden egyéb készpénzt.']
+  ],
   'g-nav': [
     ['f5', 'B3', 'A – 04,76%', 'ft'],   // kitöltési sorrend = a NAV-os zárás sorrendje (a papíron a sorrend nem változik)
     ['f18', 'B4', 'B – 15,25%', 'ft'],
@@ -3916,7 +3923,6 @@ const MEZOK = {
     ['fagyigep', 'B38', 'Fagyigép mérő óraállás', 'szam']
   ],
   'g-zaro': [
-    ['teljesKp', '', 'Teljes leszámolt készpénz', 'ft', 'Koppints ide, és egyben számold le címletenként: a kasszafiók(ok) teljes tartalmát (váltópénz + napi bevétel), a borravalót és minden egyéb készpénzt.'],
     ['=valtoKp', '', 'Váltópénz – a kasszákban marad', 'ft', 'Automata: a bolt beállításaiból'],
     ['boritek', 'E36', 'Ennyi pénz kerül a borítékba', 'ft', 'Automata kiszámolás: teljes leszámolt készpénz − váltópénz. Ez kerül a zárós papírra.'],
     ['=vartKp', '', 'Napi készpénzforgalom (várt)', 'ft', 'Automata kiszámolás: nagyobb forgalom − SZÉP + bankkártya − MUNCH − kiadás. Csak tájékoztató, a papírra nem kerül.'],
@@ -5753,30 +5759,108 @@ function valtoPontos(cel, van, kevesebb) {   // kevesebb: minél kevesebb darabb
   return v === 0 ? ki : null;
 }
 // Címletek kiosztása a kasszák között: előbb a teljes váltópénz pontosan, utána kasszánként arányosan, a maradék pontosan.
+// A teljes váltópénz címletei: a lehető legtöbb apró (érme) kerül vissza, a fennmaradó részt 500-as és 1000-es
+// bankjegyekből rakja ki, a kettőből lehetőleg ugyanannyi darabot.
+const VALTO_ERMEK = [5, 10, 20, 50, 100, 200];
+function valtoValaszt(osszes, van) {
+  const n = Math.round(osszes / 5); if (n <= 0) return {}; if (n > 40000) return null;
+  const erme = {}; VALTO_ERMEK.forEach(c => { if (van[c] > 0) erme[c] = van[c]; });
+  // melyik összeg rakható ki pontosan érmékből (korlátos hátizsák, elérhetőség)
+  const elerheto = new Uint8Array(n + 1); elerheto[0] = 1;
+  Object.keys(erme).map(Number).forEach(c => { let db = erme[c], k = 1; while (db > 0) { const m = Math.min(k, db), w = m * c / 5; for (let v = n; v >= w; v--) if (!elerheto[v] && elerheto[v - w]) elerheto[v] = 1; db -= m; k *= 2; } });
+  const a5 = van[500] || 0, a10 = van[1000] || 0;
+  // nagy bankjegyek (2000 Ft-tól) csak akkor, ha az 500-as és 1000-es nem elég: melyik összeg rakható ki belőlük (1000 Ft-os egységekben)
+  const nagy = {}; Object.keys(van).map(Number).filter(c => c >= 2000 && c % 1000 === 0 && van[c] > 0).forEach(c => { nagy[c] = van[c]; });
+  const ne = Math.floor(osszes / 1000), nagyOk = new Uint8Array(ne + 1); nagyOk[0] = 1;
+  Object.keys(nagy).map(Number).forEach(c => { for (let d = 0; d < nagy[c]; d++) for (let v = ne; v >= c / 1000; v--) if (!nagyOk[v] && nagyOk[v - c / 1000]) nagyOk[v] = 1; });
+  for (let jegy = 0; jegy <= osszes; jegy += 500) {   // a lehető legkevesebb bankjegy → a legtöbb apró
+    if (!elerheto[(osszes - jegy) / 5]) continue;
+    for (let B = 0; B <= jegy; B += 1000) {   // a lehető legkevesebb nagy bankjegy
+      if (!nagyOk[B / 1000]) continue;
+      const kis = jegy - B; let legjobb = null;   // 500-as és 1000-es: a darabszámok minél közelebb egymáshoz, egyenlőségnél több 500-as
+      for (let x10 = 0; x10 <= Math.min(a10, Math.floor(kis / 1000)); x10++) {
+        const x5 = (kis - x10 * 1000) / 500; if (x5 > a5) continue;
+        const elt = Math.abs(x5 - x10); if (!legjobb || elt < legjobb.elt) legjobb = { x5, x10, elt };
+      }
+      if (!legjobb) continue;
+      const ki = valtoPontos(osszes - jegy, erme) || {};
+      if (legjobb.x5) ki[500] = legjobb.x5; if (legjobb.x10) ki[1000] = legjobb.x10;
+      if (B) Object.entries(valtoPontos(B, nagy, true) || {}).forEach(([c, m]) => { ki[c] = m; });
+      return ki;
+    }
+  }
+  return valtoPontos(osszes, van);   // végső eset: bármilyen pontos összeállítás
+}
+// Bankjegyek (500 Ft-tól) egy kasszába: a lehető legkevesebb nagy bankjegy (2000 Ft-tól), az 500-as és 1000-es darabszám a cél (t5, t10) közelében
+function jegyKassza(osszeg, szabad, t5, t10) {
+  if (osszeg % 500) return null;
+  const nagy = {}; Object.keys(szabad).map(Number).filter(c => c >= 2000 && szabad[c] > 0).forEach(c => { nagy[c] = szabad[c]; });
+  const ne = Math.floor(osszeg / 1000), ok = new Uint8Array(ne + 1); ok[0] = 1;
+  Object.keys(nagy).map(Number).forEach(c => { if (c % 1000) return; for (let d = 0; d < nagy[c]; d++) for (let v = ne; v >= c / 1000; v--) if (!ok[v] && ok[v - c / 1000]) ok[v] = 1; });
+  const a5 = szabad[500] || 0, a10 = szabad[1000] || 0;
+  for (let B = 0; B <= osszeg; B += 1000) {
+    if (!ok[B / 1000]) continue;
+    const kis = osszeg - B; let legjobb = null;
+    for (let x10 = 0; x10 <= Math.min(a10, Math.floor(kis / 1000)); x10++) {
+      const x5 = (kis - x10 * 1000) / 500; if (x5 > a5) continue;
+      const elt = Math.abs(x5 - t5) + Math.abs(x10 - t10); if (!legjobb || elt < legjobb.elt) legjobb = { x5, x10, elt };
+    }
+    if (!legjobb) continue;
+    const ki = B ? (valtoPontos(B, nagy, true) || {}) : {};
+    if (legjobb.x5) ki[500] = legjobb.x5; if (legjobb.x10) ki[1000] = legjobb.x10;
+    return ki;
+  }
+  return null;
+}
+// Címletek kiosztása a kasszák között: előbb a teljes váltópénz (valtoValaszt), utána kasszánként arányosan:
+// az érmék arányosan, a bankjegyekből a kasszára eső arányú 500-as és 1000-es; az utolsó kassza a maradékot kapja.
 function valtoKiosztas(kasszak, van) {
   const osszes = kasszak.reduce((a, k) => a + k.ossz, 0);
-  const valasztott = valtoPontos(osszes, van);
+  const valasztott = valtoValaszt(osszes, van);
   if (!valasztott) return kasszak.map(k => ({ nev: k.nev, ossz: k.ossz, db: {}, hiany: k.ossz }));
-  const maradt = Object.assign({}, valasztott); let R = osszes;
+  const ki = valtoOszt(kasszak, valasztott);
+  if (ki.every(k => !k.hiany)) return ki;
+  // ha a kiválasztott címletek nem oszthatók szét (pl. egy nagy bankjegy), kasszánként külön, a teljes leszámolt pénzből
+  const maradt = Object.assign({}, van);
+  return kasszak.map(k => {
+    const db = valtoValaszt(k.ossz, maradt) || {};
+    Object.keys(db).forEach(c => { maradt[c] -= db[c]; });
+    const kirakott = Object.keys(db).reduce((a, c) => a + c * db[c], 0);
+    return { nev: k.nev, ossz: k.ossz, db: kirakott === k.ossz ? db : {}, hiany: kirakott === k.ossz ? 0 : k.ossz };
+  });
+}
+function valtoOszt(kasszak, valasztott) {
+  const maradt = Object.assign({}, valasztott); let R = kasszak.reduce((a, k) => a + k.ossz, 0);
   return kasszak.map((k, idx) => {
     let db = {};
-    if (idx === kasszak.length - 1) db = Object.assign({}, maradt);   // az utolsó kassza a maradékot kapja (pontosan kijön)
-    else {
+    if (idx === kasszak.length - 1) {   // az utolsó kassza a maradékot kapja (ha pontosan annyi), különben pontos összeállítás belőle
+      const mOssz = Object.keys(maradt).reduce((a, c) => a + c * maradt[c], 0);
+      db = mOssz === k.ossz ? Object.assign({}, maradt) : (valtoPontos(k.ossz, maradt) || {});
+    } else {
+      const f = k.ossz / R, ermek = Object.keys(maradt).map(Number).filter(c => c < 500 && maradt[c] > 0).sort((x, y) => x - y);
       let rem = k.ossz;
-      for (const c of Object.keys(maradt).map(Number).sort((x, y) => x - y)) {   // arányos rész, kisebbtől
-        const m = Math.min(Math.floor(maradt[c] * k.ossz / R), Math.floor(rem / c)); if (m > 0) { db[c] = m; rem -= m * c; }
+      for (const c of ermek) { const m = Math.min(maradt[c], Math.round(maradt[c] * f), Math.floor(rem / c)); if (m > 0) { db[c] = m; rem -= m * c; } }
+      // az érmék összege igazodjon 500 Ft-hoz, hogy a többi bankjegyből kijöjjön
+      const igazit = () => {
+        const d = rem % 500; if (!d) return true;
+        const szabadE = {}; ermek.forEach(c => { szabadE[c] = maradt[c] - (db[c] || 0); });
+        const plusz = valtoPontos(d, szabadE, true); if (plusz) { Object.keys(plusz).forEach(c => { db[c] = (db[c] || 0) + plusz[c]; }); rem -= d; return true; }
+        const vissza = valtoPontos(500 - d, Object.fromEntries(ermek.map(c => [c, db[c] || 0])));   // vagy egy kicsit kevesebb érme
+        if (vissza && rem + 500 - d <= k.ossz) { Object.keys(vissza).forEach(c => { db[c] -= vissza[c]; }); rem += 500 - d; return true; }
+        return false;
+      };
+      let jo = igazit();
+      if (jo && rem > 0) {
+        const szabad = {}; Object.keys(maradt).forEach(c => { if (+c >= 500) szabad[c] = maradt[c]; });
+        const j = jegyKassza(rem, szabad, (maradt[500] || 0) * f, (maradt[1000] || 0) * f);
+        if (j) { Object.keys(j).forEach(c => { db[c] = (db[c] || 0) + j[c]; }); rem = 0; } else jo = false;
       }
-      if (rem > 0) {   // a maradék pontosan, a még ki nem osztott címletekből
-        const szabad = {}; Object.keys(maradt).forEach(c => { szabad[c] = maradt[c] - (db[c] || 0); });
-        const p = valtoPontos(rem, szabad, true);
-        if (p) Object.keys(p).forEach(c => { db[c] = (db[c] || 0) + p[c]; });
-        else { db = valtoPontos(k.ossz, maradt) || db; }
-      }
+      if (!jo) db = valtoPontos(k.ossz, maradt) || db;   // végső eset: bármilyen pontos összeállítás
     }
     Object.keys(db).forEach(c => { maradt[c] -= db[c]; if (!db[c]) delete db[c]; });
     R -= k.ossz;
     const kirakott = Object.keys(db).reduce((a, c) => a + c * db[c], 0);
-    return { nev: k.nev, ossz: k.ossz, db, hiany: Math.max(0, k.ossz - kirakott) };
+    return { nev: k.nev, ossz: k.ossz, db, hiany: kirakott === k.ossz ? 0 : Math.max(1, k.ossz - kirakott) };
   });
 }
 function kasszaNeve(b, i) { return ((b.kasszaNevek || [])[i] || '').trim() || (b.navKassza === 1 ? 'Fő kassza' : `${i + 1}. kassza`); }   // egy kassza: „Fő kassza”
@@ -6380,7 +6464,7 @@ function kepletekFrissit() {
 let kepletMezo = null, kepletElozo = null;
 (function () {   // mezőlista a beszúráshoz, lépésenként csoportosítva
   const sel = $('keplet-mezok');
-  const cs = { 'g-nav': 'NAV-os adatok', 'g-rk': 'Kártyák és R_keeper', 'g-ora': 'Munkaóra, borravaló', 'g-torles': 'Törlési indokok', 'g-termek': 'Termék eladások', 'g-zaro': 'Boríték' };
+  const cs = { 'g-nav': 'NAV-os adatok', 'g-rk': 'Kártyák és R_keeper', 'g-ora': 'Munkaóra, borravaló', 'g-torles': 'Törlési indokok', 'g-termek': 'Termék eladások', 'g-zaro': 'Boríték', 'g-kassza': 'Kassza leszámolása' };
   for (const [g, lista] of Object.entries(MEZOK)) {
     const og = document.createElement('optgroup'); og.label = cs[g] || g;
     for (const [kulcs] of lista) {
@@ -6980,7 +7064,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261203193250';
+const VALTOZAT = '20261203195120';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
