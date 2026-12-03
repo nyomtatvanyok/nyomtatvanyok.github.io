@@ -374,7 +374,8 @@ html.szerk-mod #urlap .hiany-uzenet, html.szerk-mod #hibalista, html.szerk-mod #
 .valto-ok { min-height: 60px; border-radius: 14px; border: 0; background: #2e7d32; color: #fff; font: 700 18px var(--szoveg); padding: 8px 14px; cursor: pointer; }
 .valto-ok:hover { background: #256628; }
 .valto-megj { text-align: center; font-size: 15px; font-weight: 700; color: var(--hiba); }
-.piros-kiemel { color: #1a1008; }
+.piros-kiemel { color: inherit; }
+#megj-teljesKp { display: block; margin-top: 10px; line-height: 1.45; }   /* a magyarázat ne olvadjon bele a számmezőbe */
 .siker-kartya { width: min(360px, 100%) !important; padding: 22px 20px 18px !important; gap: 10px !important; text-align: center; justify-items: center; }
 .siker-kartya h3 { font-size: 22px !important; }
 .siker-kartya .atkerdes-gombok { justify-self: stretch; justify-content: center; }
@@ -7192,7 +7193,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261203223658';
+const VALTOZAT = '20261203223815';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
