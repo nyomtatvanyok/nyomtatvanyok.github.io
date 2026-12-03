@@ -1002,10 +1002,6 @@ html.napsugar .iroda, html.napsugar .bevezeto { box-shadow: 0 0 0 3px rgba(255,1
     </section>
     <section class="lepes">
       <h2><span class="szam">5</span>Írd be a törlési indokokat</h2>
-      <ul class="tipp">
-      <li><b>Minden sort ki kell tölteni.</b></li>
-      <li>Ha valami ma nem történt, írj be <b>0</b>-t (nullát). Ne hagyd üresen!</li>
-    </ul>
       <div class="iroda"><div class="mezok" id="g-torles"></div></div>
     </section>
     <section class="lepes">
@@ -6959,7 +6955,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261203143047';
+const VALTOZAT = '20261203143959';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
