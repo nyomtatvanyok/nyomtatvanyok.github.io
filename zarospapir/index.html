@@ -275,7 +275,7 @@ details.sugo ol { margin: 4px 0 0; padding-left: 22px; }
 .qr-nyomtat svg { width: 24px; height: 24px; flex: none; }
 .siker-ablak { z-index: 95; }
 .mezo small.auto-megj { display: none; }
-input.auto:placeholder-shown { padding-left: 8px; padding-right: 8px; text-align: center; }
+input.auto:placeholder-shown { padding-left: 3px; padding-right: 3px; text-align: center; }
 .bemenet input.auto:placeholder-shown + .me { display: none; }   /* üres automata cellában a felirat a teljes szélességet kapja; szám esetén a mértékegység visszajön */
 input.auto::placeholder { font-size: var(--ph, clamp(8.5px, calc((100vw - 96px) / 24.5), 14.5px));   /* a lehető legnagyobb, ami még kifér */ font-weight: 700; letter-spacing: 0; color: var(--auto-szoveg, #8a6a4e); opacity: .8; letter-spacing: 0; }
 .szerk-zaras-jel { display: none; }
@@ -1011,7 +1011,7 @@ html.napsugar .iroda, html.napsugar .bevezeto { box-shadow: 0 0 0 3px rgba(255,1
       </div>
     </section>
     <section class="lepes">
-      <h2><span class="szam">8</span>Számold le a teljes készpénzt, és írd be a neved</h2>
+      <h2><span class="szam">8</span>Számold le a teljes készpénzt, és válaszd ki a neved</h2>
       <div class="iroda"><div class="mezok" id="g-zaro"></div>
         <ul class="tipp">
           <li>Koppints a „Teljes leszámolt készpénz” mezőre, és számold le <b>az összes készpénzt egyben</b>: kasszafiók(ok), borravaló, egyéb pénz.</li>
@@ -5752,10 +5752,10 @@ function autoFeliratIgazit() {
   const c = autoFeliratIgazit.c || (autoFeliratIgazit.c = document.createElement('canvas').getContext('2d'));
   document.querySelectorAll('input.auto').forEach(i => {
     if (!i.placeholder || !i.offsetParent) return;
-    const hely = i.clientWidth - 16 - 6, cs = getComputedStyle(i);
+    const hely = i.clientWidth - 6 - 3, cs = getComputedStyle(i);   // szinte a teljes cella
     c.font = `700 100px ${cs.fontFamily}`;
     const w = c.measureText(i.placeholder).width; if (!w || hely <= 0) return;
-    i.style.setProperty('--ph', Math.max(8, Math.min(20, 100 * hely / w)).toFixed(2) + 'px');
+    i.style.setProperty('--ph', Math.max(8, Math.min(24, 100 * hely / w)).toFixed(2) + 'px');
   });
 }
 window.addEventListener('resize', () => { clearTimeout(autoFeliratIgazit.t); autoFeliratIgazit.t = setTimeout(autoFeliratIgazit, 150); });
@@ -6875,7 +6875,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261203063641';
+const VALTOZAT = '20261203064845';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
