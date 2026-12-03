@@ -3856,7 +3856,7 @@ const MEZOK = {
     ['munchDb', '', 'MUNCH nyugtaszám', 'db'],
     ['=navOssz', 'B9', 'Forgalom összesen NAV', 'ft', 'Automata kiszámolás: a négy ÁFA-kulcs összege'],
     ['navVevo', 'B10', 'Vevőszám NAV', 'db'],
-    ['=navTeljes', 'B11', 'Forgalom összesen NAV (számlával, MUNCH-val)', 'ft', 'Automata kiszámolás: NAV összesen + számla + MUNCH − hibás bevitel'],
+    ['=navTeljes', 'B11', 'Forgalom összesen NAV (Korrekciózott)', 'ft', 'Automata kiszámolás: NAV összesen + számla + MUNCH − hibás bevitel'],
     ['=elteres', 'B12', 'Eltérés NAV és Rkeeper forgalom között', 'ft', 'Automata kiszámolás: NAV teljes − R_keeper összesen'],
     ['megszDb', 'E13', 'Nyugta megszakítások száma', 'db'],   // kitöltési sorrend: előbb a szám, utána az összeg (a papíron nem változik)
     ['megszOssz', 'B13', 'Nyugta megszakítások összege', 'ft']
@@ -3871,8 +3871,8 @@ const MEZOK = {
     ['vevoDe', 'E6', 'Vevőszám délelőtt R_keeper', 'db'],
     ['forgDu', 'E9', 'Forgalom délután R_keeper', 'ft'],
     ['vevoDu', 'E7', 'Vevőszám délután R_keeper', 'db'],
-    ['=forgOssz', 'E11', 'Forgalom összesen R_keeper', 'ft', 'Automata kiszámolás: délelőtt + délután − fizető kártya'],
-    ['=vevoOssz', 'E10', 'Vevőszám összesen R_keeper', 'db', 'Automata kiszámolás: délelőtt + délután'],
+    ['=forgOssz', 'E11', 'Forgalom összesen R_keeper (Korrekciózott)', 'ft', 'Automata kiszámolás: délelőtt + délután − fizető kártya'],
+    ['=vevoOssz', 'E10', 'Vevőszám összesen R_keeper (Korrekciózott)', 'db', 'Automata kiszámolás: délelőtt + délután'],
     ['=kosar', 'E15', 'Kosárérték (átlagos vásárlás)', 'ft', 'Automata kiszámolás: a nagyobb forgalom (NAV teljes vagy R_keeper összesen) ÷ a nagyobb vevőszám (Vevőszám NAV vagy Vevőszám összesen R_keeper)']
   ],
   'g-ora': [
@@ -4759,7 +4759,7 @@ function frissitMost() {
     if (!v.beallitva) fv.textContent = '⚠ Ennél a boltnál még nincs beállítva a váltópénz, ezért a zárás nem fejezhető be. Kérd meg a vezetődet, hogy állítsa be a Bolt beállításaiban.'; }
   try {   // a „Forgalom összesen NAV” felirata a pénztárgép típusához igazodik
     const m = $('m-navTeljes') && $('m-navTeljes').closest('.mezo'), sp = m && m.querySelector('.mezo-fej > span, :scope > span');
-    if (sp) { const t = allapot.bolt && boltBeall().navTipus === 'osszekotott' ? 'Forgalom összesen NAV (MUNCH-val)' : 'Forgalom összesen NAV (számlával, MUNCH-val)'; if (sp.firstChild && sp.firstChild.nodeType === 3) sp.firstChild.nodeValue = t; else if (sp.textContent !== t) sp.textContent = t; }
+    if (sp) { const t = 'Forgalom összesen NAV (Korrekciózott)'; if (sp.firstChild && sp.firstChild.nodeType === 3) sp.firstChild.nodeValue = t; else if (sp.textContent !== t) sp.textContent = t; }
   } catch (e) {}
   const pf = $('figy-probaora');
   if (pf) { const tul = probaTul(); pf.hidden = !tul;
@@ -5809,7 +5809,7 @@ function reszekRajz() {
       rh.hidden = db === 0 || KASSZAS[k] === 'kartya'; $('osszcim-' + k).hidden = false;
       $('osszcim-' + k).textContent = MEROORA.has(KASSZAS[k]) ? 'A papírra így kerül (gépenként):'
         : KASSZAS[k] === 'kartya' ? 'Összesen, az összes terminálról:'
-        : k === 'navVevo' ? 'NAV nyugta összesen:'
+        : k === 'navVevo' ? 'NAV nyugta összesen (Korrekciózott):'
         : k === 'hibas' ? 'Hibás bevitel összesen:' : 'Összesen:';
       fo.readOnly = true; fo.tabIndex = -1; fo.classList.add('auto'); fo.placeholder = 'NEM TUDSZ BELE ÍRNI, AUTOMATA KISZÁMOLÁS';
       wrap.htmlFor = k === 'hibas' ? 'm-rontottDb' : KASSZAS[k] === 'kartya' ? '' : `m-${k}-0`;
@@ -6952,7 +6952,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261203103606';
+const VALTOZAT = '20261203104241';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
