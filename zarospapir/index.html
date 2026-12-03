@@ -5153,7 +5153,7 @@ function valtoAblakNyit() {
   const kiosztas = valtoKiosztas(v.kasszak, allapot.cimlet.teljesKp || {});
   valtoListaEpit(lista, kiosztas);
   const bor = szamOlvas(allapot.ertek.boritek);
-  $('valto-boritek').innerHTML = '<span>A borítékba kerül (a többi pénz)</span><b></b>';
+  $('valto-boritek').innerHTML = '<span>A borítékba kerül</span><b></b>';
   $('valto-boritek').lastChild.textContent = (bor == null || isNaN(bor) ? '–' : szamIr(bor)) + ' Ft';
   const hianyos = kiosztas.filter(k => k.hiany > 0), f = $('valto-figy'); f.hidden = !hianyos.length;
   if (hianyos.length) f.textContent = 'Figyelem: a leszámolt pénzből nem rakható ki forintra pontosan a váltópénz (' + hianyos.map(k => `${k.nev}: ${szamIr(k.hiany)} Ft hiányzik`).join('; ') + '). Váltsd fel a pénzt kisebb címletekre, és számold le újra a teljes készpénzt.';
@@ -7193,7 +7193,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261203223815';
+const VALTOZAT = '20261203223958';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
