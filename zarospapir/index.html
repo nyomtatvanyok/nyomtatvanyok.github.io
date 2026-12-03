@@ -347,6 +347,8 @@ html.szerk-mod #urlap .hiany-uzenet, html.szerk-mod #hibalista, html.szerk-mod #
 .valto-lista .vl-fej-sor { flex-wrap: wrap; row-gap: 6px; }   /* ha nem fér ki egy sorba, a buborék a kassza neve alá kerül */
 .valto-lista .vl-fej-sor .vl-nev { flex: 1 1 auto; }
 .valto-lista .vl-fej-sor .vl-osszeg { flex: 0 0 auto; white-space: nowrap; }
+.valto-lista .vl-fej-sor .vl-osszeg { max-width: 100%; box-sizing: border-box; }
+@media (max-width: 370px) { .valto-lista .vl-hosszu { display: none; } }   /* kis telefonon rövidebb buborék: „váltópénz: 30 000 Ft” */
 .valto-lista .vl-teendo { font-size: 15px; font-weight: 700; color: var(--kakao); }
 .valto-lista .vl-osszeg { display: inline-flex; align-items: baseline; gap: 6px; padding: 3px 12px; border-radius: 999px; background: var(--feher); border: 1px solid var(--morzsa); }
 .valto-lista .vl-osszeg small { font-size: 13px; font-weight: 700; color: var(--masodlagos); }
@@ -5082,7 +5084,7 @@ function valtoListaEpit(hova, kiosztas, multIdo) {   // kasszánként: címlet b
   hova.textContent = '';
   kiosztas.forEach(k => {
     const sec = document.createElement('section');
-    sec.innerHTML = '<div class="vl-fej"><div class="vl-fej-sor"><span class="vl-nev"></span><span class="vl-osszeg"><small>váltópénz ehhez a kasszához:</small> <b></b></span></div><div class="vl-teendo"></div></div><div class="vl-oszlop" aria-hidden="true"><span>Címlet</span><span>Darab</span></div><ul></ul>';
+    sec.innerHTML = '<div class="vl-fej"><div class="vl-fej-sor"><span class="vl-nev"></span><span class="vl-osszeg"><small>váltópénz<span class="vl-hosszu"> ehhez a kasszához</span>:</small> <b></b></span></div><div class="vl-teendo"></div></div><div class="vl-oszlop" aria-hidden="true"><span>Címlet</span><span>Darab</span></div><ul></ul>';
     sec.querySelector('.vl-nev').textContent = k.nev; sec.querySelector('.vl-osszeg b').textContent = szamIr(k.ossz) + ' Ft';
     sec.querySelector('.vl-teendo').textContent = (multIdo ? 'Ennyi került vissza ' : 'Ennyit rakj vissza ') + kasszabaNev(k.nev) + ':';
     cimletSorok(sec.querySelector('ul'), k.db);
@@ -7160,7 +7162,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261203215400';
+const VALTOZAT = '20261203215918';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
