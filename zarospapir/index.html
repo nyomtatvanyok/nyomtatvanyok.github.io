@@ -375,6 +375,7 @@ html.szerk-mod #urlap .hiany-uzenet, html.szerk-mod #hibalista, html.szerk-mod #
 .valto-ok:hover { background: #256628; }
 .valto-megj { text-align: center; font-size: 15px; font-weight: 700; color: var(--hiba); }
 .piros-kiemel { color: inherit; }
+.sugo li.ket-sor { font-size: clamp(12px, calc((100vw - 54px) * .044), 16px); }   /* legfeljebb 2 sorban */
 #cimlet-cim:focus { outline: none; }
 #megj-teljesKp { display: block; margin-top: 10px; line-height: 1.45; }   /* a magyarázat ne olvadjon bele a számmezőbe */
 .siker-kartya { width: min(360px, 100%) !important; padding: 22px 20px 18px !important; gap: 10px !important; text-align: center; justify-items: center; }
@@ -1143,7 +1144,7 @@ html.napsugar .iroda, html.napsugar .bevezeto { box-shadow: 0 0 0 3px rgba(255,1
         <p class="sugo-cim">Hogyan küldjem be a zárást a forgalmas csoportba?</p>
         <ol>
           <li>Koppints a <b>„Zárás elkészítése, letöltés”</b> gombra.</li>
-          <li>A kép letöltődik és új lapon megnyílik. <b>Nyomd hosszan → „Kép letöltése”</b> (iPhone: „Hozzáadás a Fotókhoz”), vagy fotózd le a képernyőt.</li>
+          <li class="ket-sor">A kép letöltődik és új lapon megnyílik. <b>Nyomd hosszan → „Kép letöltése”</b>, vagy fotózd le a képernyőt.</li>
           <li>Küldd el a képet a <b>Lipóti - Forgalom</b> messenger csoportba.</li>
         </ol>
       </div>
@@ -7190,7 +7191,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261203224501';
+const VALTOZAT = '20261203224754';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
