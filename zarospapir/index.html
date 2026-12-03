@@ -280,6 +280,8 @@ details.sugo ol { margin: 4px 0 0; padding-left: 22px; }
 .qr-nyomtat { width: 100%; min-height: 56px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; font-size: 18px; }
 .qr-nyomtat svg { width: 24px; height: 24px; flex: none; }
 .siker-ablak { z-index: 95; }
+.kiadas-ossz-doboz { display: inline-flex; flex-direction: column; align-items: flex-end; text-align: right; line-height: 1.2; }
+.kiadas-ossz-doboz small { font-size: 14px; font-weight: 400; color: var(--tipp); margin-top: 2px; }
 .mezo small.auto-megj { display: none; }
 input.auto:placeholder-shown { padding-left: 3px; padding-right: 3px; text-align: center; }
 .bemenet input.auto:placeholder-shown + .me { display: none; }   /* üres automata cellában a felirat a teljes szélességet kapja; szám esetén a mértékegység visszajön */
@@ -1021,7 +1023,7 @@ html.napsugar .iroda, html.napsugar .bevezeto { box-shadow: 0 0 0 3px rgba(255,1
         </div>
         <div class="kiadas-lab">
           <button type="button" class="gomb-2" id="kiadas-uj">+ Új kiadás</button>
-          <strong id="kiadas-ossz">Kiadás összesen: 0 Ft</strong>
+          <span class="kiadas-ossz-doboz"><strong id="kiadas-ossz">Kiadás összesen: 0 Ft</strong><small>(Automatán kiszámolva)</small></span>
         </div>
         <ul class="tipp">
           <li><b>Ha ma nem volt kiadás:</b> ne csinálj semmit.</li>
@@ -6959,7 +6961,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261203113049';
+const VALTOZAT = '20261203113809';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
