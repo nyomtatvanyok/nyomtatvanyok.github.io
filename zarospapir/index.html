@@ -1374,12 +1374,13 @@ html.napsugar .iroda, html.napsugar .bevezeto { box-shadow: 0 0 0 3px rgba(255,1
     </div>
     <p class="uzenet ok" id="kesz-uzenet" hidden></p>
     <ol class="tipp" id="kesz-lepesek-telefon" hidden>
-      <li>A kép <b>már letöltődött</b> a telefonra, és <b>külön lapon is megnyílt</b>.</li>
-      <li>Koppints a <b>„📤 Küldés a forgalmas csoportba”</b> gombra, válaszd a <b>Messenger</b>t, majd a <b>forgalmas csoportot</b>, és nyomd meg a <b>Küldés</b> gombot.</li>
-      <li>Koppints a <b>„🖼 Kép megnyitása új lapon”</b> gombra, és <b>nyomd hosszan a képet → „Kép letöltése”</b>, vagy fotózd le a képernyőt.</li>
+      <li>A kép <b>már letöltődött</b> a telefonra<span class="kesz-lap-nyitva">, és <b>külön lapon is megnyílt</b></span>.</li>
+      <li id="kesz-lepes-megoszt">Koppints a <b>„📤 Küldés a forgalmas csoportba”</b> gombra, válaszd a <b>Messenger</b>t, majd a <b>forgalmas csoportot</b>, és nyomd meg a <b>Küldés</b> gombot.</li>
+      <li id="kesz-lepes-messenger">Nyisd meg a <b>Messengert</b>, és küldd el a képet a <b>forgalmas csoportba</b>.</li>
+      <li>Koppints a <b>„🖼 Kép megnyitása új lapon”</b> gombra, és <b>nyomd hosszan a képet → <span class="kesz-mentes-pont">„Kép letöltése”</span></b>, vagy fotózd le a képernyőt.</li>
     </ol>
     <ol class="tipp" id="kesz-lepesek-gep" hidden>
-      <li>A kép <b>már letöltődött</b> a <b>Letöltések</b> mappába, és <b>külön lapon is megnyílt</b>.</li>
+      <li>A kép <b>már letöltődött</b> a <b>Letöltések</b> mappába<span class="kesz-lap-nyitva">, és <b>külön lapon is megnyílt</b></span>.</li>
       <li>Nyisd meg a Messengert, és a forgalmas csoportba húzd be (vagy csatold) a letöltött képet.</li>
       <li>Vagy: az új lapon <b>jobb klikk a képen → „Kép másolása”</b>, majd a Messengerben Ctrl + V.</li>
     </ol>
@@ -5335,13 +5336,17 @@ function keszOldalMutat() {
   $('kesz-kep').src = keszDataUrl;
   $('kesz-uzenet').hidden = true;
   $('kesz-uj-lap').hidden = !!letoltoCap;
-  if (keszAutoLetoltve) keszUzenet('✓ A kép letöltődött a ' + (telefonE() ? 'telefonra (Letöltések / Download mappa, a galériában is megtalálod)' : 'Letöltések mappába') + ': ' + keszFajlNev
-    + (kepLap && !kepLap.closed ? '. Külön lapon is megnyitottuk: ott hosszan nyomva is mentheted, vagy képernyőfotót készíthetsz róla.' : ''), true);
-  const tel = telefonE() && megosztasLehet();
+  if (keszAutoLetoltve) keszUzenet('✓ A kép letöltődött: ' + keszFajlNev, true);
+  const lapNyitva = !!(kepLap && !kepLap.closed && !document.getElementById('kep-keret'));   // a beágyazott képnézet nem külön lap
+  document.querySelectorAll('.kesz-lap-nyitva').forEach(x => { x.hidden = !lapNyitva; });
+  const telefon = telefonE(), tel = telefon && megosztasLehet();   // tel: van „Küldés” (megosztás) gomb
   $('kesz-megoszt').hidden = !tel;
   $('kesz-letolt').className = tel ? 'gomb-2' : 'gomb-fo';
-  $('kesz-letolt-felirat').textContent = tel ? 'Mentés a telefonra (galéria)' : 'Letöltés az eszközre';
-  $('kesz-lepesek-telefon').hidden = !tel; $('kesz-lepesek-gep').hidden = tel;
+  $('kesz-letolt-felirat').textContent = telefon ? 'Mentés a telefonra (galéria)' : 'Letöltés az eszközre';
+  $('kesz-lepesek-telefon').hidden = !telefon; $('kesz-lepesek-gep').hidden = telefon;
+  $('kesz-lepes-megoszt').hidden = !tel; $('kesz-lepes-messenger').hidden = tel;
+  const iosK = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  document.querySelectorAll('.kesz-mentes-pont').forEach(x => { x.textContent = iosK ? '„Hozzáadás a Fotókhoz”' : '„Kép letöltése”'; });
   archivAllapot();
   $('kesz-oldal').hidden = false; $('kesz-oldal').scrollTop = 0;
   document.body.style.overflow = 'hidden';
@@ -6970,7 +6975,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261203192406';
+const VALTOZAT = '20261203192723';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
