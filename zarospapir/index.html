@@ -385,7 +385,8 @@ html.szerk-mod #urlap .hiany-uzenet, html.szerk-mod #hibalista, html.szerk-mod #
 .atkerdes-gombok .siker-gomb { background: #2e7d32; border: 2px solid #2e7d32; color: #fff; border-radius: 12px; padding: 10px 18px; flex: 0 1 260px; }
 .atkerdes-gombok .siker-gomb:hover { background: #256628; }
 .atkerdes-gombok .torles.visszaallit, .atkerdes-gombok .torles.visszaallit:hover { background: #2e7d32; border-color: #2e7d32; }
-.kv-ablak { z-index: 99; background: rgba(74,40,16,.55); place-items: center !important; padding: 16px !important; }
+.kv-ablak { z-index: 99; background: rgba(74,40,16,.55); place-items: center !important; padding: 16px !important; overflow-y: auto; }
+@media (max-height: 480px) { .kv-kartya { gap: 6px !important; padding-top: 14px !important; padding-bottom: 14px !important; } .kv-ikon { width: 40px; height: 40px; font-size: 24px; } .kv-kartya h3 { font-size: 20px !important; } .kv-szoveg { font-size: 16px; } .kv-ok { min-height: 50px; } }
 .kv-ablak .kv-kartya { border-radius: 20px !important; margin: auto; box-shadow: 0 18px 50px rgba(0,0,0,.35); }
 .kv-kartya { width: min(400px, 100%) !important; text-align: center; justify-items: center; gap: 12px !important; border: 3px solid #c2185b !important; }
 .kv-ikon { width: 56px; height: 56px; border-radius: 50%; background: #c2185b; color: #fff; display: grid; place-items: center; font: 900 32px/1 var(--cim); }
@@ -7040,7 +7041,7 @@ function kevesValtoMutat(valto, ossz) {
   const p2 = document.createElement('p'); p2.innerHTML = 'Te <b></b> kevesebb összeget rögzítettél.'; p2.querySelector('b').textContent = szamIr(valto - ossz) + ' Ft-tal';
   const p3 = document.createElement('p'); p3.className = 'kv-kerdes'; p3.textContent = 'Számold át újra a pénzt!';
   $('kv-szoveg').append(p1, p2, p3);
-  $('kv-ablak').hidden = false; $('kv-ok').focus();
+  billRejt(); $('kv-ablak').hidden = false; $('kv-ok').focus();
 }
 $('kv-ok').addEventListener('click', () => {   // újrakezdés: minden beírt címlet törlődik
   $('kv-ablak').hidden = true;
@@ -7142,7 +7143,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261203200943';
+const VALTOZAT = '20261203201434';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
