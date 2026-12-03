@@ -1086,7 +1086,7 @@ html.napsugar .iroda, html.napsugar .bevezeto { box-shadow: 0 0 0 3px rgba(255,1
         <p class="sugo-cim">Hogyan küldjem be a zárást a forgalmas csoportba?</p>
         <ol>
           <li>Koppints a <b>„Zárás elkészítése, letöltés”</b> gombra.</li>
-          <li>A kép letöltődik, és új lapon is megnyílik. Ha nem találod: <b>nyomd hosszan a képet → „Kép letöltése”</b> (iPhone: „Hozzáadás a Fotókhoz”), vagy fotózd le a képernyőt.</li>
+          <li>A kép letöltődik, és új lapon is megnyílik. <b>Nyomd hosszan a képet → „Kép letöltése”</b> (iPhone: „Hozzáadás a Fotókhoz”), vagy fotózd le a képernyőt.</li>
           <li>Küldd el a képet <b>Messengeren a forgalmas csoportba</b>.</li>
         </ol>
       </div>
@@ -3855,9 +3855,9 @@ const MEZOK = {
     ['f0', 'B2', 'E – AM', 'ft'],
     ['hibas', 'B6', 'Hibás bevitel (NAV)', 'ft'],
     ['szamla', 'B7', 'Általunk kiállított számla', 'ft'],
-    ['szamlaDb', '', 'Általunk kiállított számla nyugtaszám', 'db'],   // nem kerül külön a papírra: a Vevőszám NAV-hoz adódik
+    ['szamlaDb', '', 'Általunk kiállított számla nyugtaszám (vevőszám)', 'db'],   // nem kerül külön a papírra: a Vevőszám NAV-hoz adódik
     ['munch', 'B8', 'MUNCH', 'ft'],
-    ['munchDb', '', 'MUNCH nyugtaszám', 'db'],
+    ['munchDb', '', 'MUNCH nyugtaszám (vevőszám)', 'db'],
     ['=navOssz', 'B9', 'Forgalom összesen NAV', 'ft', 'Automata kiszámolás: a négy ÁFA-kulcs összege'],
     ['navVevo', 'B10', 'Vevőszám NAV', 'db'],
     ['=navTeljes', 'B11', 'Forgalom összesen NAV (Korrekciózott)', 'ft', 'Automata kiszámolás: NAV összesen + számla + MUNCH − hibás bevitel'],
@@ -6970,7 +6970,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261203190405';
+const VALTOZAT = '20261203192200';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
