@@ -950,7 +950,7 @@ html.napsugar .iroda, html.napsugar .bevezeto { box-shadow: 0 0 0 3px rgba(255,1
   </section>
 
   <section class="lepes letiltva" id="l-datum">
-    <label for="datum"><span class="szam">2</span>Add meg a zárás napját<span data-info="datum" data-cim="Dátum"></span></label>
+    <label for="datum"><span class="szam">2</span>Add meg a zárás dátumát<span data-info="datum" data-cim="Dátum"></span></label>
     <div class="datumsor">
       <div class="datum-hely">
         <input type="text" id="datum" inputmode="none" placeholder="ÉÉÉÉ.HH.NN." maxlength="11" autocomplete="off"
@@ -6952,7 +6952,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261203150722';
+const VALTOZAT = '20261203153448';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
