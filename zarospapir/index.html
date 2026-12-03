@@ -3904,12 +3904,12 @@ const MEZOK = {
     ['t14', 'B29', 'NAV-os nyugta nem jött ki', 'ft']
   ],
   'g-termek': [
-    ['kifli', 'B32', 'Kifli eladás', 'db'],
-    ['szendvics', 'B33', 'Szendvics eladás', 'db'],
-    ['matcha', 'B34', 'Matcha eladás', 'db'],
+    ['kifli', 'B32', 'Kifli eladás', 'db'],   // kitöltési sorrend (a papíron a sorrend nem változik)
     ['kave', 'B35', 'Kávé eladás', 'db'],
-    ['kavegep', 'B36', 'Kávégép/daráló mérő óraállás', 'szam'],
+    ['matcha', 'B34', 'Matcha eladás', 'db'],
+    ['szendvics', 'B33', 'Szendvics eladás', 'db'],
     ['fagyi', 'B37', 'Fagyi eladás', 'db'],
+    ['kavegep', 'B36', 'Kávégép/daráló mérő óraállás', 'szam'],
     ['fagyigep', 'B38', 'Fagyigép mérő óraállás', 'szam']
   ],
   'g-zaro': [
@@ -6961,7 +6961,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261203115310';
+const VALTOZAT = '20261203115623';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
