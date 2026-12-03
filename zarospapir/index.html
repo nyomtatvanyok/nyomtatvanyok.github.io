@@ -528,7 +528,11 @@ input.cimletes { cursor: pointer; background: var(--feher); }
 .kezelo-urlap { display: grid; gap: 8px; }
 .kezelo-urlap label { font-size: 17px; font-weight: 700; margin-top: 4px; }
 .kezelo-urlap input, .kezelo-urlap select { width: 100%; }
-.szerk-sav .gombsor { display: flex; flex-wrap: wrap; gap: 10px; }
+.szerk-sav .gombsor { flex: 1 1 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }   /* menü: legalább 2 oszlop */
+@media (min-width: 760px) { .szerk-sav .gombsor { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.szerk-sav .menu-kartya { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 84px; padding: 10px 8px; text-align: center; font-size: 16px; line-height: 1.2; }
+.szerk-sav .menu-kartya svg { width: 26px; height: 26px; color: var(--barna); flex: none; }
+.szerk-sav .menu-kartya.menu-ki { grid-column: 1 / -1; flex-direction: row; min-height: 52px; }
 
 /* képlet gomb és szerkesztő */
 .keplet-gomb { flex: none; margin-left: auto; padding: 2px 10px; min-height: 30px; border-radius: 999px; border: 2px solid var(--gomb); background: var(--feher);
@@ -894,11 +898,11 @@ html.napsugar .iroda, html.napsugar .bevezeto { box-shadow: 0 0 0 3px rgba(255,1
     <div><div class="nev" id="szerk-nev">Szerkesztő mód</div><span class="szerep">Magyarázatok szerkesztése</span></div>
     <p>Kattints bármelyik sárga „Honnan tudod leírni?” gombra, és írd be, hol találja a dolgozó az adatot. Képet is csatolhatsz. A szaggatott szélű még üres, a szürkét a dolgozók nem látják.</p>
     <div class="gombsor">
-      <button type="button" class="gomb-2" id="szerk-bolt">Bolt beállításai</button>
-      <button type="button" class="gomb-2" id="szerk-boltok">Boltok és QR-kódok</button>
-      <button type="button" class="gomb-2" id="szerk-kezeles" hidden>Szerkesztők kezelése</button>
-      <button type="button" class="gomb-2" id="szerk-jelszo" hidden>Jelszavam módosítása</button>
-      <button type="button" class="gomb-2" id="szerk-ki">Kijelentkezés</button>
+      <button type="button" class="gomb-2 menu-kartya" id="szerk-bolt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l1.5-5h15L21 9M3 9h18M3 9v11h18V9M9 20v-6h6v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Bolt beállításai</span></button>
+      <button type="button" class="gomb-2 menu-kartya" id="szerk-boltok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM18 18h3v3h-3zM14 20h1M20 14h1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Boltok és QR-kódok</span></button>
+      <button type="button" class="gomb-2 menu-kartya" id="szerk-kezeles" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21v-1a6 6 0 0 1 12 0v1M17 11a3 3 0 1 0 0-6M22 21v-1a5 5 0 0 0-4-4.9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Szerkesztők kezelése</span></button>
+      <button type="button" class="gomb-2 menu-kartya" id="szerk-jelszo" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5zM12 15v2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Jelszavam módosítása</span></button>
+      <button type="button" class="gomb-2 menu-kartya menu-ki" id="szerk-ki"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l-5-5 5-5M5 12h11M14 4h5v16h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Kijelentkezés</span></button>
     </div>
   </div>
 
@@ -6896,7 +6900,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261203075009';
+const VALTOZAT = '20261203075220';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
