@@ -956,6 +956,8 @@ html.napsugar .iroda, html.napsugar .bevezeto { box-shadow: 0 0 0 3px rgba(255,1
   .alairas-kartya { border-radius: 16px 16px 0 0; border-bottom: 0; }
   .alairas-vaszon canvas { aspect-ratio: 3 / 2; }
   .atkerdes-kartya { width: 100%; border-radius: 16px 16px 0 0; padding-bottom: calc(22px + env(safe-area-inset-bottom, 0px)); }
+  .atkerdes.valto-ablak { place-items: center; padding: 10px; }   /* a váltópénz ablak középen legyen */
+  .valto-ablak .valto-ablak-kartya { border-radius: 16px; padding-bottom: 18px; max-height: calc(100dvh - 20px); }
 }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
@@ -7190,7 +7192,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261203223409';
+const VALTOZAT = '20261203223658';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
