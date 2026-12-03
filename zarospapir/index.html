@@ -62,6 +62,12 @@ h1 { margin: 0; font: 800 clamp(24px, 4vw, 34px)/1.15 var(--cim); color: var(--b
 
 .lepes { display: grid; gap: 8px; min-width: 0; }
 .lepes > label, .lepes > h2 { font-size: 22px; font-weight: 900; margin: 0; }
+/* lépéscímek kiemelve: keretes sáv, hogy a lépések jól elkülönüljenek */
+.lepes > label:has(> .szam), .lepes > h2:has(> .szam), .elonezet-fej > h2:has(> .szam) {
+  display: flex; align-items: center; gap: 0; padding: 10px 14px 10px 10px; border: 2px solid var(--barna); border-left-width: 6px; border-radius: 14px;
+  background: var(--krem); color: var(--kakao); line-height: 1.2; box-shadow: 0 2px 0 rgba(122,58,14,.12); }
+.elonezet-fej > h2:has(> .szam) { flex: 1 1 100%; }
+.lepes > label:has(> .szam) .szam, .lepes > h2:has(> .szam) .szam, .elonezet-fej > h2:has(> .szam) .szam { flex: none; vertical-align: 0; }
 .szam { display: inline-grid; place-items: center; width: 34px; height: 34px; margin-right: 10px; border-radius: 50%;
   background: var(--barna); color: var(--feher); font-size: 19px; vertical-align: 2px; }
 .lepes.letiltva { opacity: .45; filter: grayscale(1); pointer-events: none; user-select: none; }
@@ -6946,7 +6952,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261203102608';
+const VALTOZAT = '20261203103301';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
