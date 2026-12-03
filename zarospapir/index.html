@@ -625,6 +625,21 @@ input.cimletes { cursor: pointer; background: var(--feher); }
 .uj-valtozat .uv-szoveg b { display: block; font-size: 17px; color: var(--barna); }
 .uj-valtozat button { flex: none; background: var(--barna); color: var(--feher); border: 0; border-radius: 999px; min-height: 44px; padding: 6px 18px; font: 700 17px var(--szoveg); cursor: pointer; }
 .uj-valtozat button:hover { background: var(--gomb-hover); }
+.uv-ablak { z-index: 97; background: rgba(74,40,16,.55); }
+.uv-kartya { width: min(440px, 100%) !important; border: 5px solid var(--barna) !important; border-radius: 22px !important; text-align: center; justify-items: center; gap: 12px !important; padding: 26px 22px 22px !important;
+  box-shadow: 0 0 0 6px rgba(255,255,255,.35), 0 22px 60px rgba(0,0,0,.4); animation: uvBe .35s ease-out, uvLuktet 2.2s ease-in-out .4s infinite; }
+.uv-nagy-ikon { width: 72px; height: 72px; border-radius: 50%; background: var(--barna); color: #fff; display: grid; place-items: center; }
+.uv-nagy-ikon svg { width: 40px; height: 40px; }
+.uv-kartya h3 { margin: 0; font: 800 26px/1.2 var(--cim); color: var(--barna); }
+.uv-le { margin: 0; font-size: 19px; line-height: 1.4; }
+.uv-megj { margin: 0; font-size: 15px; line-height: 1.4; color: var(--tipp); }
+.uv-most { justify-self: stretch; min-height: 62px; border: 0; border-radius: 14px; background: var(--barna); color: #fff; font: 800 21px var(--szoveg); cursor: pointer; }
+.uv-most:hover { background: var(--gomb-hover); }
+.uv-kesobb { justify-self: stretch; min-height: 50px; font-size: 16px; }
+@keyframes uvBe { from { transform: scale(.85); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes uvLuktet { 0%, 100% { box-shadow: 0 0 0 6px rgba(255,255,255,.35), 0 22px 60px rgba(0,0,0,.4); } 50% { box-shadow: 0 0 0 14px rgba(255,255,255,.5), 0 22px 60px rgba(0,0,0,.4); } }
+@media (prefers-reduced-motion: reduce) { .uv-kartya { animation: none; } }
+@media (max-width: 560px) { .atkerdes.uv-ablak { place-items: center; padding: 16px; } .uv-kartya { border-radius: 22px !important; padding-bottom: 22px !important; } }   /* telefonon is középen */
 /* --- saját számbillentyűzet (telefonon a rendszer-billentyűzet helyett) --- */
 .billentyuzet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 92; background: var(--krem); border-top: 3px solid var(--barna);
   box-shadow: 0 -10px 30px rgba(74,40,16,.22); padding: 8px max(8px, env(safe-area-inset-right, 0px)) calc(8px + env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px));
@@ -1228,6 +1243,16 @@ html.napsugar .iroda, html.napsugar .bevezeto { box-shadow: 0 0 0 3px rgba(255,1
   </div>
 </div>
 
+<div class="atkerdes uv-ablak" id="uv-ablak" hidden role="alertdialog" aria-modal="true" aria-labelledby="uv-cim">
+  <div class="atkerdes-kartya uv-kartya">
+    <span class="uv-nagy-ikon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4zM18 15l.9 2.1 2.1.9-2.1.9L18 21l-.9-2.1L15 18l2.1-.9z" fill="currentColor"/></svg></span>
+    <h3 id="uv-cim">Frissült az alkalmazás!</h3>
+    <p class="uv-le">Új változat érhető el. Koppints a <b>Frissítés most</b> gombra.</p>
+    <p class="uv-megj" id="uv-megj">A beírt adatok nem vesznek el: frissítés után folytathatod a zárást ott, ahol abbahagytad.</p>
+    <button type="button" class="uv-most" id="uv-most">Frissítés most</button>
+    <button type="button" class="gomb-2 uv-kesobb" id="uv-kesobb">Később, előbb befejezem a zárást</button>
+  </div>
+</div>
 <div class="uj-valtozat" id="uj-valtozat" hidden role="status">
   <span class="uv-ikon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4zM18 15l.9 2.1 2.1.9-2.1.9L18 21l-.9-2.1L15 18l2.1-.9z" fill="currentColor"/></svg></span>
   <span class="uv-szoveg" id="uj-valtozat-szoveg"><b>Új változat érhető el</b>Frissíts, amikor végeztél a zárással.</span>
@@ -6834,7 +6859,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261203060612';
+const VALTOZAT = '20261203061451';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
@@ -6855,15 +6880,28 @@ async function valtozatEllenoriz(elso) {
     // A fő oldal magától frissül, ha még nincs beírt adat (a bolt és a dátum választása nem számít, azok megmaradnak).
     // Ha már van beírt szám, kiadás vagy aláírás, nem frissül: ekkor jelenik meg a „Frissítés” kártya.
     if (elso || (!ONALLO && !nyitottAblak() && !vanBeirtAdat())) { onFrissitesElott(); location.replace(ujCim(ujValtozat)); }
-    else $('uj-valtozat').hidden = false;   // az alkalmazásban csak szólunk (fent), a frissítés gombra frissül
+    else ujValtozatJelez();   // feltűnő, középen felugró ablak
   } catch (e) { /* offline: marad a mostani */ }
 }
-$('uj-valtozat-gomb').addEventListener('click', () => {
-  const tovabb = () => location.replace(ujCim(ujValtozat || Date.now()));
-  if (!vanBeirtAdat()) return tovabb();
-  kerdez('Biztosan frissítesz most?', 'Ami történik:', 'A beírt adatok törlődnek',
-    ['Ha most frissítesz, mindent elölről kell kezdened.', 'Javasoljuk: előbb fejezd be és töltsd le a zárást, utána frissíts.'], 'Igen, frissítek', tovabb);
-});
+// Új változat: középen felugró, feltűnő ablak. „Később” után a kis kártya marad fent, és 10 perc múlva újra szól.
+let uvHalasztva = 0;
+function ujValtozatJelez() {
+  $('uj-valtozat').hidden = false;
+  if (Date.now() - uvHalasztva < 10 * 60000) return;
+  const masAblak = ['valto-ablak', 'sugo-ablak', 'cimlet-ablak', 'alairas-ablak', 'atkerdes', 'belepo-ablak', 'kezelo-ablak', 'bolt-ablak', 'keplet-ablak', 'boltok-ablak', 'qr-ablak'].some(id => $(id) && !$(id).hidden);
+  if (masAblak || !$('uv-ablak').hidden) return;   // ha épp más ablak van nyitva, a következő ellenőrzéskor jelenik meg
+  try { if (typeof billMezo !== 'undefined' && billMezo) billRejt(); } catch (e) {}
+  $('uv-megj').hidden = !vanBeirtAdat();
+  $('uv-ablak').hidden = false; $('uv-most').focus();
+}
+function ujValtozatFrissit() {
+  try { if (vanBeirtAdat() && allapot.bolt && !TESZT && !szerkMod) { mentesMost(); mentoIr(); } } catch (e) {}   // a beírt adatok megmaradnak: frissítés után folytatható
+  onFrissitesElott(); location.replace(ujCim(ujValtozat || Date.now()));
+}
+$('uv-most').addEventListener('click', ujValtozatFrissit);
+$('uv-kesobb').addEventListener('click', () => { uvHalasztva = Date.now(); $('uv-ablak').hidden = true; });
+$('uv-ablak').addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); $('uv-kesobb').click(); } });
+$('uj-valtozat-gomb').addEventListener('click', ujValtozatFrissit);
 valtozatEllenoriz(true);
 // az oldal alján: melyik változat fut, és kézi frissítés-keresés
 if (/^https?:/.test(location.protocol) && !claudeFelulet && /^\d{14}$/.test(VALTOZAT)) {
@@ -6875,7 +6913,7 @@ if (/^https?:/.test(location.protocol) && !claudeFelulet && /^\d{14}$/.test(VALT
     const g = $('valtozat-keres'); g.textContent = 'Keresés…';
     await valtozatEllenoriz(false);
     if (!ujValtozat) { g.textContent = '✓ Ez a legfrissebb változat'; setTimeout(() => { g.textContent = 'Frissítés keresése'; }, 3000); }
-    else { g.textContent = 'Frissítés keresése'; $('uj-valtozat').hidden = false; }
+    else { g.textContent = 'Frissítés keresése'; uvHalasztva = 0; ujValtozatJelez(); }
   });
 }
 setInterval(() => valtozatEllenoriz(false), 30000);
