@@ -275,8 +275,9 @@ details.sugo ol { margin: 4px 0 0; padding-left: 22px; }
 .qr-nyomtat svg { width: 24px; height: 24px; flex: none; }
 .siker-ablak { z-index: 95; }
 .mezo small.auto-megj { display: none; }
-input.auto:placeholder-shown { padding-left: 8px; }
-input.auto::placeholder { font-size: clamp(8.5px, calc((100vw - 96px) / 24.5), 14.5px);   /* a lehető legnagyobb, ami még kifér */ font-weight: 700; letter-spacing: 0; color: var(--auto-szoveg, #8a6a4e); opacity: .8; letter-spacing: 0; }
+input.auto:placeholder-shown { padding-left: 8px; padding-right: 8px; text-align: center; }
+.bemenet input.auto:placeholder-shown + .me { display: none; }   /* üres automata cellában a felirat a teljes szélességet kapja; szám esetén a mértékegység visszajön */
+input.auto::placeholder { font-size: var(--ph, clamp(8.5px, calc((100vw - 96px) / 24.5), 14.5px));   /* a lehető legnagyobb, ami még kifér */ font-weight: 700; letter-spacing: 0; color: var(--auto-szoveg, #8a6a4e); opacity: .8; letter-spacing: 0; }
 .szerk-zaras-jel { display: none; }
 html.szerk-mod .szerk-zaras-jel { display: block; margin: 0; padding: 12px 16px; border-radius: 12px; background: #eef3ff; border: 2px solid #9db4f0; color: #1d3a7a; font-size: 16px; line-height: 1.45; font-weight: 400; }
 html.szerk-mod #urlap input, html.szerk-mod #l-datum input, html.szerk-mod #urlap .alairas-doboz, html.szerk-mod #urlap .kereso-gomb,
@@ -5744,7 +5745,21 @@ function reszekRajz() {
     }
   }
   terminalRajz();
+  autoFeliratIgazit();
 }
+// A „NEM TUDSZ BELE ÍRNI…” felirat a cellában a lehető legnagyobb betűvel, ami még kifér (cellánként kiszámolva)
+function autoFeliratIgazit() {
+  const c = autoFeliratIgazit.c || (autoFeliratIgazit.c = document.createElement('canvas').getContext('2d'));
+  document.querySelectorAll('input.auto').forEach(i => {
+    if (!i.placeholder || !i.offsetParent) return;
+    const hely = i.clientWidth - 16 - 6, cs = getComputedStyle(i);
+    c.font = `700 100px ${cs.fontFamily}`;
+    const w = c.measureText(i.placeholder).width; if (!w || hely <= 0) return;
+    i.style.setProperty('--ph', Math.max(8, Math.min(20, 100 * hely / w)).toFixed(2) + 'px');
+  });
+}
+window.addEventListener('resize', () => { clearTimeout(autoFeliratIgazit.t); autoFeliratIgazit.t = setTimeout(autoFeliratIgazit, 150); });
+try { document.fonts.ready.then(() => autoFeliratIgazit()); } catch (e) {}
 /* Kártyás forgalom terminálonként: Kábeles terminál – 1, 2…, Tartalék terminál – 1…; mindegyikben Bankkártya és SZÉP kártya.
    A gép adja össze: Bankkártya összesen, Szépkártya összesen, SZÉP + Bankkártya összesen (a papír sorrendje nem változik). */
 function terminalRajz() {
@@ -6860,7 +6875,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261203061756';
+const VALTOZAT = '20261203063253';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
