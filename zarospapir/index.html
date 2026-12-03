@@ -691,6 +691,10 @@ input.bill-jelzes { box-shadow: 0 0 0 4px rgba(122,58,14,.35) !important; }
 .billentyuzet-betu .sor > button { grid-column: span 2; }
 .billentyuzet-betu .sor1 > button:first-child { grid-column: 2 / span 2; }   /* a középső sor fél gombbal beljebb, mint a telefonokon */
 .billentyuzet-betu .sor2 > button.szeles { grid-column: span 3; }
+/* „123” oldal: nincs beljebb húzott sor, a jelek nagy gombokon, a törlés kitölti a sor végét */
+.billentyuzet-betu.jel-lap .sor1 > button:first-child { grid-column: auto / span 2; }
+.billentyuzet-betu.jel-lap .sor > button.szeles { grid-column: span 2; }
+.billentyuzet .billentyuzet-betu.jel-lap .sor0 > button { font-size: 28px; font-weight: 700; }
 .billentyuzet .billentyuzet-betu button { min-height: 54px; border-radius: 9px; font: 600 24px/1 var(--szoveg); padding: 0; position: relative; }
 .billentyuzet .billentyuzet-betu button.betu.lenyomva::before { content: attr(data-b); position: absolute; left: 50%; bottom: calc(100% + 6px); transform: translateX(-50%); min-width: 52px; height: 62px;
   display: grid; place-items: center; padding: 0 6px; border-radius: 12px; background: var(--feher); border: 2px solid var(--barna); box-shadow: 0 6px 16px rgba(74,40,16,.28);
@@ -6966,7 +6970,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261203153958';
+const VALTOZAT = '20261203190405';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
@@ -7059,23 +7063,27 @@ function billElokeszit(gyoker) {   // érintőképernyőn minden mezőről előr
 }
 // Magyar QWERTZ, mint a telefonokon: az ékezetes betűk hosszan nyomva jönnek elő (csak a magyar ábécé betűi)
 const BETU_SOROK = [['q','w','e','r','t','z','u','i','o','p'], ['a','s','d','f','g','h','j','k','l'], ['SHIFT','y','x','c','v','b','n','m','DEL']];
-const JEL_SOROK = [['1','2','3','4','5','6','7','8','9','0'], ['-','/',':',';','(',')','&','+','!','?'], ['SHIFT0','@','_','#','%','*','=','"','DEL']];
+// „123” oldal: számok + csak a boltnevekben, kiadásokban, nevekben előforduló jelek (e-mailhez / jelszóhoz bővebb)
+const JEL_SOROK = [['1','2','3','4','5','6','7','8','9','0'], ['/','(',')','+','&','DEL']];
+const JEL_SOROK_BELEPES = [['1','2','3','4','5','6','7','8','9','0'], ['-','/',':',';','(',')','&','+','!'], ['@','_','#','%','*','=','?','$','DEL']];
+function belepesMezo() { return !!(billMezo && /^(email|password)$/.test(billMezo.type)); }
 const EKEZETEK = { a: ['á'], e: ['é'], i: ['í'], o: ['ó', 'ö', 'ő'], u: ['ú', 'ü', 'ű'] };
 let billNagy = false, billJelek = false;
 function betuRajz() {
   const d = $('bill-betu'); d.textContent = '';
   const torolSvg = '<svg viewBox="0 0 24 24" aria-hidden="true" style="width:22px;height:22px"><path d="M9 5h11v14H9l-6-7 6-7zM12 9l5 6M17 9l-5 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  (billJelek ? JEL_SOROK : BETU_SOROK).forEach((sor, si) => {
+  d.classList.toggle('jel-lap', billJelek);
+  (billJelek ? (belepesMezo() ? JEL_SOROK_BELEPES : JEL_SOROK) : BETU_SOROK).forEach((sor, si) => {
     const r = document.createElement('div'); r.className = 'sor sor' + si;
     sor.forEach(k => {
       const g = document.createElement('button'); g.type = 'button';
       if (k === 'SHIFT') { g.className = 'fn szeles' + (billNagy ? ' aktiv-shift' : ''); g.dataset.b = 'shift'; g.innerHTML = '⇧'; g.setAttribute('aria-label', 'Nagybetű'); }
-      else if (k === 'SHIFT0') { g.className = 'fn szeles'; g.dataset.b = '\''; g.textContent = '\''; }
       else if (k === 'DEL') { g.className = 'fn szeles'; g.dataset.b = 'torol'; g.innerHTML = torolSvg; g.setAttribute('aria-label', 'Törlés'); }
       else {
         g.classList.add('betu'); if (!billJelek) { g.dataset.alap = k; if (EKEZETEK[k]) g.classList.add('van-ekezet'); }
         g.dataset.b = k; g.textContent = k;
       }
+      if (billJelek && k === 'DEL') g.style.gridColumn = 'span ' + (20 - 2 * (sor.length - 1));   // a törlés kitölti a sor végét
       r.appendChild(g);
     });
     d.appendChild(r);
