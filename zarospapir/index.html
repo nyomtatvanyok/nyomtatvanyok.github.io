@@ -385,6 +385,7 @@ html.szerk-mod #urlap .hiany-uzenet, html.szerk-mod #hibalista, html.szerk-mod #
 .valto-ok:hover { background: #256628; }
 .valto-megj { text-align: center; font-size: 15px; font-weight: 700; color: var(--hiba); }
 .piros-kiemel { color: inherit; }
+.sugo-cim { text-decoration: underline; text-underline-offset: 3px; }
 li.nev-alairas-tipp { font-size: clamp(12.5px, calc((100vw - 82px) * .053), 16px); }   /* legfeljebb 2 sorban */
 .sugo li.ket-sor { font-size: clamp(13px, calc((100vw - 54px) * .044), 16px); }   /* legfeljebb 2 sorban */
 #cimlet-cim:focus { outline: none; }
@@ -3968,19 +3969,19 @@ const MEZOK = {
     ['=eladora', 'E19', 'Egy eladóra jutó árbevétel', 'ft', 'Automata kiszámolás: a nagyobb forgalom (NAV teljes vagy R_keeper összesen) ÷ munkaóra × 8']
   ],
   'g-torles': [
-    ['t1', 'B16', 'Maradék eltétel másnapra', 'ft'],
-    ['t2', 'B17', 'Selejt - lejárt termék', 'ft'],
-    ['t3', 'B18', 'Selejt - hibás termék', 'ft'],
-    ['t4', 'B19', 'Előző napi maradék', 'ft'],
+    ['t8', 'B23', 'Ajándék', 'ft'],
+    ['t10', 'B25', 'Próbavásárlás', 'ft'],
+    ['t11', 'B26', 'Vásárló elállás, téves bevitel', 'ft'],
     ['t5', 'B20', 'Aznapi maradék', 'ft'],
+    ['t1', 'B16', 'Maradék eltétel másnapra', 'ft'],
+    ['t4', 'B19', 'Előző napi maradék (Maradékos falról)', 'ft'],
+    ['t12', 'B27', 'Leltár', 'ft'],
     ['t6', 'B21', 'Átvitel másik üzletbe', 'ft'],
     ['t7', 'B22', 'Maradék átvitel másik üzletbe', 'ft'],
-    ['t8', 'B23', 'Ajándék', 'ft'],
+    ['t3', 'B18', 'Selejt - hibás termék', 'ft'],
+    ['t2', 'B17', 'Selejt - lejárt termék', 'ft'],
     ['t9', 'B24', 'Adomány', 'ft'],
-    ['t10', 'B25', 'Próbavásárlás', 'ft'],
-    ['t11', 'B26', 'Vásárló elállás, tév. bev.', 'ft'],
-    ['t12', 'B27', 'Leltár', 'ft'],
-    ['t13', 'B28', 'Alapanyag. felh. termékek', 'ft'],
+    ['t13', 'B28', 'Alapanyagként felhasznált termék', 'ft'],
     ['t14', 'B29', 'NAV-os nyugta nem jött ki', 'ft']
   ],
   'g-termek': [
@@ -7203,7 +7204,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261203231925';
+const VALTOZAT = '20261203233841';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
