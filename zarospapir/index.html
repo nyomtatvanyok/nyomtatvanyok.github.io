@@ -308,6 +308,12 @@ html.szerk-mod #urlap .hiany-uzenet, html.szerk-mod #hibalista, html.szerk-mod #
 .valto-kartya .vk-jel.kesz { background: #eaf6ea; color: #1f6b2a; border-color: #9fd3a2; }
 .valto-kartya p { margin: 0; font-size: 15px; color: var(--tipp); }
 .valto-kartya .valto-lista { display: grid; gap: 10px; }
+.vk-lepesek { margin: 0; padding: 0; list-style: none; counter-reset: vk; display: grid; gap: 8px; font-size: 16px; line-height: 1.35; }
+.vk-lepesek li { counter-increment: vk; display: flex; gap: 10px; align-items: flex-start; }
+.vk-lepesek li::before { content: counter(vk); flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--barna); color: #fff; display: grid; place-items: center; font: 800 13px var(--szoveg); margin-top: 1px; }
+.vk-lepesek .nowrap { white-space: nowrap; }
+.vk-ossz { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 9px 12px; border-radius: 10px; background: var(--krem); font-size: 16px; }
+.vk-ossz b { font-size: 19px; color: var(--barna); white-space: nowrap; }
 .vk-boritek section { border-color: #9fd3a2 !important; }
 .vk-boritek .vl-fej { background: #eaf6ea !important; }
 .vk-boritek .vl-fej b { color: #1f6b2a !important; }
@@ -1020,11 +1026,11 @@ html.napsugar .iroda, html.napsugar .bevezeto { box-shadow: 0 0 0 3px rgba(255,1
           <li>Koppints a „Teljes leszámolt készpénz” mezőre, és számold le <b>az összes készpénzt egyben</b>: kasszafiók(ok), borravaló, egyéb pénz.</li>
           <li>A <b>váltópénzt, a borítékba tett összeget és a borravalót a gép számolja ki</b>, neked nem kell külön beírnod.</li>
           <li>Válaszd ki a neved a listából. Ha nem találod, válaszd a lista alján a <b>„Nem találom magam, még új vagyok”</b> pontot, és írd be a neved.</li>
-          <li>Kattints az <b>Aláírás</b> dobozra, és rögzítsd az aláírásod. Felugrik egy ablak: ott írd alá <b>az ujjaddal</b> (számítógépen egérrel).</li>
+          <li>Kattints az <b>Aláírás rögzítése</b> dobozra, és rögzítsd az aláírásod. Felugrik egy ablak: ott írd alá <b>az ujjaddal</b> (számítógépen egérrel).</li>
           <li>Aláírás után megmutatjuk, <b>milyen címleteket tegyél vissza a kasszákba</b> váltópénznek.</li>
         </ul>
         <div class="mezo">
-          <div class="mezo-fej"><span>Aláírás</span><span data-info="alairas" data-cim="Aláírás"></span></div>
+          <div class="mezo-fej"><span>Aláírás rögzítése</span><span data-info="alairas" data-cim="Aláírás"></span></div>
           <button type="button" class="alairas-doboz" id="alairas-doboz" aria-haspopup="dialog">
             <img id="alairas-kep" alt="Az aláírásod" hidden>
             <span id="alairas-ures">✍ Kattints ide, és rögzítsd az aláírásod</span>
@@ -1439,7 +1445,7 @@ html.napsugar .iroda, html.napsugar .bevezeto { box-shadow: 0 0 0 3px rgba(255,1
     </div>
     <div class="valto-blokk" id="bb-valto-blokk"></div>
     <div class="dolgozo-szerk">
-      <span class="cim">Dolgozók<small>Ők jelennek meg a „Név (olvashatóan)” legördülő listájában, ABC-sorrendben. A zöld ceruzával javíthatod a nevet, a kukával törölheted.</small></span>
+      <span class="cim">Dolgozók<small>Ők jelennek meg a „Kitöltő neve” legördülő listájában, ABC-sorrendben. A zöld ceruzával javíthatod a nevet, a kukával törölheted.</small></span>
       <ul class="dolgozo-lista" id="bb-dolgozok"></ul>
       <div class="jelszo-sor">
         <input type="text" id="bb-uj-dolgozo" placeholder="Új dolgozó neve, pl. Kiss Anna" autocomplete="off" aria-label="Új dolgozó neve">
@@ -3897,7 +3903,7 @@ const MEZOK = {
     ['boritek', 'E36', 'Ennyi pénz kerül a borítékba', 'ft', 'Automata kiszámolás: teljes leszámolt készpénz − váltópénz. Ez kerül a zárós papírra.'],
     ['=vartKp', '', 'Napi készpénzforgalom (várt)', 'ft', 'Automata kiszámolás: nagyobb forgalom − SZÉP + bankkártya − MUNCH − kiadás. Csak tájékoztató, a papírra nem kerül.'],
     ['=borravalo', 'E18', 'Borravaló', 'ft', 'Automata kiszámolás: a borítékba tett pénz − a várt készpénz, 5 Ft-ra kerekítve'],
-    ['nev', 'E37', 'Név (olvashatóan)', 'szoveg']
+    ['nev', 'E37', 'Kitöltő neve (válaszd ki)', 'szoveg']
   ]
 };
 const ME = { ft: 'Ft', db: 'db', ora: 'óra', szam: '', szoveg: '' };
@@ -4981,7 +4987,14 @@ function valtoKartyaRajz() {   // az aláírás alatt: a váltópénz visszahely
   const kesz = allapot.ertek.valtoVissza === '1', n = v.kasszak.length;
   d.innerHTML = '<div class="vk-fej"><b>Váltópénz visszahelyezése</b><span class="vk-jel"></span></div><p></p>';
   d.querySelector('.vk-jel').textContent = kesz ? '✓ Kész' : 'Teendő'; d.querySelector('.vk-jel').classList.toggle('kesz', kesz);
-  if (!kesz) { d.querySelector('p').textContent = `Számold le fent a teljes készpénzt, és a „Tovább: mit tegyek vissza…?” gombbal nézd meg, mit kell visszatenni ${n === 1 ? 'a kasszába' : n === 2 ? 'a 2 kasszába' : `a ${n} kasszába`} (összesen ${szamIr(v.ossz)} Ft).`; return; }
+  if (!kesz) {   // két rövid lépés + az összeg, átláthatóan
+    d.querySelector('p').remove();
+    const ol = document.createElement('ol'); ol.className = 'vk-lepesek';
+    ol.innerHTML = '<li><span>Számold le fent a <b>teljes készpénzt</b>.</span></li><li><span>Koppints a <b class="nowrap">„Tovább: mit tegyek vissza…?”</b> gombra.</span></li>';
+    const ossz = document.createElement('div'); ossz.className = 'vk-ossz';
+    ossz.innerHTML = '<span></span><b></b>'; ossz.firstChild.textContent = n === 1 ? 'Visszakerül a kasszába:' : `Visszakerül a ${n} kasszába:`; ossz.lastChild.textContent = szamIr(v.ossz) + ' Ft';
+    d.append(ol, ossz); return;
+  }
   d.querySelector('p').textContent = n === 1 ? '✓ Ez került vissza a kasszába:' : n === 2 ? '✓ Ez került vissza a két kasszába:' : `✓ Ez került vissza a ${n} kasszába:`;
   const kiosztas = valtoKiosztas(v.kasszak, allapot.cimlet.teljesKp || {});
   const lista = document.createElement('div'); lista.className = 'valto-lista'; valtoListaEpit(lista, kiosztas, true); d.appendChild(lista);
@@ -6900,7 +6913,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261203081347';
+const VALTOZAT = '20261203083151';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
