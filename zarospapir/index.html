@@ -96,6 +96,7 @@ input.rossz, input.hianyzik { border-color: var(--hiba); background: #fdf0f0; }
   display: grid; place-items: center; font: 800 19px/1 var(--cim); }
 .kotelezo-jel h2 { margin: 0; font-size: clamp(12px, calc((100vw - 150px) / 13.6), 21px); font-weight: 900; color: var(--barna); white-space: nowrap; line-height: 1.2; }   /* egy sorban */
 .kotelezo-jel ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.kotelezo-jel u { text-decoration-thickness: 2px; text-underline-offset: 3px; }
 .bevezeto { display: grid; gap: 10px; background: var(--feher); border: 2px solid var(--morzsa); border-radius: 14px; padding: 20px 22px; text-align: center; }
 .bevezeto h2 { margin: 0; font-size: clamp(16px, 5.4vw, 24px); color: var(--barna); white-space: nowrap; }
 .bevezeto p { margin: 0; font-size: 19px; line-height: 1.5; }
@@ -945,8 +946,8 @@ html.napsugar .iroda, html.napsugar .bevezeto { box-shadow: 0 0 0 3px rgba(255,1
       <div class="kj-fej"><span class="jel" aria-hidden="true">!</span><h2>Fontos: minden mezőt ki kell tölteni!</h2></div>
       <div>
         <ul>
-          <li class="piros-betu"><b>Ha valami ma nem volt, írj be 0-t (nullát). Ne hagyj üres mezőt.</b></li>
-          <li>Amíg valami hiányzik, a zárást <b>nem tudod beküldeni a forgalmas csoportba</b>. A hiányzó mező piros lesz.</li>
+          <li class="piros-betu"><b>Ha valami ma nem volt, írj be 0-t (nullát). <u>Ne hagyj üres mezőt.</u></b></li>
+          <li>Amíg valami hiányzik, a zárást <b>nem tudod beküldeni a forgalmas csoportba</b>. <u>A hiányzó mező piros lesz.</u></li>
         </ul>
       </div>
     </div>
@@ -6833,7 +6834,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261203055324';
+const VALTOZAT = '20261203060612';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
