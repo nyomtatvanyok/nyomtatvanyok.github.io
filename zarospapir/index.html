@@ -273,7 +273,8 @@ details.sugo ol { margin: 4px 0 0; padding-left: 22px; }
 .qr-nyomtat svg { width: 24px; height: 24px; flex: none; }
 .siker-ablak { z-index: 95; }
 .mezo small.auto-megj { display: none; }
-input.auto::placeholder { font-size: clamp(10px, 2.9vw, 13px); font-weight: 700; letter-spacing: 0; color: var(--auto-szoveg, #8a6a4e); opacity: .8; letter-spacing: 0; }
+input.auto:placeholder-shown { padding-left: 8px; }
+input.auto::placeholder { font-size: clamp(9px, 2.45vw, 13px); font-weight: 700; letter-spacing: 0; color: var(--auto-szoveg, #8a6a4e); opacity: .8; letter-spacing: 0; }
 .szerk-zaras-jel { display: none; }
 html.szerk-mod .szerk-zaras-jel { display: block; margin: 0; padding: 12px 16px; border-radius: 12px; background: #eef3ff; border: 2px solid #9db4f0; color: #1d3a7a; font-size: 16px; line-height: 1.45; font-weight: 400; }
 html.szerk-mod #urlap input, html.szerk-mod #l-datum input, html.szerk-mod #urlap .alairas-doboz, html.szerk-mod #urlap .kereso-gomb,
@@ -4022,7 +4023,7 @@ for (const [csoport, lista] of Object.entries(MEZOK)) {
     }
     wrap.appendChild(be);
     if (megj) { const sm = document.createElement('small'); sm.id = 'megj-' + k; sm.textContent = megj; if (auto || k === 'boritek') sm.className = 'auto-megj'; wrap.appendChild(sm); }   // automata mezőknél a magyarázat helyett a cellában halvány felirat
-    if (auto || k === 'boritek') inp.placeholder = 'NE ÍRJ BELE, AUTOMATA KISZÁMOLÁS';
+    if (auto || k === 'boritek') inp.placeholder = 'NEM TUDSZ BELE ÍRNI, AUTOMATA KISZÁMOLÁS';
     if (k === 'nev') {   // név: legördülő lista a bolt dolgozóival + „Új dolgozó” kézi beírással
       const kv = document.createElement('div'); kv.className = 'kereso nev-valaszto'; kv.id = 'nev-valaszto';
       kv.innerHTML = '<button type="button" class="kereso-gomb ures-valasztas" id="nev-gomb" aria-haspopup="listbox" aria-expanded="false">'
@@ -5705,7 +5706,7 @@ function reszekRajz() {
         : KASSZAS[k] === 'kartya' ? 'Összesen, az összes terminálról:'
         : k === 'navVevo' ? 'Összesen, a rontott blokkok nélkül:'
         : k === 'hibas' ? 'Hibás bevitel összesen:' : 'Összesen:';
-      fo.readOnly = true; fo.tabIndex = -1; fo.classList.add('auto'); fo.placeholder = 'NE ÍRJ BELE, AUTOMATA KISZÁMOLÁS';
+      fo.readOnly = true; fo.tabIndex = -1; fo.classList.add('auto'); fo.placeholder = 'NEM TUDSZ BELE ÍRNI, AUTOMATA KISZÁMOLÁS';
       wrap.htmlFor = k === 'hibas' ? 'm-rontottDb' : KASSZAS[k] === 'kartya' ? '' : `m-${k}-0`;
       reszOssz(k);
     } else {
@@ -6832,7 +6833,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261203053726';
+const VALTOZAT = '20261203053941';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
