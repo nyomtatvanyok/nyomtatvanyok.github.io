@@ -564,7 +564,7 @@ input.cimletes { cursor: pointer; background: var(--feher); }
 /* kasszánkénti rublikák */
 .terminal-blokk { grid-column: 1 / -1; padding: 12px 14px 14px; box-shadow: 0 1px 0 var(--morzsa); display: grid; gap: 10px; }
 .terminal-fej b { display: block; font-size: 18px; }
-.terminal-fej small { display: block; font-size: 15px; color: var(--tipp); margin-top: 2px; }
+.terminal-fej small { display: block; font-size: clamp(13px, 4.1vw, 15px); color: var(--tipp); margin-top: 2px; }
 .terminal-racs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 10px; }
 .terminal { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 10px 12px 12px; border: 2px solid var(--morzsa); border-radius: 12px; background: var(--liszt); }
 .terminal.tartalek { border-style: dashed; }
@@ -5847,7 +5847,7 @@ function terminalRajz() {
   }
   blokk.textContent = '';
   const h = document.createElement('div'); h.className = 'terminal-fej';
-  h.innerHTML = '<b>Kártyás forgalom terminálonként</b><small>Minden terminál napi zárásáról írd le a Bankkártya és a SZÉP kártya összegét. Ha valamelyik nem volt, írj be 0-t. Az összesítést a gép végzi.</small>';
+  h.innerHTML = '<b>Kártyás forgalom terminálonként</b><small>Írd le terminálonként a Bankkártya és SZÉP kártya összegét. Ha nem volt, írj 0-t.</small>';
   blokk.appendChild(h);
   if (!allapot.bolt) return;
   const db = reszDb('bank'), racs = document.createElement('div'); racs.className = 'terminal-racs';
@@ -6952,7 +6952,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261203105341';
+const VALTOZAT = '20261203110712';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
