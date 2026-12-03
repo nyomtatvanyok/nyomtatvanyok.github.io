@@ -3873,7 +3873,7 @@ const MEZOK = {
     ['vevoDu', 'E7', 'Vevőszám délután R_keeper', 'db'],
     ['=forgOssz', 'E11', 'Forgalom összesen R_keeper (Korrekciózott)', 'ft', 'Automata kiszámolás: délelőtt + délután − fizető kártya'],
     ['=vevoOssz', 'E10', 'Vevőszám összesen R_keeper (Korrekciózott)', 'db', 'Automata kiszámolás: délelőtt + délután'],
-    ['=kosar', 'E15', 'Kosárérték (átlagos vásárlás)', 'ft', 'Automata kiszámolás: a nagyobb forgalom (NAV teljes vagy R_keeper összesen) ÷ a nagyobb vevőszám (Vevőszám NAV vagy Vevőszám összesen R_keeper)']
+    ['=kosar', 'E15', 'Kosárérték', 'ft', 'Automata kiszámolás: a nagyobb forgalom (NAV teljes vagy R_keeper összesen) ÷ a nagyobb vevőszám (Vevőszám NAV vagy Vevőszám összesen R_keeper)']
   ],
   'g-ora': [
     ['munkaora', 'E16', 'Értékesítés munkaóra (próbanapossal együtt)', 'ora'],
@@ -6952,7 +6952,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261203104241';
+const VALTOZAT = '20261203104300';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
