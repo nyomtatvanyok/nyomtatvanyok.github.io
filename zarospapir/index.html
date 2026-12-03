@@ -4088,7 +4088,7 @@ for (const [csoport, lista] of Object.entries(MEZOK)) {
     }
     hely.appendChild(wrap);
     if (k === 'boritek') { inp.readOnly = true; inp.tabIndex = -1; inp.classList.add('auto'); }
-    if (['fizetoDb', 'szamlaDb', 'munchDb'].includes(k)) { const f = document.createElement('p'); f.className = 'hiany-uzenet'; f.id = 'figy-' + k; f.hidden = true; f.setAttribute('role', 'alert'); wrap.appendChild(f); }
+    if (['fizetoDb', 'szamlaDb', 'munchDb', 'navVevo', 'vevoDe', 'vevoDu'].includes(k)) { const f = document.createElement('p'); f.className = 'hiany-uzenet'; f.id = 'figy-' + k; f.hidden = true; f.setAttribute('role', 'alert'); wrap.appendChild(f); }
     if (k === 'valtoKp') { const f = document.createElement('p'); f.className = 'hiany-uzenet'; f.id = 'figy-valto'; f.hidden = true; f.setAttribute('role', 'alert'); wrap.appendChild(f); }
     if (CIMLETES.has(k)) {
       inp.readOnly = true; inp.setAttribute('inputmode', 'none'); inp.classList.add('cimletes');
@@ -4394,8 +4394,22 @@ function darabHiba([ok, dk, mezo, mi]) {
   if (o == null || isNaN(o) || o <= 0 || db == null || isNaN(db) || db > 0) return '';
   return `⚠ ${mezo} mezőben ${szamIr(o)} Ft van, ezért ${mi} nem lehet 0. Nézd meg a jelentésen, hány ilyen nyugta volt, és azt írd be.`;
 }
+// Forgalom mellett a vevőszám sem lehet 0: NAV (a négy ÁFA-kulcs összege → Vevőszám NAV), R_keeper délelőtt / délután
+function forgVevoHibak() {
+  const n = k => { const x = szamOlvas(allapot.ertek[k]); return x == null || isNaN(x) ? null : x; };
+  const navF = ['f0', 'f5', 'f18', 'f27'].reduce((a, k) => a + (n(k) || 0), 0);
+  const navV = (allapot.reszek.navVevo || []).map(x => szamOlvas(x)), navVKi = navV.some(x => x != null && !isNaN(x)), navVOssz = navV.reduce((a, x) => a + (x && !isNaN(x) ? x : 0), 0);
+  const ki = {};
+  if (navF > 0 && navVKi && navVOssz <= 0) ki.navVevo = `⚠ A NAV-os forgalom ${szamIr(navF)} Ft, ezért a Vevőszám NAV nem lehet 0. Nézd meg a NAV-os zárás jelentésen, hány vásárló volt, és azt írd be.`;
+  for (const [fk, vk, nap] of [['forgDe', 'vevoDe', 'délelőtti'], ['forgDu', 'vevoDu', 'délutáni']]) {
+    const f = n(fk), v = n(vk);
+    if (f != null && f > 0 && v != null && v <= 0) ki[vk] = `⚠ Az R_keeper ${nap} forgalma ${szamIr(f)} Ft, ezért a ${nap} vevőszám nem lehet 0. Nézd meg az R_keeper jelentésen, hány vásárló volt, és azt írd be.`;
+  }
+  return ki;
+}
 function ellenoriz() {
   const hibak = [];
+  Object.values(forgVevoHibak()).forEach(h => hibak.push(h.replace(/^⚠ /, '')));
   for (const fh of [fizetoDbHiba(), ...DB_PAROK.map(darabHiba)]) if (fh) hibak.push(fh.replace(/^⚠ /, ''));
   if (allapot.bolt) {   // váltópénz: kötelező, és a leszámolt pénz nem lehet kevesebb nála
     const v = boltValto(allapot.bolt), tk = szamOlvas(allapot.ertek.teljesKp);
@@ -4723,6 +4737,11 @@ function frissitMost() {
       mezoInfo[k].cim = c;
       const sp = $('m-' + k) && $('m-' + k).closest('.mezo').querySelector('.mezo-fej > span');
       if (sp && sp.firstChild && sp.firstChild.nodeType === 3) { if (sp.firstChild.nodeValue !== c) sp.firstChild.nodeValue = c; } else if (sp && sp.textContent !== c) sp.textContent = c;
+    }
+    const fv = forgVevoHibak();
+    for (const k of ['navVevo', 'vevoDe', 'vevoDu']) {
+      const h = fv[k] || '', f = $('figy-' + k); if (f) { f.hidden = !h; f.textContent = h; }
+      document.querySelectorAll(`#m-${k}, [id^="m-${k}-"]`).forEach(i => { if (!i.readOnly) i.classList.toggle('rossz', !!h); });
     }
     for (const par of DB_PAROK) { const h = darabHiba(par), f = $('figy-' + par[1]); if (f) { f.hidden = !h; f.textContent = h; } const i = $('m-' + par[1]); if (i) i.classList.toggle('rossz', !!h); }
     const fh = fizetoDbHiba(), ff = $('figy-fizetoDb');
@@ -6927,7 +6946,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261203100955';
+const VALTOZAT = '20261203101108';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
