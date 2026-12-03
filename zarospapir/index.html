@@ -375,6 +375,7 @@ html.szerk-mod #urlap .hiany-uzenet, html.szerk-mod #hibalista, html.szerk-mod #
 .valto-ok:hover { background: #256628; }
 .valto-megj { text-align: center; font-size: 15px; font-weight: 700; color: var(--hiba); }
 .piros-kiemel { color: inherit; }
+#cimlet-cim:focus { outline: none; }
 #megj-teljesKp { display: block; margin-top: 10px; line-height: 1.45; }   /* a magyarázat ne olvadjon bele a számmezőbe */
 .siker-kartya { width: min(360px, 100%) !important; padding: 22px 20px 18px !important; gap: 10px !important; text-align: center; justify-items: center; }
 .siker-kartya h3 { font-size: 22px !important; }
@@ -7060,7 +7061,7 @@ function cimletNyit(k) {
   cimletRajz();
   $('cimlet-ablak').hidden = false; cimletMeretez(); requestAnimationFrame(cimletMeretez); if (document.fonts) document.fonts.ready.then(cimletMeretez);
   $('cimlet-lista').scrollTop = 0;
-  if (cimletKotelezo) { const elso = $('cimlet-lista').querySelector('input'); if (elso) elso.focus({ preventScroll: true }); } else $('cimlet-x').focus();
+  if (cimletKotelezo) { const c = $('cimlet-cim'); c.tabIndex = -1; c.focus({ preventScroll: true }); } else $('cimlet-x').focus();   // ne ugorjon mezőbe, a billentyűzet csak koppintásra jöjjön fel
 }
 let cimletKotelezo = false;
 function cimletZar() { if (cimletKulcs) erintett.add(cimletKulcs); $('cimlet-ablak').hidden = true; if (cimletElozo && cimletElozo.isConnected) cimletElozo.focus(); cimletKulcs = null; }
@@ -7193,7 +7194,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261203223958';
+const VALTOZAT = '20261203224115';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
