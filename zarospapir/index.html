@@ -1081,13 +1081,12 @@ html.napsugar .iroda, html.napsugar .bevezeto { box-shadow: 0 0 0 3px rgba(255,1
         <ol>
           <li>Kattints a „Zárás elkészítése, letöltés” gombra.</li>
           <li>A zárós papír magától letöltődik az eszközre, és megnyílik egy új lapon is.</li>
-          <li>Ha nem találod a letöltött képet: az új lapon <b>tartsd rajta az ujjad a képen</b>, és válaszd a <b>„Kép letöltése”</b> pontot (iPhone-on: <b>„Hozzáadás a Fotókhoz”</b>), vagy készíts róla <b>képernyőfotót</b>.</li>
+          <li>Az új lapon <b>tartsd rajta az ujjad a képen</b>, és válaszd a <b>„Kép letöltése”</b> pontot (iPhone-on: <b>„Hozzáadás a Fotókhoz”</b>), vagy készíts róla <b>képernyőfotót</b>.</li>
           <li>Nyisd meg a Messenger alkalmazást, és keresd meg a forgalmas csoportot.</li>
           <li>Küldd be a zárós papírt.</li>
         </ol>
       </div>
       <canvas id="lap" width="1240" height="1754" hidden aria-hidden="true"></canvas>
-      <p class="tipp">A zárás elkészítése után az űrlap magától kiürül, így tisztán kezdheted a következő zárást.</p>
     </section>
 
     <div class="alul">
@@ -6955,7 +6954,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261203144419';
+const VALTOZAT = '20261203145613';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
