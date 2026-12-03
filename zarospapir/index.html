@@ -93,6 +93,8 @@ select, input[type=text], input[type=date], input[type=email], input[type=passwo
   padding: 10px 14px; min-height: 52px; }
 input.szamos { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
 input.rossz, input.hianyzik { border-color: var(--hiba); background: #fdf0f0; }
+.terminal .hiany-uzenet, #kiadas-sorok .hiany-uzenet { margin-top: 6px; font-size: 15px; }
+.terminal .hiany-uzenet { grid-column: 1 / -1; }
 .hiany-uzenet { margin: 0; font-size: 16px; font-weight: 700; color: var(--hiba); line-height: 1.3; }
 .alairas-doboz.hianyzik { border-color: var(--hiba); background: #fdf0f0; }
 .kotelezo-jel { display: grid; gap: 8px; padding: 14px 14px 14px 12px; border: 4px solid var(--barna);
@@ -4332,43 +4334,55 @@ function szamol() {
 
 const erintett = new Set();   // amit a dolgozó már elhagyott
 let mindetJelol = false;      // letöltési kísérlet után minden hiányt jelzünk
+const URES_SZOVEG = '⚠ Ez hiányzik. Ha nem volt ilyen, írj be 0-t.';
+// saját „hiányzik” üzenet (külön a többi figyelmeztetéstől, hogy ne írják felül egymást)
+function uresUzenet(hely, lathato, szoveg) {
+  if (!hely) return;
+  let u = [...hely.children].find(c => c.classList.contains('hiany-ures'));
+  if (lathato && !u) { u = document.createElement('p'); u.className = 'hiany-uzenet hiany-ures'; u.setAttribute('role', 'alert'); hely.appendChild(u); }
+  if (u) { u.hidden = !lathato; u.textContent = szoveg; }
+}
 function hianyJelol(inp, kulcs, hianyzik, szoveg) {
   const lathato = hianyzik && (mindetJelol || erintett.has(kulcs));
   inp.classList.toggle('hianyzik', lathato);
-  const mezo = inp.closest('.mezo');
-  let u = mezo ? mezo.querySelector('.hiany-uzenet') : null;
-  if (mezo && lathato && !u) { u = document.createElement('p'); u.className = 'hiany-uzenet'; u.setAttribute('role', 'alert'); mezo.appendChild(u); }
-  if (u) { u.hidden = !lathato; u.textContent = szoveg; }
+  uresUzenet(inp.closest('.mezo'), lathato, szoveg);
 }
 function hianyok() {
-  const lista = [];
+  const lista = [], terminalHiany = new Set();
   for (const [k, info] of Object.entries(mezoInfo)) {
     if (info.auto || k === 'boritek') continue;
     if ((KASSZAS[k] || k === 'hibas') && reszesE(k)) {   // rublikánként: mindegyiket ki kell tölteni
       const db = reszDb(k), r = allapot.reszek[k] || [];
+      let vanLathato = false;
       if (k === 'hibas') {
         const ri = $('m-rontottDb'), ures = !String(allapot.ertek.rontottDb || '').trim();
-        ri.classList.toggle('hianyzik', ures && (mindetJelol || erintett.has('rontottDb')));
+        const lat = ures && (mindetJelol || erintett.has('rontottDb'));
+        ri.classList.toggle('hianyzik', lat); if (lat) vanLathato = true;
         if (ures) lista.push({ cim: 'Hibás bevitel – mennyi rontott blokkod volt? (ha nem volt, 0)', el: ri });
       }
       for (let i = 0; i < db; i++) {
         const el = $(`m-${k}-${i}`), ures = !String(r[i] || '').trim();
-        if (el) el.classList.toggle('hianyzik', ures && (mindetJelol || erintett.has(k + '#' + i)));
+        const lat = ures && (mindetJelol || erintett.has(k + '#' + i));
+        if (el) el.classList.toggle('hianyzik', lat);
+        if (lat) { if (KASSZAS[k] === 'kartya' && el) terminalHiany.add(el.closest('.terminal')); else vanLathato = true; }
         if (ures) lista.push({ cim: `${info.cim} – ${reszCimke(k, i)}`, el });
       }
-      hianyJelol($('m-' + k), k, false, '');
+      $('m-' + k).classList.remove('hianyzik');
+      uresUzenet($('m-' + k).closest('.mezo'), vanLathato, URES_SZOVEG);
       continue;
     }
     const ures = !String(allapot.ertek[k] || '').trim();
-    hianyJelol($('m-' + k), k, ures, info.tipus === 'szoveg' ? (nevKezi ? '⚠ Ez hiányzik. Írd be a neved.' : '⚠ Ez hiányzik. Válaszd ki a neved a listából.') : '⚠ Ez hiányzik. Ha nem volt ilyen, írj be 0-t.');
+    hianyJelol($('m-' + k), k, ures, info.tipus === 'szoveg' ? (nevKezi ? '⚠ Ez hiányzik. Írd be a neved.' : '⚠ Ez hiányzik. Válaszd ki a neved a listából.') : URES_SZOVEG);
     if (k === 'nev') $('nev-gomb').classList.toggle('hianyzik', ures && !nevKezi && (mindetJelol || erintett.has('nev')));
     if (ures) lista.push({ cim: info.cim, el: k === 'nev' && !nevKezi ? $('nev-gomb') : $('m-' + k) });
   }
+  document.querySelectorAll('#terminal-blokk .terminal').forEach(t => uresUzenet(t, terminalHiany.has(t), URES_SZOVEG));
   allapot.kiadas.forEach((r, i) => {
     const n = $('k-nev-' + i), o = $('k-ossz-' + i);
     const nUres = !String(r.nev || '').trim(), oUres = !String(r.osszeg || '').trim();
-    if (n) n.classList.toggle('hianyzik', nUres && (mindetJelol || erintett.has('kn' + i)));
-    if (o) o.classList.toggle('hianyzik', oUres && (mindetJelol || erintett.has('ko' + i)));
+    const nLat = nUres && (mindetJelol || erintett.has('kn' + i)), oLat = oUres && (mindetJelol || erintett.has('ko' + i));
+    if (n) { n.classList.toggle('hianyzik', nLat); uresUzenet(n.parentNode, nLat, '⚠ Ez hiányzik. Írd be, mit vettél.'); }
+    if (o) { o.classList.toggle('hianyzik', oLat); uresUzenet(o.parentNode, oLat, '⚠ Ez hiányzik. Írd be az összeget.'); }
     if (nUres) lista.push({ cim: `Napi kiadás ${i + 1}. sor: mit vettél`, el: n });
     if (oUres) lista.push({ cim: `Napi kiadás ${i + 1}. sor: összeg`, el: o });
   });
@@ -6952,7 +6966,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261203153448';
+const VALTOZAT = '20261203153958';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
