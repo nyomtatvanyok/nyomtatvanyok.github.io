@@ -497,15 +497,15 @@ input.cimletes { cursor: pointer; background: var(--feher); }
 .cimlet-ablak { position: fixed; inset: 0; z-index: 85; display: grid; place-items: center; padding: 16px; background: rgba(74,40,16,.35); }
 .cimlet-kartya { position: relative; width: min(600px, 100%); max-height: calc(100dvh - 32px); display: grid; grid-template-rows: auto 1fr auto; grid-template-columns: minmax(0, 1fr);
   background: var(--feher); border: 4px solid var(--barna); border-radius: 16px; box-shadow: 0 18px 50px rgba(74,40,16,.25); overflow: hidden; }
-.cimlet-fej { padding: 16px 18px 10px 18px; display: grid; gap: 4px; border-bottom: 2px solid var(--morzsa); }
+.cimlet-fej { padding: 12px 16px 8px 16px; display: grid; gap: 4px; border-bottom: 2px solid var(--morzsa); }
 .cimlet-fej h3 { margin: 0; padding-right: 60px; font-size: 24px; line-height: 1.2; color: var(--barna); }
 .cimlet-fej p { margin: 0; font-size: clamp(14px, calc((100vw - 40px) / 26), 17px); line-height: 1.35; color: var(--tipp); }
 .cimlet-lista { list-style: none; margin: 0; padding: 6px 12px; overflow-y: auto; overscroll-behavior: contain; }
-.cimlet-sor { display: grid; grid-template-columns: minmax(0,1fr) auto 84px; grid-template-areas: "cimlet vezerlo resz"; align-items: center; gap: 8px; padding: 4px 8px; border-radius: 10px; }
+.cimlet-sor { display: grid; grid-template-columns: minmax(0,1fr) auto 84px; grid-template-areas: "cimlet vezerlo resz"; align-items: center; gap: 8px; padding: 2px 8px; border-radius: 8px; }
 .cimlet-sor.csik { background: var(--csik); }
-.cimlet-csoport { margin: 10px 4px 4px; padding-top: 8px; border-top: 1px solid var(--morzsa); font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--masodlagos); }
-.cimlet-csoport:first-child { margin-top: 2px; padding-top: 2px; border-top: 0; }
-.cimlet-sor .c { grid-area: cimlet; display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 6px; font-size: 18px; font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cimlet-csoport { margin: 4px 4px 0; padding: 4px 4px 2px; border-top: 1px solid var(--morzsa); font-size: 14px; font-weight: 600; line-height: 1.2; color: var(--kakao); text-decoration: underline; text-underline-offset: 3px; }
+.cimlet-csoport:first-child { margin-top: 0; padding-top: 2px; border-top: 0; }
+.cimlet-sor .c { grid-area: cimlet; display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 6px; font-size: 17px; font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .cimlet-sor .c small { font-size: 13px; font-weight: 700; color: var(--masodlagos); }
 .cimlet-sor .r { grid-area: resz; text-align: right; white-space: nowrap; font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--masodlagos); }
 .cimlet-sor .r.van { color: var(--kakao); }
@@ -515,10 +515,10 @@ input.cimletes { cursor: pointer; background: var(--feher); }
 .pm:hover { border-color: var(--gomb); }
 .pm:disabled { opacity: .4; cursor: not-allowed; }
 .vezerlo input { width: 72px; min-width: 0; min-height: 52px; padding: 6px; text-align: center; font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
-.cimlet-sor .pm { width: 42px; height: 42px; font-size: 24px; border-radius: 10px; }
+.cimlet-sor .pm { width: 40px; height: 38px; font-size: 22px; border-radius: 9px; }
 .cimlet-sor .vezerlo { gap: 4px; }
-.cimlet-sor .vezerlo input { width: 56px; min-height: 42px; padding: 4px; font-size: 19px; }
-.cimlet-lab { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 14px 18px calc(16px + env(safe-area-inset-bottom, 0px)); border-top: 2px solid var(--morzsa); background: var(--liszt); }
+.cimlet-sor .vezerlo input { width: 56px; height: 38px; min-height: 38px; padding: 2px 4px; font-size: 18px; }
+.cimlet-lab { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 10px 16px calc(16px + env(safe-area-inset-bottom, 0px)); border-top: 2px solid var(--morzsa); background: var(--liszt); }
 .cimlet-ossz { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 20px; font-weight: 700; }
 .cimlet-ossz strong { font: 800 28px/1.1 var(--cim); color: var(--barna); font-variant-numeric: tabular-nums; }
 .cimlet-lab .parban button { flex: 1 1 150px; }
@@ -925,7 +925,7 @@ html.napsugar .iroda, html.napsugar .bevezeto { box-shadow: 0 0 0 3px rgba(255,1
   .pm { width: 60px; height: 56px; }
   .cimlet-lista { padding: 4px 6px; }
   .cimlet-sor .vezerlo input { flex: none; width: 52px; }
-  .cimlet-sor .pm { width: 40px; height: 42px; }
+  .cimlet-sor .pm { width: 40px; height: 38px; }
   @media (max-width: 370px) { .cimlet-sor { gap: 6px; padding: 4px 6px; grid-template-columns: minmax(0,1fr) auto 70px; } .cimlet-sor .c { font-size: 16px; } .cimlet-sor .c small { font-size: 12px; } .cimlet-sor .r { font-size: 14px; } .cimlet-sor .pm { width: 36px; } .cimlet-sor .vezerlo input { width: 46px; } }
   .sugo-ablak { padding: 0; place-items: end stretch; }
   .sugo-kartya { width: 100%; max-height: 92dvh; border-radius: 16px 16px 0 0; border-bottom: 0; padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
@@ -1024,7 +1024,6 @@ html.napsugar .iroda, html.napsugar .bevezeto { box-shadow: 0 0 0 3px rgba(255,1
       <button type="button" class="gomb-2" id="ma-gomb">Mai nap</button>
     </div>
     <ul class="tipp">
-      <li>A mai nap <b>automatikusan ott van</b>.</li>
       <li><b>Ha egy másik nap forgalmát csinálod:</b> kattints a dátumra. Naptárban válaszd ki a napot.</li>
       <li>Elrontottad? Kattints a <b>„Mai nap”</b> gombra.</li>
     </ul>
@@ -1107,10 +1106,9 @@ html.napsugar .iroda, html.napsugar .bevezeto { box-shadow: 0 0 0 3px rgba(255,1
     </section>
 
     <section class="lepes">
-      <h2><span class="szam">10</span>Blokkolj ki, és írd be a munkaórát</h2>
+      <h2><span class="szam">10</span>Lépj ki, és írd be a munkaórákat</h2>
       <div class="iroda"><div class="mezok" id="g-ora"></div>
         <ul class="tipp">
-          <li>Ezt a lépést hagyd <b>a végére</b>: előbb blokkolj ki, utána írd be a munkaórát.</li>
           <li>Ha ma nem volt próbanapos, írj be <b>0</b>-t.</li>
         </ul>
       </div>
@@ -1118,7 +1116,7 @@ html.napsugar .iroda, html.napsugar .bevezeto { box-shadow: 0 0 0 3px rgba(255,1
 
     <section class="lepes">
       <div class="elonezet-fej">
-        <h2><span class="szam">11</span>Töltsd le a zárós papírt<span data-info="letoltes" data-cim="Letöltés és beküldés"></span></h2>
+        <h2><span class="szam">11</span>Készítsd el a zárós papírt<span data-info="letoltes" data-cim="Letöltés és beküldés"></span></h2>
         <div class="elonezet-gombok">
           <button type="button" class="gomb-fo" id="letoltes">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 19h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -3913,7 +3911,7 @@ const MEZOK = {
     ['f18', 'B4', 'B – 15,25%', 'ft'],
     ['f27', 'B5', 'C – 21,26%', 'ft'],
     ['f0', 'B2', 'E – AM', 'ft'],
-    ['hibas', 'B6', 'Hibás bevitel (NAV)', 'ft'],
+    ['hibas', 'B6', 'Rontott blokk (NAV)', 'ft'],
     ['szamla', 'B7', 'Általunk kiállított számla', 'ft'],
     ['szamlaDb', '', 'Általunk kiállított számla nyugtaszám (vevőszám)', 'db'],   // nem kerül külön a papírra: a Vevőszám NAV-hoz adódik
     ['munch', 'B8', 'MUNCH', 'ft'],
@@ -4421,7 +4419,7 @@ function hianyok() {
         const ri = $('m-rontottDb'), ures = !String(allapot.ertek.rontottDb || '').trim();
         const lat = ures && (mindetJelol || erintett.has('rontottDb'));
         ri.classList.toggle('hianyzik', lat); if (lat) vanLathato = true;
-        if (ures) lista.push({ cim: 'Hibás bevitel – mennyi rontott blokkod volt? (ha nem volt, 0)', el: ri });
+        if (ures) lista.push({ cim: 'Rontott blokk – mennyi rontott blokkod volt? (ha nem volt, 0)', el: ri });
       }
       for (let i = 0; i < db; i++) {
         const el = $(`m-${k}-${i}`), ures = !String(r[i] || '').trim();
@@ -5111,7 +5109,7 @@ function valtoKartyaRajz() {   // az aláírás alatt: a váltópénz visszahely
   if (!v || !v.beallitva) { d.hidden = true; return; }
   d.hidden = false;
   const kesz = allapot.ertek.valtoVissza === '1', n = v.kasszak.length;
-  d.innerHTML = '<div class="vk-fej"><b>Váltópénz visszahelyezése</b><span class="vk-jel"></span></div><p></p>';
+  d.innerHTML = '<div class="vk-fej"><b>Váltópénz és boríték</b><span class="vk-jel"></span></div><p></p>';
   d.querySelector('.vk-jel').textContent = kesz ? '✓ Kész' : 'Teendő'; d.querySelector('.vk-jel').classList.toggle('kesz', kesz);
   if (!kesz) {   // két rövid lépés + az összeg, átláthatóan
     d.querySelector('p').remove();
@@ -5121,7 +5119,7 @@ function valtoKartyaRajz() {   // az aláírás alatt: a váltópénz visszahely
     ossz.innerHTML = '<span></span><b></b>'; ossz.firstChild.textContent = n === 1 ? 'Visszakerül a kasszába:' : `Visszakerül a ${n} kasszába:`; ossz.lastChild.textContent = szamIr(v.ossz) + ' Ft';
     d.append(ol, ossz); return;
   }
-  d.querySelector('p').textContent = n === 1 ? '✓ Ez került vissza a kasszába:' : n === 2 ? '✓ Ez került vissza a két kasszába:' : `✓ Ez került vissza a ${n} kasszába:`;
+  d.querySelector('p').remove();
   const kiosztas = valtoKiosztas(v.kasszak, allapot.cimlet.teljesKp || {});
   const lista = document.createElement('div'); lista.className = 'valto-lista'; valtoListaEpit(lista, kiosztas, true); d.appendChild(lista);
   const bor = szamOlvas(allapot.ertek.boritek), bc = boritekCimletek(allapot.cimlet.teljesKp, kiosztas);
@@ -5982,7 +5980,7 @@ function reszekRajz() {
       $('osszcim-' + k).textContent = MEROORA.has(KASSZAS[k]) ? 'A papírra így kerül (gépenként):'
         : KASSZAS[k] === 'kartya' ? 'Összesen, az összes terminálról:'
         : k === 'navVevo' ? 'NAV nyugta összesen (Korrekciózott):'
-        : k === 'hibas' ? 'Hibás bevitel összesen:' : 'Összesen:';
+        : k === 'hibas' ? 'Rontott blokk összesen:' : 'Összesen:';
       fo.readOnly = true; fo.tabIndex = -1; fo.classList.add('auto'); fo.placeholder = 'NEM TUDSZ BELE ÍRNI, AUTOMATA KISZÁMOLÁS';
       wrap.htmlFor = k === 'hibas' ? 'm-rontottDb' : KASSZAS[k] === 'kartya' ? '' : `m-${k}-0`;
       reszOssz(k);
@@ -7162,7 +7160,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261203215918';
+const VALTOZAT = '20261203220606';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
