@@ -349,7 +349,16 @@ html.szerk-mod #urlap .hiany-uzenet, html.szerk-mod #hibalista, html.szerk-mod #
 .valto-lista .vl-fej-sor .vl-nev { flex: 1 1 auto; }
 .valto-lista .vl-fej-sor .vl-osszeg { flex: 0 0 auto; white-space: nowrap; }
 .valto-lista .vl-fej-sor .vl-osszeg { max-width: 100%; box-sizing: border-box; }
-@media (max-width: 480px) { .valto-lista .vl-hosszu { display: none; } }   /* kis telefonon rövidebb buborék: „váltópénz: 30 000 Ft” */
+@media (max-width: 480px) { .valto-lista .vl-hosszu { display: none; } }
+@media (max-width: 360px) {   /* legkisebb telefon: a cím és a buborék is egy sorba férjen */
+  .valto-ikon { width: 36px; height: 36px; border-radius: 10px; } .valto-ikon svg { width: 26px; height: 26px; }
+  .valto-ablak-fej { gap: 9px; } .valto-ablak-fej h3 { font-size: 17px; } .valto-ablak-fej small { font-size: 13px; }
+  .valto-lista .vl-fej { padding: 6px 10px; } .valto-lista .vl-nev { font-size: 16px; }
+  .valto-lista .vl-osszeg { padding: 2px 8px; gap: 4px; } .valto-lista .vl-osszeg small { font-size: 12px; } .valto-lista .vl-osszeg b { font-size: 16px; }
+  .valto-lista .vl-teendo { font-size: 14px; }
+  .valto-ablak .valto-ablak-kartya { padding-left: 12px !important; padding-right: 12px !important; }
+  .valto-ablak-fej small { display: block; line-height: 1.3; }
+}   /* kis telefonon rövidebb buborék: „váltópénz: 30 000 Ft” */
 .valto-lista .vl-teendo { font-size: 15px; font-weight: 700; color: var(--kakao); }
 .valto-lista .vl-osszeg { display: inline-flex; align-items: baseline; gap: 6px; padding: 3px 12px; border-radius: 999px; background: var(--feher); border: 1px solid var(--morzsa); }
 .valto-lista .vl-osszeg small { font-size: 13px; font-weight: 700; color: var(--masodlagos); }
@@ -7192,7 +7201,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261203225243';
+const VALTOZAT = '20261203225605';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
