@@ -7150,7 +7150,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261203201824';
+const VALTOZAT = '20261203202742';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
@@ -7299,6 +7299,7 @@ function billMezoCim(el) {
   const al = r && r.querySelector('small');
   let t = (fo ? fo.textContent.trim() : '') + (al ? ' – ' + al.textContent.trim() : '');
   if (!t && el.closest('#kiadas-sorok')) t = 'Kiadás összege';
+  if (!t && el.closest('.cimlet-sor')) { const c0 = el.closest('.cimlet-sor').querySelector('.c'); const fajta = c0.querySelector('small'); t = 'Hány darab ' + c0.firstChild.textContent.trim().replace(/ Ft$/, ' Ft-os') + ' ' + (fajta ? fajta.textContent.trim() : '') + '?'; }
   if (!t && el.closest('.cimlet-ablak')) { const sor = el.closest('tr, .cimlet-sor, label'); t = sor ? sor.textContent.replace(/\s+/g, ' ').trim().slice(0, 40) : 'Címlet'; }
   return t;
 }
