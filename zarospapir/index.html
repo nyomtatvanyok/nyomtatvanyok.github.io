@@ -501,7 +501,8 @@ input.cimletes { cursor: pointer; background: var(--feher); }
 .cimlet-kezi { justify-self: center; background: none; border: 0; color: var(--link); text-decoration: underline; font-size: 16px; min-height: 44px; padding: 0 8px; }
 
 /* belépő ablak */
-.belepo-ablak { position: fixed; inset: 0; z-index: 88; display: grid; place-items: center; padding: 16px; background: rgba(74,40,16,.35); }
+.belepo-ablak { position: fixed; inset: 0; z-index: 88; display: flex; padding: 16px 16px calc(16px + var(--billentyu-h, 0px)); background: rgba(74,40,16,.35); overflow-y: auto; overscroll-behavior: contain; }
+.belepo-ablak > * { margin: auto; flex: none; }   /* középen, de ha nem fér ki (pl. nyitott billentyűzet), görgethető */
 .belepo-kartya { position: relative; width: min(460px, 100%); display: grid; gap: 14px; background: var(--feher); border: 4px solid var(--barna);
   border-radius: 16px; padding: 22px 24px calc(22px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 18px 50px rgba(74,40,16,.25); }
 .belepo-fej { display: flex; gap: 12px; align-items: center; padding-right: 56px; }
@@ -515,7 +516,7 @@ input.cimletes { cursor: pointer; background: var(--feher); }
 .belepo-kartya .parban button { flex: 1 1 150px; }
 
 /* szerkesztők kezelése */
-.kezelo-kartya { width: min(640px, 100%); max-height: calc(100dvh - 32px); overflow-y: auto; overscroll-behavior: contain; }
+.kezelo-kartya { width: min(640px, 100%); max-height: calc(100dvh - 32px - var(--billentyu-h, 0px)); overflow-y: auto; overscroll-behavior: contain; }
 /* görgetősáv a keret ívén belül maradjon (ne lógjon ki a lekerekített sarkoknál) */
 /* görgetősáv az ablakokban: vékony, a lekerekített keretből nem lóg ki, nincsenek nyilak */
 .kezelo-kartya::-webkit-scrollbar, .sugo-kartya::-webkit-scrollbar, .belepo-kartya::-webkit-scrollbar { width: 8px; }
@@ -831,6 +832,10 @@ html.napsugar .iroda, html.napsugar .bevezeto { box-shadow: 0 0 0 3px rgba(255,1
 .bk-valaszto button.be-hamarosan { background: var(--krem); color: var(--kakao); }
 .bk-valaszto button.be-rejtett { background: #6b6b6b; color: #fff; }
 .bk-lista .bk-allapot { display: none; }
+@media (max-width: 560px) {   /* telefonon a bolt neve külön sorba kerül, a gombok alatta: nem lóg ki jobbra */
+  .bk-lista li:not(.bk-csoport) { flex-wrap: wrap; row-gap: 6px; }
+  .bk-lista li:not(.bk-csoport) .bk-nev { flex: 1 1 100%; }
+}
 .bk-lista li.rejtett-sor { background: #e2e2e2 !important; }
 .bk-lista li.rejtett-sor .bk-nev { color: #8a8a8a; }
 .bk-lista .kuka { flex: none; width: 36px; height: 36px; }
@@ -6975,7 +6980,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261203192723';
+const VALTOZAT = '20261203193250';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
@@ -7154,6 +7159,8 @@ function billMutat(el) {
   const panelben = el.closest('#kereso-panel, #nev-panel');
   if (panelben) {   // lenyíló keresőjénél: a lista a billentyűzet fölé igazodik
     if (el.id === 'kereso-input') listaIgazit($('kereso-gomb'), $('kereso-panel'), $('kereso-lista')); else nevPanelLathato();
+  } else if (el.closest('.belepo-ablak, .sugo-ablak')) {   // ablakban: az ablak görgessen, hogy a mező a billentyűzet fölött legyen
+    if (r.bottom > also || r.top < 10) el.scrollIntoView({ block: 'center' });
   } else if (r.bottom > also || r.top < 60) window.scrollBy(0, r.top - Math.max(70, (also - r.height) / 2));
 }
 function billRejt() {
@@ -7222,6 +7229,9 @@ if (SAJAT_BILL) {
   });
   billElokeszit(document);
   new MutationObserver(l => l.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1) { if (n.tagName === 'INPUT') billElokeszit(n.parentNode); else billElokeszit(n); } }))).observe(document.body, { childList: true, subtree: true });
+  // ha a mező ablaka bezárul (vagy a mező eltűnik), a billentyűzet is tűnjön el
+  new MutationObserver(() => { if (billMezo && (!billMezo.isConnected || billMezo.closest('[hidden]'))) billRejt(); })
+    .observe(document.body, { attributes: true, attributeFilter: ['hidden'], subtree: true, childList: true });
   const bill = $('billentyuzet');
   const nyom = e => {
     const g = e.target.closest && e.target.closest('button'); if (!g) return;
