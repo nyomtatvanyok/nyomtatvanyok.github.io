@@ -375,6 +375,10 @@ html.szerk-mod #urlap .hiany-uzenet, html.szerk-mod #hibalista, html.szerk-mod #
 .atkerdes-gombok .siker-gomb { background: #2e7d32; border: 2px solid #2e7d32; color: #fff; border-radius: 12px; padding: 10px 18px; flex: 0 1 260px; }
 .atkerdes-gombok .siker-gomb:hover { background: #256628; }
 .atkerdes-gombok .torles.visszaallit, .atkerdes-gombok .torles.visszaallit:hover { background: #2e7d32; border-color: #2e7d32; }
+.atkerdes-gombok .rozsa-gomb { background: var(--rozsa); border: 2px solid var(--rozsa); color: var(--feher); border-radius: 12px; }
+.atkerdes-gombok .rozsa-gomb:hover { background: var(--rozsa-hover); border-color: var(--rozsa-hover); }
+.atkerdes.folytat-kerdes .atkerdes-kartya ul { font-size: clamp(14px, calc((100vw - 64px) / 21), 18px); }   /* a pontok legfeljebb 3 sorban */
+.atkerdes.folytat-kerdes .atkerdes-kartya ul u { text-decoration-thickness: 2px; text-underline-offset: 3px; }
 .atkerdes-gombok .torles:hover { background: var(--rozsa-hover); border-color: var(--rozsa-hover); }
 
 /* sárga „i” súgógomb (a felhasználó kérésére sárga) */
@@ -4979,7 +4983,9 @@ function kerdez(cim, tetelCim, tetel, pontok, igenFelirat, fn, opts) {
   const t = $('atkerdes-tetel'); t.textContent = '';
   const sm = document.createElement('small'); sm.textContent = tetelCim; t.append(sm, tetel);
   const ul = $('atkerdes-szoveg'); ul.textContent = '';
-  pontok.forEach(p => { const li = document.createElement('li'); li.textContent = p; ul.appendChild(li); });
+  pontok.forEach(p => { const li = document.createElement('li'); if (p && p.html) li.innerHTML = p.html; else li.textContent = p; ul.appendChild(li); });   // {html}: csak saját, rögzített szöveg
+  $('atkerdes-megse').className = 'gomb-2' + (opts && opts.megseOsztaly ? ' ' + opts.megseOsztaly : '');
+  $('atkerdes').classList.toggle('folytat-kerdes', !!(opts && opts.folytat));
   $('atkerdes-igen').textContent = igenFelirat; $('atkerdes-igen').className = 'torles' + (opts && opts.igenOsztaly ? ' ' + opts.igenOsztaly : '');
   igenFn = fn; elozoFokusz = document.activeElement; $('atkerdes').hidden = false; $('atkerdes-megse').focus();
 }
@@ -6952,7 +6958,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261203110712';
+const VALTOZAT = '20261203111047';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
@@ -7414,7 +7420,7 @@ try {
     const db = Object.values(m.adat.ertek || {}).filter(v => String(v || '').trim() !== '').length;
     setTimeout(() => kerdez('Folytatod a be nem küldött zárást?', 'Be nem küldött zárás:',
       `${m.bolt}, ${m.adat.datum}${m.adat.ertek && m.adat.ertek.nev ? ' – ' + m.adat.ertek.nev : ''} (${db} kitöltött mező)`,
-      ['Ezen a telefonon legutóbb beírt adatok még nem lettek elküldve (a zárós papír nem készült el), de a telefon megőrizte őket.',
+      [{ html: '<span class="piros-betu">Ezen a telefonon legutóbb beírt adatok még nem lettek elküldve (a zárós papír nem készült el)</span>, <u>de a telefon megőrizte őket.</u>' },
        'Az „Igen, folytatom” gombbal minden beírt szám, kiadás, név és aláírás visszakerül, és ott folytathatod, ahol abbahagytad.',
        'A „Nem, új zárást kezdek” gombbal a mentés törlődik, és üres lappal kezdesz.'],
       'Igen, folytatom', () => {
@@ -7423,7 +7429,7 @@ try {
         if (m.adat.datum && datumOlvas(m.adat.datum)) { allapot.datum = m.adat.datum; $('datum').value = m.adat.datum; datumFrissit(); }
         if (window.__kepletKesz) { reszekRajz(); kepletekFrissit(); }
         frissit();   // a mentőmásolat megmarad, amíg a zárás el nem készül
-      }, { megse: 'Nem, új zárást kezdek', megseFn: mentoTorol, igenOsztaly: 'visszaallit' }), 600);
+      }, { megse: 'Nem, új zárást kezdek', megseFn: mentoTorol, igenOsztaly: 'visszaallit', megseOsztaly: 'rozsa-gomb', folytat: true }), 600);
   }
 } catch (e) {}
 })();
