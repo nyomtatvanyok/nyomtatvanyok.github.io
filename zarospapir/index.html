@@ -6875,7 +6875,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261203063253';
+const VALTOZAT = '20261203063641';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
@@ -6901,9 +6901,7 @@ async function valtozatEllenoriz(elso) {
 }
 // Új változat: középen felugró, feltűnő ablak; csak a „Frissítés most” gombbal zárható be (a beírt adatok megmaradnak).
 let uvHalasztva = 0;
-function ujValtozatJelez() {
-  $('uj-valtozat').hidden = false;
-  if (Date.now() - uvHalasztva < 10 * 60000) return;
+function ujValtozatJelez() {   // csak a középen felugró ablak (a régi felső kártya nem jelenik meg)
   const masAblak = ['valto-ablak', 'sugo-ablak', 'cimlet-ablak', 'alairas-ablak', 'atkerdes', 'belepo-ablak', 'kezelo-ablak', 'bolt-ablak', 'keplet-ablak', 'boltok-ablak', 'qr-ablak'].some(id => $(id) && !$(id).hidden);
   if (masAblak || !$('uv-ablak').hidden) return;   // ha épp más ablak van nyitva, a következő ellenőrzéskor jelenik meg
   try { if (typeof billMezo !== 'undefined' && billMezo) billRejt(); } catch (e) {}
