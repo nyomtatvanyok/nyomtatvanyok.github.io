@@ -375,6 +375,7 @@ html.szerk-mod #urlap .hiany-uzenet, html.szerk-mod #hibalista, html.szerk-mod #
 .valto-ok:hover { background: #256628; }
 .valto-megj { text-align: center; font-size: 15px; font-weight: 700; color: var(--hiba); }
 .piros-kiemel { color: inherit; }
+li.nev-alairas-tipp { font-size: clamp(12.5px, calc((100vw - 82px) * .053), 16px); }   /* legfeljebb 2 sorban */
 .sugo li.ket-sor { font-size: clamp(12px, calc((100vw - 54px) * .044), 16px); }   /* legfeljebb 2 sorban */
 #cimlet-cim:focus { outline: none; }
 #megj-teljesKp { display: block; margin-top: 10px; line-height: 1.45; }   /* a magyarázat ne olvadjon bele a számmezőbe */
@@ -1103,7 +1104,7 @@ html.napsugar .iroda, html.napsugar .bevezeto { box-shadow: 0 0 0 3px rgba(255,1
       <div class="iroda"><div class="mezok" id="g-zaro"></div>
         <ul class="tipp">
           <li>A váltót, a borítékot és a borravalót <b>a gép számolja</b>.</li>
-          <li>Aláírás után megmutatjuk, <b>mit tegyél vissza a kasszába</b> és <b>mit a borítékba</b>.</li>
+          <li class="nev-alairas-tipp">Név és aláírás után megmutatjuk, <b>mi kerül vissza a kasszába</b> és <b>mi a borítékba</b>.</li>
         </ul>
         <div class="mezo">
           <div class="mezo-fej"><span>Aláírás rögzítése</span><span data-info="alairas" data-cim="Aláírás"></span></div>
@@ -7191,7 +7192,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261203224848';
+const VALTOZAT = '20261203225153';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
