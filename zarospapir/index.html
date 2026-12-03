@@ -710,6 +710,7 @@ input.cimletes { cursor: pointer; background: var(--feher); }
 /* a billentyűzet tetején a kiválasztott mező neve kiemelve (aláhúzva) */
 .billentyuzet .billentyuzet-cim { all: unset; font: 800 16px/1.3 var(--szoveg); color: var(--barna); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; padding: 4px 2px; }
 .billentyuzet .billentyuzet-cim:disabled { opacity: 1; }
+.billentyuzet .billentyuzet-cim { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: clamp(14px, 4.2vw, 16px); }   /* hosszú cím: 2 sorba törik, nem vágódik le */
 /* ha a mezőhöz be van kapcsolva a „Honnan tudod leírni?” magyarázat: aláhúzva, rákoppintva megnyílik */
 .billentyuzet .billentyuzet-cim:not(:disabled) { text-decoration: underline; text-decoration-color: var(--barna); text-decoration-thickness: 2px; text-underline-offset: 4px; cursor: pointer; }
 .billentyuzet .billentyuzet-cim:not(:disabled)::after { content: ' 👈'; text-decoration: none; display: inline-block; margin-left: 4px; }
@@ -912,7 +913,11 @@ html.napsugar .iroda, html.napsugar .bevezeto { box-shadow: 0 0 0 3px rgba(255,1
   .mezo-fej { gap: 6px; }
   .mezo-fej > span { font-size: 15.5px; }
   .cimlet-ablak { padding: 0 0 var(--billentyu-h, 0px); place-items: end stretch; }
-  .cimlet-kartya { width: 100%; max-height: 94dvh; border-radius: 16px 16px 0 0; border-bottom: 0; }
+  html.bill-nyitva .cimlet-fej p, html.bill-nyitva .cimlet-lab .parban { display: none; }   /* nyitott billentyűzetnél a címletek kapják a helyet; a „Tovább” gomb a billentyűzet bezárása után jön vissza */
+  html.bill-nyitva .cimlet-fej { padding-top: 10px; padding-bottom: 6px; }
+  html.bill-nyitva .cimlet-fej h3 { font-size: 20px; }
+  html.bill-nyitva .cimlet-lab { padding-top: 8px; padding-bottom: 8px; }
+  .cimlet-kartya { width: 100%; max-height: calc(94dvh - var(--billentyu-h, 0px)); border-radius: 16px 16px 0 0; border-bottom: 0; }
   .vezerlo { justify-content: space-between; }
   .vezerlo input { flex: 1; width: auto; }
   .pm { width: 60px; height: 56px; }
@@ -7155,7 +7160,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261203215035';
+const VALTOZAT = '20261203215400';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
@@ -7328,13 +7333,15 @@ function billMutat(el) {
   const szoveg = szovegMezoE(el);
   $('bill-szam').hidden = szoveg; $('bill-betu').hidden = !szoveg;
   if (szoveg) { billJelek = false; billNagy = nagyKezdo(el); betuRajz(); }
-  const ujra = b.hidden; b.hidden = false;
+  const ujra = b.hidden; b.hidden = false; document.documentElement.classList.add('bill-nyitva');
   if (ujra && !LASSU2) b.animate([{ transform: 'translateY(100%)' }, { transform: 'none' }], { duration: 160, easing: 'ease-out' });
   const h = b.offsetHeight; document.documentElement.style.setProperty('--billentyu-h', h + 'px'); document.body.style.paddingBottom = h + 'px';
   const r = el.getBoundingClientRect(), also = innerHeight - h - 12;   // a mező a billentyűzet fölött legyen (azonnali, nem csúszó görgetés)
   const panelben = el.closest('#kereso-panel, #nev-panel');
   if (panelben) {   // lenyíló keresőjénél: a lista a billentyűzet fölé igazodik
     if (el.id === 'kereso-input') listaIgazit($('kereso-gomb'), $('kereso-panel'), $('kereso-lista')); else nevPanelLathato();
+  } else if (el.closest('.cimlet-ablak')) {   // címletezés: a lista görgessen, hogy a mező látszódjon
+    el.scrollIntoView({ block: 'nearest' });
   } else if (el.closest('.belepo-ablak, .sugo-ablak')) {   // ablakban: az ablak görgessen, hogy a mező a billentyűzet fölött legyen
     if (r.bottom > also || r.top < 10) el.scrollIntoView({ block: 'center' });
   } else if (r.bottom > also || r.top < 60) window.scrollBy(0, r.top - Math.max(70, (also - r.height) / 2));
@@ -7343,7 +7350,7 @@ function billRejt() {
   frissitFlush();
   document.querySelectorAll('.bill-cim').forEach(x => x.classList.remove('bill-cim'));
   if (billMezo) { billMezo.classList.remove('bill-aktiv'); billMezo.dispatchEvent(new Event('blur')); }
-  billMezo = null; $('billentyuzet').hidden = true; document.body.style.paddingBottom = ''; document.documentElement.style.removeProperty('--billentyu-h');
+  billMezo = null; $('billentyuzet').hidden = true; document.documentElement.classList.remove('bill-nyitva'); document.body.style.paddingBottom = ''; document.documentElement.style.removeProperty('--billentyu-h');
 }
 function billIr(el, k) {
   if (szovegMezoE(el)) {   // szöveg: mindig a végére ír, a végéről töröl
