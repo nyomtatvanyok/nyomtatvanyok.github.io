@@ -3845,7 +3845,9 @@ const MEZOK = {
     ['f0', 'B2', 'Forgalom 0% (AM)', 'ft'],
     ['hibas', 'B6', 'Hibás bevitel (NAV)', 'ft'],
     ['szamla', 'B7', 'Általunk kiállított számla (Rkeeper)', 'ft'],
+    ['szamlaDb', '', 'Számla nyugtaszám', 'db'],   // nem kerül külön a papírra: a Vevőszám NAV-hoz adódik
     ['munch', 'B8', 'MUNCH', 'ft'],
+    ['munchDb', '', 'MUNCH nyugtaszám', 'db'],
     ['=navOssz', 'B9', 'Forgalom összesen NAV', 'ft', 'Automata kiszámolás: a négy ÁFA-kulcs összege'],
     ['navVevo', 'B10', 'Vevőszám NAV', 'db'],
     ['=navTeljes', 'B11', 'Forgalom összesen NAV (számlával, MUNCH-val)', 'ft', 'Automata kiszámolás: NAV összesen + számla + MUNCH − hibás bevitel'],
@@ -4086,7 +4088,7 @@ for (const [csoport, lista] of Object.entries(MEZOK)) {
     }
     hely.appendChild(wrap);
     if (k === 'boritek') { inp.readOnly = true; inp.tabIndex = -1; inp.classList.add('auto'); }
-    if (k === 'fizetoDb') { const f = document.createElement('p'); f.className = 'hiany-uzenet'; f.id = 'figy-fizetoDb'; f.hidden = true; f.setAttribute('role', 'alert'); wrap.appendChild(f); }
+    if (['fizetoDb', 'szamlaDb', 'munchDb'].includes(k)) { const f = document.createElement('p'); f.className = 'hiany-uzenet'; f.id = 'figy-' + k; f.hidden = true; f.setAttribute('role', 'alert'); wrap.appendChild(f); }
     if (k === 'valtoKp') { const f = document.createElement('p'); f.className = 'hiany-uzenet'; f.id = 'figy-valto'; f.hidden = true; f.setAttribute('role', 'alert'); wrap.appendChild(f); }
     if (CIMLETES.has(k)) {
       inp.readOnly = true; inp.setAttribute('inputmode', 'none'); inp.classList.add('cimletes');
@@ -4385,9 +4387,16 @@ function fizetoDbHiba() {   // ha a fizető / dolgozói kártyán van összeg, a
   const nev = fizetoNev();
   return `⚠ A „${nev}” mezőben ${szamIr(o)} Ft van, ezért a ${fizetoKartyas()} nyugták száma nem lehet 0. Nézd meg az R_keeper jelentésen, hány ilyen nyugta volt, és azt írd be.`;
 }
+// Ha az összeg mezőben van szám, a hozzá tartozó nyugtaszám nem lehet 0
+const DB_PAROK = [['szamla', 'szamlaDb', 'Az „Általunk kiállított számla”', 'a számla nyugtaszáma'], ['munch', 'munchDb', 'A „MUNCH”', 'a MUNCH nyugtaszáma']];
+function darabHiba([ok, dk, mezo, mi]) {
+  const o = szamOlvas(allapot.ertek[ok]), db = szamOlvas(allapot.ertek[dk]);
+  if (o == null || isNaN(o) || o <= 0 || db == null || isNaN(db) || db > 0) return '';
+  return `⚠ ${mezo} mezőben ${szamIr(o)} Ft van, ezért ${mi} nem lehet 0. Nézd meg a jelentésen, hány ilyen nyugta volt, és azt írd be.`;
+}
 function ellenoriz() {
   const hibak = [];
-  const fh = fizetoDbHiba(); if (fh) hibak.push(fh.replace(/^⚠ /, ''));
+  for (const fh of [fizetoDbHiba(), ...DB_PAROK.map(darabHiba)]) if (fh) hibak.push(fh.replace(/^⚠ /, ''));
   if (allapot.bolt) {   // váltópénz: kötelező, és a leszámolt pénz nem lehet kevesebb nála
     const v = boltValto(allapot.bolt), tk = szamOlvas(allapot.ertek.teljesKp);
     if (!v.beallitva) hibak.push(`A(z) „${allapot.bolt}” bolt váltópénze még nincs beállítva. Kérd meg a vezetődet, hogy állítsa be a Bolt beállításaiban (Váltópénz kasszánként).`);
@@ -4695,6 +4704,7 @@ function mentesMost() {
 document.addEventListener('visibilitychange', () => { if (document.hidden && mentesIdozito) mentesMost(); });
 window.addEventListener('pagehide', () => { if (mentesIdozito) mentesMost(); });
 function frissitMost() {
+  try { if (allapot.bolt && reszesE('navVevo')) reszOssz('navVevo'); } catch (er) {}   // a számla / MUNCH nyugtaszám változása a Vevőszám NAV-ba
   const e = szamol();
   for (const [k, info] of Object.entries(mezoInfo)) if (info.auto) {
     const val = e[k];
@@ -4714,6 +4724,7 @@ function frissitMost() {
       const sp = $('m-' + k) && $('m-' + k).closest('.mezo').querySelector('.mezo-fej > span');
       if (sp && sp.firstChild && sp.firstChild.nodeType === 3) { if (sp.firstChild.nodeValue !== c) sp.firstChild.nodeValue = c; } else if (sp && sp.textContent !== c) sp.textContent = c;
     }
+    for (const par of DB_PAROK) { const h = darabHiba(par), f = $('figy-' + par[1]); if (f) { f.hidden = !h; f.textContent = h; } const i = $('m-' + par[1]); if (i) i.classList.toggle('rossz', !!h); }
     const fh = fizetoDbHiba(), ff = $('figy-fizetoDb');
     if (ff) { ff.hidden = !fh; ff.textContent = fh; }
     const fi = $('m-fizetoDb'); if (fi) fi.classList.toggle('rossz', !!fh);
@@ -5740,7 +5751,10 @@ function reszOssz(k) {
   if (szamok.some(x => x != null && isNaN(x))) ertek = r.filter((x, i) => isNaN(szamok[i]) && szamok[i] != null).join(' ');   // hibás beírás: jelezzük
   else if (szamok.some(x => x != null)) {
     let ossz = szamok.reduce((a, b) => a + (b || 0), 0);
-    if (k === 'navVevo') ossz -= rontottDb();   // a rontott blokkok nem vásárlók
+    if (k === 'navVevo') {   // a rontott blokkok nem vásárlók; a számla és a MUNCH nyugtái hozzáadódnak
+      ossz -= rontottDb();
+      for (const d of ['szamlaDb', 'munchDb']) { const n = szamOlvas(allapot.ertek[d]); if (n != null && !isNaN(n)) ossz += n; }
+    }
     ertek = tagolSzoveg(String(Math.round(ossz * 100) / 100));
   } else if (k === 'hibas' && allapot.ertek.rontottDb !== undefined && String(allapot.ertek.rontottDb).trim() !== '' && db === 0) ertek = '0';
   allapot.ertek[k] = ertek;
@@ -5770,7 +5784,7 @@ function reszekRajz() {
       rh.hidden = db === 0 || KASSZAS[k] === 'kartya'; $('osszcim-' + k).hidden = false;
       $('osszcim-' + k).textContent = MEROORA.has(KASSZAS[k]) ? 'A papírra így kerül (gépenként):'
         : KASSZAS[k] === 'kartya' ? 'Összesen, az összes terminálról:'
-        : k === 'navVevo' ? 'Összesen, a rontott blokkok nélkül:'
+        : k === 'navVevo' ? 'Összesen (+ számla és MUNCH nyugták, − rontott blokkok):'
         : k === 'hibas' ? 'Hibás bevitel összesen:' : 'Összesen:';
       fo.readOnly = true; fo.tabIndex = -1; fo.classList.add('auto'); fo.placeholder = 'NEM TUDSZ BELE ÍRNI, AUTOMATA KISZÁMOLÁS';
       wrap.htmlFor = k === 'hibas' ? 'm-rontottDb' : KASSZAS[k] === 'kartya' ? '' : `m-${k}-0`;
@@ -6401,7 +6415,7 @@ if (TESZT) {
   Promise.resolve(window.__sugokKesz).then(() => varj(300)).then(() => {
     const ir = (sel, v) => { const el = document.querySelector(sel); if (!el) return false; el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); return true; };
     const v = { f0: '1050', f5: '503835', f18: '394569', f27: '40213', szamla: '1250', munch: '3000', megszOssz: '3287',
-      szep: '43344', bank: '549424', vevoDe: '373', vevoDu: '301', forgDe: '511160', forgDu: '431668', fizeto: '0', fizetoDb: '0', megszDb: '4',
+      szep: '43344', bank: '549424', vevoDe: '373', vevoDu: '301', forgDe: '511160', forgDu: '431668', fizeto: '0', fizetoDb: '0', szamlaDb: '1', munchDb: '2', megszDb: '4',
       munkaora: '46,87', probaora: '0', t1: '65985', t2: '9857', t3: '0', t4: '23975', t5: '0', t6: '22350', t7: '0', t8: '0', t9: '0', t10: '0',
       t11: '3960', t12: '4119462', t13: '20466', t14: '4935', kifli: '803', szendvics: '38', matcha: '1', kave: '68', kavegep: '47161', fagyi: '0', fagyigep: '0' };
     ir('#m-rontottDb', '1');
@@ -6913,7 +6927,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261203083429';
+const VALTOZAT = '20261203100955';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
