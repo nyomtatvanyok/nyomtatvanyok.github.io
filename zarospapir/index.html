@@ -5803,7 +5803,7 @@ function reszekRajz() {
       rh.hidden = db === 0 || KASSZAS[k] === 'kartya'; $('osszcim-' + k).hidden = false;
       $('osszcim-' + k).textContent = MEROORA.has(KASSZAS[k]) ? 'A papírra így kerül (gépenként):'
         : KASSZAS[k] === 'kartya' ? 'Összesen, az összes terminálról:'
-        : k === 'navVevo' ? 'Összesen (+ számla és MUNCH nyugták, − rontott blokkok):'
+        : k === 'navVevo' ? 'NAV nyugta összesen:'
         : k === 'hibas' ? 'Hibás bevitel összesen:' : 'Összesen:';
       fo.readOnly = true; fo.tabIndex = -1; fo.classList.add('auto'); fo.placeholder = 'NEM TUDSZ BELE ÍRNI, AUTOMATA KISZÁMOLÁS';
       wrap.htmlFor = k === 'hibas' ? 'm-rontottDb' : KASSZAS[k] === 'kartya' ? '' : `m-${k}-0`;
@@ -6946,7 +6946,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261203101108';
+const VALTOZAT = '20261203102608';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
