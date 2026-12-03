@@ -350,6 +350,7 @@ html.szerk-mod #urlap .hiany-uzenet, html.szerk-mod #hibalista, html.szerk-mod #
 .valto-lista .vl-fej-sor .vl-osszeg { flex: 0 0 auto; white-space: nowrap; }
 .valto-lista .vl-fej-sor .vl-osszeg { max-width: 100%; box-sizing: border-box; }
 @media (max-width: 480px) { .valto-lista .vl-hosszu { display: none; } }
+@media (max-height: 620px) { .valto-ablak-kartya { gap: 7px !important; padding-top: 12px !important; padding-bottom: 10px !important; } .valto-lista ul.ket-oszlop li:nth-child(n) { padding-top: 3px; padding-bottom: 3px; } }   /* alacsony képernyő: 1 kassza egy felületen */
 @media (max-width: 360px) {   /* legkisebb telefon: a cím és a buborék is egy sorba férjen */
   .valto-ikon { width: 36px; height: 36px; border-radius: 10px; } .valto-ikon svg { width: 26px; height: 26px; }
   .valto-ablak-fej { gap: 9px; } .valto-ablak-fej h3 { font-size: 17px; } .valto-ablak-fej small { font-size: 13px; }
@@ -7202,7 +7203,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261203231109';
+const VALTOZAT = '20261203231925';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
