@@ -5122,7 +5122,7 @@ function valtoGombFelirat(n) { return n <= 1 ? '✓ A fenti váltópénzt vissza
 function valtoKartyaRajz() {   // az aláírás alatt: a váltópénz visszahelyezésének állapota, jóváhagyás után részletezve
   const d = $('valto-kartya'); if (!d) return;
   const v = allapot.bolt ? boltValto(allapot.bolt) : null;
-  if (!v || !v.beallitva) { d.hidden = true; return; }
+  if (!v || !v.beallitva || !allapot.alairas || !String(allapot.ertek.nev || '').trim()) { d.hidden = true; return; }   // csak név és aláírás után jelenik meg
   d.hidden = false;
   const kesz = allapot.ertek.valtoVissza === '1', n = v.kasszak.length;
   d.innerHTML = '<div class="vk-fej"><b>Váltópénz és boríték</b><span class="vk-jel"></span></div><p></p>';
@@ -7101,7 +7101,7 @@ $('kv-ablak').addEventListener('keydown', e => { if (e.key === 'Escape') e.preve
 /* ---------- aláírás ---------- */
 const alairasKep = new Image();
 alairasKep.onload = () => {};
-function alairasMutat() {
+function alairasMutat() { setTimeout(valtoKartyaRajz, 0);
   $('alairas-gombok').hidden = !allapot.alairas;
   const img = $('alairas-kep');
   if (allapot.alairas) { img.src = allapot.alairas; alairasKep.src = allapot.alairas; img.hidden = false; $('alairas-ures').hidden = true; $('alairas-doboz').setAttribute('aria-label', 'Aláírás megváltoztatása'); }
@@ -7191,7 +7191,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261203224754';
+const VALTOZAT = '20261203224848';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
