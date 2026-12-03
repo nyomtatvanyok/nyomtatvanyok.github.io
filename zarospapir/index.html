@@ -922,7 +922,6 @@ html.napsugar .iroda, html.napsugar .bevezeto { box-shadow: 0 0 0 3px rgba(255,1
       <li>Kattints a fehér mezőre. Kinyílik a boltok listája.</li>
       <li>Kattints a saját boltod nevére.</li>
       <li>Amíg nem választasz üzletet, a többi lépés nem tölthető ki.</li>
-      <li>A „Hamarosan” jelű boltok még nem választhatók, ezek később jönnek.</li>
     </ul>
   </section>
 
@@ -6875,7 +6874,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261203064845';
+const VALTOZAT = '20261203064946';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
