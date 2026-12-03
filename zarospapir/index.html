@@ -330,12 +330,13 @@ html.szerk-mod #urlap .hiany-uzenet, html.szerk-mod #hibalista, html.szerk-mod #
 .vk-boritek .vl-fej { background: #eaf6ea !important; }
 .vk-boritek .vl-fej b { color: #1f6b2a !important; }
 .valto-ablak { z-index: 96; }
-.valto-ablak-kartya { width: min(460px, 100%) !important; max-height: calc(100dvh - 24px); overflow-y: auto; gap: 12px !important; }
+.valto-ablak-kartya { width: min(460px, 100%) !important; max-height: calc(100dvh - 24px); overflow-y: auto; gap: 10px !important; }
 .valto-ablak-fej { display: flex; align-items: center; gap: 12px; }
-.valto-ablak-fej h3 { margin: 0; font-size: 22px; color: var(--barna); }
-.valto-ablak-fej small { font-size: 15px; color: var(--tipp); }
+.valto-ablak-fej h3 { margin: 0; font-size: 21px; line-height: 1.2; color: var(--barna); }
+.valto-ablak-fej small { font-size: 15px; line-height: 1.3; color: var(--tipp); }
 .valto-ikon { flex: none; width: 52px; height: 52px; border-radius: 14px; background: var(--krem); color: var(--barna); display: grid; place-items: center; }
 .valto-ikon svg { width: 36px; height: 36px; }
+@media (max-width: 400px) { .valto-ikon { width: 42px; height: 42px; } .valto-ikon svg { width: 30px; height: 30px; } .valto-ablak-fej h3 { font-size: 19px; } .valto-ablak-fej small { font-size: 14px; } }
 .valto-lista { display: grid; gap: 10px; }
 .valto-lista section { border: 2px solid var(--morzsa); border-radius: 14px; overflow: hidden; }
 .valto-lista .vl-fej { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 7px 14px; background: var(--krem); font-weight: 700; font-size: 18px; }
@@ -348,7 +349,7 @@ html.szerk-mod #urlap .hiany-uzenet, html.szerk-mod #hibalista, html.szerk-mod #
 .valto-lista .vl-fej-sor .vl-nev { flex: 1 1 auto; }
 .valto-lista .vl-fej-sor .vl-osszeg { flex: 0 0 auto; white-space: nowrap; }
 .valto-lista .vl-fej-sor .vl-osszeg { max-width: 100%; box-sizing: border-box; }
-@media (max-width: 370px) { .valto-lista .vl-hosszu { display: none; } }   /* kis telefonon rövidebb buborék: „váltópénz: 30 000 Ft” */
+@media (max-width: 480px) { .valto-lista .vl-hosszu { display: none; } }   /* kis telefonon rövidebb buborék: „váltópénz: 30 000 Ft” */
 .valto-lista .vl-teendo { font-size: 15px; font-weight: 700; color: var(--kakao); }
 .valto-lista .vl-osszeg { display: inline-flex; align-items: baseline; gap: 6px; padding: 3px 12px; border-radius: 999px; background: var(--feher); border: 1px solid var(--morzsa); }
 .valto-lista .vl-osszeg small { font-size: 13px; font-weight: 700; color: var(--masodlagos); }
@@ -356,7 +357,12 @@ html.szerk-mod #urlap .hiany-uzenet, html.szerk-mod #hibalista, html.szerk-mod #
 .valto-lista .vl-oszlop { display: flex; justify-content: space-between; padding: 6px 14px 2px; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--masodlagos); border-bottom: 1px solid var(--morzsa); }
 .valto-lista ul { list-style: none; margin: 0; padding: 2px 0; display: grid; font-size: 16px; }
 .valto-lista li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 3px 14px; }
-.valto-lista li:nth-child(even) { background: var(--liszt); }
+.valto-lista li.csik { background: var(--liszt); }
+.valto-lista ul.ket-oszlop { grid-template-columns: 1fr 1fr; grid-auto-flow: column; }
+.valto-lista ul.ket-oszlop li:nth-child(n) { padding: 4px 12px; }
+.valto-lista ul.ket-oszlop li.jobb { border-left: 1px solid var(--morzsa); }
+@media (max-width: 400px) { .valto-lista ul.ket-oszlop li:nth-child(n) { padding: 4px 8px; gap: 4px; } .valto-lista ul.ket-oszlop .vl-c b, .valto-lista ul.ket-oszlop .vl-db { min-width: 0; font-size: 15px; } }
+.valto-lista .vl-c small, .valto-lista .vl-oszlop { display: none; }   /* a „bankjegy/érme” szó és a fejléc nélkül tömörebb */
 .valto-lista .vl-c { display: flex; align-items: baseline; gap: 8px; }
 .valto-lista .vl-c b { font-size: 17px; color: var(--kakao); min-width: 70px; text-align: right; font-variant-numeric: tabular-nums; }
 .valto-lista .vl-c small { font-size: 12px; color: var(--masodlagos); }
@@ -368,7 +374,7 @@ html.szerk-mod #urlap .hiany-uzenet, html.szerk-mod #hibalista, html.szerk-mod #
 .valto-ok { min-height: 60px; border-radius: 14px; border: 0; background: #2e7d32; color: #fff; font: 700 18px var(--szoveg); padding: 8px 14px; cursor: pointer; }
 .valto-ok:hover { background: #256628; }
 .valto-megj { text-align: center; font-size: 15px; font-weight: 700; color: var(--hiba); }
-.piros-kiemel { color: var(--hiba); }
+.piros-kiemel { color: #1a1008; }
 .siker-kartya { width: min(360px, 100%) !important; padding: 22px 20px 18px !important; gap: 10px !important; text-align: center; justify-items: center; }
 .siker-kartya h3 { font-size: 22px !important; }
 .siker-kartya .atkerdes-gombok { justify-self: stretch; justify-content: center; }
@@ -5096,8 +5102,11 @@ function valtoListaEpit(hova, kiosztas, multIdo) {   // kasszánként: címlet b
   });
 }
 function cimletSorok(ul, db) {
-  Object.keys(db).map(Number).filter(c => db[c] > 0).sort((x, y) => y - x).forEach(c => {
-    const li = document.createElement('li');
+  const lista = Object.keys(db).map(Number).filter(c => db[c] > 0).sort((x, y) => y - x);
+  const sor = Math.ceil(lista.length / 2);   // két oszlop: balra a nagyobb, jobbra a kisebb címletek (oszloponként lefelé)
+  ul.classList.toggle('ket-oszlop', lista.length > 1); ul.style.gridTemplateRows = lista.length > 1 ? `repeat(${sor}, auto)` : '';
+  lista.forEach((c, i) => {
+    const li = document.createElement('li'); if ((i % sor) % 2) li.classList.add('csik'); if (lista.length > 1 && i >= sor) li.classList.add('jobb');
     li.innerHTML = '<span class="vl-c"><b></b><small></small></span><span class="vl-db"></span>';
     li.querySelector('b').textContent = szamIr(c) + ' Ft'; li.querySelector('small').textContent = c >= 500 ? 'bankjegy' : 'érme';
     li.querySelector('.vl-db').textContent = db[c] + ' db'; ul.appendChild(li); });
@@ -7181,7 +7190,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261203222516';
+const VALTOZAT = '20261203223409';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
