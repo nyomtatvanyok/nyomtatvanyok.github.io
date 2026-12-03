@@ -6961,7 +6961,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261203115623';
+const VALTOZAT = '20261203120338';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
@@ -7014,7 +7014,10 @@ if (/^https?:/.test(location.protocol) && !claudeFelulet && /^\d{14}$/.test(VALT
   $('valtozat-keres').addEventListener('click', async () => {
     const g = $('valtozat-keres'); g.textContent = 'Keresés…';
     await valtozatEllenoriz(false);
-    if (!ujValtozat) { g.textContent = '✓ Ez a legfrissebb változat'; setTimeout(() => { g.textContent = 'Frissítés keresése'; }, 3000); }
+    if (!ujValtozat) {   // a GitHub 1–3 perc alatt teszi ki az új változatot: addig 5 mp-enként magától figyel, és amint megjelenik, felugrik az ablak
+      g.textContent = '✓ Most ez a legfrissebb – figyelem, és szólok, ha jön újabb';
+      let n = 0; clearInterval(g._fig); g._fig = setInterval(() => { if (ujValtozat || ++n > 36) { clearInterval(g._fig); g.textContent = 'Frissítés keresése'; return; } valtozatEllenoriz(false); }, 5000);
+    }
     else { g.textContent = 'Frissítés keresése'; uvHalasztva = 0; ujValtozatJelez(); }
   });
 }
