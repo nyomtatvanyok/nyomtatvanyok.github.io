@@ -1,7 +1,7 @@
 // Lipóti zárós papír – alkalmazás (PWA) háttérszolgáltatás.
 // Mindig a weboldal legfrissebb változatát tölti (hálózat először), így az alkalmazás és a weboldal 100%-ban ugyanaz.
 // A tárolt másolat csak akkor kell, ha épp nincs internet.
-const TAR = 'zarospapir-v6';
+const TAR = 'zarospapir-v7';
 const BETUK = 'zarospapir-betuk-v1';   // a Google betűtípusok (a papír kék tollas betűje is) offline is megmaradnak
 const BETU_CSS = 'https://fonts.googleapis.com/css2?family=Carlito:ital,wght@0,400;0,700&family=Kalam:wght@700&family=Montserrat:wght@800&display=swap';
 const ALAP = ['./', './index.html', './kep.html', './manifest.webmanifest', './ikon/ikon-192.png', './ikon/ikon-512.png'];
@@ -47,7 +47,11 @@ self.addEventListener('fetch', e => {
   if (boltUt && boltUt[1] !== 'ikon') { e.respondWith(Response.redirect(u.origin + '/zarospapir/?bolt=' + boltUt[1], 302)); return; }
   e.respondWith((async () => {
     try {
-      const v = k.mode === 'navigate' ? await fetch(k) : await fetch(k, { cache: 'no-store' });   // Safari-ban a navigációs kérés nem kaphat beállítást
+      // Az oldal megnyitásakor is mindig a szerver legfrissebb változata jön (a böngésző 10 perces tárolója nélkül).
+      // A navigációs kérésnek nem lehet beállítást adni, ezért ugyanarra a címre új, tárolót kerülő kérést küldünk.
+      let v;
+      if (k.mode === 'navigate') { try { v = await fetch(new Request(k.url, { cache: 'no-store', credentials: 'same-origin', redirect: 'follow' })); } catch (e) { v = await fetch(k); } }
+      else v = await fetch(k, { cache: 'no-store' });
       if (v && v.ok && !u.searchParams.has('_')) {   // a változat-ellenőrző kérést nem tároljuk
         const kulcs = k.mode === 'navigate' ? new Request(u.origin + u.pathname) : k;
         const c = await caches.open(TAR); c.put(kulcs, v.clone()).catch(() => {});

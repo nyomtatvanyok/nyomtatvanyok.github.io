@@ -6913,7 +6913,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261203083151';
+const VALTOZAT = '20261203083429';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
@@ -6922,9 +6922,11 @@ function ujCim(v) { const u = new URL(location.href); u.searchParams.set('v', v)
 function nyitottAblak() {
   return ['valto-ablak', 'sugo-ablak', 'cimlet-ablak', 'alairas-ablak', 'atkerdes', 'belepo-ablak', 'kezelo-ablak', 'kesz-oldal', 'bolt-ablak', 'keplet-ablak', 'boltok-ablak', 'qr-ablak'].some(id => $(id) && !$(id).hidden);
 }
-let ujValtozat = null;
+let ujValtozat = null, ellenorzesFut = false;
 async function valtozatEllenoriz(elso) {
   if (!/^https?:/.test(location.protocol) || claudeFelulet) return;
+  if (ujValtozat && !elso) { ujValtozatJelez(); return; }   // már tudjuk, hogy van új: azonnal szólunk
+  if (ellenorzesFut) return; ellenorzesFut = true;
   try {
     const u = new URL(location.href); u.searchParams.set('_', Date.now());
     const t = await (await fetch(u.toString(), { cache: 'no-store' })).text();
@@ -6936,6 +6938,7 @@ async function valtozatEllenoriz(elso) {
     if (elso || (!ONALLO && !nyitottAblak() && !vanBeirtAdat())) { onFrissitesElott(); location.replace(ujCim(ujValtozat)); }
     else ujValtozatJelez();   // feltűnő, középen felugró ablak
   } catch (e) { /* offline: marad a mostani */ }
+  finally { ellenorzesFut = false; }
 }
 // Új változat: középen felugró, feltűnő ablak; csak a „Frissítés most” gombbal zárható be (a beírt adatok megmaradnak).
 let uvHalasztva = 0;
@@ -6967,8 +6970,12 @@ if (/^https?:/.test(location.protocol) && !claudeFelulet && /^\d{14}$/.test(VALT
     else { g.textContent = 'Frissítés keresése'; uvHalasztva = 0; ujValtozatJelez(); }
   });
 }
-setInterval(() => valtozatEllenoriz(false), 30000);
+setInterval(() => valtozatEllenoriz(false), 20000);
+// Az alkalmazás megnyitásakor / előtérbe hozásakor azonnal ellenőriz (a háttérből visszatérve is)
 document.addEventListener('visibilitychange', () => { if (!document.hidden) valtozatEllenoriz(false); });
+window.addEventListener('pageshow', () => valtozatEllenoriz(false));
+window.addEventListener('focus', () => valtozatEllenoriz(false));
+window.addEventListener('online', () => valtozatEllenoriz(false));
 
 /* ---------- saját számbillentyűzet: telefonon a számmezőknél a rendszer-billentyűzet helyett ----------
    A számmező NEM kap fókuszt (a telefon kurzora és billentyűzete nem jön elő), így nem ugrál, nem tűnik el,
