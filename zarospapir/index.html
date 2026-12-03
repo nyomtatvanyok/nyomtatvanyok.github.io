@@ -342,6 +342,9 @@ html.szerk-mod #urlap .hiany-uzenet, html.szerk-mod #hibalista, html.szerk-mod #
 .valto-lista .vl-fej:has(.vl-fej-sor) { display: grid !important; grid-template-columns: minmax(0, 1fr); justify-content: stretch !important; gap: 4px; }
 .valto-lista .vl-fej-sor { display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; }
 .valto-lista .vl-fej-sor .vl-osszeg { margin-left: auto; }
+.valto-lista .vl-fej-sor { flex-wrap: wrap; row-gap: 6px; }   /* ha nem fér ki egy sorba, a buborék a kassza neve alá kerül */
+.valto-lista .vl-fej-sor .vl-nev { flex: 1 1 auto; }
+.valto-lista .vl-fej-sor .vl-osszeg { flex: 0 0 auto; white-space: nowrap; }
 .valto-lista .vl-teendo { font-size: 15px; font-weight: 700; color: var(--kakao); }
 .valto-lista .vl-osszeg { display: inline-flex; align-items: baseline; gap: 6px; padding: 3px 12px; border-radius: 999px; background: var(--feher); border: 1px solid var(--morzsa); }
 .valto-lista .vl-osszeg small { font-size: 13px; font-weight: 700; color: var(--masodlagos); }
@@ -355,7 +358,8 @@ html.szerk-mod #urlap .hiany-uzenet, html.szerk-mod #hibalista, html.szerk-mod #
 .valto-lista .vl-c small { font-size: 12px; color: var(--masodlagos); }
 .valto-lista .vl-db { min-width: 52px; text-align: right; font-weight: 800; font-size: 17px; color: var(--barna); font-variant-numeric: tabular-nums; }
 .valto-boritek { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 12px; background: #eaf6ea; border: 2px solid #9fd3a2; font-size: 16px; }
-.valto-boritek b { color: #1f6b2a; font-size: 19px; }
+.valto-boritek b { color: #1f6b2a; font-size: 19px; white-space: nowrap; }
+.valto-lista .vl-osszeg b { white-space: nowrap; }
 .valto-figy { padding: 10px 14px; border-radius: 12px; background: #fff3d6; border: 2px solid #f0c97a; font-size: 15px; line-height: 1.4; color: #5e4000; }
 .valto-ok { min-height: 60px; border-radius: 14px; border: 0; background: #2e7d32; color: #fff; font: 700 18px var(--szoveg); padding: 8px 14px; cursor: pointer; }
 .valto-ok:hover { background: #256628; }
@@ -5083,7 +5087,7 @@ function valtoAblakNyit() {
   if (hianyos.length) f.textContent = 'Figyelem: a leszámolt pénzből nem rakható ki forintra pontosan a váltópénz (' + hianyos.map(k => `${k.nev}: ${szamIr(k.hiany)} Ft hiányzik`).join('; ') + '). Váltsd fel a pénzt kisebb címletekre, és számold le újra a teljes készpénzt.';
   $('valto-ok').textContent = valtoGombFelirat(v.kasszak.length);
   $('valto-alcim').textContent = v.kasszak.length > 1 ? 'Tedd vissza ezeket a címleteket a kasszákba.' : 'Tedd vissza ezeket a címleteket a kasszába.';
-  valtoElozo = document.activeElement; $('valto-ablak').hidden = false; $('valto-ok').focus();
+  valtoElozo = document.activeElement; $('valto-ablak').hidden = false; $('valto-ok').focus({ preventScroll: true }); $('valto-ablak').firstElementChild.scrollTop = 0;   // a tetejéről induljon (cím, első kassza)
 }
 $('valto-ok').addEventListener('click', () => {
   allapot.ertek.valtoVissza = '1'; $('valto-ablak').hidden = true; frissit();
@@ -5769,7 +5773,7 @@ function valtoValaszt(osszes, van) {
   const elerheto = new Uint8Array(n + 1); elerheto[0] = 1;
   Object.keys(erme).map(Number).forEach(c => { let db = erme[c], k = 1; while (db > 0) { const m = Math.min(k, db), w = m * c / 5; for (let v = n; v >= w; v--) if (!elerheto[v] && elerheto[v - w]) elerheto[v] = 1; db -= m; k *= 2; } });
   const a5 = van[500] || 0, a10 = van[1000] || 0;
-  // nagy bankjegyek (2000 Ft-tól) csak akkor, ha az 500-as és 1000-es nem elég: melyik összeg rakható ki belőlük (1000 Ft-os egységekben)
+  // nagy bankjegyek (2000 Ft-tól, a kisebbek előnyben) csak akkor, ha az 500-as és 1000-es nem elég: melyik összeg rakható ki belőlük (1000 Ft-os egységekben)
   const nagy = {}; Object.keys(van).map(Number).filter(c => c >= 2000 && c % 1000 === 0 && van[c] > 0).forEach(c => { nagy[c] = van[c]; });
   const ne = Math.floor(osszes / 1000), nagyOk = new Uint8Array(ne + 1); nagyOk[0] = 1;
   Object.keys(nagy).map(Number).forEach(c => { for (let d = 0; d < nagy[c]; d++) for (let v = ne; v >= c / 1000; v--) if (!nagyOk[v] && nagyOk[v - c / 1000]) nagyOk[v] = 1; });
@@ -5785,7 +5789,7 @@ function valtoValaszt(osszes, van) {
       if (!legjobb) continue;
       const ki = valtoPontos(osszes - jegy, erme) || {};
       if (legjobb.x5) ki[500] = legjobb.x5; if (legjobb.x10) ki[1000] = legjobb.x10;
-      if (B) Object.entries(valtoPontos(B, nagy, true) || {}).forEach(([c, m]) => { ki[c] = m; });
+      if (B) Object.entries(valtoPontos(B, nagy) || {}).forEach(([c, m]) => { ki[c] = m; });
       return ki;
     }
   }
@@ -5806,7 +5810,7 @@ function jegyKassza(osszeg, szabad, t5, t10) {
       const elt = Math.abs(x5 - t5) + Math.abs(x10 - t10); if (!legjobb || elt < legjobb.elt) legjobb = { x5, x10, elt };
     }
     if (!legjobb) continue;
-    const ki = B ? (valtoPontos(B, nagy, true) || {}) : {};
+    const ki = B ? (valtoPontos(B, nagy) || {}) : {};
     if (legjobb.x5) ki[500] = legjobb.x5; if (legjobb.x10) ki[1000] = legjobb.x10;
     return ki;
   }
@@ -7064,7 +7068,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261203195120';
+const VALTOZAT = '20261203195538';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
