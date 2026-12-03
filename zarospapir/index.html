@@ -3894,7 +3894,7 @@ const MEZOK = {
   'g-zaro': [
     ['teljesKp', '', 'Teljes leszámolt készpénz', 'ft', 'Koppints ide, és egyben számold le címletenként: a kasszafiók(ok) teljes tartalmát (váltópénz + napi bevétel), a borravalót és minden egyéb készpénzt.'],
     ['=valtoKp', '', 'Váltópénz – a kasszákban marad', 'ft', 'Automata: a bolt beállításaiból'],
-    ['boritek', 'E36', 'Ennyi pénzt raktam a borítékba (borravalóval együtt!)', 'ft', 'Automata kiszámolás: teljes leszámolt készpénz − váltópénz. Ez kerül a zárós papírra.'],
+    ['boritek', 'E36', 'Ennyi pénz kerül a borítékba', 'ft', 'Automata kiszámolás: teljes leszámolt készpénz − váltópénz. Ez kerül a zárós papírra.'],
     ['=vartKp', '', 'Napi készpénzforgalom (várt)', 'ft', 'Automata kiszámolás: nagyobb forgalom − SZÉP + bankkártya − MUNCH − kiadás. Csak tájékoztató, a papírra nem kerül.'],
     ['=borravalo', 'E18', 'Borravaló', 'ft', 'Automata kiszámolás: a borítékba tett pénz − a várt készpénz, 5 Ft-ra kerekítve'],
     ['nev', 'E37', 'Név (olvashatóan)', 'szoveg']
@@ -6900,7 +6900,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261203075220';
+const VALTOZAT = '20261203081347';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
