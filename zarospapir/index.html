@@ -1252,7 +1252,6 @@ html.napsugar .iroda, html.napsugar .bevezeto { box-shadow: 0 0 0 3px rgba(255,1
     <p class="uv-le">Új változat érhető el. Koppints a <b>Frissítés most</b> gombra.</p>
     <p class="uv-megj" id="uv-megj">A beírt adatok nem vesznek el: frissítés után folytathatod a zárást ott, ahol abbahagytad.</p>
     <button type="button" class="uv-most" id="uv-most">Frissítés most</button>
-    <button type="button" class="gomb-2 uv-kesobb" id="uv-kesobb">Később, előbb befejezem a zárást</button>
   </div>
 </div>
 <div class="uj-valtozat" id="uj-valtozat" hidden role="status">
@@ -6861,7 +6860,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261203061548';
+const VALTOZAT = '20261203061756';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
@@ -6885,7 +6884,7 @@ async function valtozatEllenoriz(elso) {
     else ujValtozatJelez();   // feltűnő, középen felugró ablak
   } catch (e) { /* offline: marad a mostani */ }
 }
-// Új változat: középen felugró, feltűnő ablak. „Később” után a kis kártya marad fent, és 10 perc múlva újra szól.
+// Új változat: középen felugró, feltűnő ablak; csak a „Frissítés most” gombbal zárható be (a beírt adatok megmaradnak).
 let uvHalasztva = 0;
 function ujValtozatJelez() {
   $('uj-valtozat').hidden = false;
@@ -6901,8 +6900,7 @@ function ujValtozatFrissit() {
   onFrissitesElott(); location.replace(ujCim(ujValtozat || Date.now()));
 }
 $('uv-most').addEventListener('click', ujValtozatFrissit);
-$('uv-kesobb').addEventListener('click', () => { uvHalasztva = Date.now(); $('uv-ablak').hidden = true; });
-$('uv-ablak').addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); $('uv-kesobb').click(); } });
+$('uv-ablak').addEventListener('keydown', e => { if (e.key === 'Escape') e.preventDefault(); });   // csak a „Frissítés most” gombbal zárható be
 $('uj-valtozat-gomb').addEventListener('click', ujValtozatFrissit);
 valtozatEllenoriz(true);
 // az oldal alján: melyik változat fut, és kézi frissítés-keresés
