@@ -3970,7 +3970,11 @@ const MAX_RONTOTT = 99;   // ennyi rontott blokk rublika lehet (a mezőbe legfel
 function rontottDb() { const n = szamOlvas(allapot.ertek.rontottDb); return n == null || isNaN(n) ? 0 : Math.max(0, Math.min(MAX_RONTOTT, Math.floor(n))); }
 function reszCimke(k, i) {
   if (k === 'hibas') return `${i + 1}. rontott blokk`;
-  if (KASSZAS[k] === 'kartya') { const kab = boltBeall().navKassza; return i < kab ? `Kábeles terminál – ${i + 1}` : `Tartalék terminál – ${i - kab + 1}`; }
+  if (KASSZAS[k] === 'kartya') {   // egy darabnál nincs sorszám: „Kábeles terminál”, „Tartalék terminál”
+    const b = boltBeall(), kab = b.navKassza;
+    return i < kab ? (kab > 1 ? `Kábeles terminál – ${i + 1}` : 'Kábeles terminál') : (b.tartalek > 1 ? `Tartalék terminál – ${i - kab + 1}` : 'Tartalék terminál');
+  }
+  if (KASSZAS[k] === 'navKassza' && boltBeall().navKassza === 1) return kasszaNeve(boltBeall(), 0);   // egy kassza: „Fő kassza” (vagy a beállított neve)
   return `${i + 1}. ${RESZ_NEV[KASSZAS[k]]}`;
 }
 const MEROORA = new Set(['kavegep', 'fagyigep']);   // óraállásokat nem adunk össze, gépenként kerülnek a papírra
@@ -5641,7 +5645,7 @@ function valtoKiosztas(kasszak, van) {
     return { nev: k.nev, ossz: k.ossz, db, hiany: Math.max(0, k.ossz - kirakott) };
   });
 }
-function kasszaNeve(b, i) { return ((b.kasszaNevek || [])[i] || '').trim() || `${i + 1}. kassza`; }
+function kasszaNeve(b, i) { return ((b.kasszaNevek || [])[i] || '').trim() || (b.navKassza === 1 ? 'Fő kassza' : `${i + 1}. kassza`); }   // egy kassza: „Fő kassza”
 function boltValto(bolt) {
   const b = boltBeall(bolt), kasszak = [];
   for (let i = 0; i < b.navKassza; i++) {
@@ -5759,8 +5763,8 @@ function valtoBeallRajz() {   // Bolt beállításai › Váltópénz kasszánk�
   const frissOssz = () => { osszEl.innerHTML = '<span>Váltópénz a boltban összesen</span><b></b>'; osszEl.lastChild.textContent = szamIr(boltUj.valto.reduce((a, o) => a + valtoOssz(o), 0)) + ' Ft'; };
   boltUj.valto.forEach((o, i) => {
     const k = document.createElement('div'); k.className = 'valto-kassza';
-    const nl = document.createElement('label'); nl.className = 'valto-nev'; nl.textContent = `${i + 1}. kassza megnevezése`;
-    const ni = document.createElement('input'); ni.type = 'text'; ni.maxLength = 40; ni.placeholder = 'pl. Jobb oldali kassza'; ni.value = boltUj.kasszaNevek[i] || ''; ni.id = 'bb-kassza-nev-' + i;
+    const nl = document.createElement('label'); nl.className = 'valto-nev'; nl.textContent = boltUj.navKassza === 1 ? 'Kassza megnevezése' : `${i + 1}. kassza megnevezése`;
+    const ni = document.createElement('input'); ni.type = 'text'; ni.maxLength = 40; ni.placeholder = boltUj.navKassza === 1 ? 'Fő kassza' : 'pl. Jobb oldali kassza'; ni.value = boltUj.kasszaNevek[i] || ''; ni.id = 'bb-kassza-nev-' + i;
     ni.addEventListener('input', () => { boltUj.kasszaNevek[i] = ni.value; });
     nl.appendChild(ni);
     const ol = document.createElement('label'); ol.className = 'valto-nev'; ol.textContent = 'Váltópénz összege';
@@ -6825,7 +6829,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261202230418';
+const VALTOZAT = '20261203052808';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
