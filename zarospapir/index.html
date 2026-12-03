@@ -958,6 +958,7 @@ html.napsugar .iroda, html.napsugar .bevezeto { box-shadow: 0 0 0 3px rgba(255,1
   .lap-hely { padding: 10px; }
   .kereso-gomb { font-size: 22px; }
   .datumsor input { flex: 1 1 160px; width: 100%; }
+  .datumsor { flex-wrap: nowrap; gap: 10px; } .datumsor .datum-hely { flex: 1 1 auto; min-width: 0; } #ma-gomb { flex: none; padding-left: 14px; padding-right: 14px; }   /* a „Mai nap” a dátum mellett maradjon */
   .datum-hely { flex: 1 1 180px; min-width: 0; }
   .lablec, .alul { justify-content: stretch; }
   .belepes, #urites { width: 100%; }
@@ -7201,7 +7202,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261203230214';
+const VALTOZAT = '20261203231109';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
