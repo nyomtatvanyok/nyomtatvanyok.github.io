@@ -3851,10 +3851,10 @@ const TOROLT = new Set();   // a szerkesztő által törölt boltok: sehol nem j
 /* tipus: ft = forint, db = darab, ora = óra, szam = sima szám, szoveg */
 const MEZOK = {
   'g-nav': [
-    ['f5', 'B3', 'Forgalom 5% (04,76%)', 'ft'],   // kitöltési sorrend = a NAV-os zárás sorrendje (a papíron a sorrend nem változik)
-    ['f18', 'B4', 'Forgalom 18% (15,25%)', 'ft'],
-    ['f27', 'B5', 'Forgalom 27% (21,26%)', 'ft'],
-    ['f0', 'B2', 'Forgalom 0% (AM)', 'ft'],
+    ['f5', 'B3', 'A – 04,76%', 'ft'],   // kitöltési sorrend = a NAV-os zárás sorrendje (a papíron a sorrend nem változik)
+    ['f18', 'B4', 'B – 15,25%', 'ft'],
+    ['f27', 'B5', 'C – 21,26%', 'ft'],
+    ['f0', 'B2', 'E – AM', 'ft'],
     ['hibas', 'B6', 'Hibás bevitel (NAV)', 'ft'],
     ['szamla', 'B7', 'Általunk kiállított számla', 'ft'],
     ['szamlaDb', '', 'Általunk kiállított számla nyugtaszám', 'db'],   // nem kerül külön a papírra: a Vevőszám NAV-hoz adódik
@@ -6960,7 +6960,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261203111353';
+const VALTOZAT = '20261203111819';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
