@@ -272,7 +272,7 @@ details.sugo ol { margin: 4px 0 0; padding-left: 22px; }
 /* 4.9 megerősítő */
 .atkerdes { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 16px; background: rgba(74,40,16,.35); }
 .atkerdes-kartya { width: min(520px, 100%); display: grid; gap: 16px; background: var(--feher); border: 2px solid var(--morzsa);
-  border: 4px solid var(--barna); border-radius: 16px; padding: 22px 24px; box-shadow: 0 18px 50px rgba(74,40,16,.25); }
+  border: 4px solid var(--barna); border-radius: 16px; padding: 22px 24px; box-shadow: 0 18px 50px rgba(74,40,16,.25); max-height: calc(100dvh - 20px); overflow-y: auto; overscroll-behavior: contain; }
 .atkerdes-kartya h3 { margin: 0; font-size: 24px; color: var(--barna); }
 .atkerdes-tetel { margin: 0; padding: 14px 16px; border-radius: 12px; background: var(--rozsa-hatter); border: 2px solid var(--rozsa-keret);
   font-size: 21px; font-weight: 700; color: var(--kakao); overflow-wrap: anywhere; }
@@ -314,6 +314,9 @@ html.szerk-mod #urlap .hiany-uzenet, html.szerk-mod #hibalista, html.szerk-mod #
 .valto-mindossz { padding: 10px 12px; border-radius: 10px; background: var(--krem); font-weight: 700; }
 .valto-kartya { margin-top: 14px; display: grid; gap: 8px; padding: 14px; border: 2px solid var(--barna); border-radius: 14px; background: var(--feher); }
 .valto-kartya[hidden] { display: none; }
+.valto-kartya.valto-varo { border: 2px dashed var(--morzsa); background: var(--liszt); padding: 12px 14px; }
+.valto-kartya.valto-varo p { margin: 0; font-size: 15px; line-height: 1.4; color: var(--tipp); }
+.valto-kartya.valto-varo p b { display: block; font-size: 16px; color: var(--barna); margin-bottom: 2px; }
 .valto-kartya .vk-fej { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
 .valto-kartya .vk-fej b { font-size: 18px; color: var(--barna); }
 .valto-kartya .vk-jel { font-size: 13px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: #fff3d6; color: #7a4f00; border: 1px solid #f0c97a; }
@@ -5015,6 +5018,7 @@ function naptarNyit() {
   naptarRajz(); $('naptar').hidden = false; $('datum').setAttribute('aria-expanded', 'true');
   const v = $('naptar-racs').querySelector('[aria-pressed="true"]') || $('naptar-racs').querySelector('.ma');
   if (v) v.focus({ preventScroll: true });
+  requestAnimationFrame(() => $('naptar').scrollIntoView({ block: 'nearest', behavior: 'smooth' }));   // kis telefonon se lógjon le a képernyőről
 }
 function naptarZar(fokusz) { $('naptar').hidden = true; $('datum').setAttribute('aria-expanded', 'false'); if (fokusz) $('datum').focus({ preventScroll: true }); }
 $('datum').addEventListener('click', naptarNyit);
@@ -5137,8 +5141,13 @@ function valtoGombFelirat(n) { return n <= 1 ? '✓ A fenti váltópénzt vissza
 function valtoKartyaRajz() {   // az aláírás alatt: a váltópénz visszahelyezésének állapota, jóváhagyás után részletezve
   const d = $('valto-kartya'); if (!d) return;
   const v = allapot.bolt ? boltValto(allapot.bolt) : null;
-  if (!v || !v.beallitva || !allapot.alairas || !String(allapot.ertek.nev || '').trim()) { d.hidden = true; return; }   // csak név és aláírás után jelenik meg
-  d.hidden = false;
+  if (!v || !v.beallitva) { d.hidden = true; d.classList.remove('valto-varo'); return; }
+  if (!allapot.alairas || !String(allapot.ertek.nev || '').trim()) {   // név és aláírás előtt csak egy kis jelzés, hol lesz a pénz rész
+    d.hidden = false; d.classList.add('valto-varo');
+    d.innerHTML = '<p><b>Váltópénz és boríték</b>Megjelenítéséhez válaszd ki a neved, és rögzítsd az aláírásodat.</p>';
+    return;
+  }
+  d.hidden = false; d.classList.remove('valto-varo');
   const kesz = allapot.ertek.valtoVissza === '1', n = v.kasszak.length;
   d.innerHTML = '<div class="vk-fej"><b>Váltópénz és boríték</b><span class="vk-jel"></span></div><p></p>';
   d.querySelector('.vk-jel').textContent = kesz ? '✓ Kész' : 'Teendő'; d.querySelector('.vk-jel').classList.toggle('kesz', kesz);
@@ -7206,7 +7215,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261204085221';
+const VALTOZAT = '20261204091047';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
