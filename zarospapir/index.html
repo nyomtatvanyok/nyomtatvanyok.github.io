@@ -6023,7 +6023,7 @@ function boltBeall(bolt) {
   if (!tartalekMentve) ki.tartalek = ki.navKassza;
   ki.navTipus = (navTipusMentett === 'kulon' || navTipusMentett === 'osszekotott') ? navTipusMentett : (NAV_TIPUS_ALAP[bolt || allapot.bolt] || 'kulon');
   ki.mod = modMentett || (sablonMentett ? 'atvetel' : 'onallo'); ki.sablon = sablonMentett;
-  ki.kiemeles = kiemelesTisztit(kiemelesMentett !== undefined ? kiemelesMentett : KIEMELES_ALAP[bolt || allapot.bolt]);
+  ki.kiemeles = kiemelesTisztit(kiemelesMentett !== undefined ? kiemelesMentett : (KIEMELES_ALAP[bolt || allapot.bolt] || (aktivAdat.boltok.includes(bolt || allapot.bolt) ? KIEMELES_TESZT : null)));   // minden aktív boltnál ez az alap, amíg a szerkesztő mást nem ment
   ki.valto = valtoMentett.map(valtoTisztit); ki.kasszaNevek = nevekMentett.map(x => String(x || '').trim().slice(0, 40));   // kasszánként: címlet → darab, és a kassza neve   // új bolt: önálló beállítás, semmi nem jön át magától   // alapbeállítás: annyi tartalék terminál, amennyi kassza (1-1-1-1)
   return ki;
 }
@@ -7512,7 +7512,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261204213003';
+const VALTOZAT = '20261204213244';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
