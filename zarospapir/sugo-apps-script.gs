@@ -18,7 +18,13 @@
  *   6. Ezt a címet kell beírni a zarospapir/index.html fájlba a SUGO_API = '' idézőjelei közé.
  *
  * Kód módosítása után: Telepítés → Telepítések kezelése → ceruza → Verzió: Új verzió → Telepítés.
- * (Így a cím ugyanaz marad.)
+ * (Így a cím ugyanaz marad.) *
+ * Önálló telepítés másik Google fiókból (pl. a céges Workspace fiókból, hogy a riport e-mailek onnan menjenek):
+ *   1. A „Zárós papír” mappát oszd meg ezzel a fiókkal szerkesztőként (a súgók táblázata és az archívum is benne van).
+ *   2. Ezzel a fiókkal: script.google.com → Új projekt → másold be ezt az egész fájlt → Mentés.
+ *   3. Felül válaszd a „riportBeallitas” függvényt → Futtatás → engedélyezd (Drive, táblázatok, e-mail küldés).
+ *   4. Telepítés → Új telepítés → Webalkalmazás. Végrehajtás mint: Én. Hozzáférés: Bárki. → a „…/exec” címet a SUGO_API-ba.
+ *   A levelek attól a fióktól mennek, amelyik telepítette. A szerkesztőknek egyszer újra be kell lépniük.
  */
 
 var LAP_SUGOK = 'Súgók';
@@ -37,6 +43,11 @@ var BOLTOK = ['Oroszlány', 'Tatabánya', 'Bp, Bécsi út', 'Bp, Kőris utca', '
   'Győr, ETO Park', 'Győr, Pláza', 'Győr, Interspar', 'Győr, Rónay', 'Győr, Vásárcsarnok', 'Balatonfüred', 'Sopron, Ágfalvi út',
   'Sopron, Buszpályaudvar', 'Sopron, Tesco', 'Móvár, Magyar utca', 'Móvár, Kossuth utca'];
 var HONAPOK = ['január', 'február', 'március', 'április', 'május', 'június', 'július', 'augusztus', 'szeptember', 'október', 'november', 'december'];
+/* A súgók táblázata és a Drive mappák (így a program önállóan, másik Google fiókból telepítve is megtalálja őket). */
+var SUGO_TABLA = '15Aqvcylrh7_Hlejs7kD1Zg8qp7pHIKqlUZ7SwofeEbg';   // „Zárós papír – súgók”
+var ZAROS_MAPPA = '1qoL_alsEmVjpaTZABqjb0DGAphzqJplA';          // „Zárós papír” mappa
+var KEP_MAPPA_ALAP = '15ONu9uiVdrWjbKcIa0-sOE4xxqF6tpGj';       // „Zárós papír – súgóképek”
+function tabla() { return SpreadsheetApp.getActive() || SpreadsheetApp.openById(SUGO_TABLA); }
 var NAPOK = ['vasárnap', 'hétfő', 'kedd', 'szerda', 'csütörtök', 'péntek', 'szombat'];
 
 /* ===================== Belépési pont ===================== */
@@ -65,6 +76,9 @@ function doPost(e) {
       case 'sajatJelszo':      return ok(sajatJelszo(szerkesztoKell(kulcs), p));
       case 'zarasArchiv':      return ok(zarasArchiv(p));
       case 'qrMentes':         return ok(qrMentes(szerkesztoKell(kulcs), p));
+      case 'riportBeall':      return ok(riportBeall(adminKell(kulcs)));
+      case 'riportMent':       return ok(riportMent(adminKell(kulcs), p));
+      case 'riportProba':      return ok(riportProba(adminKell(kulcs), p));
       default:        return hiba('Ismeretlen kérés.', 'BAD');
     }
   } catch (err) {
@@ -364,7 +378,7 @@ function hash(so, jelszo) {
 /* ===================== Beállítás és formázás ===================== */
 
 function beallitas() {
-  var ss = SpreadsheetApp.getActive();
+  var ss = tabla();
   var s = ss.getSheetByName(LAP_SUGOK) || ss.insertSheet(LAP_SUGOK);
   if (s.getLastRow() === 0) s.appendRow(['Kulcs', 'Mező', 'Magyarázat', 'Kép (Drive fájl)', 'Frissítve', 'Frissítette', 'Látható a dolgozóknak (igen/nem)']);
   else if (!s.getRange(1, 7).getValue()) s.getRange(1, 7).setValue('Látható a dolgozóknak (igen/nem)');
@@ -418,6 +432,7 @@ function kepMappa() {
   var p = PropertiesService.getScriptProperties();
   var id = p.getProperty('kepMappa');
   if (id) { try { return DriveApp.getFolderById(id); } catch (e) {} }
+  try { var alap = DriveApp.getFolderById(KEP_MAPPA_ALAP); p.setProperty('kepMappa', alap.getId()); return alap; } catch (e) {}
   var m = DriveApp.createFolder('Zárós papír – súgóképek');
   p.setProperty('kepMappa', m.getId());
   return m;
@@ -518,8 +533,14 @@ function zarasArchiv(p) {
   } catch (e) {}
   var ered = { nev: nev, url: fajl.getUrl() };
   if (azon) cache.put(azon, JSON.stringify(ered), 21600);   // 6 óráig emlékszik rá (a Google gyorsítótár maximuma)
+  // Riport: táblázatok + e-mail. Ha itt valami hibázik, a kép akkor is el van mentve (a dolgozónak nem jelez hibát).
+  if (p.adat && typeof p.adat === 'object') {
+    try { riportFeldolgoz(bolt, ev, ho, nap, p.adat, kitolto, Utilities.newBlob(bajtok, 'image/png', nev), fajl); }
+    catch (e) { console.error(e && e.stack || e); naplo(bolt, datumSzoveg, 'Hiba a riportban: ' + (e && e.message || e)); }
+  }
   return ered;
 }
+
 
 /* ===================== QR-kódok ===================== */
 /**
@@ -556,7 +577,7 @@ function almappa(szulo, nev) {
 }
 
 function lapKell(nev) {
-  var lap = SpreadsheetApp.getActive().getSheetByName(nev);
+  var lap = tabla().getSheetByName(nev);
   if (!lap) dob('A „' + nev + '” fül hiányzik. Futtasd a „beallitas” függvényt.', 'SERVER');
   return lap;
 }
@@ -614,4 +635,455 @@ function sugokepekAtnevezese() {
     try { var f = DriveApp.getFileById(id); f.setName(sugokepNev(bolt, kulcs, cim, f.getMimeType())); db++; } catch (e) {}
   }
   Logger.log(db + ' súgókép átnevezve.');
+}
+
+/* ===================== Zárás riport: e-mail, bolti táblázatok, teljes archívum ===================== */
+/**
+ * Minden zárás után (a kép mentése után):
+ *   1. Teljes archívum („Zárás – teljes archívum” táblázat): minden zárás minden adata megmarad, semmi nem törlődik.
+ *      Csak a tulajdonos és a „Minden bolt” címzettjei látják.
+ *   2. A bolt saját táblázata („Zárás – <bolt>”): mindig csak az utolsó 6 zárás (a legfrissebb + 5 előző).
+ *      Új nap zárásánál a legrégebbi kiesik; a javított zárás ugyanazt a napot írja felül. Csak a bolt címzettjei látják.
+ *   3. E-mail azonnal a bolt címzettjeinek (a kép csatolva) és a „Minden bolt” címzettjeinek.
+ * A címzetteket a szerkesztőben („Riport e-mailek”, csak admin) lehet beállítani; a „Riport címzettek” fülre kerülnek.
+ */
+var LAP_RIPORT = 'Riport címzettek';
+var MINDEN_BOLT = '★ Minden bolt';
+var RIPORT_DB = 6;                       // ennyi zárás látszik a bolt táblázatában
+var FELADO_NEV = 'Lipóti zárós papír';
+var RIPORT_MAPPA_NEV = 'Zárás riportok';
+var ARCHIV_NEV = 'Zárás – teljes archívum';
+var CIMLET_LISTA = [20000, 10000, 5000, 2000, 1000, 500, 200, 100, 50, 20, 10, 5];
+var EMAIL_RE = /^[^@\s,;<>"']+@[^@\s,;<>"']+\.[^@\s,;<>"']+$/;
+/* Összesítő oszlopok (a teljes archívumban G–S oszlop, ebben a sorrendben: a Kereső képletei erre épülnek). */
+var OSSZ = [['Forgalom NAV (korrigált)', 'navTeljes', 'ft'], ['Vevőszám NAV', 'navVevo', 'db'], ['Kosárérték', 'kosar', 'ft'],
+  ['Kártya (SZÉP + bank)', 'kartya', 'ft'], ['Forgalom R_keeper', 'forgOssz', 'ft'], ['Eltérés NAV–R_keeper', 'elteres', 'ft'],
+  ['Törlések összesen', '_torles', 'ft'], ['Borítékba', 'boritek', 'ft'], ['Váltópénz', 'valtoKp', 'ft'], ['Borravaló', 'borravalo', 'ft'],
+  ['Kiadás összesen', '_kiadas', 'ft'], ['Munkaóra', 'munkaora', 'ora'], ['Egy eladóra jutó', 'eladora', 'ft']];
+var ARCH_FEJ = ['Beérkezett', 'Dátum', 'Bolt', 'Változat', 'Legfrissebb (1 = igen)', 'Kitöltő'].concat(OSSZ.map(function (o) { return o[0]; })).concat(['Kép', 'Minden adat (gépi)']);
+
+/* ---------- címzettek ---------- */
+function riportLap() {
+  var ss = tabla(), lap = ss.getSheetByName(LAP_RIPORT);
+  if (!lap) {
+    lap = ss.insertSheet(LAP_RIPORT);
+    lap.appendRow(['Bolt', 'E-mail címek', 'Módosítva', 'Módosította']);
+    formaz(lap); lap.setColumnWidth(1, 220); lap.setColumnWidth(2, 520); lap.setColumnWidth(3, 150); lap.setColumnWidth(4, 220);
+  }
+  return lap;
+}
+function cimLista(x) {
+  var l = (Array.isArray(x) ? x : String(x || '').split(/[\s,;]+/)).map(function (c) { return String(c || '').trim().toLowerCase(); })
+    .filter(function (c) { return c && EMAIL_RE.test(c) && c.length <= 120; });
+  return l.filter(function (c, i) { return l.indexOf(c) === i; }).slice(0, 25);
+}
+function cimekOlvas() {
+  var adat = riportLap().getDataRange().getValues(), ki = {};
+  for (var i = 1; i < adat.length; i++) { var b = String(adat[i][0] || '').trim(); if (b) ki[b] = cimLista(adat[i][1]); }
+  return ki;
+}
+
+function riportBeall(admin) {
+  var c = cimekOlvas(), boltok = {}, tablak = {};
+  BOLTOK.forEach(function (b) { boltok[b] = c[b] || []; var id = PropertiesService.getScriptProperties().getProperty(boltTablaKulcs(b)); if (id) tablak[b] = 'https://docs.google.com/spreadsheets/d/' + id + '/edit'; });
+  var archId = PropertiesService.getScriptProperties().getProperty('riportArchiv');
+  var kuldo = ''; try { kuldo = Session.getEffectiveUser().getEmail(); } catch (e) {}
+  var kvota = null; try { kvota = MailApp.getRemainingDailyQuota(); } catch (e) {}
+  return { boltok: boltok, minden: c[MINDEN_BOLT] || [], tablak: tablak, archiv: archId ? 'https://docs.google.com/spreadsheets/d/' + archId + '/edit' : '', kuldo: kuldo, kvota: kvota };
+}
+
+function riportMent(admin, p) {
+  var bolt = String(p.bolt || '').trim();
+  if (bolt !== MINDEN_BOLT && BOLTOK.indexOf(bolt) < 0) dob('Ismeretlen üzlet.', 'BAD');
+  var nyers = Array.isArray(p.cimek) ? p.cimek : [];
+  var rossz = nyers.map(function (c) { return String(c || '').trim(); }).filter(function (c) { return c && !EMAIL_RE.test(c); });
+  if (rossz.length) dob('Ez nem helyes e-mail cím: ' + rossz[0], 'BAD');
+  var cimek = cimLista(nyers);
+  var zar = LockService.getScriptLock();
+  if (!zar.tryLock(20000)) dob('Most foglalt a szerver. Próbáld újra pár másodperc múlva.', 'BUSY');
+  try {
+    var lap = riportLap(), adat = lap.getDataRange().getValues(), sor = -1;
+    for (var i = 1; i < adat.length; i++) if (String(adat[i][0] || '').trim() === bolt) { sor = i + 1; break; }
+    var ertek = [[bolt, cimek.join(', '), Utilities.formatDate(new Date(), 'Europe/Budapest', 'yyyy.MM.dd. HH:mm'), admin.nev || admin.email]];
+    if (sor > 0) lap.getRange(sor, 1, 1, 4).setValues(ertek); else lap.appendRow(ertek[0]);
+  } finally { zar.releaseLock(); }
+  // jogok: a bolt címzettjei a bolt táblázatát, a „Minden bolt” címzettjei a teljes archívumot és az összes bolt táblázatát látják
+  var hibak = [];
+  if (bolt === MINDEN_BOLT) hibak = jogSzinkron(DriveApp.getFileById(archivTabla().getId()), cimek, 'minden');
+  else if (cimek.length || PropertiesService.getScriptProperties().getProperty(boltTablaKulcs(bolt))) hibak = jogSzinkron(DriveApp.getFileById(boltTabla(bolt).getId()), cimek.concat(cimekOlvas()[MINDEN_BOLT] || []), 'bolt');
+  if (bolt === MINDEN_BOLT) {   // a „Minden bolt” címzettjei minden meglévő bolti táblázatot is látnak
+    var c = cimekOlvas();
+    BOLTOK.forEach(function (b) {
+      var id = PropertiesService.getScriptProperties().getProperty(boltTablaKulcs(b));
+      if (id) try { jogSzinkron(DriveApp.getFileById(id), (c[b] || []).concat(cimek), 'bolt'); } catch (e) {}
+    });
+  }
+  var ki = riportBeall(admin); ki.hibak = hibak; return ki;
+}
+
+/** A fájl olvasói pontosan a megadott címek legyenek (a tulajdonos és a szerkesztők nem változnak). Visszaadja, akit nem sikerült hozzáadni. */
+function jogSzinkron(fajl, cimek, mi) {
+  var most = fajl.getViewers().map(function (u) { return String(u.getEmail() || '').toLowerCase(); });
+  var szerk = fajl.getEditors().map(function (u) { return String(u.getEmail() || '').toLowerCase(); });
+  var tulaj = ''; try { tulaj = String(fajl.getOwner().getEmail() || '').toLowerCase(); } catch (e) {}
+  var hibak = [];
+  cimek.forEach(function (c) {
+    if (most.indexOf(c) >= 0 || szerk.indexOf(c) >= 0 || c === tulaj) return;
+    try { fajl.addViewer(c); } catch (e) { hibak.push(c); }
+  });
+  most.forEach(function (c) { if (c && cimek.indexOf(c) < 0) { try { fajl.removeViewer(c); } catch (e) {} } });
+  return hibak;
+}
+
+/* ---------- mappák és táblázatok ---------- */
+function riportMappa() { return almappa(DriveApp.getFolderById(ZAROS_MAPPA), RIPORT_MAPPA_NEV); }
+function boltTablaKulcs(bolt) { return 'rt_' + Utilities.base64EncodeWebSafe(bolt); }
+function ujTabla(nev, mappa) {
+  var ss = SpreadsheetApp.create(nev);
+  try { ss.setSpreadsheetLocale('hu_HU'); ss.setSpreadsheetTimeZone('Europe/Budapest'); } catch (e) {}
+  DriveApp.getFileById(ss.getId()).moveTo(mappa);
+  return ss;
+}
+function tablaKeres(kulcs, nev, mappaFn, letrehoz, epit) {
+  var pr = PropertiesService.getScriptProperties(), id = pr.getProperty(kulcs);
+  if (id) { try { var f = DriveApp.getFileById(id); if (!f.isTrashed()) return SpreadsheetApp.openById(id); } catch (e) {} }
+  var mappa = mappaFn(), it = mappa.getFilesByName(nev);
+  while (it.hasNext()) { var g = it.next(); if (!g.isTrashed() && g.getMimeType() === MimeType.GOOGLE_SHEETS) { pr.setProperty(kulcs, g.getId()); return SpreadsheetApp.openById(g.getId()); } }
+  if (!letrehoz) return null;
+  var ss = ujTabla(nev, mappa); epit(ss); pr.setProperty(kulcs, ss.getId());
+  return ss;
+}
+function boltTabla(bolt, nemHoz) {
+  return tablaKeres(boltTablaKulcs(bolt), 'Zárás – ' + bolt, function () { return almappa(riportMappa(), 'Boltonként'); }, !nemHoz, function (ss) {
+    var elso = ss.getSheets()[0]; elso.setName('Zárások');
+    ['Részletek', 'Váltó és boríték', 'Kiadások'].forEach(function (n) { ss.insertSheet(n); });
+    ss.insertSheet('_adat').hideSheet();
+    // aki a „Minden bolt” listán van, ezt is látja
+    try { jogSzinkron(DriveApp.getFileById(ss.getId()), (cimekOlvas()[bolt] || []).concat(cimekOlvas()[MINDEN_BOLT] || []), 'bolt'); } catch (e) {}
+  });
+}
+function archivTabla() {
+  return tablaKeres('riportArchiv', ARCHIV_NEV, riportMappa, true, function (ss) {
+    var z = ss.getSheets()[0]; z.setName('Zárások');
+    z.getRange(1, 1, 1, ARCH_FEJ.length).setValues([ARCH_FEJ]); formaz(z);
+    z.getRange('A:A').setNumberFormat('yyyy.mm.dd. hh:mm'); z.getRange('B:B').setNumberFormat('yyyy.mm.dd.');
+    z.getRange(2, 7, z.getMaxRows() - 1, OSSZ.length).setNumberFormat('#,##0');
+    z.setColumnWidth(3, 190); z.setFrozenColumns(3);
+    var c = ss.insertSheet('Címletek'); c.appendRow(['Beérkezett', 'Dátum', 'Bolt', 'Változat', 'Hová', 'Címlet', 'Darab', 'Összeg']); formaz(c);
+    c.getRange('A:A').setNumberFormat('yyyy.mm.dd. hh:mm'); c.getRange('B:B').setNumberFormat('yyyy.mm.dd.'); c.getRange('F:H').setNumberFormat('#,##0');
+    var k = ss.insertSheet('Kiadások'); k.appendRow(['Beérkezett', 'Dátum', 'Bolt', 'Változat', 'Megnevezés', 'Összeg']); formaz(k);
+    k.getRange('A:A').setNumberFormat('yyyy.mm.dd. hh:mm'); k.getRange('B:B').setNumberFormat('yyyy.mm.dd.'); k.getRange('F:F').setNumberFormat('#,##0');
+    kereseoEpit(ss.insertSheet('Kereső', 0));
+    var n = ss.insertSheet('Napló'); n.appendRow(['Idő', 'Bolt', 'Dátum', 'Esemény']); formaz(n); n.setColumnWidth(4, 600);
+  });
+}
+/** Kereső fül: bolt + időszak kiválasztása, alatta összesítés naponként és boltonként (csak a legfrissebb változatok). */
+function kereseoEpit(l) {
+  l.getRange('A1:A3').setValues([['Bolt'], ['Dátumtól'], ['Dátumig']]).setFontWeight('bold');
+  l.getRange('B1').setValue('Összes bolt').setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(['Összes bolt'].concat(BOLTOK), true).build());
+  l.getRange('B2').setFormula('=TODAY()-30'); l.getRange('B3').setFormula('=TODAY()');
+  l.getRange('B2:B3').setNumberFormat('yyyy.mm.dd.').setDataValidation(SpreadsheetApp.newDataValidation().requireDate().build());
+  l.getRange('B1:B3').setBackground('#FFF4D6');
+  l.getRange('D1').setValue('Válaszd ki a boltot és az időszakot (sárga mezők). Alul azonnal frissül.').setFontColor('#7a6250');
+  var f = 'Zárások!$C:$C,IF($B$1="Összes bolt","*",$B$1),Zárások!$B:$B,">="&$B$2,Zárások!$B:$B,"<="&$B$3,Zárások!$E:$E,1';
+  l.getRange('A5:F5').setValues([['Zárások', 'Forgalom NAV', 'Napi átlag', 'Vevőszám', 'Átlag kosár', 'Borítékba']]);
+  l.getRange('A6:F6').setFormulas([['=COUNTIFS(' + f + ')', '=SUMIFS(Zárások!$G:$G,' + f + ')', '=IFERROR(B6/COUNTUNIQUEIFS(Zárások!$B:$B,' + f + '),"")',
+    '=SUMIFS(Zárások!$H:$H,' + f + ')', '=IFERROR(B6/D6,"")', '=SUMIFS(Zárások!$N:$N,' + f + ')']]);
+  l.getRange('A5:F5').setBackground('#823D02').setFontColor('#ffffff').setFontWeight('bold');
+  l.getRange('A6:F6').setNumberFormat('#,##0').setFontSize(13).setFontWeight('bold');
+  var felt = '"where E = 1 and B >= date \'"&TEXT($B$2,"yyyy-mm-dd")&"\' and B <= date \'"&TEXT($B$3,"yyyy-mm-dd")&"\'"&IF($B$1="Összes bolt",""," and C = \'"&$B$1&"\'")';
+  l.getRange('A8').setValue('Naponként').setFontWeight('bold');
+  l.getRange('A9').setFormula('=IFERROR(QUERY(Zárások!$A:$S,"select B, sum(G), sum(H), sum(N), sum(M) "&' + felt + '&" group by B order by B desc label B \'Dátum\', sum(G) \'Forgalom NAV\', sum(H) \'Vevőszám\', sum(N) \'Borítékba\', sum(M) \'Törlések\'",1),"Nincs zárás ebben az időszakban.")');
+  l.getRange('H8').setValue('Boltonként').setFontWeight('bold');
+  l.getRange('H9').setFormula('=IFERROR(QUERY(Zárások!$A:$S,"select C, count(G), sum(G), sum(H), sum(N) "&' + felt + '&" group by C order by sum(G) desc label C \'Bolt\', count(G) \'Zárások\', sum(G) \'Forgalom NAV\', sum(H) \'Vevőszám\', sum(N) \'Borítékba\'",1),"")');
+  l.getRange('A9:L400').setNumberFormat('#,##0'); l.getRange('A10:A400').setNumberFormat('yyyy.mm.dd.');
+  l.setColumnWidth(1, 120); l.setColumnWidth(8, 190); [2, 3, 4, 5, 6, 9, 10, 11, 12].forEach(function (c) { l.setColumnWidth(c, 120); });
+}
+function naplo(bolt, datum, szoveg) {
+  try { var ss = archivTabla(), n = ss.getSheetByName('Napló') || ss.insertSheet('Napló'); n.appendRow([Utilities.formatDate(new Date(), 'Europe/Budapest', 'yyyy.MM.dd. HH:mm'), bolt, datum, String(szoveg).slice(0, 1000)]); } catch (e) {}
+}
+
+/* ---------- a telefonról jött adatok ellenőrzése ---------- */
+function adatTisztit(x) {
+  x = x && typeof x === 'object' ? x : {};
+  var szam = function (v) { return (typeof v === 'number' && isFinite(v) && Math.abs(v) < 1e10) ? v : null; };
+  var szov = function (v, n) { return String(v == null ? '' : v).replace(/[\u0000-\u001f]/g, ' ').slice(0, n || 120); };
+  var lista = function (v, n) { return Array.isArray(v) ? v.slice(0, n) : []; };
+  var cimlet = function (o) {
+    var k = {}; if (o && typeof o === 'object') Object.keys(o).forEach(function (c) { var n = +c, d = Math.floor(+o[c]); if (CIMLET_LISTA.indexOf(n) >= 0 && d > 0 && d < 100000) k[n] = d; });
+    return k;
+  };
+  return {
+    kasszak: lista(x.kasszak, 20).map(function (v) { return szov(v, 60); }),
+    csoportok: lista(x.csoportok, 12).map(function (cs) {
+      return { cim: szov(cs && cs.cim, 60), sorok: lista(cs && cs.sorok, 40).map(function (r) {
+        return { k: szov(r && r.k, 20), cim: szov(r && r.cim, 120), me: szov(r && r.me, 6), ertek: szam(r && r.ertek),
+          reszek: Array.isArray(r && r.reszek) ? r.reszek.slice(0, 100).map(function (q) { return { cim: szov(q && q.cim, 60), ertek: szam(q && q.ertek) }; }) : null };
+      }) };
+    }),
+    kiadas: lista(x.kiadas, 20).map(function (r) { return { nev: szov(r && r.nev, 80), osszeg: szam(r && r.osszeg) }; }),
+    valto: lista(x.valto, 20).map(function (v) { return { nev: szov(v && v.nev, 60), ossz: szam(v && v.ossz), db: cimlet(v && v.db) }; }),
+    boritek: { ossz: szam(x.boritek && x.boritek.ossz), db: cimlet(x.boritek && x.boritek.db) },
+    teljesKp: cimlet(x.teljesKp),
+    ido: /^\d{2}:\d{2}$/.test(String(x.ido || '')) ? String(x.ido) : ''
+  };
+}
+function ertek(a, k) {
+  if (k === '_kiadas') { var ki = a.kiadas.filter(function (r) { return r.osszeg != null; }); return ki.length ? ki.reduce(function (s, r) { return s + r.osszeg; }, 0) : 0; }
+  if (k === '_torles') { var t = null; a.csoportok.forEach(function (cs) { if (/törl/i.test(cs.cim)) cs.sorok.forEach(function (r) { if (r.ertek != null) t = (t || 0) + r.ertek; }); }); return t; }
+  for (var i = 0; i < a.csoportok.length; i++) for (var j = 0; j < a.csoportok[i].sorok.length; j++) if (a.csoportok[i].sorok[j].k === k) return a.csoportok[i].sorok[j].ertek;
+  return null;
+}
+function cimletOssz(db) { return Object.keys(db || {}).reduce(function (s, c) { return s + c * db[c]; }, 0); }
+
+/* ---------- feldolgozás ---------- */
+function riportFeldolgoz(bolt, ev, ho, nap, nyers, kitolto, kepBlob, kepFajl) {
+  var a = adatTisztit(nyers);
+  var iso = ev + '-' + (ho < 10 ? '0' : '') + ho + '-' + (nap < 10 ? '0' : '') + nap;
+  var datum = iso.replace(/-/g, '.') + '.';
+  var zar = LockService.getScriptLock();
+  zar.waitLock(30000);
+  var valtozat, bt, arch;
+  try {
+    arch = archivTabla();
+    valtozat = archivIr(arch, bolt, iso, a, kitolto, kepFajl);
+    bt = boltTabla(bolt);
+    boltTablaIr(bt, iso, valtozat, a, kitolto, kepFajl.getId());
+  } finally { zar.releaseLock(); }
+  levelKuld(bolt, datum, valtozat, a, kitolto, kepBlob, kepFajl.getUrl(), bt.getUrl(), arch.getUrl(), null);
+}
+
+function archivIr(ss, bolt, iso, a, kitolto, kepFajl) {
+  var z = ss.getSheetByName('Zárások'), most = new Date();
+  // korábbi változatok ugyanarra a napra: nem érvényesek többé (áthúzva)
+  var utolso = z.getLastRow(), valtozat = 1;
+  if (utolso > 1) {
+    var tol = Math.max(2, utolso - 3000), bc = z.getRange(tol, 2, utolso - tol + 1, 3).getValues();
+    for (var i = 0; i < bc.length; i++) {
+      var d = bc[i][0] instanceof Date ? Utilities.formatDate(bc[i][0], ss.getSpreadsheetTimeZone(), 'yyyy-MM-dd') : String(bc[i][0]);
+      if (d === iso && String(bc[i][1]) === bolt) {
+        valtozat = Math.max(valtozat, Number(bc[i][2] || 1) + 1);
+        z.getRange(tol + i, 5).setValue(0);
+        z.getRange(tol + i, 1, 1, ARCH_FEJ.length).setFontLine('line-through').setFontColor('#9a8a7a');
+      }
+    }
+  }
+  var sor = [most, iso, bolt, valtozat, 1, kitolto].concat(OSSZ.map(function (o) { var v = ertek(a, o[1]); return v == null ? '' : v; }))
+    .concat([kepFajl.getUrl(), JSON.stringify(a).slice(0, 49000)]);
+  // minden egyes mező saját oszlopba (az oszlop magától létrejön, ha új mező jelenik meg)
+  var fej = z.getRange(1, 1, 1, z.getLastColumn()).getValues()[0].map(String);
+  var tobb = [];
+  a.csoportok.forEach(function (cs) { cs.sorok.forEach(function (r) {
+    tobb.push([cs.cim + ': ' + r.cim, r.ertek]);
+    if (r.reszek && r.reszek.length > 1) r.reszek.forEach(function (q) { tobb.push([cs.cim + ': ' + r.cim + ' – ' + q.cim, q.ertek]); });
+  }); });
+  a.valto.forEach(function (v) { tobb.push(['Váltó: ' + v.nev, v.ossz]); });
+  tobb.forEach(function (t) {
+    var i = fej.indexOf(t[0]);
+    if (i < 0) { fej.push(t[0]); i = fej.length - 1; z.getRange(1, i + 1).setValue(t[0]).setBackground('#823D02').setFontColor('#ffffff').setFontWeight('bold').setWrap(true); }
+    while (sor.length <= i) sor.push('');
+    sor[i] = t[1] == null ? '' : t[1];
+  });
+  var r = z.getLastRow() + 1;
+  z.getRange(r, 1, 1, sor.length).setValues([sor]).setFontLine('none').setFontColor('#000000');
+  if (sor.length > ARCH_FEJ.length) z.getRange(r, ARCH_FEJ.length + 1, 1, sor.length - ARCH_FEJ.length).setNumberFormat('#,##0.##');
+  // címletek: soronként egy címlet
+  var c = ss.getSheetByName('Címletek'), cs = [];
+  a.valto.forEach(function (v) { CIMLET_LISTA.forEach(function (n) { if (v.db[n]) cs.push([most, iso, bolt, valtozat, v.nev + ' (váltó)', n, v.db[n], n * v.db[n]]); }); });
+  CIMLET_LISTA.forEach(function (n) { if (a.boritek.db[n]) cs.push([most, iso, bolt, valtozat, 'Boríték', n, a.boritek.db[n], n * a.boritek.db[n]]); });
+  if (cs.length) c.getRange(c.getLastRow() + 1, 1, cs.length, 8).setValues(cs);
+  var k = ss.getSheetByName('Kiadások'), ks = a.kiadas.filter(function (x) { return x.nev || x.osszeg != null; }).map(function (x) { return [most, iso, bolt, valtozat, x.nev, x.osszeg == null ? '' : x.osszeg]; });
+  if (ks.length) k.getRange(k.getLastRow() + 1, 1, ks.length, 6).setValues(ks);
+  return valtozat;
+}
+
+/** A bolt táblázata: az utolsó RIPORT_DB zárás. A rejtett „_adat” fülön soronként egy zárás; ebből épül újra minden fül. */
+function boltTablaIr(ss, iso, valtozat, a, kitolto, kepId) {
+  var ad = ss.getSheetByName('_adat') || ss.insertSheet('_adat');
+  var sorok = ad.getLastRow() ? ad.getRange(1, 1, ad.getLastRow(), 4).getValues() : [];
+  sorok = sorok.filter(function (s) { return String(s[0]) && String(s[0]) !== iso; });   // ugyanaz a nap: felülírjuk
+  sorok.push([iso, valtozat, kitolto, JSON.stringify({ a: a, kep: kepId })]);
+  sorok.sort(function (x, y) { return String(y[0]).localeCompare(String(x[0])); });
+  sorok = sorok.slice(0, RIPORT_DB);   // a 7. (legrégebbi) kiesik, végleg
+  ad.clear(); ad.getRange(1, 1, sorok.length, 4).setNumberFormat('@').setValues(sorok.map(function (s) { return [String(s[0]), String(s[1]), String(s[2]), String(s[3])]; }));
+  if (!ad.isSheetHidden()) ad.hideSheet();
+  var z = sorok.map(function (s) { var j = {}; try { j = JSON.parse(s[3]); } catch (e) {} return { iso: String(s[0]), datum: String(s[0]).replace(/-/g, '.') + '.', v: Number(s[1]) || 1, ki: String(s[2]), a: adatTisztit(j.a), kep: j.kep || '' }; });
+
+  // 1) Zárások: egy sor egy nap
+  var l = lapUj(ss, 'Zárások', 0);
+  var fej = ['Dátum', 'Kitöltő', 'Javítva'].concat(OSSZ.map(function (o) { return o[0]; }));
+  var ert = z.map(function (x) { return [x.datum, x.ki, x.v > 1 ? x.v + '. változat' : ''].concat(OSSZ.map(function (o) { var v = ertek(x.a, o[1]); return v == null ? '' : v; })); });
+  lapIr(l, fej, ert); l.getRange(2, 4, Math.max(1, ert.length), OSSZ.length).setNumberFormat('#,##0.##');
+  l.setColumnWidth(1, 105); l.setFrozenColumns(1);
+  l.getRange(ert.length + 3, 1).setValue('Ebben a táblázatban mindig az utolsó ' + RIPORT_DB + ' zárás látszik. Új nap zárásánál a legrégebbi kiesik.').setFontColor('#7a6250').setFontStyle('italic');
+
+  // 2) Részletek: minden mező, dátumonként egy oszlop (a legfrissebb balra)
+  var r = lapUj(ss, 'Részletek', 1), sorrend = [], cimkek = {}, alok = {};
+  z.forEach(function (x) { x.a.csoportok.forEach(function (cs) { cs.sorok.forEach(function (s) {
+    var k = cs.cim + '|' + s.cim;
+    if (!cimkek[k]) { cimkek[k] = [cs.cim, s.cim + (s.me ? ' (' + s.me + ')' : '')]; sorrend.push(k); alok[k] = []; }
+    if (s.reszek && s.reszek.length > 1) s.reszek.forEach(function (q) { if (alok[k].indexOf(q.cim) < 0) alok[k].push(q.cim); });
+  }); }); });
+  var kulcsok = [];
+  sorrend.forEach(function (k) { kulcsok.push(k); alok[k].forEach(function (q) { cimkek[k + '|' + q] = ['', '      – ' + q]; kulcsok.push(k + '|' + q); }); });
+  var keres = function (x, kk) {
+    var p = kk.split('|'); var cs = x.a.csoportok.filter(function (c) { return c.cim === p[0]; })[0]; if (!cs) return '';
+    var s = cs.sorok.filter(function (q) { return q.cim === p[1]; })[0]; if (!s) return '';
+    if (p.length === 2) return s.ertek == null ? '' : s.ertek;
+    var q = (s.reszek || []).filter(function (y) { return y.cim === p[2]; })[0]; return q && q.ertek != null ? q.ertek : '';
+  };
+  var rert = kulcsok.map(function (kk) { return cimkek[kk].concat(z.map(function (x) { return keres(x, kk); })); });
+  rert.push(['', 'Kiadások'].concat(z.map(function () { return ''; })));
+  var maxKi = Math.max.apply(null, [0].concat(z.map(function (x) { return x.a.kiadas.length; })));
+  for (var i = 0; i < maxKi; i++) rert.push(['', '      ' + (i + 1) + '. kiadás'].concat(z.map(function (x) { var k = x.a.kiadas[i]; return k ? (k.nev || '') + (k.osszeg != null ? ': ' + szamSz(k.osszeg) + ' Ft' : '') : ''; })));
+  lapIr(r, ['Csoport', 'Tétel'].concat(z.map(function (x) { return x.datum; })), rert);
+  r.getRange(2, 3, Math.max(1, rert.length), Math.max(1, z.length)).setNumberFormat('#,##0.##');
+  r.setColumnWidth(1, 160); r.setColumnWidth(2, 330); r.setFrozenColumns(2);
+
+  // 3) Váltó és boríték: címletenként
+  var v = lapUj(ss, 'Váltó és boríték', 2), vert = [];
+  z.forEach(function (x) {
+    x.a.valto.forEach(function (k) { vert.push([x.datum, k.nev + ' (váltó)'].concat(CIMLET_LISTA.map(function (n) { return k.db[n] || ''; })).concat([cimletOssz(k.db) || k.ossz || ''])); });
+    vert.push([x.datum, 'Boríték'].concat(CIMLET_LISTA.map(function (n) { return x.a.boritek.db[n] || ''; })).concat([x.a.boritek.ossz == null ? cimletOssz(x.a.boritek.db) : x.a.boritek.ossz]));
+  });
+  lapIr(v, ['Dátum', 'Hová'].concat(CIMLET_LISTA.map(function (n) { return szamSz(n) + ' Ft'; })).concat(['Összesen Ft']), vert);
+  v.getRange(2, 15, Math.max(1, vert.length), 1).setNumberFormat('#,##0').setFontWeight('bold');
+  v.setColumnWidth(2, 170);
+  vert.forEach(function (s, i) { if (s[1] === 'Boríték') v.getRange(i + 2, 1, 1, 15).setBackground('#E8F4E8'); });
+
+  // 4) Kiadások
+  var k = lapUj(ss, 'Kiadások', 3), kert = [];
+  z.forEach(function (x) { x.a.kiadas.forEach(function (q) { if (q.nev || q.osszeg != null) kert.push([x.datum, q.nev, q.osszeg == null ? '' : q.osszeg]); }); });
+  lapIr(k, ['Dátum', 'Megnevezés', 'Összeg Ft'], kert); k.getRange('C:C').setNumberFormat('#,##0'); k.setColumnWidth(2, 260);
+}
+function lapUj(ss, nev, hely) {
+  var l = ss.getSheetByName(nev) || ss.insertSheet(nev, hely);
+  l.clear(); l.setFrozenColumns(0);
+  if (l.getMaxColumns() > 30) l.deleteColumns(31, l.getMaxColumns() - 30);
+  return l;
+}
+function lapIr(l, fej, sorok) {
+  var w = Math.max(fej.length, sorok.reduce(function (m, s) { return Math.max(m, s.length); }, 0));
+  var pad = function (s) { s = s.slice(); while (s.length < w) s.push(''); return s; };
+  if (l.getMaxColumns() < w) l.insertColumnsAfter(l.getMaxColumns(), w - l.getMaxColumns());
+  l.getRange(1, 1, 1, w).setValues([pad(fej)]);
+  if (sorok.length) l.getRange(2, 1, sorok.length, w).setValues(sorok.map(pad));
+  formaz(l);
+}
+function szamSz(n) {
+  if (n == null || n === '') return '';
+  var neg = n < 0, a = Math.abs(n), egesz = Math.floor(a), tort = Math.round((a - egesz) * 100);
+  if (tort === 100) { egesz++; tort = 0; }
+  var s = String(egesz).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0');
+  return (neg ? '−' : '') + s + (tort ? ',' + (tort < 10 ? '0' : '') + tort : '');
+}
+
+/* ---------- e-mail ---------- */
+function h(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function levelTargy(bolt, datum, valtozat, a, elotag) {
+  var f = ertek(a, 'navTeljes');
+  return (elotag || '') + (valtozat > 1 ? 'JAVÍTOTT – ' : '') + 'Zárás – ' + bolt + ' – ' + datum + (f != null ? ' – Forgalom: ' + szamSz(f).replace(/\u00a0/g, ' ') + ' Ft' : '');
+}
+function levelHtml(bolt, datum, valtozat, a, kitolto, linkek) {
+  var BARNA = '#7b3f12', VONAL = '#e3d2b6', HALK = '#7a6250';
+  var td = 'padding:5px 8px;border-bottom:1px solid ' + VONAL + ';';
+  var jobb = td + 'text-align:right;white-space:nowrap;';
+  var me = function (v, m) { return v == null ? '–' : szamSz(m === 'Ft' ? Math.round(v) : v) + (m ? '\u00a0' + m : ''); };
+  var tabla = function (belso) { return '<table cellpadding="0" cellspacing="0" style="border-collapse:collapse;width:100%;max-width:640px;font-size:14px;margin:0 0 6px">' + belso + '</table>'; };
+  var cim = function (t, jobbSz) { return '<h3 style="margin:22px 0 6px;font-size:16px;color:' + BARNA + '">' + h(t) + (jobbSz ? '<span style="float:right;color:#2b1a0e">' + h(jobbSz) + '</span>' : '') + '</h3>'; };
+  var o = [];
+  o.push('<div style="font-family:Arial,Helvetica,sans-serif;color:#2b1a0e;max-width:660px">');
+  if (valtozat > 1) o.push('<p style="background:#fff4d6;border-left:4px solid #f2b632;padding:8px 12px;margin:0 0 12px"><b>Javított zárás</b> (' + valtozat + '. változat). Ez felülírja az erre a napra korábban küldött zárást.</p>');
+  o.push('<p style="margin:0 0 12px">Elkészült a zárás: <b>' + h(bolt) + '</b>, ' + h(datum) + ' Kitöltötte: <b>' + h(kitolto || '–') + '</b>' + (a.ido ? ', ' + h(a.ido) : '') + '.</p>');
+  // fő számok
+  var valtoOssz = a.valto.reduce(function (s, v) { return s + (v.ossz || cimletOssz(v.db)); }, 0);
+  var kpi = [['Forgalom NAV', me(ertek(a, 'navTeljes'), 'Ft')], ['Vevőszám', me(ertek(a, 'navVevo'))], ['Kosárérték', me(ertek(a, 'kosar'), 'Ft')],
+    ['Borítékba', me(ertek(a, 'boritek'), 'Ft')], ['Váltó vissza', valtoOssz ? me(valtoOssz, 'Ft') : '–']];
+  o.push('<div>' + kpi.map(function (k) {
+    return '<div style="display:inline-block;vertical-align:top;background:#f7efe2;border-radius:8px;padding:8px 10px;margin:0 6px 6px 0"><div style="font-size:12px;color:' + HALK + '">' + h(k[0]) + '</div><div style="font-size:17px;font-weight:bold;white-space:nowrap">' + h(k[1]) + '</div></div>';
+  }).join('') + '</div>');
+  // csoportonként minden adat
+  var kn = a.kasszak;
+  a.csoportok.forEach(function (cs) {
+    if (!cs.sorok.length) return;
+    var kasszas = kn.length > 1 && cs.sorok.some(function (s) { return s.reszek && s.reszek.length === kn.length && s.reszek.every(function (q, i) { return q.cim === kn[i]; }); });
+    var ossz = /törl/i.test(cs.cim) ? me(ertek(a, '_torles'), 'Ft') : '';
+    o.push(cim(cs.cim + (kasszas ? ' – kasszánként' : ''), ossz));
+    if (kasszas) {
+      var fej = '<tr><td style="' + td + 'color:' + HALK + ';font-size:12px"></td>' + kn.map(function (k) { return '<td style="' + jobb + 'color:' + HALK + ';font-size:12px">' + h(k) + '</td>'; }).join('') + '<td style="' + jobb + 'color:' + HALK + ';font-size:12px">Összesen</td></tr>';
+      o.push(tabla(fej + cs.sorok.map(function (s) {
+        var resz = s.reszek && s.reszek.length === kn.length && s.reszek.every(function (q, i) { return q.cim === kn[i]; });
+        var t = '<tr><td style="' + td + '">' + h(s.cim) + '</td>' + kn.map(function (k, i) { return '<td style="' + jobb + '">' + (resz ? h(me(s.reszek[i].ertek, s.me)) : '') + '</td>'; }).join('') + '<td style="' + jobb + 'font-weight:bold">' + h(me(s.ertek, s.me)) + '</td></tr>';
+        if (!resz && s.reszek && s.reszek.length > 1) t += s.reszek.map(function (q) { return '<tr><td style="' + td + 'padding-left:22px;color:' + HALK + ';font-size:13px">' + h(q.cim) + '</td>' + kn.map(function () { return '<td style="' + td + '"></td>'; }).join('') + '<td style="' + jobb + 'color:' + HALK + ';font-size:13px">' + h(me(q.ertek, s.me)) + '</td></tr>'; }).join('');
+        return t;
+      }).join('')));
+    } else {
+      o.push(tabla(cs.sorok.map(function (s) {
+        var t = '<tr><td style="' + td + (s.ertek === 0 ? 'color:' + HALK + ';' : '') + '">' + h(s.cim) + '</td><td style="' + jobb + (s.ertek === 0 ? 'color:' + HALK + ';' : 'font-weight:bold;') + '">' + h(me(s.ertek, s.me)) + '</td></tr>';
+        if (s.reszek && s.reszek.length > 1) t += s.reszek.map(function (q) { return '<tr><td style="' + td + 'padding-left:22px;color:' + HALK + ';font-size:13px">' + h(q.cim) + '</td><td style="' + jobb + 'color:' + HALK + ';font-size:13px">' + h(me(q.ertek, s.me)) + '</td></tr>'; }).join('');
+        return t;
+      }).join('')));
+    }
+  });
+  // kiadások
+  var ki = a.kiadas.filter(function (x) { return x.nev || x.osszeg != null; });
+  o.push(cim('Kiadások', me(ertek(a, '_kiadas'), 'Ft')));
+  o.push(ki.length ? tabla(ki.map(function (x) { return '<tr><td style="' + td + '">' + h(x.nev || '–') + '</td><td style="' + jobb + '">' + h(me(x.osszeg, 'Ft')) + '</td></tr>'; }).join('')) : '<p style="margin:0;color:' + HALK + '">Nem volt kiadás.</p>');
+  // váltó és boríték címletenként
+  var cimletTabla = function (nev, db, ossz, zold) {
+    var sorok = CIMLET_LISTA.filter(function (n) { return db[n]; }).map(function (n) { return '<tr><td style="' + td + '">' + szamSz(n) + '\u00a0Ft</td><td style="' + jobb + '">' + db[n] + '\u00a0db</td><td style="' + jobb + '">' + szamSz(n * db[n]) + '\u00a0Ft</td></tr>'; }).join('');
+    return '<div style="border:1px solid ' + (zold ? '#9ccc9f' : VONAL) + ';border-radius:8px;margin:0 0 10px;max-width:420px;overflow:hidden"><div style="background:' + (zold ? '#e8f4e8;color:#2e7d32' : '#f1e2c8') + ';padding:7px 10px;font-weight:bold">' + h(nev) + '<span style="float:right">' + h(me(ossz, 'Ft')) + '</span></div>' +
+      (sorok ? tabla(sorok) : '<p style="margin:6px 10px;color:' + HALK + '">Címletek nélkül.</p>') + '</div>';
+  };
+  if (a.valto.length || a.boritek.ossz != null) {
+    o.push(cim('Váltópénz vissza a kasszákba és a boríték'));
+    a.valto.forEach(function (v) { o.push(cimletTabla(v.nev + ': vissza', v.db, v.ossz || cimletOssz(v.db))); });
+    o.push(cimletTabla('Borítékba', a.boritek.db, a.boritek.ossz != null ? a.boritek.ossz : cimletOssz(a.boritek.db), true));
+  }
+  // linkek
+  var gomb = function (t, u, fo) { return '<a href="' + h(u) + '" style="display:inline-block;margin:0 8px 8px 0;padding:9px 14px;border-radius:8px;text-decoration:none;font-weight:bold;font-size:14px;' + (fo ? 'background:' + BARNA + ';color:#fff' : 'border:1.5px solid ' + BARNA + ';color:' + BARNA) + '">' + h(t) + '</a>'; };
+  o.push('<div style="margin:20px 0 10px">' + (linkek.bolt ? gomb('A bolt táblázata (utolsó ' + RIPORT_DB + ' zárás)', linkek.bolt, true) : '') + (linkek.archiv ? gomb('Teljes archívum', linkek.archiv) : '') + (linkek.kep ? gomb('Kép a Drive-on', linkek.kep) : '') + '</div>');
+  o.push('<p style="font-size:12px;color:' + HALK + ';margin:14px 0 0">A zárós papír képe csatolva. Ezt a levelet a Lipóti zárós papír rendszer küldte automatikusan. A címzetteket a szerkesztőben („Riport e-mailek”) lehet módosítani.</p></div>');
+  return o.join('');
+}
+function levelKuld(bolt, datum, valtozat, a, kitolto, kepBlob, kepUrl, boltUrl, archUrl, csakNeki) {
+  var c = cimekOlvas();
+  var boltC = csakNeki ? [csakNeki] : (c[bolt] || []);
+  var minden = csakNeki ? [] : (c[MINDEN_BOLT] || []).filter(function (x) { return boltC.indexOf(x) < 0; });
+  if (!boltC.length && !minden.length) return 0;
+  var kvota = MailApp.getRemainingDailyQuota();
+  if (kvota < boltC.length + minden.length) { naplo(bolt, datum, 'Nem ment e-mail: elfogyott a mai e-mail keret (' + kvota + ' maradt).'); if (csakNeki) dob('Elfogyott a mai e-mail keret.', 'LOCKED'); return 0; }
+  var targy = levelTargy(bolt, datum, valtozat, a, csakNeki ? 'PRÓBA – ' : '');
+  var kuld = function (kinek, linkek) {
+    MailApp.sendEmail({ to: kinek.join(','), subject: targy, htmlBody: levelHtml(bolt, datum, valtozat, a, kitolto, linkek), name: FELADO_NEV, attachments: kepBlob ? [kepBlob] : [] });
+  };
+  if (boltC.length) kuld(boltC, { bolt: boltUrl, archiv: csakNeki ? archUrl : '', kep: csakNeki ? kepUrl : '' });
+  if (minden.length) kuld(minden, { bolt: boltUrl, archiv: archUrl, kep: kepUrl });
+  if (!csakNeki) naplo(bolt, datum, 'E-mail elküldve (' + valtozat + '. változat): ' + boltC.concat(minden).length + ' címzett.');
+  return boltC.length + minden.length;
+}
+
+/** Próba e-mail a bejelentkezett adminnak: a bolt legutolsó zárásából. */
+function riportProba(admin, p) {
+  var bolt = String(p.bolt || '').trim();
+  if (BOLTOK.indexOf(bolt) < 0) dob('Ismeretlen üzlet.', 'BAD');
+  var ss = boltTabla(bolt, true);
+  var ad = ss && ss.getSheetByName('_adat');
+  if (!ad || !ad.getLastRow()) dob('Ebből a boltból még nem érkezett zárás az új rendszerben. Az első zárás után tudsz próba e-mailt küldeni.', 'BAD');
+  var s = ad.getRange(1, 1, 1, 4).getValues()[0], j = JSON.parse(String(s[3]));
+  var a = adatTisztit(j.a), blob = null, kepUrl = '';
+  try { var f = DriveApp.getFileById(j.kep); blob = f.getBlob(); kepUrl = f.getUrl(); } catch (e) {}
+  var datum = String(s[0]).replace(/-/g, '.') + '.';
+  levelKuld(bolt, datum, Number(s[1]) || 1, a, String(s[2]), blob, kepUrl, ss.getUrl(), archivTabla().getUrl(), admin.email);
+  return { kinek: admin.email };
+}
+
+/**
+ * EGYSZERI, a telepítés után: létrehozza a riport mappát, a teljes archívumot és a „Riport címzettek” fület,
+ * és kéri az engedélyeket (Drive, táblázatok, e-mail küldés). Futtatás: válaszd ki a „riportBeallitas” függvényt → Futtatás.
+ */
+function riportBeallitas() {
+  riportLap();
+  var a = archivTabla();
+  Logger.log('Kész. Teljes archívum: ' + a.getUrl() + ' · Mai e-mail keret: ' + MailApp.getRemainingDailyQuota() + ' címzett · Küldő: ' + Session.getEffectiveUser().getEmail());
 }

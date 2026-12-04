@@ -606,6 +606,15 @@ input.cimletes { cursor: pointer; background: var(--feher); }
 .kezelo-lista .ki span { font-size: 16px; color: var(--masodlagos); overflow-wrap: anywhere; }
 .pirula-kicsi { display: inline-block; padding: 2px 10px; border-radius: 999px; background: var(--liszt); border: 1px solid var(--morzsa); color: var(--gomb); font-size: 13px; font-weight: 700; margin-left: 6px; vertical-align: 2px; }
 .kezelo-urlap { display: grid; gap: 8px; }
+.riport-info { margin: 0; font-size: 16px; color: var(--tipp); }
+.riport-info b { color: var(--kakao); }
+.riport-lista .ki span { display: block; }
+.riport-lista li.minden { background: #fff7e3; }
+.riport-lista .nincs { font-style: italic; }
+.riport-link { text-align: center; text-decoration: none; }
+.riport-also { display: flex; flex-wrap: wrap; gap: 10px; }
+.riport-also > * { flex: 1 1 200px; }
+#ru-cimek { min-height: 130px; font-size: 17px; }
 .kezelo-urlap label { font-size: 17px; font-weight: 700; margin-top: 4px; }
 .kezelo-urlap input, .kezelo-urlap select { width: 100%; }
 .szerk-sav .gombsor { flex: 1 1 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }   /* menü: legalább 2 oszlop */
@@ -1005,6 +1014,7 @@ html.napsugar .iroda, html.napsugar .bevezeto { box-shadow: 0 0 0 3px rgba(255,1
       <button type="button" class="gomb-2 menu-kartya" id="szerk-bolt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l1.5-5h15L21 9M3 9h18M3 9v11h18V9M9 20v-6h6v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Bolt beállításai</span></button>
       <button type="button" class="gomb-2 menu-kartya" id="szerk-boltok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM18 18h3v3h-3zM14 20h1M20 14h1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Boltok és QR-kódok</span></button>
       <button type="button" class="gomb-2 menu-kartya" id="szerk-kezeles" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21v-1a6 6 0 0 1 12 0v1M17 11a3 3 0 1 0 0-6M22 21v-1a5 5 0 0 0-4-4.9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Szerkesztők kezelése</span></button>
+      <button type="button" class="gomb-2 menu-kartya" id="szerk-riport" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM3 7l9 6 9-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Riport e-mailek</span></button>
       <button type="button" class="gomb-2 menu-kartya" id="szerk-jelszo" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5zM12 15v2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Jelszavam módosítása</span></button>
       <button type="button" class="gomb-2 menu-kartya menu-ki" id="szerk-ki"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l-5-5 5-5M5 12h11M14 4h5v16h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Kijelentkezés</span></button>
     </div>
@@ -1296,6 +1306,30 @@ html.napsugar .iroda, html.napsugar .bevezeto { box-shadow: 0 0 0 3px rgba(255,1
       <button type="submit" class="gomb-fo" id="belepo-gomb">Belépés</button>
     </div>
   </form>
+</div>
+
+<div class="belepo-ablak" id="riport-ablak" hidden role="dialog" aria-modal="true" aria-labelledby="riport-cim">
+  <div class="belepo-kartya kezelo-kartya">
+    <button type="button" class="bezar-x" id="riport-x" aria-label="Ablak bezárása">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+    </button>
+    <div class="belepo-fej"><h3 id="riport-cim">Riport e-mailek</h3></div>
+    <div id="riport-lista-nezet" style="display:grid;gap:14px">
+      <p class="tipp">Minden zárás után <b>azonnal</b> e-mail megy a bolt címzettjeinek: a zárós papír képe és minden adata. Ők a bolt saját táblázatát is látják (mindig az utolsó 6 zárást). Más bolt adatát nem látják.</p>
+      <p class="riport-info" id="riport-info"></p>
+      <ul class="kezelo-lista riport-lista" id="riport-lista"></ul>
+      <a class="gomb-2 riport-link" id="riport-archiv" target="_blank" rel="noopener" hidden>Teljes archívum megnyitása</a>
+    </div>
+    <form id="riport-urlap" class="kezelo-urlap" novalidate hidden>
+      <p class="tipp" id="ru-magyar"></p>
+      <label for="ru-cimek">E-mail címek (soronként egy)</label>
+      <textarea id="ru-cimek" rows="5" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="pl. vezeto@lipotipekseg.hu"></textarea>
+      <p class="uzenet hiba" id="ru-hiba" role="alert" hidden></p>
+      <p class="uzenet ok" id="ru-ok" role="status" hidden></p>
+      <div class="parban"><button type="button" class="gomb-2" id="ru-megse">Vissza</button><button type="submit" class="gomb-fo">Mentés</button></div>
+      <div class="riport-also"><button type="button" class="gomb-2" id="ru-proba">Próba e-mail nekem</button><a class="gomb-2 riport-link" id="ru-tabla" target="_blank" rel="noopener" hidden>A táblázat megnyitása</a></div>
+    </form>
+  </div>
 </div>
 
 <div class="belepo-ablak" id="kezelo-ablak" hidden role="dialog" aria-modal="true" aria-labelledby="kezelo-cim">
@@ -5314,7 +5348,8 @@ async function zarasKeszites() {
   const fajl = `${String(d.y).slice(-2)}${String(d.mo).padStart(2, '0')}${String(d.d).padStart(2, '0')}._${allapot.bolt.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\\/:*?"<>|]/g, '')}_zaros papir.png`;   // pl. 261126._Bp, Bekasmegyeri Piac_zaros papir.png (a letöltött fájl ékezet nélkül, mert egyes telefonok az ékezetes nevet „download”-ra cserélik; az archívumban ékezetes)
   await betoltoKesz();
   // A zárás elkészült: archívumba mentjük, az űrlapot kiürítjük, és külön oldalon mutatjuk a letöltéshez.
-  keszBlob = blob; keszFajlNev = fajl; keszAdat = { bolt: allapot.bolt, datum: d.szoveg, nev: (allapot.ertek.nev || '').trim() };
+  keszBlob = blob; keszFajlNev = fajl; keszAdat = { bolt: allapot.bolt, datum: d.szoveg, nev: (allapot.ertek.nev || '').trim(), azon: ujAzon() };
+  try { keszAdat.adat = riportAdat(); } catch (e) {}   // a riporthoz (e-mail, táblázatok): minden adat számként
   keszDataUrl = 'data:image/png;base64,' + await blobBase64(blob);
   // Biztonsági kettős mentés: 1) automatikus letöltés az eszközre, 2) a kép külön lapon (hosszan nyomva menthető, képernyőfotózható)
   const lapOk = await kepLapAtad();   // az új lap tölti le a képet, és mutatja meg
@@ -5334,6 +5369,37 @@ async function zarasKeszites() {
 }
 
 /* ---------- kész oldal: kép, letöltés, megosztás ---------- */
+/* A riport (e-mail és táblázatok) adatai: a zárós papír minden mezője csoportonként, kasszánként/terminálonként bontva,
+   a kiadások, a váltópénz kasszánként és a boríték címletenként. A szerver ebből írja a levelet és a táblázatokat. */
+const RIPORT_CSOPORT = { 'g-kassza': 'Készpénz', 'g-nav': 'NAV pénztárgép', 'g-rk': 'Kártya és R_keeper', 'g-ora': 'Munkaóra',
+  'g-torles': 'Törlések', 'g-termek': 'Termékek és óraállások', 'g-zaro': 'Boríték és borravaló' };
+function riportAdat() {
+  const e = szamol(), b = boltBeall();
+  const sz = x => { const n = szamOlvas(x); return n == null || isNaN(n) ? null : n; };
+  const szamE = x => (typeof x === 'number' && isFinite(x)) ? Math.round(x * 100) / 100 : null;
+  const csoportok = Object.entries(MEZOK).map(([cs, lista]) => ({ cim: RIPORT_CSOPORT[cs] || cs, sorok: lista.filter(m => m[3] !== 'szoveg').map(([kulcs, , cim, tipus]) => {
+    const auto = kulcs.startsWith('='), k = auto ? kulcs.slice(1) : kulcs;
+    const sor = { k, cim, me: ME[tipus] || '', ertek: szamE(auto ? e[k] : sz(allapot.ertek[k])) };
+    if (!auto && reszesE(k)) {
+      const db = reszDb(k), r = allapot.reszek[k] || [];
+      sor.reszek = Array.from({ length: db }, (_, i) => ({ cim: reszCimke(k, i), ertek: szamE(sz(r[i])) }));
+      if (MEROORA.has(KASSZAS[k]) && db > 1) sor.ertek = null;   // több gép óraállását nem adjuk össze
+    }
+    return sor;
+  }) }));
+  const v = boltValto(allapot.bolt), van = allapot.cimlet.teljesKp || {};
+  const kiosztas = v.beallitva ? valtoKiosztas(v.kasszak, van) : [];
+  return {
+    kasszak: Array.from({ length: b.navKassza }, (_, i) => reszCimke('f0', i)),
+    csoportok,
+    kiadas: allapot.kiadas.slice(0, MAX_KIADAS).map(r => ({ nev: (r.nev || '').trim(), osszeg: szamE(sz(r.osszeg)) })),
+    valto: kiosztas.map(k => ({ nev: k.nev, ossz: k.ossz, db: k.db })),
+    boritek: { ossz: szamE(sz(allapot.ertek.boritek)), db: v.beallitva ? boritekCimletek(van, kiosztas) : {} },
+    teljesKp: van,
+    ido: new Date().toTimeString().slice(0, 5)
+  };
+}
+function ujAzon() { try { if (crypto.randomUUID) return crypto.randomUUID(); } catch (e) {} return 'z' + Date.now().toString(36) + Math.random().toString(36).slice(2, 12); }
 let keszBlob = null, keszFajlNev = '', keszAdat = null, keszDataUrl = '', keszArchivOk = false, keszArchivSorban = false;
 let kepLap = null, keszAutoLetoltve = false, keszUrl = '';
 function keszObjUrl() { if (!keszUrl) keszUrl = URL.createObjectURL(keszBlob); return keszUrl; }
@@ -5535,7 +5601,7 @@ const kepGyorsitotar = {};   // kepId -> megjeleníthető cím
 
 function gasHivas(action, payload) {
   const ac = typeof AbortController === 'function' ? new AbortController() : null;   // gyenge térerőnél se akadjon be: legfeljebb 25 mp-et vár
-  const ido = ac ? setTimeout(() => ac.abort(), action === 'atvetel' ? 90000 : action === 'zarasArchiv' ? 25000 : 15000) : null;
+  const ido = ac ? setTimeout(() => ac.abort(), action === 'atvetel' ? 90000 : action === 'zarasArchiv' ? 50000 : 15000) : null;
   return fetch(SUGO_API, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
     body: JSON.stringify({ action, key: gasToken || '', payload: payload || {} }), signal: ac ? ac.signal : undefined })
     .finally(() => { if (ido) clearTimeout(ido); })
@@ -6653,6 +6719,7 @@ window.__kepletKesz = true;
 
 /* --- TESZT: ?teszt a címben → kitöltött minta (2026.11.27., Békásmegyeri Piac), nem kerül az archívumba --- */
 const TESZT = /[?&]teszt\b/.test(location.search);
+if (TESZT) window.__riportAdat = riportAdat;   // teszt: a riport adatcsomagja ellenőrizhető
 if (TESZT) {
   mentesKulcs = () => 'zaras-teszt:' + allapot.bolt;   // a teszt nem írja felül a valódi, félbehagyott kitöltést
   const sav = document.createElement('div');
@@ -6820,6 +6887,7 @@ document.addEventListener('beforeinput', e => { if (szerkMod && e.target.closest
 function szerkesztoBe(nev, admin) {
   szerkAdmin = !!admin;
   $('szerk-kezeles').hidden = !(gasMod && szerkAdmin);
+  $('szerk-riport').hidden = !(gasMod && szerkAdmin);
   $('szerk-jelszo').hidden = !gasMod;
   szerkMod = true; $('szerk-nev').textContent = nev || 'Szerkesztő mód';
   if (window.__kepletKesz) setTimeout(kepletekFrissit, 0);
@@ -6852,6 +6920,74 @@ $('szerk-ki').addEventListener('click', () => {
   szerkesztoKi();
 });
 
+/* --- riport e-mailek (admin): boltonként a címzettek --- */
+const MINDEN_BOLT = '★ Minden bolt';
+let riportBe = null, riportBolt = null, riportElozo = null;
+function riportNyit() { riportElozo = document.activeElement; $('riport-ablak').hidden = false; $('riport-x').focus(); }
+function riportZar() { $('riport-ablak').hidden = true; if (riportElozo && riportElozo.isConnected) riportElozo.focus(); }
+$('riport-x').addEventListener('click', riportZar);
+$('riport-ablak').addEventListener('mousedown', e => { if (e.target === $('riport-ablak')) riportZar(); });
+$('riport-ablak').addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); if (!$('riport-urlap').hidden) riportLista(); else riportZar(); } });
+function riportLista() {
+  $('riport-urlap').hidden = true; $('riport-lista-nezet').hidden = false; $('riport-cim').textContent = 'Riport e-mailek';
+  const d = riportBe, ul = $('riport-lista'); ul.textContent = '';
+  $('riport-info').innerHTML = '';
+  if (d.kuldo) { $('riport-info').append('A levelek innen mennek: '); const b = document.createElement('b'); b.textContent = d.kuldo; $('riport-info').append(b, '. '); }
+  if (d.kvota != null) $('riport-info').append(`Ma még ${d.kvota} címzettnek tud levelet küldeni.`);
+  const boltok = [MINDEN_BOLT].concat(BOLTOK.filter(b => !TOROLT.has(b) && (aktivAdat.boltok.includes(b) || (d.boltok[b] || []).length)));
+  boltok.forEach(b => {
+    const cimek = b === MINDEN_BOLT ? d.minden : (d.boltok[b] || []);
+    const li = document.createElement('li'); if (b === MINDEN_BOLT) li.className = 'minden';
+    const ki = document.createElement('div'); ki.className = 'ki';
+    const nev = document.createElement('b'); nev.textContent = b === MINDEN_BOLT ? 'Minden bolt (te)' : b;
+    const p = document.createElement('span'); p.className = 'pirula-kicsi'; p.textContent = cimek.length ? `${cimek.length} címzett` : 'nincs címzett'; nev.appendChild(p);
+    ki.appendChild(nev);
+    if (b === MINDEN_BOLT) { const m = document.createElement('span'); m.textContent = 'Minden bolt levelét megkapja, és a teljes archívumot is látja.'; ki.appendChild(m); }
+    const c = document.createElement('span'); c.textContent = cimek.length ? cimek.join(', ') : 'Senki nem kap levelet.'; if (!cimek.length) c.classList.add('nincs'); ki.appendChild(c);
+    const m = document.createElement('button'); m.type = 'button'; m.className = 'gomb-2'; m.textContent = 'Módosítás';
+    m.setAttribute('aria-label', `${b === MINDEN_BOLT ? 'Minden bolt' : b}: címzettek módosítása`);
+    m.addEventListener('click', () => riportUrlap(b));
+    li.append(ki, m); ul.appendChild(li);
+  });
+  const a = $('riport-archiv'); a.hidden = !d.archiv; if (d.archiv) a.href = d.archiv;
+}
+function riportUrlap(b) {
+  riportBolt = b;
+  const minden = b === MINDEN_BOLT, cimek = minden ? riportBe.minden : (riportBe.boltok[b] || []);
+  $('riport-cim').textContent = minden ? 'Minden bolt' : b;
+  $('ru-magyar').textContent = minden ? 'Ők minden bolt zárásáról kapnak levelet (a teljes archívum linkjével), és látják a teljes archívumot és minden bolt táblázatát. Ide a saját címedet írd.'
+    : 'Ők kapnak levelet ennek a boltnak minden zárásáról, és csak ennek a boltnak a táblázatát látják. Ha valakit kitörölsz, a táblázathoz való joga is megszűnik.';
+  $('ru-cimek').value = cimek.join('\n');
+  $('ru-hiba').hidden = true; $('ru-ok').hidden = true;
+  $('ru-proba').hidden = minden;
+  const t = minden ? riportBe.archiv : riportBe.tablak[b]; $('ru-tabla').hidden = !t; if (t) $('ru-tabla').href = t;
+  $('ru-tabla').textContent = minden ? 'A teljes archívum megnyitása' : 'A bolt táblázatának megnyitása';
+  $('riport-lista-nezet').hidden = true; $('riport-urlap').hidden = false; $('ru-cimek').focus();
+}
+$('ru-megse').addEventListener('click', riportLista);
+$('riport-urlap').addEventListener('submit', async e => {
+  e.preventDefault();
+  const h = t => { $('ru-hiba').textContent = t; $('ru-hiba').hidden = false; $('ru-ok').hidden = true; };
+  const cimek = $('ru-cimek').value.split(/[\s,;]+/).map(x => x.trim()).filter(Boolean);
+  const rossz = cimek.find(c => !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c));
+  if (rossz) return h(`Ez nem helyes e-mail cím: ${rossz}`);
+  try {
+    const d = await kezeloHivas('riportMent', { bolt: riportBolt, cimek }, 'Mentés…');
+    riportBe = d;
+    if (d.hibak && d.hibak.length) { riportUrlap(riportBolt); h(`Elmentve, de a táblázatot nem sikerült megosztani vele: ${d.hibak.join(', ')}. Ha ez nem Google fiók, a levelet akkor is megkapja.`); return; }
+    riportLista();
+  } catch (er) { h(er.message); }
+});
+$('ru-proba').addEventListener('click', async () => {
+  $('ru-hiba').hidden = true; $('ru-ok').hidden = true;
+  try { const d = await kezeloHivas('riportProba', { bolt: riportBolt }, 'Próba e-mail küldése…'); $('ru-ok').textContent = `✓ Elküldve ide: ${d.kinek}. A bolt legutóbbi zárását küldtük el, „PRÓBA” jelöléssel.`; $('ru-ok').hidden = false; }
+  catch (er) { $('ru-hiba').textContent = er.message; $('ru-hiba').hidden = false; }
+});
+$('szerk-riport').addEventListener('click', async () => {
+  try { riportBe = await kezeloHivas('riportBeall', {}, 'A címzettek betöltése…'); } catch (er) { if (er.code === 'BAD' && /Ismeretlen kérés/.test(er.message)) er.message = 'A szerver programot még frissíteni kell (új verzió telepítése).'; belepesHiba(er.message); return; }
+  riportLista(); riportNyit();
+});
+
 /* --- szerkesztők kezelése (admin) és saját jelszó --- */
 let kezeloElozo = null, kezeloLista = [], kezeloSzerk = null;
 function kezeloNezet(melyik) {
@@ -6867,7 +7003,7 @@ $('kezelo-ablak').addEventListener('keydown', e => { if (e.key === 'Escape' && $
 async function kezeloHivas(action, payload, szoveg) {
   betoltoMutat(szoveg); merfold(90);
   try { const d = await gasHivas(action, payload); await betoltoKesz(); return d; }
-  catch (e) { await betoltoKesz(); if (e.code === 'AUTH') { kezeloZar(); szerkesztoKi(); belepesHiba('Lejárt a belépésed. Lépj be újra.'); } throw e; }
+  catch (e) { await betoltoKesz(); if (e.code === 'AUTH') { kezeloZar(); riportZar(); szerkesztoKi(); belepesHiba('Lejárt a belépésed. Lépj be újra.'); } throw e; }
 }
 function kezeloRajz() {
   const ul = $('kezelo-lista'); ul.textContent = '';
@@ -7212,7 +7348,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261204091447';
+const VALTOZAT = '20261204110130';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
