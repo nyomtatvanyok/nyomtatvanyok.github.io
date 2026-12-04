@@ -316,7 +316,8 @@ html.szerk-mod #urlap .hiany-uzenet, html.szerk-mod #hibalista, html.szerk-mod #
 .valto-kartya[hidden] { display: none; }
 .valto-kartya.valto-varo { border: 2px dashed var(--morzsa); background: var(--liszt); padding: 12px 14px; }
 .valto-kartya.valto-varo p { margin: 0; font-size: 15px; line-height: 1.4; color: var(--tipp); }
-.valto-kartya.valto-varo p b { display: block; font-size: 16px; color: var(--barna); margin-bottom: 2px; }
+.valto-kartya.valto-varo p b { color: var(--kakao); }
+.valto-kartya.valto-varo p b.vv-cim { display: block; font-size: 16px; color: var(--barna); margin-bottom: 4px; }
 .valto-kartya .vk-fej { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
 .valto-kartya .vk-fej b { font-size: 18px; color: var(--barna); }
 .valto-kartya .vk-jel { font-size: 13px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: #fff3d6; color: #7a4f00; border: 1px solid #f0c97a; }
@@ -1117,10 +1118,6 @@ html.napsugar .iroda, html.napsugar .bevezeto { box-shadow: 0 0 0 3px rgba(255,1
     <section class="lepes">
       <h2><span class="szam">9</span>Ellenőrizd a borítékot, és válaszd ki a neved</h2>
       <div class="iroda"><div class="mezok" id="g-zaro"></div>
-        <ul class="tipp">
-          <li>A váltót, a borítékot és a borravalót <b>a gép számolja</b>.</li>
-          <li class="nev-alairas-tipp">Név és aláírás után megmutatjuk, <b>mi kerül vissza a kasszába</b> és <b>mi a borítékba</b>.</li>
-        </ul>
         <div class="mezo">
           <div class="mezo-fej"><span>Aláírás rögzítése</span><span data-info="alairas" data-cim="Aláírás"></span></div>
           <button type="button" class="alairas-doboz" id="alairas-doboz" aria-haspopup="dialog">
@@ -5144,7 +5141,7 @@ function valtoKartyaRajz() {   // az aláírás alatt: a váltópénz visszahely
   if (!v || !v.beallitva) { d.hidden = true; d.classList.remove('valto-varo'); return; }
   if (!allapot.alairas || !String(allapot.ertek.nev || '').trim()) {   // név és aláírás előtt csak egy kis jelzés, hol lesz a pénz rész
     d.hidden = false; d.classList.add('valto-varo');
-    d.innerHTML = '<p><b>Váltópénz és boríték</b>Megjelenítéséhez válaszd ki a neved, és rögzítsd az aláírásodat.</p>';
+    d.innerHTML = '<p><b class="vv-cim">Váltópénz és boríték</b>A váltót, a borítékot és a borravalót <b>a gép számolja</b>.<br>Válaszd ki a neved, és rögzítsd az aláírásod: utána itt látod, <b>mi kerül vissza a kasszába</b> és <b>mi a borítékba</b>.</p>';
     return;
   }
   d.hidden = false; d.classList.remove('valto-varo');
@@ -7215,7 +7212,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261204091047';
+const VALTOZAT = '20261204091447';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
