@@ -431,6 +431,7 @@ li.nev-alairas-tipp { font-size: clamp(12.5px, calc((100vw - 82px) * .053), 16px
 .atkerdes.folytat-kerdes .atkerdes-gombok button { outline: 3px solid var(--barna); outline-offset: 3px; }   /* mindkét gombnak egyforma kerete */
 .atkerdes.folytat-kerdes .atkerdes-gombok { gap: 16px; padding: 4px; }
 .atkerdes.kozep-kerdes .atkerdes-kartya { gap: 12px; }
+.atkerdes.kozep-kerdes .atkerdes-tetel small { margin-bottom: 0; }
 .atkerdes .gomb-2.rozsa-gomb { background: #ffe3ee; border-color: #f2a7c3; color: #c62828; }
 .atkerdes .gomb-2.rozsa-gomb:hover { background: #ffd3e3; }
 .atkerdes.kozep-kerdes .atkerdes-gombok button { outline: 3px solid var(--gomb); outline-offset: 2px; }
@@ -5339,8 +5340,7 @@ $('letoltes').addEventListener('click', async () => {
   // Nagy eltérés a NAV és az R_keeper között (forgalom legalább 1000 Ft VAGY nyugtaszám legalább 10 fő): rákérdezünk, mielőtt elkészül
   const elt = elteresPontok();
   if (elt.length && !elteresJovahagyva) {
-    const d = datumOlvas(allapot.datum);
-    kerdez('Biztos le akarod zárni?', 'Nagy eltérés a NAV és az R_keeper között:', `${allapot.bolt}, ${d ? d.szoveg : allapot.datum}`, elt, 'Igen, lezárom eltéréssel',
+    kerdez('Biztos le akarod zárni?', 'Nagy eltérés a NAV és az R_keeper között', '', elt, 'Igen, lezárom eltéréssel',
       () => { elteresJovahagyva = true; try { $('letoltes').click(); } finally { elteresJovahagyva = false; } },
       { megse: 'Nem zárom le, átnézem újra', megseOsztaly: 'rozsa-gomb', igenOsztaly: 'visszaallit', kozep: true });
     return;
@@ -7396,7 +7396,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261204191737';
+const VALTOZAT = '20261204192221';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
