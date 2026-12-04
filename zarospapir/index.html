@@ -433,6 +433,7 @@ li.nev-alairas-tipp { font-size: clamp(12.5px, calc((100vw - 82px) * .053), 16px
 .atkerdes.kozep-kerdes .atkerdes-kartya { gap: 12px; }
 .atkerdes .gomb-2.rozsa-gomb { background: #ffe3ee; border-color: #f2a7c3; color: #c62828; }
 .atkerdes .gomb-2.rozsa-gomb:hover { background: #ffd3e3; }
+.atkerdes.kozep-kerdes .atkerdes-gombok button { outline: 3px solid var(--gomb); outline-offset: 2px; }
 .atkerdes.kozep-kerdes .atkerdes-kartya ul { font-size: clamp(15px, calc((100vw - 64px) / 20), 18px); line-height: 1.4; }
 .atkerdes.kozep-kerdes .atkerdes-kartya ul li + li { margin-top: 6px; }
 .atkerdes.kozep-kerdes .atkerdes-kartya ul small { display: block; font-size: .8em; color: var(--tipp); line-height: 1.35; margin-top: 2px; }
@@ -7395,7 +7396,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261204191603';
+const VALTOZAT = '20261204191737';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
