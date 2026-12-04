@@ -5601,7 +5601,7 @@ const kepGyorsitotar = {};   // kepId -> megjeleníthető cím
 
 function gasHivas(action, payload) {
   const ac = typeof AbortController === 'function' ? new AbortController() : null;   // gyenge térerőnél se akadjon be: legfeljebb 25 mp-et vár
-  const ido = ac ? setTimeout(() => ac.abort(), action === 'atvetel' ? 90000 : action === 'zarasArchiv' ? 50000 : 15000) : null;
+  const ido = ac ? setTimeout(() => ac.abort(), action === 'atvetel' ? 90000 : (action === 'zarasArchiv' || /^riport/.test(action)) ? 60000 : 15000) : null;
   return fetch(SUGO_API, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
     body: JSON.stringify({ action, key: gasToken || '', payload: payload || {} }), signal: ac ? ac.signal : undefined })
     .finally(() => { if (ido) clearTimeout(ido); })
@@ -5609,7 +5609,11 @@ function gasHivas(action, payload) {
     .then(r => {
       if (r && r.ok) return r.data;
       const e = new Error((r && r.error) || 'Ismeretlen hiba történt. Próbáld újra.'); e.code = r && r.code; throw e;
-    }, e => { if (e && e.code) throw e; const x = new Error('Nincs kapcsolat a szerverrel. Ellenőrizd az internetet, és próbáld újra.'); throw x; });
+    }, e => {
+      if (e && e.name === 'AbortError') { const x = new Error('A szerver nem válaszolt időben. Próbáld újra pár másodperc múlva.'); x.code = 'TIMEOUT'; throw x; }
+      if (e && typeof e.code === 'string') throw e;
+      throw new Error('Nincs kapcsolat a szerverrel. Ellenőrizd az internetet, és próbáld újra.');
+    });
 }
 function blobBase64(blob) {
   return new Promise((ok, hiba) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = hiba; r.readAsDataURL(blob); });
@@ -7348,7 +7352,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261204111238';
+const VALTOZAT = '20261204112212';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
