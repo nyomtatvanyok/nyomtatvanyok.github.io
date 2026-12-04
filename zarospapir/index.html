@@ -431,6 +431,8 @@ li.nev-alairas-tipp { font-size: clamp(12.5px, calc((100vw - 82px) * .053), 16px
 .atkerdes.folytat-kerdes .atkerdes-gombok button { outline: 3px solid var(--barna); outline-offset: 3px; }   /* mindkét gombnak egyforma kerete */
 .atkerdes.folytat-kerdes .atkerdes-gombok { gap: 16px; padding: 4px; }
 .atkerdes.kozep-kerdes .atkerdes-kartya { gap: 12px; }
+.atkerdes .gomb-2.rozsa-gomb { background: #ffe3ee; border-color: #f2a7c3; color: #c62828; }
+.atkerdes .gomb-2.rozsa-gomb:hover { background: #ffd3e3; }
 .atkerdes.kozep-kerdes .atkerdes-kartya ul { font-size: clamp(15px, calc((100vw - 64px) / 20), 18px); line-height: 1.4; }
 .atkerdes.kozep-kerdes .atkerdes-kartya ul li + li { margin-top: 6px; }
 .atkerdes.kozep-kerdes .atkerdes-kartya ul small { display: block; font-size: .8em; color: var(--tipp); line-height: 1.35; margin-top: 2px; }
@@ -5337,9 +5339,9 @@ $('letoltes').addEventListener('click', async () => {
   const elt = elteresPontok();
   if (elt.length && !elteresJovahagyva) {
     const d = datumOlvas(allapot.datum);
-    kerdez('Biztos le akarod zárni?', 'Nagy eltérés a NAV és az R_keeper között:', `${allapot.bolt}, ${d ? d.szoveg : allapot.datum}`, elt, 'Igen, lezárom',
+    kerdez('Biztos le akarod zárni?', 'Nagy eltérés a NAV és az R_keeper között:', `${allapot.bolt}, ${d ? d.szoveg : allapot.datum}`, elt, 'Igen, lezárom eltéréssel',
       () => { elteresJovahagyva = true; try { $('letoltes').click(); } finally { elteresJovahagyva = false; } },
-      { megse: 'Nem, átnézem újra', igenOsztaly: 'visszaallit', kozep: true });
+      { megse: 'Nem zárom le, átnézem újra', megseOsztaly: 'rozsa-gomb', igenOsztaly: 'visszaallit', kozep: true });
     return;
   }
   // Új lap azonnal, a kattintás pillanatában (később a böngésző letiltaná). Ide kerül a kép, és innen töltődik le.
@@ -7393,7 +7395,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261204191305';
+const VALTOZAT = '20261204191603';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
