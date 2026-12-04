@@ -4336,9 +4336,11 @@ const EGER_SVG = `<svg class="eger" viewBox="0 0 80 60" aria-hidden="true">
   <path d="M44 34 q8 6 18 2" fill="none" stroke="#2f7bff" stroke-width="5" stroke-linecap="round"/>
   <path d="M48 37 l-6 9 l6 -2 z" fill="#2f7bff"/>
 </svg>`;
+const DISZ_BOLT = 'Bp, Békásmegyeri Piac';   // FONTOS: az egyedi díszítések (egyszarvú, béka, kézilabda) csak ennél a boltnál jelennek meg
+function diszBolt() { return allapot.bolt === DISZ_BOLT; }
 function kataTema() {   // Tóth-Kállai Kata: ugráló békák és egy macska kergeti az egeret (a színek nem változnak)
   const n = String(allapot.ertek.nev || '').trim().toLowerCase().replace(/\s+/g, ' ');
-  const be = n === 'tóth-kállai kata' || n === 'tóth-kállai katalin';
+  const be = diszBolt() && (n === 'tóth-kállai kata' || n === 'tóth-kállai katalin');
   const r0 = document.getElementById('beka-reteg');
   if (be === !!r0) return;
   if (!be) { r0.remove(); return; }
@@ -4361,7 +4363,7 @@ const KAPU_SVG = `<svg class="kapu" viewBox="0 0 120 84" aria-hidden="true">
 </svg>`;
 function juliaTema() {   // Ossik Júlia: kézilabda – ugráló kézilabdázók, pattogó labdák, és egy játékos gólt dob (a színek nem változnak)
   const n = String(allapot.ertek.nev || '').trim().toLowerCase().replace(/\s+/g, ' ').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-  const be = n === 'ossik julia' || n === 'ossik julianna';
+  const be = diszBolt() && (n === 'ossik julia' || n === 'ossik julianna');
   const r0 = document.getElementById('kezi-reteg');
   if (be === !!r0) return;
   if (!be) { r0.remove(); return; }
@@ -4384,7 +4386,7 @@ function juliaTema() {   // Ossik Júlia: kézilabda – ugráló kézilabdázó
   document.body.appendChild(r);
 }
 function napsugarTema() {   // Szerencse Napsugár: rózsaszín tündérvilág + ugráló egyszarvúk
-  const be = String(allapot.ertek.nev || '').trim().toLowerCase().replace(/\s+/g, ' ') === 'szerencse napsugár';
+  const be = diszBolt() && String(allapot.ertek.nev || '').trim().toLowerCase().replace(/\s+/g, ' ') === 'szerencse napsugár';
   const html = document.documentElement;
   if (be === html.classList.contains('napsugar')) return;
   html.classList.toggle('napsugar', be);
@@ -7204,7 +7206,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261203233841';
+const VALTOZAT = '20261204085221';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
