@@ -431,7 +431,8 @@ li.nev-alairas-tipp { font-size: clamp(12.5px, calc((100vw - 82px) * .053), 16px
 .atkerdes.folytat-kerdes .atkerdes-gombok button { outline: 3px solid var(--barna); outline-offset: 3px; }   /* mindkét gombnak egyforma kerete */
 .atkerdes.folytat-kerdes .atkerdes-gombok { gap: 16px; padding: 4px; }
 .atkerdes.kozep-kerdes .atkerdes-kartya { gap: 12px; }
-.atkerdes.kozep-kerdes .atkerdes-tetel small { margin-bottom: 0; }
+.atkerdes.kozep-kerdes .atkerdes-tetel { padding: 12px 8px; text-align: center; overflow-wrap: normal; min-width: 0; overflow: hidden; }
+.atkerdes.kozep-kerdes .atkerdes-tetel small { margin-bottom: 0; white-space: nowrap; letter-spacing: 0; text-transform: none; font-size: 24px; color: #c62828; }
 .atkerdes .gomb-2.rozsa-gomb { background: #ffe3ee; border-color: #f2a7c3; color: #c62828; }
 .atkerdes .gomb-2.rozsa-gomb:hover { background: #ffd3e3; }
 .atkerdes.kozep-kerdes .atkerdes-gombok button { outline: 3px solid var(--gomb); outline-offset: 2px; }
@@ -5145,6 +5146,10 @@ function kerdez(cim, tetelCim, tetel, pontok, igenFelirat, fn, opts) {
   $('atkerdes').classList.toggle('kozep-kerdes', !!(opts && opts.kozep));
   $('atkerdes-igen').textContent = igenFelirat; $('atkerdes-igen').className = 'torles' + (opts && opts.igenOsztaly ? ' ' + opts.igenOsztaly : '');
   igenFn = fn; elozoFokusz = document.activeElement; $('atkerdes').hidden = false; $('atkerdes-megse').focus();
+  if (opts && opts.kozep) {   // a felső sor egy sorba férjen: a betűméretet addig csökkentjük, amíg kifér
+    sm.style.fontSize = ''; let m = parseFloat(getComputedStyle(sm).fontSize);
+    while (m > 12 && sm.scrollWidth > sm.clientWidth) { m -= .5; sm.style.fontSize = m + 'px'; }
+  } else sm.style.fontSize = '';
 }
 // „Fő kassza” → „a Fő kasszába”; „Első kassza” → „az Első kasszába”; más név → „a(z) „X” kasszába”
 function kasszabaNev(nev) {
@@ -7396,7 +7401,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261204192407';
+const VALTOZAT = '20261204203738';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
