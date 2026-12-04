@@ -430,6 +430,12 @@ li.nev-alairas-tipp { font-size: clamp(12.5px, calc((100vw - 82px) * .053), 16px
 .atkerdes.folytat-kerdes .atkerdes-kartya ul { font-size: clamp(14px, calc((100vw - 64px) / 21), 18px); }   /* a pontok legfeljebb 3 sorban */
 .atkerdes.folytat-kerdes .atkerdes-gombok button { outline: 3px solid var(--barna); outline-offset: 3px; }   /* mindkét gombnak egyforma kerete */
 .atkerdes.folytat-kerdes .atkerdes-gombok { gap: 16px; padding: 4px; }
+.atkerdes.kozep-kerdes .atkerdes-kartya { gap: 12px; }
+.atkerdes.kozep-kerdes .atkerdes-kartya ul { font-size: clamp(15px, calc((100vw - 64px) / 20), 18px); line-height: 1.4; }
+.atkerdes.kozep-kerdes .atkerdes-kartya ul li + li { margin-top: 6px; }
+.atkerdes.kozep-kerdes .atkerdes-kartya ul small { display: block; font-size: .8em; color: var(--tipp); line-height: 1.35; margin-top: 2px; }
+.atkerdes.kozep-kerdes .atkerdes-kartya ul b { white-space: nowrap; }
+.atkerdes.kozep-kerdes .atkerdes-kartya ul li:last-child b { white-space: normal; }
 .atkerdes.folytat-kerdes .atkerdes-kartya ul u { text-decoration-thickness: 2px; text-underline-offset: 3px; }
 .atkerdes-gombok .torles:hover { background: var(--rozsa-hover); border-color: var(--rozsa-hover); }
 
@@ -985,7 +991,8 @@ html.napsugar .iroda, html.napsugar .bevezeto { box-shadow: 0 0 0 3px rgba(255,1
   .alairas-kartya { border-radius: 16px 16px 0 0; border-bottom: 0; }
   .alairas-vaszon canvas { aspect-ratio: 3 / 2; }
   .atkerdes-kartya { width: 100%; border-radius: 16px 16px 0 0; padding-bottom: calc(22px + env(safe-area-inset-bottom, 0px)); }
-  .atkerdes.valto-ablak { place-items: center; padding: 10px; }   /* a váltópénz ablak középen legyen */
+  .atkerdes.valto-ablak, .atkerdes.kozep-kerdes { place-items: center; padding: 10px; }   /* a váltópénz ablak és az eltérés-kérdés középen legyen */
+  .atkerdes.kozep-kerdes .atkerdes-kartya { border-radius: 16px; padding-bottom: 20px; }
   .valto-ablak .valto-ablak-kartya { border-radius: 16px; padding-bottom: 18px; max-height: calc(100dvh - 20px); }
 }
 
@@ -5131,6 +5138,7 @@ function kerdez(cim, tetelCim, tetel, pontok, igenFelirat, fn, opts) {
   pontok.forEach(p => { const li = document.createElement('li'); if (p && p.html) li.innerHTML = p.html; else li.textContent = p; ul.appendChild(li); });   // {html}: csak saját, rögzített szöveg
   $('atkerdes-megse').className = 'gomb-2' + (opts && opts.megseOsztaly ? ' ' + opts.megseOsztaly : '');
   $('atkerdes').classList.toggle('folytat-kerdes', !!(opts && opts.folytat));
+  $('atkerdes').classList.toggle('kozep-kerdes', !!(opts && opts.kozep));
   $('atkerdes-igen').textContent = igenFelirat; $('atkerdes-igen').className = 'torles' + (opts && opts.igenOsztaly ? ' ' + opts.igenOsztaly : '');
   igenFn = fn; elozoFokusz = document.activeElement; $('atkerdes').hidden = false; $('atkerdes-megse').focus();
 }
@@ -5289,6 +5297,20 @@ if (window.claude && typeof window.claude.use === 'function') {
 }
 function uzenet(szoveg, ok) { const u = $('letoltes-uzenet'); u.hidden = !szoveg; u.textContent = szoveg; u.className = 'uzenet ' + (ok ? 'ok' : 'hiba'); }
 
+const ELTERES_FT = 1000, ELTERES_FO = 10;
+let elteresJovahagyva = false;
+function elteresPontok() {
+  const e = szamol(), ki = [];
+  const nav = e.navTeljes, rk = e.forgOssz;
+  if (nav != null && rk != null && Math.abs(nav - rk) >= ELTERES_FT)
+    ki.push({ html: `A kettő <b>forgalom</b> között legalább ${szamIr(ELTERES_FT)} Ft az eltérés: <b>${szamIr(Math.abs(nav - rk))} Ft</b><small>NAV: ${szamIr(nav)} Ft · R_keeper: ${szamIr(rk)} Ft</small>` });
+  const nv = szamOlvas(allapot.ertek.navVevo), rv = e.vevoOssz;
+  const nyugta = nv != null && !isNaN(nv) && rv != null && Math.abs(nv - rv) >= ELTERES_FO;
+  if (nyugta) ki.push({ html: `A kettő <b>nyugtaszám</b> között legalább ${ELTERES_FO} fő az eltérés: <b>${szamIr(Math.abs(nv - rv), true)} fő</b><small>NAV: ${szamIr(nv, true)} fő · R_keeper: ${szamIr(rv, true)} fő</small>` });
+  if (ki.length) ki.push({ html: nyugta ? 'Gyakori ok: <b>felcserélt délelőtti és délutáni vevőszám</b>, vagy elütés. Nézd át újra a számokat a NAV és az R_keeper jelentésen.'
+    : 'Gyakori ok: <b>elütés</b> vagy kimaradt tétel. Nézd át újra a számokat a NAV és az R_keeper jelentésen.' });
+  return ki;
+}
 $('letoltes').addEventListener('click', async () => {
   if (szerkMod) return;   // szerkesztői módban zárás nem készíthető
   uzenet('');
@@ -5311,6 +5333,15 @@ $('letoltes').addEventListener('click', async () => {
   }
   hl.hidden = true;
   if (valtoKellNyitni()) { uzenet('Még egy lépés: tedd vissza a váltópénzt a kasszákba, és hagyd jóvá. Utána töltsd le a zárós papírt.', false); valtoAblakNyit(); return; }
+  // Nagy eltérés a NAV és az R_keeper között (forgalom legalább 1000 Ft VAGY nyugtaszám legalább 10 fő): rákérdezünk, mielőtt elkészül
+  const elt = elteresPontok();
+  if (elt.length && !elteresJovahagyva) {
+    const d = datumOlvas(allapot.datum);
+    kerdez('Biztos le akarod zárni?', 'Nagy eltérés a NAV és az R_keeper között:', `${allapot.bolt}, ${d ? d.szoveg : allapot.datum}`, elt, 'Igen, lezárom',
+      () => { elteresJovahagyva = true; try { $('letoltes').click(); } finally { elteresJovahagyva = false; } },
+      { megse: 'Nem, átnézem újra', igenOsztaly: 'visszaallit', kozep: true });
+    return;
+  }
   // Új lap azonnal, a kattintás pillanatában (később a böngésző letiltaná). Ide kerül a kép, és innen töltődik le.
   kepLap = null;
   if (!letoltoCap) {
@@ -7362,7 +7393,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261204113951';
+const VALTOZAT = '20261204190828';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
