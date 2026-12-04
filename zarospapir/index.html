@@ -431,6 +431,11 @@ li.nev-alairas-tipp { font-size: clamp(12.5px, calc((100vw - 82px) * .053), 16px
 .atkerdes.folytat-kerdes .atkerdes-gombok button { outline: 3px solid var(--barna); outline-offset: 3px; }   /* mindkét gombnak egyforma kerete */
 .atkerdes.folytat-kerdes .atkerdes-gombok { gap: 16px; padding: 4px; }
 .atkerdes.kozep-kerdes .atkerdes-kartya { gap: 12px; }
+.atkerdes.kozep-kerdes .atkerdes-tetel { order: 1; }   /* sorrend: felirat, tények, kérdés, gombok */
+.atkerdes.kozep-kerdes .atkerdes-kartya ul { order: 2; }
+.atkerdes.kozep-kerdes .atkerdes-kartya h3 { order: 3; text-align: center; margin-top: 4px; }
+.atkerdes.kozep-kerdes .atkerdes-gombok { order: 4; flex-direction: column; }
+.atkerdes.kozep-kerdes .atkerdes-gombok button { flex: none; width: 100%; white-space: nowrap; padding-left: 8px; padding-right: 8px; font-size: clamp(16px, calc((100vw - 120px) / 12), 18px); }
 .atkerdes.kozep-kerdes .atkerdes-tetel { padding: 12px 8px; text-align: center; overflow-wrap: normal; min-width: 0; overflow: hidden; outline: 3px solid var(--gomb); outline-offset: 2px; }
 .atkerdes.kozep-kerdes .atkerdes-tetel small { margin-bottom: 0; white-space: nowrap; letter-spacing: 0; text-transform: none; font-size: 24px; color: #c62828; }
 .atkerdes .gomb-2.rozsa-gomb { background: #ffe3ee; border-color: #f2a7c3; color: #c62828; }
@@ -5311,13 +5316,12 @@ let elteresJovahagyva = false;
 function elteresPontok() {
   const e = szamol(), ki = [];
   const nav = e.navTeljes, rk = e.forgOssz;
-  if (nav != null && rk != null && Math.abs(nav - rk) >= ELTERES_FT)
-    ki.push({ html: `A kettő <b>forgalom</b> között az eltérés: <b>${szamIr(Math.abs(nav - rk))} Ft</b><small>NAV: ${szamIr(nav)} Ft · R_keeper: ${szamIr(rk)} Ft</small>` });
+  const forg = nav != null && rk != null && Math.abs(nav - rk) >= ELTERES_FT;
+  if (forg) ki.push({ html: `A kettő <b>forgalom</b> között az eltérés: <b>${szamIr(Math.abs(nav - rk))} Ft</b><small>NAV: ${szamIr(nav)} Ft · R_keeper: ${szamIr(rk)} Ft</small>` });
   const nv = szamOlvas(allapot.ertek.navVevo), rv = e.vevoOssz;
   const nyugta = nv != null && !isNaN(nv) && rv != null && Math.abs(nv - rv) >= ELTERES_FO;
   if (nyugta) ki.push({ html: `A kettő <b>nyugtaszám</b> között az eltérés: <b>${szamIr(Math.abs(nv - rv), true)} fő</b><small>NAV: ${szamIr(nv, true)} fő · R_keeper: ${szamIr(rv, true)} fő</small>` });
-  if (ki.length) ki.push({ html: nyugta ? 'Gyakori ok: <b>felcserélt, félreírt délelőtti és délutáni vevőszám</b>, vagy elütés. Nézd át újra a számokat a NAV és az R_keeper jelentésen.'
-    : 'Gyakori ok: <b>elütés</b> vagy kimaradt tétel. Nézd át újra a számokat a NAV és az R_keeper jelentésen.' });
+  if (ki.length) ki.push({ html: `Gyakori ok: <b>félreírt délelőtti és délutáni ${forg && nyugta ? 'forgalom és vevőszám' : nyugta ? 'vevőszám' : 'forgalom'}</b>, vagy elütés. Nézd át újra a számokat a NAV és az R_keeper jelentésen.` });
   return ki;
 }
 $('letoltes').addEventListener('click', async () => {
@@ -7401,7 +7405,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261204204053';
+const VALTOZAT = '20261204204505';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
