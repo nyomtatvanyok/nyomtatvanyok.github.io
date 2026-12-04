@@ -298,6 +298,15 @@ html.szerk-mod #urlap .hianyzik, html.szerk-mod #l-datum .hianyzik { border-colo
 html.szerk-mod #urlap .hiany-uzenet, html.szerk-mod #hibalista, html.szerk-mod #letoltes-uzenet, html.szerk-mod #urlap .valto-kartya { display: none !important; }
 .valto-blokk { display: grid; gap: 12px; padding: 14px; border: 2px solid var(--barna); border-radius: 14px; background: var(--feher); }
 .valto-blokk .cim { font-weight: 700; font-size: 18px; color: var(--barna); }
+.kiem-jelmagyarazat { display: flex; flex-wrap: wrap; gap: 8px; }
+.kiem-minta { display: inline-block; padding: 3px 10px; border-radius: 8px; font-size: 14px; border: 1px solid rgba(0,0,0,.12); }
+.kiem-mutato { display: grid; gap: 8px; padding-top: 12px; border-top: 1px solid var(--morzsa); }
+.kiem-cim b { font-size: 16px; color: var(--kakao); }
+.kiem-cim small { display: block; font-size: 13px; color: var(--tipp); line-height: 1.35; margin-top: 2px; }
+.kiem-sor { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.kiem-mezo { display: grid; gap: 4px; min-width: 0; }
+.kiem-mezo .kiem-minta { text-align: center; font-size: 13px; padding: 2px 4px; white-space: nowrap; }
+.kiem-mezo input { min-width: 0; font-size: 17px; padding: 10px 6px; text-align: center; }
 .valto-blokk .cim small { display: block; font-weight: 400; font-size: 14px; color: var(--tipp); margin-top: 3px; line-height: 1.4; }
 .valto-blokk em.kotelezo { font-style: normal; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--rozsa-hatter, #fdecef); color: #a3123a; border: 1px solid #f2a7b8; margin-left: 6px; vertical-align: 2px; }
 .valto-kassza { display: grid; gap: 8px; padding: 12px; border: 2px solid var(--morzsa); border-radius: 12px; background: var(--liszt); }
@@ -1553,7 +1562,7 @@ html.napsugar .iroda, html.napsugar .bevezeto { box-shadow: 0 0 0 3px rgba(255,1
       <span class="mod-valaszto" id="bb-mod-valaszto" role="radiogroup" aria-label="Beállítások forrása"><button type="button" data-mod="onallo">Új, önálló beállítás</button><button type="button" data-mod="atvetel">Átvétel másik boltból</button></span>
       <small class="mod-info" id="bb-onallo-info">Ennél a boltnál minden beállítást <b>külön, egyedileg</b> kell megadni: a magyarázatokat és képeiket, a kasszák és terminálok számát, a gépeket, a NAV-os pénztárgép típusát és a képleteket. Más bolt beállításai <b>nem kerülnek át</b>.</small>
       <div id="bb-atvetel-resz" class="atvetel-resz">
-        <small class="mod-info">Átveszi: a „Honnan tudod leírni?” magyarázatokat és képeiket, a kasszák és terminálok számát, a gépeket, a NAV-os pénztárgép típusát és a saját képleteket. A <b>dolgozókat nem</b> veszi át. Átvétel után minden tovább szerkeszthető, a másik boltot nem érinti.</small>
+        <small class="mod-info">Átveszi: a „Honnan tudod leírni?” magyarázatokat és képeiket, a kasszák és terminálok számát, a gépeket, a NAV-os pénztárgép típusát, a saját képleteket és a határérték-figyelést. A <b>dolgozókat nem</b> veszi át. Átvétel után minden tovább szerkeszthető, a másik boltot nem érinti.</small>
         <small class="mod-info" id="bb-sablon-info" hidden></small>
         <div class="sor2"><select id="bb-forras" aria-label="Melyik boltból vegye át"></select><button type="button" class="gomb-2" id="bb-atvetel">Átvétel</button></div>
       </div>
@@ -1579,6 +1588,7 @@ html.napsugar .iroda, html.napsugar .bevezeto { box-shadow: 0 0 0 3px rgba(255,1
       <span class="vezerlo"><button type="button" class="pm" data-cel="fagyigep" data-lep="-1" aria-label="Eggyel kevesebb fagyigép">−</button><input type="text" id="bb-fagyigep" readonly aria-label="Fagyigépek száma"><button type="button" class="pm" data-cel="fagyigep" data-lep="1" aria-label="Eggyel több fagyigép">+</button></span>
     </div>
     <div class="valto-blokk" id="bb-valto-blokk"></div>
+    <div class="valto-blokk kiem-blokk" id="bb-kiemeles-blokk"></div>
     <div class="dolgozo-szerk">
       <span class="cim">Dolgozók<small>Ők jelennek meg a „Kitöltő neve” legördülő listájában, ABC-sorrendben. A zöld ceruzával javíthatod a nevet, a kukával törölheted.</small></span>
       <ul class="dolgozo-lista" id="bb-dolgozok"></ul>
@@ -4673,6 +4683,11 @@ function rajzol(canvas) {
 
   ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
   const ertek = kitoltottCellak();
+  const kiem = kiemeltCellak(szamol());   // határérték-figyelés: kitöltés a felirat és a szám cellája mögé
+  for (const [cn, sz] of Object.entries(kiem)) {
+    const c = 'ABCDE'.indexOf(cn[0]), r = +cn.slice(1) - 1;
+    ctx.fillStyle = KIEMELES_SZINTEK[sz].hatter; ctx.fillRect(xs[c], ys[r], xs[c + 1] - xs[c], ys[r + 1] - ys[r]);
+  }
 
   const osszevonas = {}; const takart = new Set();
   for (const [cn, cs, rs] of OSSZEVONT) {
@@ -4827,7 +4842,7 @@ function rajzol(canvas) {
         if (nevSor ? m2 >= m : m2 > m * 1.05) { m = m2; sk = legjobb.ket; asc = a2; desc = d2; sorH = h2; ctx.font = `700 ${m}px ${TOLL_BETU}`; }
         else ctx.font = `700 ${m}px ${TOLL_BETU}`;
       }
-      ctx.fillStyle = TOLL_SZIN; ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = nev in kiem ? KIEMELES_SZINTEK[kiem[nev]].betu : TOLL_SZIN; ctx.textBaseline = 'alphabetic';
       const fent = (y1 + y2) / 2 - sk.length * sorH / 2;
       sk.forEach((t, i) => {
         const y = fent + i * sorH + (sorH - (asc + desc)) / 2 + asc;
@@ -4841,14 +4856,14 @@ function rajzol(canvas) {
     const szel = (x2 - x1) - 2 * pad, mag = (y2 - y1) - 2 * s;
     let sorok, sorMag;
     for (let i = 0; i < 12; i++) {
-      ctx.font = vanErtek && !kicsi ? `700 ${meret}px ${TOLL_BETU}` : `${(felk || vanErtek) ? 700 : 400} ${meret}px ${BETU_ALAP}`;
+      ctx.font = vanErtek && !kicsi ? `700 ${meret}px ${TOLL_BETU}` : `${(felk || vanErtek || (nev in kiem && KIEMELES_SZINTEK[kiem[nev]].felkover)) ? 700 : 400} ${meret}px ${BETU_ALAP}`;
       sorok = sorokra(ctx, cimke, szel);
       sorMag = meret * 1.18;
       const tulSzeles = sorok.some(s => ctx.measureText(s).width > szel);
       if (sorok.length * sorMag <= mag && !tulSzeles) break;
       meret *= 0.93;
     }
-    ctx.fillStyle = vanErtek && !kicsi ? TOLL_SZIN : '#000';
+    ctx.fillStyle = nev in kiem ? KIEMELES_SZINTEK[kiem[nev]].betu : vanErtek && !kicsi ? TOLL_SZIN : '#000';
     const kozep = (y1 + y2) / 2 + (vanErtek && !kicsi ? meret * 0.06 : 0);   // a kézírásos betű kicsit magasabban ül, ezt igazítjuk
     let kezd = kozep - (sorok.length - 1) * sorMag / 2;
     if (nev === 'D21') kezd = y2 - 2 * s - sorMag / 2 - (sorok.length - 1) * sorMag;
@@ -5946,19 +5961,68 @@ document.addEventListener('click', e => { if (!$('nev-panel').hidden && !$('nev-
 const BOLT_MIN = { navKassza: 1, tartalek: 0, kavegep: 1, fagyigep: 1 };
 // NAV-os pénztárgép típusa: „kulon” = különálló (a számlát hozzá kell adni), „osszekotott” = összekötött (a számla már benne van a NAV-os forgalomban)
 const NAV_TIPUS_ALAP = { 'Budakalász': 'osszekotott' };
+/* --- Határérték-figyelés: a zárós papíron kiemelve jelennek meg a határt elérő értékek (felirat + szám) --- */
+// irany: 'fel' = a határ elérése vagy túllépése a rossz (≥), 'le' = a határ alá esés a rossz (<)
+const KIEMELES_MUTATOK = [
+  { k: 'maradek', cim: 'Maradék eltétel másnapra', mezok: ['t1'], irany: 'fel' },
+  { k: 'selejt', cim: 'Selejt', mezok: ['t2', 't3'], irany: 'fel', info: 'A lejárt és a hibás termék selejtjét külön-külön nézi, ugyanezekkel a határokkal.' },
+  { k: 'elteres', cim: 'Eltérés NAV és R_keeper forgalom között', mezok: ['elteres'], irany: 'fel', abs: true, info: 'Pluszban és mínuszban is: az eltérés nagyságát nézi.' },
+  { k: 'eladora', cim: 'Egy eladóra jutó árbevétel', mezok: ['eladora'], irany: 'le', info: 'Itt a kevés a rossz: akkor jelez, ha az érték a határ alá esik.' }
+];
+const KIEMELES_SZINTEK = [
+  { nev: 'Enyhe', hatter: '#E9C1C1', betu: '#C00000', felkover: false },
+  { nev: 'Jelentős', hatter: '#E9C1C1', betu: '#C00000', felkover: true },
+  { nev: 'Kritikus', hatter: '#FFFF00', betu: '#C00000', felkover: true }
+];
+const KIEMELES_ALAP = {   // amíg a szerkesztő el nem menti a sajátját
+  'Bp, Békásmegyeri Piac': { maradek: [50000, 80000, 100000], selejt: [15000, 20000, 30000], elteres: [1000, 5000, 10000], eladora: [135000, 120000, 110000] }
+};
+function kiemelesTisztit(o) {
+  const ki = {};
+  KIEMELES_MUTATOK.forEach(m => {
+    const a = o && Array.isArray(o[m.k]) ? o[m.k] : [];
+    ki[m.k] = [0, 1, 2].map(i => { const n = Math.round(+a[i]); return a[i] != null && a[i] !== '' && isFinite(n) && n > 0 ? Math.min(n, 999999999) : null; });
+  });
+  return ki;
+}
+function kiemelesSorrendHiba(ki) {   // a szintek sorrendje: enyhe → jelentős → kritikus egyre szigorúbb legyen
+  for (const m of KIEMELES_MUTATOK) {
+    const a = ki[m.k].map((x, i) => [x, i]).filter(([x]) => x != null);
+    for (let j = 1; j < a.length; j++) if (m.irany === 'fel' ? a[j][0] <= a[j - 1][0] : a[j][0] >= a[j - 1][0])
+      return `„${m.cim}”: a ${KIEMELES_SZINTEK[a[j][1]].nev.toLowerCase()} szint határa ${m.irany === 'fel' ? 'nagyobb' : 'kisebb'} legyen, mint a(z) ${KIEMELES_SZINTEK[a[j - 1][1]].nev.toLowerCase()} szinté.`;
+  }
+  return '';
+}
+// cella → szint (0, 1, 2): a szám cellája és az előtte lévő felirat cellája is
+function kiemeltCellak(e) {
+  const ki = {}; if (!allapot.bolt) return ki;
+  const b = boltBeall().kiemeles;
+  KIEMELES_MUTATOK.forEach(m => m.mezok.forEach(mk => {
+    const info = mezoInfo[mk]; if (!info || !info.cella) return;
+    let v = mezoInfo[mk].auto ? e[mk] : szamOlvas(allapot.ertek[mk]); if (v == null || isNaN(v)) return; if (m.abs) v = Math.abs(v);
+    let sz = -1; b[m.k].forEach((h, i) => { if (h != null && (m.irany === 'fel' ? v >= h : v < h)) sz = i; });
+    if (sz < 0) return;
+    const c = 'ABCDE'.indexOf(info.cella[0]), r = info.cella.slice(1);
+    ki[info.cella] = sz; if (c > 0) ki['ABCDE'[c - 1] + r] = sz;
+  }));
+  return ki;
+}
 function boltBeallKulcs(bolt) { return 'b-' + boltSlug(bolt || allapot.bolt); }
 function boltBeall(bolt) {
   const ki = { navKassza: 1, tartalek: 0, kavegep: 1, fagyigep: 1 };
   let dolgozok = [];
   const t = sugok[boltBeallKulcs(bolt)];
+  let kiemelesMentett;
   let tartalekMentve = false, navTipusMentett = null, sablonMentett = '', modMentett = null, valtoMentett = [], nevekMentett = [];
   if (t && t.szoveg) { try { const j = JSON.parse(t.szoveg); tartalekMentve = j.tartalek != null; navTipusMentett = j.navTipus || null; sablonMentett = typeof j.sablon === 'string' ? j.sablon : ''; modMentett = j.mod === 'atvetel' || j.mod === 'onallo' ? j.mod : null; for (const k of Object.keys(ki)) if (j[k] != null) ki[k] = Math.max(BOLT_MIN[k], Math.min(5, Math.floor(+j[k]) || BOLT_MIN[k]));
     if (Array.isArray(j.dolgozok)) dolgozok = j.dolgozok.map(x => String(x).trim()).filter(Boolean);
+    if (j.kiemeles && typeof j.kiemeles === 'object') kiemelesMentett = j.kiemeles;
     if (Array.isArray(j.valto)) valtoMentett = j.valto; if (Array.isArray(j.kasszaNevek)) nevekMentett = j.kasszaNevek; } catch (e) {} }
   ki.dolgozok = [...new Set(dolgozok)].sort((a, b) => a.localeCompare(b, 'hu'));
   if (!tartalekMentve) ki.tartalek = ki.navKassza;
   ki.navTipus = (navTipusMentett === 'kulon' || navTipusMentett === 'osszekotott') ? navTipusMentett : (NAV_TIPUS_ALAP[bolt || allapot.bolt] || 'kulon');
   ki.mod = modMentett || (sablonMentett ? 'atvetel' : 'onallo'); ki.sablon = sablonMentett;
+  ki.kiemeles = kiemelesTisztit(kiemelesMentett !== undefined ? kiemelesMentett : KIEMELES_ALAP[bolt || allapot.bolt]);
   ki.valto = valtoMentett.map(valtoTisztit); ki.kasszaNevek = nevekMentett.map(x => String(x || '').trim().slice(0, 40));   // kasszánként: címlet → darab, és a kassza neve   // új bolt: önálló beállítás, semmi nem jön át magától   // alapbeállítás: annyi tartalék terminál, amennyi kassza (1-1-1-1)
   return ki;
 }
@@ -6251,8 +6315,38 @@ function valtoBeallRajz() {   // Bolt beállításai › Váltópénz kasszánk�
   });
   d.appendChild(osszEl); frissOssz();
 }
+function kiemelesBeallRajz() {   // Bolt beállításai › Határérték-figyelés
+  const d = $('bb-kiemeles-blokk'); if (!d || !boltUj) return;
+  boltUj.kiemeles = kiemelesTisztit(boltUj.kiemeles);
+  d.textContent = '';
+  const fej = document.createElement('div');
+  fej.innerHTML = '<span class="cim">Határérték-figyelés a zárós papíron<small>Ha egy érték eléri a megadott határt, a zárós papíron a <b>felirat és a szám is kiemelve</b> jelenik meg, így azonnal szembetűnik. Csak ennél a boltnál érvényes. <b>Üresen hagyott mező = ott nincs kiemelés.</b></small></span>';
+  d.appendChild(fej);
+  const jel = document.createElement('div'); jel.className = 'kiem-jelmagyarazat';
+  KIEMELES_SZINTEK.forEach(sz => { const sp = document.createElement('span'); sp.className = 'kiem-minta'; sp.style.background = sz.hatter; sp.style.color = sz.betu; sp.style.fontWeight = sz.felkover ? 700 : 400; sp.textContent = sz.nev; jel.appendChild(sp); });
+  d.appendChild(jel);
+  KIEMELES_MUTATOK.forEach(m => {
+    const k = document.createElement('div'); k.className = 'kiem-mutato';
+    const c = document.createElement('div'); c.className = 'kiem-cim';
+    c.innerHTML = '<b></b><small></small>'; c.firstChild.textContent = m.cim;
+    c.lastChild.textContent = (m.irany === 'fel' ? 'Kiemelés, ha az érték legalább ennyi forint (≥).' : 'Kiemelés, ha az érték kevesebb ennyi forintnál (<).') + (m.info ? ' ' + m.info : '');
+    k.appendChild(c);
+    const sor = document.createElement('div'); sor.className = 'kiem-sor';
+    KIEMELES_SZINTEK.forEach((sz, i) => {
+      const l = document.createElement('label'); l.className = 'kiem-mezo';
+      const t = document.createElement('span'); t.className = 'kiem-minta'; t.style.background = sz.hatter; t.style.color = sz.betu; t.style.fontWeight = sz.felkover ? 700 : 400; t.textContent = (m.irany === 'fel' ? '≥ ' : '< ') + sz.nev;
+      const ob = document.createElement('div'); ob.className = 'bemenet';
+      const inp = document.createElement('input'); inp.type = 'text'; inp.inputMode = 'numeric'; inp.autocomplete = 'off'; inp.className = 'szamos'; inp.id = `bb-kiem-${m.k}-${i}`;
+      inp.setAttribute('aria-label', `${m.cim} – ${sz.nev} szint`);
+      const h = boltUj.kiemeles[m.k][i]; inp.value = h != null ? tagolSzoveg(String(h)) : ''; inp.placeholder = 'nincs';
+      inp.addEventListener('input', () => { tagolva(inp); const n = szamOlvas(inp.value); boltUj.kiemeles[m.k][i] = n != null && !isNaN(n) && n > 0 ? Math.round(n) : null; });
+      ob.append(inp); l.append(t, ob); sor.appendChild(l);
+    });
+    k.appendChild(sor); d.appendChild(k);
+  });
+}
 function boltAblakRajz() { for (const k of Object.keys(boltUj)) { const el = $('bb-' + k); if (el) el.value = boltUj[k]; }
-  dolgozoListaRajz(); navTipusRajz(); modRajz(); valtoBeallRajz();
+  dolgozoListaRajz(); navTipusRajz(); modRajz(); valtoBeallRajz(); kiemelesBeallRajz();
   document.querySelectorAll('#bolt-urlap .pm').forEach(b => { const v = boltUj[b.dataset.cel] + (+b.dataset.lep); b.disabled = v < BOLT_MIN[b.dataset.cel] || v > 5; }); }
 /* --- Boltok és QR-kódok: mely boltok aktívak, saját link és QR-kód boltonként --- */
 let bkUj = null, bkElozo = null;
@@ -6506,6 +6600,7 @@ async function beallitasAtvetel(forras) {
   const f = boltBeall(forras);
   ['navKassza', 'tartalek', 'kavegep', 'fagyigep', 'navTipus'].forEach(k => { boltUj[k] = f[k]; });
   boltUj.valto = (f.valto || []).slice(); boltUj.kasszaNevek = (f.kasszaNevek || []).slice();
+  boltUj.kiemeles = kiemelesTisztit(f.kiemeles);   // a határérték-figyelés is átjön
   boltUj.mod = 'atvetel'; boltUj.sablon = forras;
   const bk = boltBeallKulcs(cel); sugoCimek[bk] = `Bolt beállítás – ${cel}`;
   const bsz = JSON.stringify(Object.assign({ t: 'bolt' }, boltUj));
@@ -6562,7 +6657,7 @@ $('bb-atvetel').addEventListener('click', () => {
   const forras = $('bb-forras').value;
   if (!forras) { $('bolt-hiba').textContent = 'Előbb válaszd ki, melyik boltból vegye át a beállításokat.'; $('bolt-hiba').hidden = false; return; }
   kerdez('Átveszed a beállításokat?', 'Innen → ide:', `${forras} → ${allapot.bolt}`,
-    ['Átkerülnek: a magyarázatok és képeik, a kasszák és terminálok száma, a gépek, a NAV-os pénztárgép típusa és a saját képletek.',
+    ['Átkerülnek: a magyarázatok és képeik, a kasszák és terminálok száma, a gépek, a NAV-os pénztárgép típusa, a saját képletek és a határérték-figyelés.',
      `A(z) „${allapot.bolt}” jelenlegi ilyen beállításait felülírja. A dolgozók listája nem változik.`],
     'Igen, átveszem', async () => {
       try {
@@ -6656,6 +6751,12 @@ $('bolt-urlap').addEventListener('submit', async e => {
     $('bb-valto-blokk').scrollIntoView({ behavior: 'smooth', block: 'start' }); return;
   }
   boltUj.kasszaNevek = boltUj.kasszaNevek.map(x => String(x || '').trim());
+  boltUj.kiemeles = kiemelesTisztit(boltUj.kiemeles);
+  const kiemHiba = kiemelesSorrendHiba(boltUj.kiemeles);
+  if (kiemHiba) {
+    $('bolt-hiba').className = 'uzenet hiba'; $('bolt-hiba').textContent = 'Határérték-figyelés: ' + kiemHiba; $('bolt-hiba').hidden = false;
+    $('bb-kiemeles-blokk').scrollIntoView({ behavior: 'smooth', block: 'start' }); return;
+  }
   const kulcs = boltBeallKulcs();
   sugoCimek[kulcs] = `Bolt beállítás – ${allapot.bolt}`;
   const szoveg = JSON.stringify(Object.assign({ t: 'bolt' }, boltUj));
@@ -7410,7 +7511,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261204205314';
+const VALTOZAT = '20261204211707';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
