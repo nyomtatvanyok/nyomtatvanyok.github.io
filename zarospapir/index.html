@@ -5400,7 +5400,7 @@ function riportAdat() {
   };
 }
 function ujAzon() { try { if (crypto.randomUUID) return crypto.randomUUID(); } catch (e) {} return 'z' + Date.now().toString(36) + Math.random().toString(36).slice(2, 12); }
-let keszBlob = null, keszFajlNev = '', keszAdat = null, keszDataUrl = '', keszArchivOk = false, keszArchivSorban = false;
+let keszBlob = null, keszFajlNev = '', keszAdat = null, keszDataUrl = '', keszArchivOk = false, keszArchivSorban = false, keszArchivHatter = false;
 let kepLap = null, keszAutoLetoltve = false, keszUrl = '';
 function keszObjUrl() { if (!keszUrl) keszUrl = URL.createObjectURL(keszBlob); return keszUrl; }
 // a kép letöltése az eszközre (telefonon a Letöltések / Download mappába, ezt a galéria is mutatja)
@@ -5439,6 +5439,15 @@ async function kepLapNyit() {   // a kész oldal gombjáról (kattintásra mindi
 async function archivMentes() {
   keszArchivOk = !gasMod || TESZT;
   if (!gasMod || TESZT) return;   // teszt: nem kerül az archívumba
+  // Gyors út: a zárás azonnal a telefonra kerül (nem veszhet el), a feltöltés (kép + táblázatok + e-mail) a háttérben megy,
+  // a dolgozónak nem kell megvárnia. Ha a lapot bezárják, a következő megnyitáskor (Androidon a háttérben is) folytatódik.
+  keszArchivSorban = false; keszArchivHatter = false;
+  try {
+    await kimeno.tesz({ adat: Object.assign({ png: keszDataUrl.split(',')[1] }, keszAdat), ido: Date.now(), api: SUGO_API });
+    keszArchivOk = true; keszArchivHatter = true; keszArchivSorban = !navigator.onLine;
+    if (!navigator.onLine) hatterSzinkron(); setTimeout(kimenoKuld, 300); kimenoAllapot();
+    return;
+  } catch (e) { /* ha a telefon tárhelye nem elérhető: a régi módon, megvárjuk a szervert */ }
   betoltoMutat('Mentés az archívumba…'); merfold(92);
   // Ha sokan mentenek egyszerre és a szerver épp foglalt, magától újrapróbálja (szétszórt várakozással), a dolgozónak nem kell semmit tennie.
   const varakozas = [0, 2000, 4500, 8000];
@@ -5475,7 +5484,8 @@ async function kimenoAllapot() {
   if (kimenoElozo > 0 && db < kimenoElozo && typeof kilepesUzenet === 'function') kilepesUzenet(`✓ ${kimenoElozo - db} várakozó zárás feltöltődött az archívumba.`);
   kimenoElozo = db;
   p.hidden = !db;
-  if (db) p.innerHTML = `<b>📤 ${db} zárás vár feltöltésre az archívumba.</b><br>` + (navigator.onLine ? 'Feltöltés folyamatban… (koppints ide az újrapróbáláshoz)' : 'Nincs internet: magától feltöltődik, amint lesz internet. Nem vész el.');
+  if (db) p.innerHTML = navigator.onLine ? `<b>📤 ${db > 1 ? db + ' zárás' : 'A zárás'} feltöltése a háttérben…</b><br>Nem kell rá várnod, nyugodtan dolgozhatsz tovább.`
+    : `<b>📤 ${db} zárás vár feltöltésre az archívumba.</b><br>Nincs internet: magától feltöltődik, amint lesz internet. Nem vész el.`;
 }
 function hatterSzinkron() {   // Androidon az alkalmazás bezárása után is feltöltődik, amint lesz internet
   try { if ('serviceWorker' in navigator) navigator.serviceWorker.ready.then(r => r.sync && r.sync.register('kimeno')).catch(() => {}); } catch (e) {}
@@ -5493,7 +5503,7 @@ async function kimenoKuld() {
 }
 window.addEventListener('online', () => { kimenoAllapot(); setTimeout(kimenoKuld, 1500); });
 if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.kimeno) kimenoAllapot(); });
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { kimenoAllapot(); kimenoKuld(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { kimenoAllapot(); kimenoKuld(); } else if (kimenoElozo > 0) hatterSzinkron(); });   // ha elhagyja a lapot, Androidon a háttérben fejeződik be
 window.addEventListener('offline', kimenoAllapot);
 $('kimeno-allapot').addEventListener('click', () => kimenoKuld());
 setTimeout(kimenoKuld, 4000);
@@ -5501,7 +5511,7 @@ setInterval(kimenoKuld, 60000);
 function archivAllapot() {
   const a = $('kesz-archiv');
   a.hidden = !gasMod; a.className = 'uzenet ' + (keszArchivOk ? 'ok' : 'hiba');
-  a.textContent = keszArchivSorban ? '📤 Nincs internet: a zárás a telefonon vár, és magától feltöltődik az archívumba, amint lesz internet.' : keszArchivOk ? '✓ A zárás elmentve az archívumba.' : '⚠ Az archívumba mentés most nem sikerült. Töltsd le a képet, és próbáld újra az alábbi gombbal.';
+  a.textContent = keszArchivSorban ? '📤 Nincs internet: a zárás a telefonon vár, és magától feltöltődik az archívumba, amint lesz internet.' : keszArchivHatter ? '✓ A zárás elmentve. Az archívumba a háttérben töltődik fel, nem kell rá várnod.' : keszArchivOk ? '✓ A zárás elmentve az archívumba.' : '⚠ Az archívumba mentés most nem sikerült. Töltsd le a képet, és próbáld újra az alábbi gombbal.';
   $('kesz-ujra-archiv').hidden = !gasMod || keszArchivOk;
 }
 function keszOldalMutat() {
@@ -7352,7 +7362,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261204112212';
+const VALTOZAT = '20261204113951';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
