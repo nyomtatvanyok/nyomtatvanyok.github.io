@@ -5311,7 +5311,7 @@ function elteresPontok() {
   const nv = szamOlvas(allapot.ertek.navVevo), rv = e.vevoOssz;
   const nyugta = nv != null && !isNaN(nv) && rv != null && Math.abs(nv - rv) >= ELTERES_FO;
   if (nyugta) ki.push({ html: `A kettő <b>nyugtaszám</b> között az eltérés: <b>${szamIr(Math.abs(nv - rv), true)} fő</b><small>NAV: ${szamIr(nv, true)} fő · R_keeper: ${szamIr(rv, true)} fő</small>` });
-  if (ki.length) ki.push({ html: nyugta ? 'Gyakori ok: <b>felcserélt délelőtti és délutáni vevőszám</b>, vagy elütés. Nézd át újra a számokat a NAV és az R_keeper jelentésen.'
+  if (ki.length) ki.push({ html: nyugta ? 'Gyakori ok: <b>felcserélt, félreírt délelőtti és délutáni vevőszám</b>, vagy elütés. Nézd át újra a számokat a NAV és az R_keeper jelentésen.'
     : 'Gyakori ok: <b>elütés</b> vagy kimaradt tétel. Nézd át újra a számokat a NAV és az R_keeper jelentésen.' });
   return ki;
 }
@@ -7396,7 +7396,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261204192221';
+const VALTOZAT = '20261204192407';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
