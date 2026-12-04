@@ -431,6 +431,7 @@ li.nev-alairas-tipp { font-size: clamp(12.5px, calc((100vw - 82px) * .053), 16px
 .atkerdes.folytat-kerdes .atkerdes-gombok button { outline: 3px solid var(--barna); outline-offset: 3px; }   /* mindkét gombnak egyforma kerete */
 .atkerdes.folytat-kerdes .atkerdes-gombok { gap: 16px; padding: 4px; }
 .atkerdes.kozep-kerdes .atkerdes-kartya { gap: 12px; }
+.atkerdes.kozep-kerdes .elt-piros, .atkerdes.kozep-kerdes .elt-piros b { color: #c62828; white-space: nowrap; }
 .atkerdes.kozep-kerdes .atkerdes-tetel { order: 1; }   /* sorrend: felirat, tények, kérdés, gombok */
 .atkerdes.kozep-kerdes .atkerdes-kartya ul { order: 2; }
 .atkerdes.kozep-kerdes .atkerdes-kartya h3 { order: 3; text-align: center; margin-top: 4px; }
@@ -1002,7 +1003,8 @@ html.napsugar .iroda, html.napsugar .bevezeto { box-shadow: 0 0 0 3px rgba(255,1
   .alairas-vaszon canvas { aspect-ratio: 3 / 2; }
   .atkerdes-kartya { width: 100%; border-radius: 16px 16px 0 0; padding-bottom: calc(22px + env(safe-area-inset-bottom, 0px)); }
   .atkerdes.valto-ablak, .atkerdes.kozep-kerdes { place-items: center; padding: 10px; }   /* a váltópénz ablak és az eltérés-kérdés középen legyen */
-  .atkerdes.kozep-kerdes .atkerdes-kartya { border-radius: 16px; padding-bottom: 20px; }
+  .atkerdes.kozep-kerdes .atkerdes-kartya { border-radius: 16px; padding: 18px 14px 20px; }
+  .atkerdes.kozep-kerdes .atkerdes-kartya ul { padding-left: 20px; }
   .valto-ablak .valto-ablak-kartya { border-radius: 16px; padding-bottom: 18px; max-height: calc(100dvh - 20px); }
 }
 
@@ -5154,6 +5156,9 @@ function kerdez(cim, tetelCim, tetel, pontok, igenFelirat, fn, opts) {
   if (opts && opts.kozep) {   // a felső sor egy sorba férjen: a betűméretet addig csökkentjük, amíg kifér
     sm.style.fontSize = ''; let m = parseFloat(getComputedStyle(sm).fontSize);
     while (m > 12 && sm.scrollWidth > sm.clientWidth) { m -= .5; sm.style.fontSize = m + 'px'; }
+    const ok = ul.lastElementChild;   // a „Gyakori ok” legfeljebb 3 sor legyen
+    if (ok) { let f = parseFloat(getComputedStyle(ok).fontSize);
+      while (f > 12 && ok.getBoundingClientRect().height > 3.2 * parseFloat(getComputedStyle(ok).lineHeight)) { f -= .5; ok.style.fontSize = f + 'px'; } }
   } else sm.style.fontSize = '';
 }
 // „Fő kassza” → „a Fő kasszába”; „Első kassza” → „az Első kasszába”; más név → „a(z) „X” kasszába”
@@ -5317,10 +5322,10 @@ function elteresPontok() {
   const e = szamol(), ki = [];
   const nav = e.navTeljes, rk = e.forgOssz;
   const forg = nav != null && rk != null && Math.abs(nav - rk) >= ELTERES_FT;
-  if (forg) ki.push({ html: `A kettő <b>forgalom</b> között az eltérés: <b>${szamIr(Math.abs(nav - rk))} Ft</b><small>NAV: ${szamIr(nav)} Ft · R_keeper: ${szamIr(rk)} Ft</small>` });
+  if (forg) ki.push({ html: `A kettő <b>forgalom</b> között az <span class="elt-piros">eltérés: <b>${szamIr(Math.abs(nav - rk))} Ft</b></span><small>NAV: ${szamIr(nav)} Ft · R_keeper: ${szamIr(rk)} Ft</small>` });
   const nv = szamOlvas(allapot.ertek.navVevo), rv = e.vevoOssz;
   const nyugta = nv != null && !isNaN(nv) && rv != null && Math.abs(nv - rv) >= ELTERES_FO;
-  if (nyugta) ki.push({ html: `A kettő <b>nyugtaszám</b> között az eltérés: <b>${szamIr(Math.abs(nv - rv), true)} fő</b><small>NAV: ${szamIr(nv, true)} fő · R_keeper: ${szamIr(rv, true)} fő</small>` });
+  if (nyugta) ki.push({ html: `A kettő <b>nyugtaszám</b> között az <span class="elt-piros">eltérés: <b>${szamIr(Math.abs(nv - rv), true)} fő</b></span><small>NAV: ${szamIr(nv, true)} fő · R_keeper: ${szamIr(rv, true)} fő</small>` });
   if (ki.length) ki.push({ html: `Gyakori ok: <b>félreírt délelőtti és délutáni ${forg && nyugta ? 'forgalom és vevőszám' : nyugta ? 'vevőszám' : 'forgalom'}</b>, vagy elütés. Nézd át újra a számokat a NAV és az R_keeper jelentésen.` });
   return ki;
 }
@@ -7405,7 +7410,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261204204505';
+const VALTOZAT = '20261204205314';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
