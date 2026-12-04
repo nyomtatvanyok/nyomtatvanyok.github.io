@@ -5974,8 +5974,9 @@ const KIEMELES_SZINTEK = [
   { nev: 'Jelentős', hatter: '#E9C1C1', betu: '#C00000', felkover: true },
   { nev: 'Kritikus', hatter: '#FFFF00', betu: '#C00000', felkover: true }
 ];
-const KIEMELES_ALAP = {   // amíg a szerkesztő el nem menti a sajátját
-  'Bp, Békásmegyeri Piac': { maradek: [50000, 80000, 100000], selejt: [15000, 20000, 30000], elteres: [1000, 5000, 10000], eladora: [135000, 120000, 110000] }
+const KIEMELES_TESZT = { maradek: [50000, 80000, 100000], selejt: [15000, 20000, 30000], elteres: [1000, 5000, 10000], eladora: [135000, 120000, 110000] };
+const KIEMELES_ALAP = {   // amíg a szerkesztő el nem menti a sajátját (a teszt boltok)
+  'Bp, Békásmegyeri Piac': KIEMELES_TESZT, 'Budakalász': KIEMELES_TESZT, 'Szentendre': KIEMELES_TESZT, 'Bp, Bécsi út': KIEMELES_TESZT
 };
 function kiemelesTisztit(o) {
   const ki = {};
@@ -7511,7 +7512,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261204211707';
+const VALTOZAT = '20261204213003';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
