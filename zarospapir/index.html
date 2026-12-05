@@ -5975,6 +5975,7 @@ const KIEMELES_SZINTEK = [
   { nev: 'Kritikus', hatter: '#FFFF00', betu: '#C00000', felkover: true }
 ];
 const KIEMELES_TESZT = { maradek: [50000, 80000, 100000], selejt: [15000, 20000, 30000], elteres: [1000, 5000, 10000], eladora: [140000, 120000, 110000] };
+const KIEMELES_BE = false;   // főkapcsoló: false = a határérték-figyelés ki van kapcsolva (a beállítások megmaradnak, true-val visszakapcsolható)
 const KIEMELES_ALAP = {   // amíg a szerkesztő el nem menti a sajátját (a teszt boltok)
   'Bp, Békásmegyeri Piac': KIEMELES_TESZT, 'Budakalász': KIEMELES_TESZT, 'Szentendre': KIEMELES_TESZT, 'Bp, Bécsi út': KIEMELES_TESZT
 };
@@ -5996,7 +5997,7 @@ function kiemelesSorrendHiba(ki) {   // a szintek sorrendje: enyhe → jelentős
 }
 // cella → szint (0, 1, 2): a szám cellája és az előtte lévő felirat cellája is
 function kiemeltCellak(e) {
-  const ki = {}; if (!allapot.bolt) return ki;
+  const ki = {}; if (!KIEMELES_BE || !allapot.bolt) return ki;
   const b = boltBeall().kiemeles;
   KIEMELES_MUTATOK.forEach(m => m.mezok.forEach(mk => {
     const info = mezoInfo[mk]; if (!info || !info.cella) return;
@@ -6320,6 +6321,7 @@ function valtoBeallRajz() {   // Bolt beállításai › Váltópénz kasszánk�
 }
 function kiemelesBeallRajz() {   // Bolt beállításai › Határérték-figyelés
   const d = $('bb-kiemeles-blokk'); if (!d || !boltUj) return;
+  d.hidden = !KIEMELES_BE; if (!KIEMELES_BE) return;
   boltUj.kiemeles = kiemelesTisztit(boltUj.kiemeles);
   d.textContent = '';
   const fej = document.createElement('div');
@@ -7514,7 +7516,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261204213557';
+const VALTOZAT = '20261205133207';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
