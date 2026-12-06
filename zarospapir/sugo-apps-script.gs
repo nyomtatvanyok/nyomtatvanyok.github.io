@@ -62,6 +62,7 @@ function doPost(e) {
     var action = String(keres.action || '');
     var p = keres.payload || {};
     var kulcs = String(keres.key || '');
+    try { egyszeriTorlesek(); } catch (e) { console.error(e && e.stack || e); }
     switch (action) {
       case 'sugok':   sugokepekRendezeseEgyszer(); return ok(sugokOlvas());
       case 'kep':     return ok(kepOlvas(p.id));
@@ -79,6 +80,8 @@ function doPost(e) {
       case 'riportBeall':      return ok(riportBeall(adminKell(kulcs)));
       case 'riportMent':       return ok(riportMent(adminKell(kulcs), p));
       case 'riportProba':      return ok(riportProba(adminKell(kulcs), p));
+      case 'zarasLista':       return ok(zarasLista(adminKell(kulcs), p));
+      case 'zarasTorol':       return ok(zarasTorol(adminKell(kulcs), p));
       default:        return hiba('Ismeretlen kérés.', 'BAD');
     }
   } catch (err) {
@@ -902,10 +905,10 @@ function boltTablaIr(ss, iso, valtozat, a, kitolto, kepId) {
   var ad = ss.getSheetByName('_adat') || ss.insertSheet('_adat');
   var sorok = ad.getLastRow() ? ad.getRange(1, 1, ad.getLastRow(), 4).getValues() : [];
   sorok = sorok.filter(function (s) { return String(s[0]) && String(s[0]) !== iso; });   // ugyanaz a nap: felülírjuk
-  sorok.push([iso, valtozat, kitolto, JSON.stringify({ a: a, kep: kepId })]);
+  if (a) sorok.push([iso, valtozat, kitolto, JSON.stringify({ a: a, kep: kepId })]);   // a nélkül: a nap törlése (zárás törlése)
   sorok.sort(function (x, y) { return String(y[0]).localeCompare(String(x[0])); });
   sorok = sorok.slice(0, RIPORT_DB);   // a 7. (legrégebbi) kiesik, végleg
-  ad.clear(); ad.getRange(1, 1, sorok.length, 4).setNumberFormat('@').setValues(sorok.map(function (s) { return [String(s[0]), String(s[1]), String(s[2]), String(s[3])]; }));
+  ad.clear(); if (sorok.length) ad.getRange(1, 1, sorok.length, 4).setNumberFormat('@').setValues(sorok.map(function (s) { return [String(s[0]), String(s[1]), String(s[2]), String(s[3])]; }));
   if (!ad.isSheetHidden()) ad.hideSheet();
   var z = sorok.map(function (s) { var j = {}; try { j = JSON.parse(s[3]); } catch (e) {} return { iso: String(s[0]), datum: String(s[0]).replace(/-/g, '.') + '.', v: Number(s[1]) || 1, ki: String(s[2]), a: adatTisztit(j.a), kep: j.kep || '' }; });
 
@@ -1086,4 +1089,97 @@ function riportBeallitas() {
   riportLap();
   var a = archivTabla();
   Logger.log('Kész. Teljes archívum: ' + a.getUrl() + ' · Mai e-mail keret: ' + MailApp.getRemainingDailyQuota() + ' címzett · Küldő: ' + Session.getEffectiveUser().getEmail());
+}
+
+
+/* ===================== Zárás törlése (csak admin) ===================== */
+/**
+ * A szerkesztőben a „Zárások törlése” ablakból (pl. teszt zárások). Egy zárás törlésekor:
+ *   1. a kép a Drive kukájába kerül (30 napig visszaállítható a Drive-on),
+ *   2. a teljes archívumból törlődik a sora (Zárások, Címletek, Kiadások fül); ha ugyanarra a napra van korábbi változat, az lesz újra az érvényes,
+ *   3. a bolt táblázatából is kikerül (ha volt korábbi változat, az kerül a helyére).
+ */
+var ARCH_KEP_OSZLOP = ARCH_FEJ.indexOf('Kép') + 1, ARCH_ADAT_OSZLOP = ARCH_FEJ.indexOf('Minden adat (gépi)') + 1;
+function zarasLista(admin, p) {
+  var gyoker = DriveApp.getFolderById(ARCHIV_MAPPA), ki = [];
+  var szuro = String(p && p.bolt || '').trim();
+  var mappak = gyoker.getFolders();
+  while (mappak.hasNext()) {
+    var m = mappak.next(), bolt = m.getName();
+    if (szuro && bolt !== szuro) continue;
+    var it = m.getFiles();
+    while (it.hasNext()) {
+      var f = it.next(); if (f.isTrashed() || f.getMimeType() !== 'image/png') continue;
+      var le = String(f.getDescription() || ''), kt = /Kitöltötte: ([^·]+)/.exec(le), dt = /^(\d{2})(\d{2})(\d{2})\._/.exec(f.getName());
+      ki.push({ id: f.getId(), nev: f.getName(), bolt: bolt, kitolto: kt ? kt[1].trim() : '', datum: dt ? '20' + dt[1] + '.' + dt[2] + '.' + dt[3] + '.' : '',
+        feltoltve: f.getDateCreated().getTime(), url: f.getUrl() });
+    }
+  }
+  ki.sort(function (a, b) { return b.feltoltve - a.feltoltve; });
+  return { zarasok: ki.slice(0, 300) };
+}
+function zarasTorol(admin, p) { return zarasTorolBelso(String(p && p.id || ''), admin.nev || admin.email); }
+function zarasTorolBelso(id, ki) {
+  if (!/^[A-Za-z0-9_-]{10,}$/.test(id)) dob('Hibás azonosító.', 'BAD');
+  var f; try { f = DriveApp.getFileById(id); } catch (e) { dob('Ez a zárás már nincs meg.', 'NOTFOUND'); }
+  // csak az archívumban lévő zárás törölhető
+  var szulok = f.getParents(), bolt = '', archivban = false;
+  while (szulok.hasNext()) { var sz = szulok.next(), nagy = sz.getParents(); while (nagy.hasNext()) if (nagy.next().getId() === ARCHIV_MAPPA) { archivban = true; bolt = sz.getName(); } }
+  if (!archivban) dob('Ez a fájl nincs a zárások archívumában.', 'BAD');
+  var dt = /^(\d{2})(\d{2})(\d{2})\._/.exec(f.getName()), iso = dt ? '20' + dt[1] + '-' + dt[2] + '-' + dt[3] : '';
+  var ered = { nev: f.getName(), bolt: bolt, archivSor: 0, boltTabla: false, kep: false };
+  var zar = LockService.getScriptLock(); zar.waitLock(30000);
+  try {
+    // 1) teljes archívum
+    var arch = archivTabla(), z = arch.getSheetByName('Zárások'), tz = arch.getSpreadsheetTimeZone();
+    var isoE = function (v) { return v instanceof Date ? Utilities.formatDate(v, tz, 'yyyy-MM-dd') : String(v); };
+    var valtozat = null, utolso = z.getLastRow();
+    if (utolso > 1) {
+      var adat = z.getRange(2, 1, utolso - 1, ARCH_KEP_OSZLOP).getValues();
+      for (var i = adat.length - 1; i >= 0; i--) if (String(adat[i][ARCH_KEP_OSZLOP - 1]).indexOf(id) >= 0) {
+        valtozat = Number(adat[i][3]) || 1; if (!iso) iso = isoE(adat[i][1]); if (!bolt) bolt = String(adat[i][2]);
+        z.deleteRow(i + 2); ered.archivSor++;
+      }
+    }
+    if (valtozat != null) {
+      ['Címletek', 'Kiadások'].forEach(function (n) {
+        var l = arch.getSheetByName(n); if (!l || l.getLastRow() < 2) return;
+        var d = l.getRange(2, 1, l.getLastRow() - 1, 4).getValues();
+        for (var j = d.length - 1; j >= 0; j--) if (isoE(d[j][1]) === iso && String(d[j][2]) === bolt && Number(d[j][3]) === valtozat) l.deleteRow(j + 2);
+      });
+    }
+    // ugyanarra a napra maradt korábbi változat: a legnagyobb lesz újra az érvényes
+    var elozo = null;
+    if (z.getLastRow() > 1) {
+      var m2 = z.getRange(2, 1, z.getLastRow() - 1, Math.max(ARCH_ADAT_OSZLOP, 6)).getValues();
+      for (var k = 0; k < m2.length; k++) if (isoE(m2[k][1]) === iso && String(m2[k][2]) === bolt && (!elozo || Number(m2[k][3]) > elozo.v)) elozo = { sor: k + 2, v: Number(m2[k][3]) || 1, ki: String(m2[k][5]), kep: String(m2[k][ARCH_KEP_OSZLOP - 1]), adat: String(m2[k][ARCH_ADAT_OSZLOP - 1]) };
+      if (elozo) { z.getRange(elozo.sor, 5).setValue(1); z.getRange(elozo.sor, 1, 1, ARCH_FEJ.length).setFontLine('none').setFontColor('#000000'); }
+    }
+    // 2) a bolt táblázata
+    var bt = BOLTOK.indexOf(bolt) >= 0 ? boltTabla(bolt, true) : null;
+    if (bt && iso) {
+      var ad = bt.getSheetByName('_adat'), benne = false;
+      if (ad && ad.getLastRow()) ad.getRange(1, 1, ad.getLastRow(), 4).getValues().forEach(function (r) { if (String(r[0]) === iso && String(r[3]).indexOf(id) >= 0) benne = true; });
+      if (benne) {
+        var ea = null, ek = ''; if (elozo) { try { ea = adatTisztit(JSON.parse(elozo.adat)); } catch (e) {} var mk = /[-\w]{25,}/.exec(elozo.kep); ek = mk ? mk[0] : ''; }
+        boltTablaIr(bt, iso, elozo ? elozo.v : 1, ea, elozo ? elozo.ki : '', ek);
+        ered.boltTabla = true;
+      }
+    }
+  } finally { zar.releaseLock(); }
+  // 3) a kép a kukába (ha a programnak nincs joga, legalább kikerül az archívum mappájából)
+  try { f.setTrashed(true); ered.kep = true; }
+  catch (e) { try { var pp = f.getParents(); while (pp.hasNext()) pp.next().removeFile(f); ered.kep = true; ered.csakKivetel = true; } catch (e2) { ered.kepHiba = String(e && e.message || e); } }
+  naplo(bolt, iso.replace(/-/g, '.') + '.', 'Zárás törölve: ' + ered.nev + ' (törölte: ' + ki + ')' + (ered.kep ? '' : ' – a képet nem sikerült törölni'));
+  return ered;
+}
+/** Egyszeri takarítás a telepítés után (az első kérésnél, egyszer fut le): a 2026.12.06-án kért 3 teszt zárás törlése. */
+var EGYSZERI_TORLES = { kulcs: 'torles_teszt_20261206', idk: ['1BxukV0mIk2GnYkmH02dYx9APQhVzKlnu', '1kzlR26sOJf5pTYu04XV5GwDjrZGIuLF-', '1lJGs6cAEg-0tO6hC65UUuqlOL71moe0V'] };
+function egyszeriTorlesek() {
+  var pr = PropertiesService.getScriptProperties();
+  if (pr.getProperty(EGYSZERI_TORLES.kulcs)) return;
+  var zar = LockService.getScriptLock(); if (!zar.tryLock(1000)) return;
+  try { if (pr.getProperty(EGYSZERI_TORLES.kulcs)) return; pr.setProperty(EGYSZERI_TORLES.kulcs, 'folyamatban ' + new Date().toISOString()); } finally { zar.releaseLock(); }
+  var eredm = EGYSZERI_TORLES.idk.map(function (id) { try { var r = zarasTorolBelso(id, 'egyszeri takarítás (teszt zárások)'); return id + ': ' + (r.kep ? 'kép törölve' : 'kép NEM') + ', archívum ' + r.archivSor + ' sor' + (r.boltTabla ? ', bolt táblázat' : ''); } catch (e) { return id + ': ' + (e && e.message || e); } });
+  pr.setProperty(EGYSZERI_TORLES.kulcs, 'kész ' + new Date().toISOString() + ' · ' + eredm.join(' | ').slice(0, 8000));
 }
