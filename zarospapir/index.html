@@ -469,6 +469,8 @@ li.nev-alairas-tipp { font-size: clamp(12.5px, calc((100vw - 82px) * .053), 16px
 .mezo-fej { display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; }
 .mezo-fej > span { min-width: 0; }   /* a hosszú mezőnév a gomb mellett tördelődik, a gomb ugyanabban a sorban marad */
 .mezo-fej > span { font-size: 17px; font-weight: 700; line-height: 1.25; }
+html.szerk-mod .mezo-fej { flex-wrap: wrap; row-gap: 6px; }   /* szerkesztőben két gomb is van: keskeny telefonon a gombok a felirat alá kerülnek, ne lógjanak ki */
+html.szerk-mod .mezo-fej > span { flex: 1 1 140px; }
 .info { position: relative; flex: none; display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; min-height: 28px; white-space: nowrap;
   border-radius: 999px; border: 1.5px solid #0050d8; background: #1673ff; color: #fff;
   font: 700 14px/1.1 var(--szoveg); cursor: pointer; }
@@ -6947,7 +6949,7 @@ if (TESZT) {
       if (boltBeall().dolgozok.includes(n)) { allapot.ertek.nev = n; $('m-nev').value = n; nevKezi = false; nevValasztoFrissit(); }
       else { nevKezi = true; ir('#m-nev', n); nevValasztoFrissit(); }
       frissit();
-      if (document.activeElement) document.activeElement.blur(); window.scrollTo({ top: 0 });
+      if (document.activeElement) document.activeElement.blur(); if (typeof billRejt === 'function') billRejt(); window.scrollTo({ top: 0 });
     }, 200);
   });
 }
@@ -7545,7 +7547,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261206083236';
+const VALTOZAT = '20261206093018';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
