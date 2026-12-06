@@ -5963,11 +5963,11 @@ const BOLT_MIN = { navKassza: 1, tartalek: 0, kavegep: 1, fagyigep: 1 };
 const NAV_TIPUS_ALAP = { 'Budakalász': 'osszekotott' };
 /* --- Határérték-figyelés: a zárós papíron kiemelve jelennek meg a határt elérő értékek (felirat + szám) --- */
 // irany: 'fel' = a határ elérése vagy túllépése a rossz (≥), 'le' = a határ alá esés a rossz (<)
-const KIEMELES_MUTATOK = [
-  { k: 'maradek', cim: 'Maradék eltétel másnapra', mezok: ['t1'], irany: 'fel' },
-  { k: 'selejt', cim: 'Selejt', mezok: ['t2', 't3'], irany: 'fel', info: 'A lejárt és a hibás termék selejtjét külön-külön nézi, ugyanezekkel a határokkal.' },
+const KIEMELES_MUTATOK = [   // osszeg: a mezők összegét nézi, és mindegyik mezőt ugyanúgy kiemeli; tarsak: ezek a sorok is ugyanazt a kiemelést kapják
+  { k: 'maradek', cim: 'Maradék összesen', mezok: ['t1', 't7', 't5'], osszeg: true, irany: 'fel', info: 'A maradék eltétel másnapra, a maradék átvitel másik üzletbe és az aznapi maradék összegét nézi. Ha eléri a határt, mind a három sor ki lesz emelve.' },
+  { k: 'selejt', cim: 'Selejt összesen', mezok: ['t2', 't3'], osszeg: true, irany: 'fel', info: 'A lejárt és a hibás termék selejtjének összegét nézi. Ha eléri a határt, mind a két sor ki lesz emelve.' },
   { k: 'elteres', cim: 'Eltérés NAV és R_keeper forgalom között', mezok: ['elteres'], irany: 'fel', abs: true, info: 'Pluszban és mínuszban is: az eltérés nagyságát nézi.' },
-  { k: 'eladora', cim: 'Egy eladóra jutó árbevétel', mezok: ['eladora'], irany: 'le', info: 'Itt a kevés a rossz: akkor jelez, ha az érték a határ alá esik.' }
+  { k: 'eladora', cim: 'Egy eladóra jutó árbevétel', mezok: ['eladora'], tarsak: ['munkaora', 'probaora'], irany: 'le', info: 'Itt a kevés a rossz: akkor jelez, ha az érték a határ alá esik. Ilyenkor a munkaórák is ki lesznek emelve.' }
 ];
 const KIEMELES_SZINTEK = [
   { nev: 'Enyhe', hatter: '#E9C1C1', betu: '#C00000', felkover: false },
@@ -5975,7 +5975,7 @@ const KIEMELES_SZINTEK = [
   { nev: 'Kritikus', hatter: '#FFFF00', betu: '#C00000', felkover: true }
 ];
 const KIEMELES_TESZT = { maradek: [50000, 80000, 100000], selejt: [15000, 20000, 30000], elteres: [1000, 5000, 10000], eladora: [140000, 120000, 110000] };
-const KIEMELES_BE = false;   // főkapcsoló: false = a határérték-figyelés ki van kapcsolva (a beállítások megmaradnak, true-val visszakapcsolható)
+const KIEMELES_BE = true;    // főkapcsoló: false = a határérték-figyelés ki van kapcsolva (a beállítások megmaradnak, true-val visszakapcsolható)
 const KIEMELES_ALAP = {   // amíg a szerkesztő el nem menti a sajátját (a teszt boltok)
   'Bp, Békásmegyeri Piac': KIEMELES_TESZT, 'Budakalász': KIEMELES_TESZT, 'Szentendre': KIEMELES_TESZT, 'Bp, Bécsi út': KIEMELES_TESZT
 };
@@ -5999,14 +5999,17 @@ function kiemelesSorrendHiba(ki) {   // a szintek sorrendje: enyhe → jelentős
 function kiemeltCellak(e) {
   const ki = {}; if (!KIEMELES_BE || !allapot.bolt) return ki;
   const b = boltBeall().kiemeles;
-  KIEMELES_MUTATOK.forEach(m => m.mezok.forEach(mk => {
-    const info = mezoInfo[mk]; if (!info || !info.cella) return;
-    let v = mezoInfo[mk].auto ? e[mk] : szamOlvas(allapot.ertek[mk]); if (v == null || isNaN(v)) return; if (m.abs) v = Math.abs(v);
-    let sz = -1; b[m.k].forEach((h, i) => { if (h != null && (m.irany === 'fel' ? v >= h : v < h)) sz = i; });
-    if (sz < 0) return;
-    const c = 'ABCDE'.indexOf(info.cella[0]), r = info.cella.slice(1);
-    ki[info.cella] = sz; if (c > 0) ki['ABCDE'[c - 1] + r] = sz;
-  }));
+  const ertek = mk => { const info = mezoInfo[mk]; if (!info) return null; const v = info.auto ? e[mk] : szamOlvas(allapot.ertek[mk]); return v == null || isNaN(v) ? null : v; };
+  const jelol = (mk, sz) => { const info = mezoInfo[mk]; if (!info || !info.cella) return; const c = 'ABCDE'.indexOf(info.cella[0]), r = info.cella.slice(1); ki[info.cella] = sz; if (c > 0) ki['ABCDE'[c - 1] + r] = sz; };
+  const szint = (m, v) => { if (m.abs) v = Math.abs(v); let sz = -1; b[m.k].forEach((h, i) => { if (h != null && (m.irany === 'fel' ? v >= h : v < h)) sz = i; }); return sz; };
+  KIEMELES_MUTATOK.forEach(m => {
+    const csoportok = m.osszeg ? [m.mezok] : m.mezok.map(mk => [mk]);
+    csoportok.forEach(cs => {
+      const vk = cs.map(ertek).filter(v => v != null); if (!vk.length) return;
+      const sz = szint(m, vk.reduce((a, v) => a + v, 0)); if (sz < 0) return;
+      cs.concat(m.tarsak || []).forEach(mk => jelol(mk, sz));
+    });
+  });
   return ki;
 }
 function boltBeallKulcs(bolt) { return 'b-' + boltSlug(bolt || allapot.bolt); }
@@ -7516,7 +7519,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261205133207';
+const VALTOZAT = '20261206082741';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
