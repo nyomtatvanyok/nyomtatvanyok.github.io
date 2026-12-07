@@ -1561,7 +1561,7 @@ html.napsugar .iroda, html.napsugar .bevezeto { box-shadow: 0 0 0 3px rgba(255,1
     <ul class="tipp" style="margin-top:-6px">
       <li><b>Aktív:</b> használhatja a zárós papírt, a lista tetején látszik. <b>Hamarosan:</b> a lista alján, a vonal alatt látszik, de nem választható. <b>Rejtve:</b> egyáltalán nem látszik a listában (szürke sor). Az elrejtett boltot a rózsaszín kukával törölni is lehet.</li>
       <li>Minden aktív bolt kap egy <b>saját linket és QR-kódot</b>. Aki ezzel nyitja meg, csak annak a boltnak a zárását tudja elkészíteni.</li>
-      <li>Mentéskor az <b>„Összes bolt_QR.pdf”</b> is frissül a Drive-on: minden aktív bolt egy nyomtatványon, boltonként 2 feliratos QR-kártya (oldalanként 4 bolt). Új aktív boltnál magától bővül.</li>
+      <li>Mentéskor a <b>„00 Összes bolt_QR.pdf”</b> is frissül (a Drive-on legfelül) a Drive-on: minden aktív bolt egy nyomtatványon, boltonként 2 feliratos QR-kártya (oldalanként 4 bolt). Új aktív boltnál magától bővül.</li>
       <li>Mentéskor az új aktív boltok QR-kódja magától a Drive-ra kerül („Zárós papír – QR kódok” mappa), egy A/4-es, nyomtatható PDF-ben: 8 db A/7-es kártya (felül 4 feliratos, alul 4 csak QR-kód), vágóvonallal.</li>
     </ul>
     <button type="button" class="gomb-2 bk-osszes" id="bk-qr-osszes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Összes aktív bolt QR-kódja egy nyomtatványon (PDF)</button>
@@ -6610,7 +6610,7 @@ $('bk-qr-osszes').addEventListener('click', async () => {   // a most bejelölt 
   const regi = g.lastChild.textContent; g.disabled = true; g.lastChild.textContent = 'Készül…';
   try {
     const url = URL.createObjectURL(new Blob([await qrPdfOsszes(boltok)], { type: 'application/pdf' }));
-    const a = document.createElement('a'); a.href = url; a.download = 'Összes bolt_QR.pdf'; document.body.appendChild(a); a.click(); a.remove();
+    const a = document.createElement('a'); a.href = url; a.download = '00 Összes bolt_QR.pdf'; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 120000);
   } finally { g.disabled = false; g.lastChild.textContent = regi; }
 });
@@ -7664,7 +7664,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261207145608';
+const VALTOZAT = '20261207150414';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
