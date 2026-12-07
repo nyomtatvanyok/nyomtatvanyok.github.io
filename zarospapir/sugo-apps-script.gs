@@ -550,13 +550,20 @@ function zarasArchiv(p) {
  * A szerkesztő a „Boltok és QR-kódok” ablakban menti az aktív boltokat; az új aktív boltok QR-kódját a weboldal elkészíti,
  * és ide küldi. Boltonként 1 A/4-es PDF: „<bolt neve>_QR.pdf” (8 db A/7-es kártya: felül 4 feliratos, alul 4 csak QR-kód). A régi a kukába kerül.
  */
+var QR_OSSZES = 'Összes bolt';
 function qrMentes(szerk, p) {
   var bolt = String(p.bolt || '').trim();
-  if (BOLTOK.indexOf(bolt) < 0) dob('Ismeretlen üzlet.', 'BAD');
+  var osszes = bolt === QR_OSSZES;   // az összes aktív bolt egy nyomtatványon (boltonként 2 feliratos kártya)
+  if (!osszes && BOLTOK.indexOf(bolt) < 0) dob('Ismeretlen üzlet.', 'BAD');
   var bajtok = Utilities.base64Decode(String(p.pdf || ''));
-  if (bajtok.length < 1000 || bajtok.length > 8 * 1024 * 1024) dob('Hibás fájl.', 'BAD');
+  if (bajtok.length < 1000 || bajtok.length > 20 * 1024 * 1024) dob('Hibás fájl.', 'BAD');
   if (bajtok[0] !== 0x25 || bajtok[1] !== 0x50 || bajtok[2] !== 0x44 || bajtok[3] !== 0x46) dob('A fájl nem PDF.', 'BAD');
   var mappa = DriveApp.getFolderById(QR_MAPPA), alap = bolt.replace(/[\\/:*?"<>|]/g, '');
+  if (osszes) {
+    var fo = qrFajl(mappa, QR_OSSZES + '_QR.pdf', bajtok, 'Zárós papír QR-kódok – minden aktív bolt egy nyomtatványon (A/4 oldalanként 4 bolt, boltonként 2 feliratos A/7-es kártya)' +
+      ' · Készítette: ' + (szerk.nev || szerk.email) + ' · ' + Utilities.formatDate(new Date(), 'Europe/Budapest', 'yyyy.MM.dd. HH:mm'), 'application/pdf');
+    return { nev: fo.getName(), url: fo.getUrl() };
+  }
   // boltonként 1 dokumentum, 2 oldallal; a korábbi külön képek a kukába kerülnek
   [alap + '_QR.png', alap + '_QR_csak kód.png'].forEach(function (n) { var it = mappa.getFilesByName(n); while (it.hasNext()) { try { it.next().setTrashed(true); } catch (e) {} } });
   var f = qrFajl(mappa, alap + '_QR.pdf', bajtok, 'Zárós papír QR-kód (A/4, 8 db A/7-es kártya: felül 4 feliratos, alul 4 csak QR-kód) · ' + bolt + ' · ' + String(p.link || '') +
