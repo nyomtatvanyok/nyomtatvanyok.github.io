@@ -428,6 +428,12 @@ li.nev-alairas-tipp { font-size: clamp(12.5px, calc((100vw - 82px) * .053), 16px
 .atkerdes-gombok .siker-gomb { background: #2e7d32; border: 2px solid #2e7d32; color: #fff; border-radius: 12px; padding: 10px 18px; flex: 0 1 260px; }
 .atkerdes-gombok .siker-gomb:hover { background: #256628; }
 .atkerdes-gombok .torles.visszaallit, .atkerdes-gombok .torles.visszaallit:hover { background: #2e7d32; border-color: #2e7d32; }
+.el-kartya { border-color: var(--rozsa, #e91e63) !important; }
+.el-kartya .kv-ikon { background: var(--rozsa, #e91e63); font-size: 28px; }
+.el-kartya h3 { color: var(--barna) !important; line-height: 1.25; }
+.el-kartya h3 small { display: block; font-size: 15px; font-weight: 800; color: var(--rozsa, #e91e63); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 2px; }
+.el-szoveg { font-size: 18px; line-height: 1.45; margin: 0; text-align: left; }
+.el-szoveg b { color: #a3123a; }
 .kv-ablak { z-index: 99; background: rgba(74,40,16,.55); place-items: center !important; padding: 16px !important; overflow-y: auto; }
 @media (max-height: 480px) { .kv-kartya { gap: 6px !important; padding-top: 14px !important; padding-bottom: 14px !important; } .kv-ikon { width: 40px; height: 40px; font-size: 24px; } .kv-kartya h3 { font-size: 20px !important; } .kv-szoveg { font-size: 16px; } .kv-ok { min-height: 50px; } }
 .kv-ablak .kv-kartya { border-radius: 20px !important; margin: auto; box-shadow: 0 18px 50px rgba(0,0,0,.35); }
@@ -1671,6 +1677,14 @@ html.napsugar .iroda, html.napsugar .bevezeto { box-shadow: 0 0 0 3px rgba(255,1
     <div class="valto-figy" id="valto-figy" hidden></div>
     <button type="button" class="valto-ok" id="valto-ok"></button>
     <small class="valto-megj">Ezt az ablakot csak a fenti gomb zárja be.</small>
+  </div>
+</div>
+<div class="atkerdes kv-ablak" id="elso-ablak" hidden role="alertdialog" aria-modal="true" aria-labelledby="elso-cim" aria-describedby="elso-szoveg">
+  <div class="atkerdes-kartya kv-kartya el-kartya">
+    <div class="kv-ikon" aria-hidden="true">1</div>
+    <h3 id="elso-cim"><small>Első lépés</small>Számold le a teljes készpénzt</h3>
+    <p class="el-szoveg" id="elso-szoveg">Egyben számold le címletenként: <b><u>az összes kasszafiók(ok)</u> teljes tartalmát</b> (váltópénz + napi bevétel), a <b><u>borravalót</u></b> és <b>minden <u>egyéb készpénzt</u></b>.</p>
+    <button type="button" class="kv-ok" id="elso-ok">Rendben van, leszámolom a teljes készpénzt</button>
   </div>
 </div>
 <div class="atkerdes kv-ablak" id="kv-ablak" hidden role="alertdialog" aria-modal="true" aria-labelledby="kv-cim" aria-describedby="kv-szoveg">
@@ -5044,7 +5058,7 @@ function valaszt(i) {
   const b = latszo[i]; if (!b) return;
   if (!KESZ.has(b)) return; // ez a bolt még nem készült el
   zar(true);
-  if (b !== allapot.bolt) boltBeallit(b);
+  if (b !== allapot.bolt) { boltBeallit(b); elsoLepes(); }
 }
 gomb.addEventListener('click', () => panel.hidden ? nyit() : zar(false));
 kInput.addEventListener('input', listaRajz);
@@ -7571,6 +7585,31 @@ $('kv-ok').addEventListener('click', () => {   // újrakezdés: minden beírt c�
 });
 $('kv-ablak').addEventListener('keydown', e => { if (e.key === 'Escape') e.preventDefault(); });
 
+/* ---------- első lépés: a bolt kiválasztása (vagy a QR-kód) után rögtön a teljes készpénz leszámolása ---------- */
+let elsoMutatva = '', elsoIdozito = null;
+function elsoLepesKell() {
+  return allapot.bolt && !TESZT && !document.documentElement.classList.contains('szerk-mod') && !$('urlap').classList.contains('letiltva')
+    && !String(allapot.ertek.teljesKp || '').trim() && elsoMutatva !== allapot.bolt + '|' + allapot.datum;
+}
+function elsoLepes(varj) {   // ha épp más ablak van nyitva (pl. „Folytatod…?”), megvárjuk, amíg bezárul
+  clearTimeout(elsoIdozito); const kezd = Date.now();
+  const probal = () => {
+    if (!elsoLepesKell()) { if (varj && Date.now() - kezd < 20000 && (!allapot.bolt || $('urlap').classList.contains('letiltva'))) elsoIdozito = setTimeout(probal, 500); return; }
+    if (nyitottAblak() || !$('kv-ablak').hidden || $('urlap').classList.contains('letiltva')) { if (Date.now() - kezd < 120000) elsoIdozito = setTimeout(probal, 500); return; }
+    elsoMutatva = allapot.bolt + '|' + allapot.datum;
+    try { billRejt(); } catch (e) {}
+    $('elso-ablak').hidden = false; $('elso-ok').focus();
+  };
+  elsoIdozito = setTimeout(probal, varj ? 700 : 250);
+}
+$('elso-ok').addEventListener('click', () => {
+  $('elso-ablak').hidden = true;
+  const m = $('m-teljesKp'), doboz = m && (m.closest('.mezo') || m);
+  if (doboz) doboz.scrollIntoView({ block: 'start', behavior: 'instant' });   // a „Teljes leszámolt készpénz” a képernyő tetejére kerül
+  cimletNyit('teljesKp');
+});
+$('elso-ablak').addEventListener('keydown', e => { if (e.key === 'Escape') e.preventDefault(); });
+
 /* ---------- aláírás ---------- */
 const alairasKep = new Image();
 alairasKep.onload = () => {};
@@ -7664,14 +7703,14 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261207150414';
+const VALTOZAT = '20261207150926';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
 function vanBeirtAdat() { return Object.values(allapot.ertek || {}).some(v => String(v || '').trim()) || (allapot.kiadas || []).length > 0 || !!allapot.alairas; }
 function ujCim(v) { const u = new URL(location.href); u.searchParams.set('v', v); return u.toString(); }
 function nyitottAblak() {
-  return ['valto-ablak', 'sugo-ablak', 'cimlet-ablak', 'alairas-ablak', 'atkerdes', 'belepo-ablak', 'kezelo-ablak', 'kesz-oldal', 'bolt-ablak', 'keplet-ablak', 'boltok-ablak', 'qr-ablak'].some(id => $(id) && !$(id).hidden);
+  return ['valto-ablak', 'sugo-ablak', 'cimlet-ablak', 'alairas-ablak', 'atkerdes', 'belepo-ablak', 'kezelo-ablak', 'kesz-oldal', 'bolt-ablak', 'keplet-ablak', 'boltok-ablak', 'qr-ablak', 'elso-ablak'].some(id => $(id) && !$(id).hidden);
 }
 let ujValtozat = null, ellenorzesFut = false;
 async function valtozatEllenoriz(elso) {
@@ -7694,7 +7733,7 @@ async function valtozatEllenoriz(elso) {
 // Új változat: középen felugró, feltűnő ablak; csak a „Frissítés most” gombbal zárható be (a beírt adatok megmaradnak).
 let uvHalasztva = 0;
 function ujValtozatJelez() {   // csak a középen felugró ablak (a régi felső kártya nem jelenik meg)
-  const masAblak = ['valto-ablak', 'sugo-ablak', 'cimlet-ablak', 'alairas-ablak', 'atkerdes', 'belepo-ablak', 'kezelo-ablak', 'bolt-ablak', 'keplet-ablak', 'boltok-ablak', 'qr-ablak'].some(id => $(id) && !$(id).hidden);
+  const masAblak = ['valto-ablak', 'sugo-ablak', 'cimlet-ablak', 'alairas-ablak', 'atkerdes', 'belepo-ablak', 'kezelo-ablak', 'bolt-ablak', 'keplet-ablak', 'boltok-ablak', 'qr-ablak', 'elso-ablak'].some(id => $(id) && !$(id).hidden);
   if (masAblak || !$('uv-ablak').hidden) return;   // ha épp más ablak van nyitva, a következő ellenőrzéskor jelenik meg
   try { if (typeof billMezo !== 'undefined' && billMezo) billRejt(); } catch (e) {}
   $('uv-megj').hidden = !vanBeirtAdat();
@@ -8131,6 +8170,7 @@ try { frissitesUtan = JSON.parse(sessionStorage.getItem('zarospapir:datum') || '
 if (ZAROLT) boltBeallit(ZAROLT);
 else if (frissitesUtan && frissitesUtan.bolt && Date.now() - frissitesUtan.ido < 120000 && KESZ.has(frissitesUtan.bolt)) boltBeallit(frissitesUtan.bolt);
 zaroltUI();
+if (ZAROLT) elsoLepes(true);   // QR-kódos megnyitás: rögtön az első lépés
 if (frissitesUtan && frissitesUtan.datum && Date.now() - frissitesUtan.ido < 120000 && frissitesUtan.bolt === allapot.bolt && datumOlvas(frissitesUtan.datum)) { allapot.datum = frissitesUtan.datum; $('datum').value = frissitesUtan.datum; datumFrissit(); }
 const eredetiBolt = boltBeallit;
 gomb.addEventListener('click', () => {}, { once: true });
