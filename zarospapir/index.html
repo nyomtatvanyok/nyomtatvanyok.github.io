@@ -5695,7 +5695,7 @@ function szovegUres(html) { const d = document.createElement('div'); d.innerHTML
 /* ---------- súgók („Hol találod meg?”) ---------- */
 /* A GitHubos oldalon a súgók egy Google Apps Script webalkalmazásban vannak (lásd zarospapir/sugo-apps-script.gs).
    Ide kell beírni a telepítés után kapott „…/exec” címet. Üresen hagyva a súgók nem jelennek meg. */
-const SUGO_API = 'https://script.google.com/macros/s/AKfycbyfawUEHhou07UDEDRvYjUsNjvEAcGeHtnWqi5dMOeSsOsqQN6GghAlqeCtlk4z9d0/exec';
+const SUGO_API = 'https://script.google.com/macros/s/AKfycbzv-BP0DLgGGCQfO_ZHnMc_gvYqcPrB7_tIP47uVD23zpjHkJYcaksHlYwdjhU1O2uzbA/exec';
 const sugok = {};            // kulcs -> {szoveg, kepId}
 let szerkMod = false, szerkKulcs = null, szerkKep = null, szerkUjBlob = null, szerkPiszkos = false;
 let dbRef = null, assetsRef = null, userRef = null;
@@ -7664,7 +7664,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261207131816';
+const VALTOZAT = '20261207145608';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
