@@ -7290,7 +7290,15 @@ function ztRajz() {
 $('szerk-zarasok').addEventListener('click', async () => {
   let d;
   try { d = await kezeloHivas('zarasLista', {}, 'A zárások betöltése…'); }
-  catch (er) { if (er.code === 'BAD' && /Ismeretlen kérés/.test(er.message)) er.message = 'A szerver programot még frissíteni kell (új verzió telepítése).'; belepesHiba(er.message); return; }
+  catch (er) {   // a hiba az ablakban jelenjen meg (a lap alján nem venné észre)
+    if (er.code === 'AUTH') return;
+    ztAdat = []; ztValaszto(); $('zt-lista').textContent = '';
+    $('zt-ok').className = 'uzenet hiba';
+    $('zt-ok').textContent = er.code === 'BAD' && /Ismeretlen kérés/.test(er.message)
+      ? 'A szerver még a RÉGI programot futtatja, ezért ez a funkció még nem működik. Az Apps Scriptben: Telepítés → Telepítések kezelése → a meglévő telepítésnél a ceruza → Verzió: „Új verzió” → Telepítés.'
+      : 'Nem sikerült betölteni a zárásokat: ' + er.message;
+    $('zt-ok').hidden = false; ztNyit(); return;
+  }
   ztAdat = d.zarasok || [];
   ztValaszto();
   $('zt-ok').hidden = true; ztRajz(); ztNyit();
@@ -7656,7 +7664,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261207130704';
+const VALTOZAT = '20261207131816';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
