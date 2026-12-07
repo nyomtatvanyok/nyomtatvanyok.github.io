@@ -76,6 +76,7 @@ function doPost(e) {
       case 'szerkesztoTorol':  return ok(szerkesztoTorol(adminKell(kulcs), p));
       case 'sajatJelszo':      return ok(sajatJelszo(szerkesztoKell(kulcs), p));
       case 'zarasArchiv':      return ok(zarasArchiv(p));
+      case 'elozoAllas':       return ok(elozoAllas(p));
       case 'qrMentes':         return ok(qrMentes(szerkesztoKell(kulcs), p));
       case 'riportBeall':      return ok(riportBeall(adminKell(kulcs)));
       case 'riportMent':       return ok(riportMent(adminKell(kulcs), p));
@@ -1074,6 +1075,24 @@ function levelKuld(bolt, datum, valtozat, a, kitolto, kepBlob, kepUrl, boltUrl, 
   if (minden.length) kuld(minden, { bolt: boltUrl, archiv: archUrl, kep: kepUrl });
   if (!csakNeki) naplo(bolt, datum, 'E-mail elküldve (' + valtozat + '. változat): ' + boltC.concat(minden).length + ' címzett.');
   return boltC.length + minden.length;
+}
+
+/** Kitöltéshez: a bolt előző (a megadott napnál korábbi) zárásának kávégép és fagyigép óraállása. Nyilvános, csak ezt a két számot adja. */
+function elozoAllas(p) {
+  var bolt = String(p.bolt || '').trim(), iso = String(p.iso || '');
+  if (BOLTOK.indexOf(bolt) < 0 || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) dob('Hibás kérés.', 'BAD');
+  var ss = boltTabla(bolt, true), ad = ss && ss.getSheetByName('_adat');
+  if (!ad || !ad.getLastRow()) return {};
+  var sorok = ad.getRange(1, 1, ad.getLastRow(), 4).getValues()
+    .filter(function (s) { return String(s[0]) && String(s[0]) < iso; })
+    .sort(function (x, y) { return String(y[0]).localeCompare(String(x[0])); });
+  if (!sorok.length) return {};
+  var j = {}; try { j = JSON.parse(String(sorok[0][3])); } catch (e) { return {}; }
+  var ki = { iso: String(sorok[0][0]), datum: String(sorok[0][0]).replace(/-/g, '.') + '.' };
+  ((j.a && j.a.csoportok) || []).forEach(function (cs) { (cs.sorok || []).forEach(function (s) {
+    if ((s.k === 'kavegep' || s.k === 'fagyigep') && typeof s.ertek === 'number') ki[s.k] = s.ertek;
+  }); });
+  return ki;
 }
 
 /** Próba e-mail a bejelentkezett adminnak: a bolt legutolsó zárásából. */

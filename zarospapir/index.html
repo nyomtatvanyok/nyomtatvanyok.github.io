@@ -97,6 +97,15 @@ input.rossz, input.hianyzik { border-color: var(--hiba); background: #fdf0f0; }
 .terminal .hiany-uzenet, #kiadas-sorok .hiany-uzenet { margin-top: 6px; font-size: 15px; }
 .terminal .hiany-uzenet { grid-column: 1 / -1; }
 .hiany-uzenet { margin: 0; font-size: 16px; font-weight: 700; color: var(--hiba); line-height: 1.3; }
+.figy-narancs { margin: 0; font-size: 16px; font-weight: 700; color: #b35400; line-height: 1.3; background: #fff4e5; border: 2px solid #f0b46a; border-radius: 10px; padding: 8px 10px; }
+.figy-narancs.piros { color: var(--hiba); background: none; border: 0; padding: 0; }
+.terminal .figy-narancs { grid-column: 1 / -1; margin-top: 6px; font-size: 15px; }
+#bb-hatar-blokk .hatar-sor { display: grid; grid-template-columns: 1fr minmax(110px, 150px); gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--morzsa); }
+#bb-hatar-blokk .hatar-sor:first-of-type { border-top: 0; }
+#bb-hatar-blokk .hatar-sor b { display: block; }
+#bb-hatar-blokk .hatar-sor small { display: block; color: var(--masodlagos); font-size: 14px; line-height: 1.3; }
+#bb-hatar-blokk .bemenet { display: flex; align-items: center; gap: 6px; }
+#bb-hatar-blokk .bemenet input { width: 100%; text-align: right; }
 .alairas-doboz.hianyzik { border-color: var(--hiba); background: #fdf0f0; }
 .kotelezo-jel { display: grid; gap: 8px; padding: 14px 14px 14px 12px; border: 4px solid var(--barna);
   border-radius: 14px; background: var(--feher); font-size: clamp(13px, calc((100vw - 90px) / 21.5), 18px); line-height: 1.4; }   /* a pontok legfeljebb 2 sorban (kis telefonon olvashatóbb, ott 3 sor) */
@@ -295,7 +304,7 @@ html.szerk-mod .szerk-zaras-jel { display: block; margin: 0; padding: 12px 16px;
 html.szerk-mod #urlap input, html.szerk-mod #l-datum input, html.szerk-mod #urlap .alairas-doboz, html.szerk-mod #urlap .kereso-gomb,
 html.szerk-mod #urlap button:not(.info):not(.keplet-gomb), html.szerk-mod #l-datum button { pointer-events: none; opacity: .55; }
 html.szerk-mod #urlap .hianyzik, html.szerk-mod #l-datum .hianyzik { border-color: var(--morzsa) !important; background: var(--feher) !important; box-shadow: none !important; }
-html.szerk-mod #urlap .hiany-uzenet, html.szerk-mod #hibalista, html.szerk-mod #letoltes-uzenet, html.szerk-mod #urlap .valto-kartya { display: none !important; }
+html.szerk-mod #urlap .hiany-uzenet, html.szerk-mod #urlap .figy-narancs, html.szerk-mod #hibalista, html.szerk-mod #letoltes-uzenet, html.szerk-mod #urlap .valto-kartya { display: none !important; }
 .valto-blokk { display: grid; gap: 12px; padding: 14px; border: 2px solid var(--barna); border-radius: 14px; background: var(--feher); }
 .valto-blokk .cim { font-weight: 700; font-size: 18px; color: var(--barna); }
 .kiem-jelmagyarazat { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -1627,6 +1636,7 @@ html.napsugar .iroda, html.napsugar .bevezeto { box-shadow: 0 0 0 3px rgba(255,1
     </div>
     <div class="valto-blokk" id="bb-valto-blokk"></div>
     <div class="valto-blokk kiem-blokk" id="bb-kiemeles-blokk"></div>
+    <div class="valto-blokk" id="bb-hatar-blokk"></div>
     <div class="dolgozo-szerk">
       <span class="cim">Dolgozók<small>Ők jelennek meg a „Kitöltő neve” legördülő listájában, ABC-sorrendben. A zöld ceruzával javíthatod a nevet, a kukával törölheted.</small></span>
       <ul class="dolgozo-lista" id="bb-dolgozok"></ul>
@@ -4111,6 +4121,10 @@ const MEZOK = {
   ]
 };
 const ME = { ft: 'Ft', db: 'db', ora: 'óra', szam: '', szoveg: '' };
+// Szokatlan adatok figyelése (a szabályok lent, a „Szokatlan adatok” résznél)
+const SZOKATLAN_MEZOK = ['navVevo', 'kartya', 'kosar', 'munkaora', 'kavegep', 'fagyigep', 'borravalo'];
+const HATAR_ALAP = { oraKerdez: 100, oraTilt: 120, borravalo: 30000 };
+const KOSAR_MIN = 300, KOSAR_MAX = 5000, VEVO_ELTERES_SZAZALEK = 10, ORA_UGRAS = 1000;
 const MAX_KIADAS = 11;
 const CIMLETES = new Set(['teljesKp']);   // a teljes készpénzt címletenként számolják le; a borítékba tett összeget a gép számolja
 const CIMLETEK = [[20000, 'bankjegy'], [10000, 'bankjegy'], [5000, 'bankjegy'], [2000, 'bankjegy'], [1000, 'bankjegy'], [500, 'bankjegy'],
@@ -4291,6 +4305,7 @@ for (const [csoport, lista] of Object.entries(MEZOK)) {
     hely.appendChild(wrap);
     if (k === 'boritek') { inp.readOnly = true; inp.tabIndex = -1; inp.classList.add('auto'); }
     if (['fizetoDb', 'szamlaDb', 'munchDb', 'megszDb', 'navVevo', 'vevoDe', 'vevoDu', 'teljesKp'].includes(k)) { const f = document.createElement('p'); f.className = 'hiany-uzenet'; f.id = 'figy-' + k; f.hidden = true; f.setAttribute('role', 'alert'); wrap.appendChild(f); }
+    if (SZOKATLAN_MEZOK.includes(k)) { const f = document.createElement('p'); f.className = 'figy-narancs'; f.id = 'narancs-' + k; f.hidden = true; f.setAttribute('role', 'status'); wrap.appendChild(f); }
     if (k === 'valtoKp') { const f = document.createElement('p'); f.className = 'hiany-uzenet'; f.id = 'figy-valto'; f.hidden = true; f.setAttribute('role', 'alert'); wrap.appendChild(f); }
     if (CIMLETES.has(k)) {
       inp.readOnly = true; inp.setAttribute('inputmode', 'none'); inp.classList.add('cimletes');
@@ -4640,10 +4655,72 @@ function forgVevoHibak() {
   }
   return ki;
 }
+/* ---------- Szokatlan adatok: narancs jelzés a mező alatt, beküldéskor „Biztosan jók?” kérdés; a lehetetlen esetek pirosak (tiltás) ---------- */
+function hatarTisztit(h) {
+  const ki = Object.assign({}, HATAR_ALAP), n = x => { const v = typeof x === 'number' ? x : szamOlvas(String(x == null ? '' : x)); return v != null && !isNaN(v) && v > 0 ? Math.round(v * 100) / 100 : null; };
+  if (h && typeof h === 'object') for (const k of Object.keys(HATAR_ALAP)) { const v = n(h[k]); if (v != null) ki[k] = v; }
+  return ki;
+}
+function boltHatar() { try { return allapot.bolt ? boltBeall(allapot.bolt).hatar : hatarTisztit(); } catch (e) { return hatarTisztit(); } }
+let elozoAllas = null;   // az előző zárás kávégép / fagyigép óraállása (a szerverről)
+function isoDatum(d) { const m = /^(\d{4})\.(\d{2})\.(\d{2})/.exec(String(d || '')); return m ? `${m[1]}-${m[2]}-${m[3]}` : ''; }
+function elozoAllasKer() {
+  const bolt = allapot.bolt, iso = isoDatum(allapot.datum);
+  if (!bolt || !iso || typeof gasHivas !== 'function') return;
+  if (elozoAllas && elozoAllas.bolt === bolt && elozoAllas.ma === iso) return;
+  elozoAllas = { bolt, ma: iso, betolt: true };
+  gasHivas('elozoAllas', { bolt, iso }).then(r => {
+    if (allapot.bolt !== bolt || isoDatum(allapot.datum) !== iso) return;
+    elozoAllas = Object.assign({ bolt, ma: iso }, r || {}); frissit();
+  }).catch(() => { if (elozoAllas && elozoAllas.bolt === bolt) elozoAllas = { bolt, ma: iso }; });
+}
+// Lehetetlen esetek (piros, tiltás)
+function tobbletHibak() {
+  const n = k => { const x = szamOlvas(allapot.ertek[k]); return x == null || isNaN(x) ? null : x; };
+  const e = szamol(), ki = {};
+  if (e.kartya != null && e.forgOssz != null && e.kartya > e.forgOssz)
+    ki.kartya = `⚠ A kártyás forgalom (SZÉP + bankkártya: ${szamIr(e.kartya)} Ft) nem lehet több, mint az R_keeper forgalom összesen (${szamIr(e.forgOssz)} Ft). Valamelyik szám el van írva.`;
+  const md = n('megszDb'), nv = n('navVevo');
+  if (md != null && nv != null && md > 0 && md > nv) ki.megszDb = `⚠ A nyugta megszakítások száma (${szamIr(md, true)}) nem lehet több, mint a NAV vevőszám (${szamIr(nv, true)}).`;
+  const fd = n('fizetoDb'), vd = n('vevoDe'), vu = n('vevoDu');
+  if (fd != null && fd > 0 && vd != null && vu != null && fd > vd + vu) ki.fizetoDb = `⚠ A ${fizetoKartyas()} nyugták száma (${szamIr(fd, true)}) nem lehet több, mint az R_keeper összes vevője (${szamIr(vd + vu, true)}).`;
+  const mo = n('munkaora'), h = boltHatar();
+  if (mo != null && mo > h.oraTilt) ki.munkaora = `⚠ ${szamIr(mo, true)} munkaóra egy napra nem lehet (legfeljebb ${szamIr(h.oraTilt, true)} óra). Lehet, hogy kimaradt a vessző? (pl. 28,52)`;
+  return ki;
+}
+// Szokatlan, de előfordulhat (narancs jelzés; „kerdes”: beküldéskor rákérdezünk)
+function szokatlanok() {
+  const n = k => { const x = szamOlvas(allapot.ertek[k]); return x == null || isNaN(x) ? null : x; };
+  const e = szamol(), h = boltHatar(), ki = [];
+  const nv = n('navVevo'), rv = e.vevoOssz;
+  if (nv != null && rv != null && nv > 0 && rv > 0) {
+    const elt = Math.abs(nv - rv);
+    if (elt >= ELTERES_FO && elt * 100 > VEVO_ELTERES_SZAZALEK * Math.min(nv, rv))
+      ki.push({ k: 'navVevo', szoveg: `⚠ A NAV vevőszám (${szamIr(nv, true)}) és az R_keeper vevőszám (${szamIr(rv, true)}) nagyon eltér. Nézd meg, jó mezőbe írtál-e minden számot.` });
+  }
+  if (e.kosar != null && e.kosar > 0 && (e.kosar < KOSAR_MIN || e.kosar > KOSAR_MAX))
+    ki.push({ k: 'kosar', kerdes: true, szoveg: `⚠ A kosárérték ${szamIr(Math.round(e.kosar))} Ft lett, ez nagyon szokatlan (általában ${szamIr(KOSAR_MIN)}–${szamIr(KOSAR_MAX)} Ft). Nézd meg a forgalmat és a vevőszámot: lehet, hogy egy szám rossz mezőbe került.`,
+      pont: `A <b>kosárérték</b> <span class="elt-piros"><b>${szamIr(Math.round(e.kosar))} Ft</b></span> lett<small>Általában ${szamIr(KOSAR_MIN)}–${szamIr(KOSAR_MAX)} Ft között van.</small>` });
+  const mo = n('munkaora');
+  if (mo != null && mo > h.oraKerdez && mo <= h.oraTilt)
+    ki.push({ k: 'munkaora', kerdes: true, szoveg: `⚠ ${szamIr(mo, true)} munkaóra nagyon sok egy napra. Biztosan jó? Lehet, hogy kimaradt a vessző?`,
+      pont: `<b>Munkaóra:</b> <span class="elt-piros"><b>${szamIr(mo, true)} óra</b></span><small>${szamIr(h.oraKerdez, true)} óra felett rákérdezünk.</small>` });
+  if (elozoAllas && elozoAllas.datum) for (const [k, nev] of [['kavegep', 'kávégép'], ['fagyigep', 'fagyigép']]) {
+    const most = n(k), volt = elozoAllas[k];
+    if (most == null || volt == null || volt <= 0 || most <= 0) continue;
+    if (most < volt) ki.push({ k, szoveg: `⚠ A ${nev} óraállása (${szamIr(most, true)}) kevesebb, mint az előző zárásnál (${szamIr(volt, true)}, ${elozoAllas.datum}). Ha cserélték a gépet, ez rendben van. Ha nem, nézd meg újra a számot.` });
+    else if (most - volt > ORA_UGRAS) ki.push({ k, szoveg: `⚠ A ${nev} óraállása nagyon nagyot ugrott: az előző zárásnál (${elozoAllas.datum}) ${szamIr(volt, true)} volt, most ${szamIr(most, true)}. Biztosan jó a szám?` });
+  }
+  if (e.borravalo != null && e.borravalo > h.borravalo)
+    ki.push({ k: 'borravalo', kerdes: true, szoveg: `⚠ A borravaló ${szamIr(e.borravalo)} Ft lett. Ez szokatlanul sok: lehet, hogy kimaradt egy kiadás, vagy rossz a kártyás forgalom? Nézd át az adatokat.`,
+      pont: `A <b>borravaló</b> <span class="elt-piros"><b>${szamIr(e.borravalo)} Ft</b></span> lett<small>${szamIr(h.borravalo)} Ft felett rákérdezünk. Lehet, hogy kimaradt egy kiadás, vagy rossz a kártyás forgalom.</small>` });
+  return ki;
+}
 function ellenoriz() {
   const hibak = [];
   Object.values(forgVevoHibak()).forEach(h => hibak.push(h.replace(/^⚠ /, '')));
   for (const fh of [fizetoDbHiba(), ...DB_PAROK.map(darabHiba)]) if (fh) hibak.push(fh.replace(/^⚠ /, ''));
+  { const tb = tobbletHibak(); for (const k of Object.keys(tb)) if (!(k === 'megszDb' && darabHiba(DB_PAROK[2])) && !(k === 'fizetoDb' && fizetoDbHiba())) hibak.push(tb[k].replace(/^⚠ /, '')); }
   if (allapot.bolt) {   // váltópénz: kötelező, és a leszámolt pénz nem lehet kevesebb nála
     const v = boltValto(allapot.bolt), tk = szamOlvas(allapot.ertek.teljesKp);
     if (!v.beallitva) hibak.push(`A(z) „${allapot.bolt}” bolt váltópénze még nincs beállítva. Kérd meg a vezetődet, hogy állítsa be a Bolt beállításaiban (Váltópénz kasszánként).`);
@@ -4982,13 +5059,22 @@ function frissitMost() {
       const h = fv[k] || '', f = $('figy-' + k); if (f) { f.hidden = !h; f.textContent = h; }
       document.querySelectorAll(`#m-${k}, [id^="m-${k}-"]`).forEach(i => { if (!i.readOnly) i.classList.toggle('rossz', !!h); });
     }
-    for (const par of DB_PAROK) { const h = darabHiba(par), f = $('figy-' + par[1]); if (f) { f.hidden = !h; f.textContent = h; } const i = $('m-' + par[1]); if (i) i.classList.toggle('rossz', !!h); }
+    const tb = tobbletHibak();
+    for (const par of DB_PAROK) { const h = darabHiba(par) || tb[par[1]] || '', f = $('figy-' + par[1]); if (f) { f.hidden = !h; f.textContent = h; } const i = $('m-' + par[1]); if (i) i.classList.toggle('rossz', !!h); }
     const kh = kevesKpHiba(), kf = $('figy-teljesKp');   // a leszámolt pénz kevesebb, mint a váltópénz
     if (kf) { kf.hidden = !kh; kf.textContent = kh; }
     const ki = $('m-teljesKp'); if (ki) ki.classList.toggle('rossz', !!kh);
-    const fh = fizetoDbHiba(), ff = $('figy-fizetoDb');
+    const fh = fizetoDbHiba() || tb.fizetoDb || '', ff = $('figy-fizetoDb');
     if (ff) { ff.hidden = !fh; ff.textContent = fh; }
     const fi = $('m-fizetoDb'); if (fi) fi.classList.toggle('rossz', !!fh);
+    // szokatlan adatok (narancs) és a lehetetlen esetek a kártyánál / munkaóránál (piros)
+    const sz = {}; szokatlanok().forEach(x => { sz[x.k] = x.szoveg; });
+    for (const k of SZOKATLAN_MEZOK) {
+      const f = $('narancs-' + k); if (!f) continue;
+      const piros = tb[k] || '', h = piros || sz[k] || '';
+      f.hidden = !h; f.textContent = h; f.classList.toggle('piros', !!piros);
+      const i = $('m-' + k); if (i && !i.readOnly) i.classList.toggle('rossz', !!piros);
+    }
   }
   const fv = $('figy-valto');
   if (fv) { const v = allapot.bolt ? boltValto(allapot.bolt) : { beallitva: true }; fv.hidden = v.beallitva;
@@ -5099,6 +5185,7 @@ function boltBeallit(b) {
   frissit();
   if (window.__kepletKesz) { reszekRajz(); kepletekFrissit(); }
   try { infoFrissit(); } catch (e) {}
+  try { elozoAllasKer(); } catch (e) {}
 }
 function datumFrissit() {
   const d = datumOlvas($('datum').value);
@@ -5107,7 +5194,7 @@ function datumFrissit() {
   $('datum-hiba').textContent = 'A dátumot így írd be: ÉÉÉÉ.HH.NN., pl. 2026.11.24.';
   $('datum').classList.toggle('rossz', !d && !!$('datum').value);
 }
-$('datum').addEventListener('input', () => { allapot.datum = $('datum').value; datumFrissit(); frissit(); });
+$('datum').addEventListener('input', () => { allapot.datum = $('datum').value; datumFrissit(); frissit(); try { if (datumOlvas(allapot.datum)) elozoAllasKer(); } catch (e) {} });
 
 /* ---------- naptár a dátumhoz (gépen, weben és telefonon ugyanúgy) ---------- */
 const HONAPOK = ['január', 'február', 'március', 'április', 'május', 'június', 'július', 'augusztus', 'szeptember', 'október', 'november', 'december'];
@@ -5354,7 +5441,7 @@ function urlapUrites() {
   for (const [k, info] of Object.entries(mezoInfo)) if (!info.auto) { const i = $('m-' + k); i.value = ''; i.classList.remove('hianyzik'); }
   $('m-rontottDb').value = ''; $('m-rontottDb').classList.remove('hianyzik');
   nevKezi = false; nevValasztoFrissit(); $('nev-gomb').classList.remove('hianyzik');
-  document.querySelectorAll('.hiany-uzenet').forEach(u => { u.hidden = true; });
+  document.querySelectorAll('.hiany-uzenet, .figy-narancs').forEach(u => { u.hidden = true; });
   $('hibalista').hidden = true;
   $('datum').value = allapot.datum = maiDatum(); datumFrissit();
   if (window.__kepletKesz) reszekRajz();
@@ -5421,9 +5508,10 @@ $('letoltes').addEventListener('click', async () => {
   hl.hidden = true;
   if (valtoKellNyitni()) { uzenet('Még egy lépés: tedd vissza a váltópénzt a kasszákba, és hagyd jóvá. Utána töltsd le a zárós papírt.', false); valtoAblakNyit(); return; }
   // Nagy eltérés a NAV és az R_keeper között (forgalom legalább 1000 Ft VAGY nyugtaszám legalább 10 fő): rákérdezünk, mielőtt elkészül
-  const elt = elteresPontok();
-  if (elt.length && !elteresJovahagyva) {
-    kerdez('Biztos le akarod zárni?', 'Nagy eltérés a NAV és az R_keeper között', '', elt, 'Igen, lezárom eltéréssel',
+  const elt = elteresPontok(), szk = szokatlanok().filter(x => x.kerdes).map(x => ({ html: x.pont }));
+  if ((elt.length || szk.length) && !elteresJovahagyva) {
+    const pontok = elt.length ? szk.concat(elt) : szk.concat([{ html: 'Nézd át újra ezeket a számokat. Ha <b>minden jó</b>, kattints az <b>„Igen, jók az adatok”</b> gombra.' }]);
+    kerdez('Biztos le akarod zárni?', elt.length ? (szk.length ? 'Nagy eltérés és szokatlan adatok' : 'Nagy eltérés a NAV és az R_keeper között') : 'Szokatlan adatok a zárásban', '', pontok, elt.length ? 'Igen, lezárom eltéréssel' : 'Igen, jók az adatok',
       () => { elteresJovahagyva = true; try { $('letoltes').click(); } finally { elteresJovahagyva = false; } },
       { megse: 'Nem zárom le, átnézem újra', megseOsztaly: 'rozsa-gomb', igenOsztaly: 'visszaallit', kozep: true });
     return;
@@ -6078,11 +6166,12 @@ function boltBeall(bolt) {
   const ki = { navKassza: 1, tartalek: 0, kavegep: 1, fagyigep: 1 };
   let dolgozok = [];
   const t = sugok[boltBeallKulcs(bolt)];
-  let kiemelesMentett;
+  let kiemelesMentett, hatarMentett;
   let tartalekMentve = false, navTipusMentett = null, sablonMentett = '', modMentett = null, valtoMentett = [], nevekMentett = [];
   if (t && t.szoveg) { try { const j = JSON.parse(t.szoveg); tartalekMentve = j.tartalek != null; navTipusMentett = j.navTipus || null; sablonMentett = typeof j.sablon === 'string' ? j.sablon : ''; modMentett = j.mod === 'atvetel' || j.mod === 'onallo' ? j.mod : null; for (const k of Object.keys(ki)) if (j[k] != null) ki[k] = Math.max(BOLT_MIN[k], Math.min(5, Math.floor(+j[k]) || BOLT_MIN[k]));
     if (Array.isArray(j.dolgozok)) dolgozok = j.dolgozok.map(x => String(x).trim()).filter(Boolean);
     if (j.kiemeles && typeof j.kiemeles === 'object') kiemelesMentett = j.kiemeles;
+    if (j.hatar && typeof j.hatar === 'object') hatarMentett = j.hatar;
     if (Array.isArray(j.valto)) valtoMentett = j.valto; if (Array.isArray(j.kasszaNevek)) nevekMentett = j.kasszaNevek; } catch (e) {} }
   ki.dolgozok = [...new Set(dolgozok)].sort((a, b) => a.localeCompare(b, 'hu'));
   if (!tartalekMentve) ki.tartalek = ki.navKassza;
@@ -6091,6 +6180,7 @@ function boltBeall(bolt) {
   // a korábbi alapértékekkel (egy eladóra jutó enyhe: 135 000) elmentett boltok automatikusan az új alapot kapják
   if (kiemelesMentett !== undefined && JSON.stringify(kiemelesTisztit(kiemelesMentett)) === JSON.stringify(kiemelesTisztit(Object.assign({}, KIEMELES_TESZT, { eladora: [135000, 120000, 110000] })))) kiemelesMentett = KIEMELES_TESZT;
   ki.kiemeles = kiemelesTisztit(kiemelesMentett !== undefined ? kiemelesMentett : (KIEMELES_ALAP[bolt || allapot.bolt] || (aktivAdat.boltok.includes(bolt || allapot.bolt) ? KIEMELES_TESZT : null)));   // minden aktív boltnál ez az alap, amíg a szerkesztő mást nem ment
+  ki.hatar = hatarTisztit(hatarMentett);
   ki.valto = valtoMentett.map(valtoTisztit); ki.kasszaNevek = nevekMentett.map(x => String(x || '').trim().slice(0, 40));   // kasszánként: címlet → darab, és a kassza neve   // új bolt: önálló beállítás, semmi nem jön át magától   // alapbeállítás: annyi tartalék terminál, amennyi kassza (1-1-1-1)
   return ki;
 }
@@ -6427,8 +6517,24 @@ function kiemelesBeallRajz() {   // Bolt beállításai › Határérték-figyel
     k.appendChild(sor); d.appendChild(k);
   });
 }
+function hatarBeallRajz() {   // Bolt beállításai › Ellenőrzési határok (munkaóra, borravaló)
+  const d = $('bb-hatar-blokk'); if (!d || !boltUj) return;
+  boltUj.hatar = hatarTisztit(boltUj.hatar);
+  d.innerHTML = '<span class="cim">Ellenőrzési határok kitöltéskor<small>Ha az eladó ennél nagyobb számot ír be, a program <b>rákérdez</b> („Biztosan jó?”), a tiltási határ felett pedig <b>nem engedi beküldeni</b> a zárást.</small></span>';
+  [['oraKerdez', 'Munkaóra – rákérdezés', 'E fölött beküldéskor megkérdezi: „Biztosan jó?”', 'óra'],
+   ['oraTilt', 'Munkaóra – tiltás', 'E fölött a zárás nem küldhető be (biztosan elírás).', 'óra'],
+   ['borravalo', 'Borravaló – rákérdezés', 'E fölött beküldéskor megkérdezi: „Biztosan jó?”', 'Ft']].forEach(([k, cim, info, me]) => {
+    const sor = document.createElement('label'); sor.className = 'hatar-sor';
+    sor.innerHTML = '<span><b></b><small></small></span><span class="bemenet"><input type="text" class="szamos" autocomplete="off"><span></span></span>';
+    sor.querySelector('b').textContent = cim; sor.querySelector('small').textContent = info + ` Alap: ${szamIr(HATAR_ALAP[k], true)} ${me}.`; sor.querySelector('.bemenet > span').textContent = me;
+    const inp = sor.querySelector('input'); inp.id = 'bb-hatar-' + k; inp.inputMode = me === 'óra' ? 'decimal' : 'numeric';
+    inp.value = tagolSzoveg(String(boltUj.hatar[k]).replace('.', ','));
+    inp.addEventListener('input', () => { tagolva(inp); const v = szamOlvas(inp.value); boltUj.hatar[k] = v != null && !isNaN(v) && v > 0 ? v : null; });
+    d.appendChild(sor);
+  });
+}
 function boltAblakRajz() { for (const k of Object.keys(boltUj)) { const el = $('bb-' + k); if (el) el.value = boltUj[k]; }
-  dolgozoListaRajz(); navTipusRajz(); modRajz(); valtoBeallRajz(); kiemelesBeallRajz();
+  dolgozoListaRajz(); navTipusRajz(); modRajz(); valtoBeallRajz(); kiemelesBeallRajz(); hatarBeallRajz();
   document.querySelectorAll('#bolt-urlap .pm').forEach(b => { const v = boltUj[b.dataset.cel] + (+b.dataset.lep); b.disabled = v < BOLT_MIN[b.dataset.cel] || v > 5; }); }
 /* --- Boltok és QR-kódok: mely boltok aktívak, saját link és QR-kód boltonként --- */
 let bkUj = null, bkElozo = null;
@@ -6715,6 +6821,7 @@ async function beallitasAtvetel(forras) {
   ['navKassza', 'tartalek', 'kavegep', 'fagyigep', 'navTipus'].forEach(k => { boltUj[k] = f[k]; });
   boltUj.valto = (f.valto || []).slice(); boltUj.kasszaNevek = (f.kasszaNevek || []).slice();
   boltUj.kiemeles = kiemelesTisztit(f.kiemeles);   // a határérték-figyelés is átjön
+  boltUj.hatar = hatarTisztit(f.hatar);
   boltUj.mod = 'atvetel'; boltUj.sablon = forras;
   const bk = boltBeallKulcs(cel); sugoCimek[bk] = `Bolt beállítás – ${cel}`;
   const bsz = JSON.stringify(Object.assign({ t: 'bolt' }, boltUj));
@@ -6871,6 +6978,12 @@ $('bolt-urlap').addEventListener('submit', async e => {
     $('bolt-hiba').className = 'uzenet hiba'; $('bolt-hiba').textContent = 'Határérték-figyelés: ' + kiemHiba; $('bolt-hiba').hidden = false;
     $('bb-kiemeles-blokk').scrollIntoView({ behavior: 'smooth', block: 'start' }); return;
   }
+  { const h = boltUj.hatar || {};
+    if (!(h.oraKerdez > 0) || !(h.oraTilt > 0) || !(h.borravalo > 0) || h.oraTilt < h.oraKerdez) {
+      $('bolt-hiba').className = 'uzenet hiba'; $('bolt-hiba').textContent = 'Ellenőrzési határok: mindhárom mezőt töltsd ki, és a munkaóra tiltási határa nem lehet kisebb a rákérdezésnél.'; $('bolt-hiba').hidden = false;
+      $('bb-hatar-blokk').scrollIntoView({ behavior: 'smooth', block: 'start' }); return;
+    }
+    boltUj.hatar = hatarTisztit(h); }
   const kulcs = boltBeallKulcs();
   sugoCimek[kulcs] = `Bolt beállítás – ${allapot.bolt}`;
   const szoveg = JSON.stringify(Object.assign({ t: 'bolt' }, boltUj));
@@ -7711,7 +7824,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261207192732';
+const VALTOZAT = '20261207193816';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
