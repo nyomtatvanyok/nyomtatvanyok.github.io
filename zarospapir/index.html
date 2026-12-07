@@ -863,7 +863,7 @@ html.napsugar { --krem: #ffe3f1; --barna: #d6337f; --kakao: #7a1f4f; --morzsa: #
   --masodlagos: #b0497e; --tipp: #a2386f; --ures: #9c2f66; --csik: #ffe6f2; --auto-hatter: #ffeaf4; --auto-szoveg: #a0477a; --auto-keret: #f6c3dd; --gyuru-ures: #f9d3e6; }
 html.napsugar body { background: linear-gradient(180deg, #ffe4f2 0%, #fff0f8 40%, #fde4ff 100%) fixed; }
 html.napsugar .iroda, html.napsugar .bevezeto { box-shadow: 0 0 0 3px rgba(255,105,180,.12), 0 8px 24px rgba(214,51,127,.10); }
-.egyszarvu-reteg { position: fixed; inset: 0; pointer-events: none; z-index: 30; overflow: hidden; }
+.egyszarvu-reteg { position: fixed; inset: 0; pointer-events: none; z-index: -1; overflow: hidden; }   /* a díszek a tartalom MÖGÖTT: soha nem takarnak szöveget */
 .egyszarvu { position: absolute; bottom: -80px; font-size: 44px; filter: drop-shadow(0 4px 6px rgba(214,51,127,.35)); animation: egyszarvu-ugral var(--ido, 9s) linear infinite; animation-delay: var(--kesl, 0s); }
 .csillam { position: absolute; font-size: 20px; animation: csillam 2.4s ease-in-out infinite; animation-delay: var(--kesl, 0s); opacity: 0; }
 @keyframes egyszarvu-ugral {
@@ -7825,7 +7825,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261207200100';
+const VALTOZAT = '20261207200513';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
