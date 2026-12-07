@@ -7709,7 +7709,8 @@ $('kv-ablak').addEventListener('keydown', e => { if (e.key === 'Escape') e.preve
 /* ---------- első lépés: a bolt kiválasztása (vagy a QR-kód) után rögtön a teljes készpénz leszámolása ---------- */
 let elsoMutatva = '', elsoIdozito = null;
 function elsoLepesKell() {
-  return allapot.bolt && !TESZT && !document.documentElement.classList.contains('szerk-mod') && !$('urlap').classList.contains('letiltva')
+  return allapot.bolt && !TESZT && !gasToken && !document.documentElement.classList.contains('szerk-mod')   // szerkesztőként bejelentkezett eszközön nem ugrik fel (így a Belépés gomb elérhető)
+    && !$('urlap').classList.contains('letiltva')
     && !String(allapot.ertek.teljesKp || '').trim() && elsoMutatva !== allapot.bolt + '|' + allapot.datum;
 }
 function elsoLepes(varj) {   // ha épp más ablak van nyitva (pl. „Folytatod…?”), megvárjuk, amíg bezárul
@@ -7824,7 +7825,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261207194927';
+const VALTOZAT = '20261207200100';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
