@@ -7824,7 +7824,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261207193926';
+const VALTOZAT = '20261207194927';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
@@ -8067,7 +8067,11 @@ if (SAJAT_BILL) {
     if (!er || er.mozdult || Date.now() - er.ido > 700) return;   // görgetés vagy hosszú nyomás: nem koppintás
     const el = er.cel.closest && er.cel.closest('input');
     if (szamMezoE(el) || szovegMezoE(el)) { if (e.cancelable) e.preventDefault(); billMutat(el); return; }
-    if (billMezo && !(er.cel.closest && er.cel.closest('.billentyuzet'))) billRejt();   // máshová koppintott: elrejtjük
+    if (billMezo && !(er.cel.closest && er.cel.closest('.billentyuzet'))) {   // máshová koppintott: elrejtjük
+      // gombra koppintva csak a kattintás UTÁN rejtjük el: különben az ablak elmozdul, és a kattintás máshová (pl. egy mezőbe) érkezne
+      if (er.cel.closest && er.cel.closest('button, a, select, label, [role="button"]')) { const volt = billMezo; setTimeout(() => { if (billMezo === volt) billRejt(); }, 350); }
+      else billRejt();
+    }
   }, { capture: true, passive: false });
   // egér/toll vagy ha mégis fókuszt kapna: akkor is a saját billentyűzet
   document.addEventListener('focusin', e => {
