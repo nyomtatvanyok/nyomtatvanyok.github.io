@@ -4685,7 +4685,7 @@ function tobbletHibak() {
   const fd = n('fizetoDb'), vd = n('vevoDe'), vu = n('vevoDu');
   if (fd != null && fd > 0 && vd != null && vu != null && fd > vd + vu) ki.fizetoDb = `⚠ A ${fizetoKartyas()} nyugták száma (${szamIr(fd, true)}) nem lehet több, mint az R_keeper összes vevője (${szamIr(vd + vu, true)}).`;
   const mo = n('munkaora'), h = boltHatar();
-  if (mo != null && mo > h.oraTilt) ki.munkaora = `⚠ ${szamIr(mo, true)} munkaóra egy napra nem lehet (legfeljebb ${szamIr(h.oraTilt, true)} óra). Lehet, hogy kimaradt a vessző? (pl. 28,52)`;
+  if (mo != null && mo > h.oraTilt) ki.munkaora = `⚠ ${szamIr(mo, true)} munkaóra egy napra nem lehet. Lehet, hogy kimaradt a vessző? (pl. 28,52)`;
   return ki;
 }
 // Szokatlan, de előfordulhat (narancs jelzés; „kerdes”: beküldéskor rákérdezünk)
@@ -7824,7 +7824,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261207193816';
+const VALTOZAT = '20261207193926';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
