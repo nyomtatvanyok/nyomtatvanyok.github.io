@@ -1125,6 +1125,22 @@ function hajnaliBeallitas() {
   hajnaliIdozito();
   Logger.log('Kész: a hajnali Excel jelentés minden nap 5 óra körül megy. Címzettek: ' + ((cimekOlvas()[HAJNALI] || []).join(', ') || 'még nincs megadva (Riport e-mailek → Hajnali Excel jelentés)'));
 }
+/** A Google táblázat Excel (xlsx) változata. Először a Drive API-n át, ha az nem megy, a táblázat letöltő címén. */
+function excelExport(id) {
+  var fej = { headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() }, muteHttpExceptions: true };
+  var cimek = ['https://www.googleapis.com/drive/v3/files/' + id + '/export?mimeType=' + encodeURIComponent('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'),
+    'https://docs.google.com/spreadsheets/d/' + id + '/export?format=xlsx'];
+  var utolso = '';
+  for (var i = 0; i < cimek.length; i++) {
+    for (var proba = 0; proba < 3; proba++) {   // a frissen létrehozott táblázat néha pár másodpercig még nem tölthető le
+      var v = UrlFetchApp.fetch(cimek[i], fej);
+      if (v.getResponseCode() === 200) return v.getBlob();
+      utolso = v.getResponseCode() + ' ' + String(v.getContentText()).slice(0, 200);
+      Utilities.sleep(2000);
+    }
+  }
+  dob('Az Excel fájlt nem sikerült elkészíteni (' + utolso + ').', 'ERR');
+}
 function hajnaliIdozito() {
   var van = ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === 'hajnaliJelentes'; });
   if (!van) ScriptApp.newTrigger('hajnaliJelentes').timeBased().atHour(5).everyDays(1).inTimezone('Europe/Budapest').create();
@@ -1186,8 +1202,7 @@ function hajnaliJelentes(csakNeki) {
   SpreadsheetApp.flush();
   var fajl = DriveApp.getFileById(ss.getId());
   try {
-    var xlsx = UrlFetchApp.fetch('https://docs.google.com/spreadsheets/d/' + ss.getId() + '/export?format=xlsx',
-      { headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() } }).getBlob().setName('Napi_jelentes_' + iso + '.xlsx');
+    var xlsx = excelExport(ss.getId()).setName('Napi_jelentes_' + iso + '.xlsx');
     var html = '<div style="font-family:Arial,sans-serif;font-size:14px">Szia!<br><br>Csatolva a ' + datum + ' (' + napNev + ') napi jelentés: ' + db + ' bolt zárt'
       + (boltok.length > db ? ', ' + (boltok.length - db) + ' boltból nem jött zárás' : '') + '.<br>NAV forgalom összesen: <b>' + Math.round(ossz[1]).toLocaleString('hu-HU') + ' Ft</b>.'
       + '<p style="font-size:12px;color:#7a6a5a">Ezt a levelet a Lipóti zárós papír rendszer küldte automatikusan, minden hajnalban.</p></div>';
