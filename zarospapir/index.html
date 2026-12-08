@@ -727,6 +727,14 @@ input.cimletes { cursor: pointer; background: var(--feher); }
 .zt-lista li.zt-csoport { background: var(--morzsa); color: var(--kakao); padding: 6px 14px; font-size: 14px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; }
 .riport-also { display: flex; flex-wrap: wrap; gap: 10px; }
 .riport-also > * { flex: 1 1 200px; }
+.hajnali-beall { display: grid; gap: 10px; margin: 4px 0 6px; }
+.hajnali-sor { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.hajnali-sor label { margin: 0; }
+.hajnali-sor select, .hajnali-sor input[type=date] { min-height: 44px; font-size: 16px; padding: 6px 10px; border: 1.5px solid #c9b8a6; border-radius: 10px; background: #fff; }
+.hajnali-kapcs { display: flex; align-items: center; gap: 10px; font-weight: 700; cursor: pointer; }
+.hajnali-kapcs input { width: 24px; height: 24px; accent-color: #823D02; }
+.hajnali-most { border-top: 1.5px dashed #d9c6b3; padding-top: 12px; margin-top: 6px; display: grid; gap: 10px; }
+.hajnali-most h3 { margin: 0; font-size: 17px; }
 #ru-cimek { min-height: 130px; font-size: 17px; }
 .kezelo-urlap label { font-size: 17px; font-weight: 700; margin-top: 4px; }
 .kezelo-urlap input, .kezelo-urlap select { width: 100%; }
@@ -1466,11 +1474,22 @@ html.napsugar .iroda, html.napsugar .bevezeto { box-shadow: 0 0 0 3px rgba(255,1
     </div>
     <form id="riport-urlap" class="kezelo-urlap" novalidate hidden>
       <p class="tipp" id="ru-magyar"></p>
+      <div class="hajnali-beall" id="ru-hajnali" hidden>
+        <label class="hajnali-kapcs"><input type="checkbox" id="rh-be"> Automatikus küldés minden nap</label>
+        <div class="hajnali-sor"><label for="rh-ora">Időpont:</label><select id="rh-ora"></select></div>
+      </div>
       <label for="ru-cimek">E-mail címek (soronként egy)</label>
       <textarea id="ru-cimek" rows="5" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="pl. vezeto@lipotipekseg.hu"></textarea>
       <p class="uzenet hiba" id="ru-hiba" role="alert" hidden></p>
       <p class="uzenet ok" id="ru-ok" role="status" hidden></p>
       <div class="parban"><button type="button" class="gomb-2" id="ru-megse">Vissza</button><button type="submit" class="gomb-fo">Mentés</button></div>
+      <div class="hajnali-most" id="rh-most" hidden>
+        <h3>Küldés most</h3>
+        <div class="hajnali-sor"><label for="rh-nap">Melyik nap zárásai:</label><input type="date" id="rh-nap"></div>
+        <div class="riport-also"><button type="button" class="gomb-fo" id="rh-mindenkinek">Elküldöm most a címzetteknek</button><button type="button" class="gomb-2" id="rh-nekem">Csak nekem (próba)</button></div>
+        <p class="uzenet hiba" id="rh-hiba" role="alert" hidden></p>
+        <p class="uzenet ok" id="rh-ok" role="status" hidden></p>
+      </div>
       <div class="riport-also"><button type="button" class="gomb-2" id="ru-proba">Próba e-mail nekem</button><a class="gomb-2 riport-link" id="ru-tabla" target="_blank" rel="noopener" hidden>A táblázat megnyitása</a></div>
     </form>
   </div>
@@ -7615,34 +7634,42 @@ function riportLista() {
   $('riport-info').innerHTML = '';
   if (d.kuldo) { $('riport-info').append('A levelek innen mennek: '); const b = document.createElement('b'); b.textContent = d.kuldo; $('riport-info').append(b, '. '); }
   if (d.kvota != null) $('riport-info').append(`Ma még ${d.kvota} címzettnek tud levelet küldeni.`);
-  const boltok = [MINDEN_BOLT].concat(d.hajnali ? [HAJNALI] : [], BOLTOK.filter(b => !TOROLT.has(b) && (aktivAdat.boltok.includes(b) || (d.boltok[b] || []).length)));
+  const boltok = [MINDEN_BOLT].concat([HAJNALI], BOLTOK.filter(b => !TOROLT.has(b) && (aktivAdat.boltok.includes(b) || (d.boltok[b] || []).length)));
   boltok.forEach(b => {
-    const cimek = b === MINDEN_BOLT ? d.minden : b === HAJNALI ? d.hajnali : (d.boltok[b] || []);
+    const cimek = b === MINDEN_BOLT ? d.minden : b === HAJNALI ? (d.hajnali || []) : (d.boltok[b] || []);
     const li = document.createElement('li'); if (b === MINDEN_BOLT || b === HAJNALI) li.className = 'minden';
     const ki = document.createElement('div'); ki.className = 'ki';
     const nev = document.createElement('b'); nev.textContent = b === MINDEN_BOLT ? 'Minden bolt (te)' : b === HAJNALI ? 'Hajnali Excel jelentés' : b;
     const p = document.createElement('span'); p.className = 'pirula-kicsi'; p.textContent = cimek.length ? `${cimek.length} címzett` : 'nincs címzett'; nev.appendChild(p);
     ki.appendChild(nev);
     if (b === MINDEN_BOLT) { const m = document.createElement('span'); m.textContent = 'Minden bolt levelét megkapja, és a teljes archívumot is látja.'; ki.appendChild(m); }
-    if (b === HAJNALI) { const m = document.createElement('span'); m.textContent = 'Minden hajnalban Excel az előző napról: bolt, NAV forgalom, munkaóra. Az új boltok maguktól bekerülnek.'; ki.appendChild(m); }
+    const hb = d.hajnaliBeall;
+    if (b === HAJNALI) { const m = document.createElement('span'); m.textContent = !d.hajnali ? 'Ehhez előbb frissíteni kell a szerver programot (új verzió telepítése).' : `Excel az előző nap zárásairól: bolt, NAV forgalom, munkaóra. ${hb && !hb.be ? 'Az automatikus küldés KI van kapcsolva.' : `Minden nap ${hb ? hb.ora : 5}:00 körül megy.`} Az új boltok maguktól bekerülnek.`; ki.appendChild(m); }
     const c = document.createElement('span'); c.textContent = cimek.length ? cimek.join(', ') : 'Senki nem kap levelet.'; if (!cimek.length) c.classList.add('nincs'); ki.appendChild(c);
     const m = document.createElement('button'); m.type = 'button'; m.className = 'gomb-2'; m.textContent = 'Módosítás';
     m.setAttribute('aria-label', `${b === MINDEN_BOLT ? 'Minden bolt' : b === HAJNALI ? 'Hajnali Excel jelentés' : b}: címzettek módosítása`);
-    m.addEventListener('click', () => riportUrlap(b));
+    m.addEventListener('click', () => riportUrlap(b)); if (b === HAJNALI && !d.hajnali) m.disabled = true;
     li.append(ki, m); ul.appendChild(li);
   });
   const a = $('riport-archiv'); a.hidden = !d.archiv; if (d.archiv) a.href = d.archiv;
 }
 function riportUrlap(b) {
   riportBolt = b;
-  const minden = b === MINDEN_BOLT, hajnali = b === HAJNALI, cimek = minden ? riportBe.minden : hajnali ? riportBe.hajnali : (riportBe.boltok[b] || []);
+  const minden = b === MINDEN_BOLT, hajnali = b === HAJNALI, cimek = minden ? riportBe.minden : hajnali ? (riportBe.hajnali || []) : (riportBe.boltok[b] || []);
   $('riport-cim').textContent = minden ? 'Minden bolt' : hajnali ? 'Hajnali Excel jelentés' : b;
-  $('ru-magyar').textContent = hajnali ? 'Ők kapnak minden hajnalban (5 óra körül) egy Excel táblázatot az előző nap zárásairól: bolt neve, NAV forgalom, munkaóra (a szendvicsüzemes boltoknál a pult és a szendvicsüzem munkaórája külön). Minden aktív bolt benne van, az új boltok is maguktól. A „Próba” gomb most azonnal elküldi neked a tegnapi jelentést.'
+  $('ru-magyar').textContent = hajnali ? 'Minden nap a beállított időben Excel táblázat megy az előző nap zárásairól: bolt neve, NAV forgalom, munkaóra (a szendvicsüzemes boltoknál a pult és a szendvicsüzem munkaórája külön). Minden aktív bolt benne van, az új boltok is maguktól. Lent bármikor azonnal is elküldheted.'
     : minden ? 'Ők minden bolt zárásáról kapnak levelet (a teljes archívum linkjével), és látják a teljes archívumot és minden bolt táblázatát. Ide a saját címedet írd.'
     : 'Ők kapnak levelet ennek a boltnak minden zárásáról, és csak ennek a boltnak a táblázatát látják. Ha valakit kitörölsz, a táblázathoz való joga is megszűnik.';
   $('ru-cimek').value = cimek.join('\n');
   $('ru-hiba').hidden = true; $('ru-ok').hidden = true;
-  $('ru-proba').hidden = minden;
+  $('ru-proba').hidden = minden || hajnali;
+  $('ru-hajnali').hidden = $('rh-most').hidden = !hajnali; $('rh-hiba').hidden = $('rh-ok').hidden = true;
+  if (hajnali) {
+    const hb = riportBe.hajnaliBeall || { ora: 5, be: true };
+    const sel = $('rh-ora'); if (!sel.options.length) for (let o = 0; o < 24; o++) sel.add(new Option(`${o}:00 és ${o + 1}:00 között`, o));
+    sel.value = hb.ora; $('rh-be').checked = hb.be !== false;
+    const t = new Date(Date.now() - 864e5); $('rh-nap').value = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
+  }
   const t = hajnali ? '' : minden ? riportBe.archiv : riportBe.tablak[b]; $('ru-tabla').hidden = !t; if (t) $('ru-tabla').href = t;
   $('ru-tabla').textContent = minden ? 'A teljes archívum megnyitása' : 'A bolt táblázatának megnyitása';
   $('riport-lista-nezet').hidden = true; $('riport-urlap').hidden = false; $('ru-cimek').focus();
@@ -7655,7 +7682,8 @@ $('riport-urlap').addEventListener('submit', async e => {
   const rossz = cimek.find(c => !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c));
   if (rossz) return h(`Ez nem helyes e-mail cím: ${rossz}`);
   try {
-    const d = await kezeloHivas('riportMent', { bolt: riportBolt, cimek }, 'Mentés…');
+    const d = riportBolt === HAJNALI ? await kezeloHivas('hajnaliMent', { cimek, ora: +$('rh-ora').value, be: $('rh-be').checked }, 'Mentés…')
+      : await kezeloHivas('riportMent', { bolt: riportBolt, cimek }, 'Mentés…');
     riportBe = d;
     if (d.hibak && d.hibak.length) { riportUrlap(riportBolt); h(`Elmentve, de a táblázatot nem sikerült megosztani vele: ${d.hibak.join(', ')}. Ha ez nem Google fiók, a levelet akkor is megkapja.`); return; }
     riportLista();
@@ -7666,6 +7694,20 @@ $('ru-proba').addEventListener('click', async () => {
   try { const d = await kezeloHivas('riportProba', { bolt: riportBolt }, 'Próba e-mail küldése…'); $('ru-ok').textContent = d.hajnali ? `✓ Elküldve ide: ${d.kinek}. A tegnapi napi jelentést küldtük el Excelben, „PRÓBA” jelöléssel.` : `✓ Elküldve ide: ${d.kinek}. A bolt legutóbbi zárását küldtük el, „PRÓBA” jelöléssel.`; $('ru-ok').hidden = false; }
   catch (er) { $('ru-hiba').textContent = er.message; $('ru-hiba').hidden = false; }
 });
+async function hajnaliKuld(mindenkinek) {
+  $('rh-hiba').hidden = true; $('rh-ok').hidden = true;
+  const nap = $('rh-nap').value; if (!nap) { $('rh-hiba').textContent = 'Válaszd ki a napot.'; $('rh-hiba').hidden = false; return; }
+  if (mindenkinek) {
+    const most = $('ru-cimek').value.split(/[\s,;]+/).filter(Boolean).join(',').toLowerCase(), mentett = (riportBe.hajnali || []).join(',');
+    if (most !== mentett) { $('rh-hiba').textContent = 'Előbb mentsd el a címzetteket, utána küldd el.'; $('rh-hiba').hidden = false; return; }
+  }
+  try {
+    const d = await kezeloHivas('hajnaliKuld', { iso: nap, mindenkinek }, 'Az Excel elkészítése és küldése…');
+    $('rh-ok').textContent = `✓ Elküldve ide: ${d.kinek}. ${nap.replace(/-/g, '.')}. napi jelentés, ${d.db} bolt zárásával.`; $('rh-ok').hidden = false;
+  } catch (er) { $('rh-hiba').textContent = er.code === 'BAD' && /Ismeretlen kérés/.test(er.message) ? 'A szerver programot még frissíteni kell (új verzió telepítése).' : er.message; $('rh-hiba').hidden = false; }
+}
+$('rh-mindenkinek').addEventListener('click', () => hajnaliKuld(true));
+$('rh-nekem').addEventListener('click', () => hajnaliKuld(false));
 $('szerk-riport').addEventListener('click', async () => {
   try { riportBe = await kezeloHivas('riportBeall', {}, 'A címzettek betöltése…'); } catch (er) { if (er.code === 'BAD' && /Ismeretlen kérés/.test(er.message)) er.message = 'A szerver programot még frissíteni kell (új verzió telepítése).'; belepesHiba(er.message); return; }
   riportLista(); riportNyit();
@@ -8159,7 +8201,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261208214610';
+const VALTOZAT = '20261208215409';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }

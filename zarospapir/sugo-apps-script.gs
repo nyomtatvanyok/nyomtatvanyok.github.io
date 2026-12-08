@@ -81,6 +81,8 @@ function doPost(e) {
       case 'riportBeall':      return ok(riportBeall(adminKell(kulcs)));
       case 'riportMent':       return ok(riportMent(adminKell(kulcs), p));
       case 'riportProba':      return ok(riportProba(adminKell(kulcs), p));
+      case 'hajnaliMent':      return ok(hajnaliMent(adminKell(kulcs), p));
+      case 'hajnaliKuld':      return ok(hajnaliKuld(adminKell(kulcs), p));
       case 'zarasLista':       return ok(zarasLista(adminKell(kulcs), p));
       case 'zarasTorol':       return ok(zarasTorol(adminKell(kulcs), p));
       default:        return hiba('Ismeretlen kérés.', 'BAD');
@@ -704,7 +706,7 @@ function riportBeall(admin) {
   var archId = PropertiesService.getScriptProperties().getProperty('riportArchiv');
   var kuldo = ''; try { kuldo = Session.getEffectiveUser().getEmail(); } catch (e) {}
   var kvota = null; try { kvota = MailApp.getRemainingDailyQuota(); } catch (e) {}
-  return { boltok: boltok, minden: c[MINDEN_BOLT] || [], hajnali: c[HAJNALI] || [], tablak: tablak, archiv: archId ? 'https://docs.google.com/spreadsheets/d/' + archId + '/edit' : '', kuldo: kuldo, kvota: kvota };
+  return { boltok: boltok, minden: c[MINDEN_BOLT] || [], hajnali: c[HAJNALI] || [], hajnaliBeall: hajnaliBeallOlvas(), tablak: tablak, archiv: archId ? 'https://docs.google.com/spreadsheets/d/' + archId + '/edit' : '', kuldo: kuldo, kvota: kvota };
 }
 
 function riportMent(admin, p) {
@@ -723,7 +725,7 @@ function riportMent(admin, p) {
     if (sor > 0) lap.getRange(sor, 1, 1, 4).setValues(ertek); else lap.appendRow(ertek[0]);
   } finally { zar.releaseLock(); }
   // jogok: a bolt címzettjei a bolt táblázatát, a „Minden bolt” címzettjei a teljes archívumot és az összes bolt táblázatát látják
-  if (bolt === HAJNALI) { try { hajnaliIdozito(); } catch (e) {} var k0 = riportBeall(admin); k0.hibak = []; return k0; }   // táblázat-jog itt nem kell
+  if (bolt === HAJNALI) { var k0 = riportBeall(admin); k0.hibak = []; return k0; }   // táblázat-jog itt nem kell
   var hibak = [];
   if (bolt === MINDEN_BOLT) hibak = jogSzinkron(DriveApp.getFileById(archivTabla().getId()), cimek, 'minden');
   else if (cimek.length || PropertiesService.getScriptProperties().getProperty(boltTablaKulcs(bolt))) hibak = jogSzinkron(DriveApp.getFileById(boltTabla(bolt).getId()), cimek.concat(cimekOlvas()[MINDEN_BOLT] || []), 'bolt');
@@ -1123,7 +1125,8 @@ function riportProba(admin, p) {
  */
 function hajnaliBeallitas() {
   hajnaliIdozito();
-  Logger.log('Kész: a hajnali Excel jelentés minden nap 5 óra körül megy. Címzettek: ' + ((cimekOlvas()[HAJNALI] || []).join(', ') || 'még nincs megadva (Riport e-mailek → Hajnali Excel jelentés)'));
+  var b = hajnaliBeallOlvas();
+  Logger.log('Kész: a hajnali Excel jelentés ' + (b.be ? 'minden nap ' + b.ora + ' óra körül megy.' : 'ki van kapcsolva.') + ' Címzettek: ' + ((cimekOlvas()[HAJNALI] || []).join(', ') || 'még nincs megadva (Riport e-mailek → Hajnali Excel jelentés)'));
 }
 /** A Google táblázat Excel (xlsx) változata. Először a Drive API-n át, ha az nem megy, a táblázat letöltő címén. */
 function excelExport(id) {
@@ -1141,9 +1144,36 @@ function excelExport(id) {
   }
   dob('Az Excel fájlt nem sikerült elkészíteni (' + utolso + ').', 'ERR');
 }
+function hajnaliBeallOlvas() {
+  var pr = PropertiesService.getScriptProperties(), o = parseInt(pr.getProperty('hajnaliOra'), 10);
+  var van = false; try { van = ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === 'hajnaliJelentes'; }); } catch (e) {}
+  return { ora: isNaN(o) ? 5 : o, be: pr.getProperty('hajnaliBe') !== '0', idozitve: van };
+}
+/** Az időzítő a beállítás szerint: be van-e kapcsolva, és hány órakor (Budapest idő szerint, az adott órában valamikor fut). */
 function hajnaliIdozito() {
-  var van = ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === 'hajnaliJelentes'; });
-  if (!van) ScriptApp.newTrigger('hajnaliJelentes').timeBased().atHour(5).everyDays(1).inTimezone('Europe/Budapest').create();
+  var b = hajnaliBeallOlvas();
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'hajnaliJelentes') ScriptApp.deleteTrigger(t); });
+  if (b.be) ScriptApp.newTrigger('hajnaliJelentes').timeBased().atHour(b.ora).everyDays(1).inTimezone('Europe/Budapest').create();
+}
+/** Szerkesztőből: címzettek, időpont, be/ki. */
+function hajnaliMent(admin, p) {
+  var ora = Math.floor(Number(p.ora));
+  if (!(ora >= 0 && ora <= 23)) dob('Hibás időpont.', 'BAD');
+  var pr = PropertiesService.getScriptProperties();
+  pr.setProperty('hajnaliOra', String(ora)); pr.setProperty('hajnaliBe', p.be === false ? '0' : '1');
+  var ki = riportMent(admin, { bolt: HAJNALI, cimek: p.cimek });
+  try { hajnaliIdozito(); } catch (e) { dob('A beállítás elmentve, de az időzítőt nem sikerült beállítani. Az Apps Scriptben futtasd egyszer a „hajnaliBeallitas” függvényt (engedélyezés).', 'BAD'); }
+  ki.hajnaliBeall = hajnaliBeallOlvas(); return ki;
+}
+/** Szerkesztőből azonnal: a kért nap jelentése mindenkinek (vagy csak az adminnak). */
+function hajnaliKuld(admin, p) {
+  var iso = String(p.iso || '');
+  if (iso && !/^\d{4}-\d{2}-\d{2}$/.test(iso)) dob('Hibás dátum.', 'BAD');
+  var csak = p.mindenkinek ? '' : admin.email;
+  if (!csak && !(cimekOlvas()[HAJNALI] || []).length) dob('Még nincs címzett megadva. Írd be a címeket, és mentsd el.', 'BAD');
+  var db = hajnaliJelentes(csak, iso);
+  if (!db) dob('Erről a napról még nincs zárás, ezért nincs mit elküldeni.', 'BAD');
+  return { kinek: csak || (cimekOlvas()[HAJNALI] || []).join(', '), db: db };
 }
 function szendvicsBolt(bolt) {   // a bolt beállításában be van-e kapcsolva a szendvicsüzem
   var slug = String(bolt || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -1155,12 +1185,12 @@ function aktivBoltok() {
     return (j.boltok || []).filter(function (b) { return torolt.indexOf(b) < 0; }); } catch (e) { return []; }
 }
 /** Az előző nap jelentése. Időzítőből: a címzetteknek; próbából: csak a megadott címre. Visszaadja, hány bolt zárt. */
-function hajnaliJelentes(csakNeki) {
-  if (typeof csakNeki !== 'string') csakNeki = '';
+function hajnaliJelentes(csakNeki, isoKert) {
+  if (typeof csakNeki !== 'string') csakNeki = '';   // időzítőből egy esemény-objektum érkezik
   var kinek = csakNeki ? [csakNeki] : (cimekOlvas()[HAJNALI] || []);
   if (!kinek.length) return 0;
   var tegnap = new Date(Date.now() - 24 * 3600 * 1000);
-  var iso = Utilities.formatDate(tegnap, 'Europe/Budapest', 'yyyy-MM-dd'), datum = iso.replace(/-/g, '.') + '.';
+  var iso = typeof isoKert === 'string' && isoKert ? isoKert : Utilities.formatDate(tegnap, 'Europe/Budapest', 'yyyy-MM-dd'), datum = iso.replace(/-/g, '.') + '.';
   var napNev = ['vasárnap', 'hétfő', 'kedd', 'szerda', 'csütörtök', 'péntek', 'szombat'][new Date(iso + 'T12:00:00Z').getUTCDay()];
   var arch = archivTabla(), z = arch.getSheetByName('Zárások'), tz = arch.getSpreadsheetTimeZone();
   var utolso = z.getLastRow(), zarasok = {};
