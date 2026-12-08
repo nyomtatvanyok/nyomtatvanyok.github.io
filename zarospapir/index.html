@@ -727,15 +727,33 @@ input.cimletes { cursor: pointer; background: var(--feher); }
 .zt-lista li.zt-csoport { background: var(--morzsa); color: var(--kakao); padding: 6px 14px; font-size: 14px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; }
 .riport-also { display: flex; flex-wrap: wrap; gap: 10px; }
 .riport-also > * { flex: 1 1 200px; }
-.hajnali-beall { display: grid; gap: 10px; margin: 4px 0 6px; }
-.hajnali-sor { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
-.hajnali-sor label { margin: 0; }
-.hajnali-sor select, .hajnali-sor input[type=date] { min-height: 44px; font-size: 16px; padding: 6px 10px; border: 1.5px solid #c9b8a6; border-radius: 10px; background: #fff; }
-.hajnali-kapcs { display: flex; align-items: center; gap: 10px; font-weight: 700; cursor: pointer; }
-.hajnali-kapcs input { width: 24px; height: 24px; accent-color: #823D02; }
-.hajnali-most { border-top: 1.5px dashed #d9c6b3; padding-top: 12px; margin-top: 6px; display: grid; gap: 10px; }
-.hajnali-most h3 { margin: 0; font-size: 17px; }
-#ru-cimek { min-height: 130px; font-size: 17px; }
+.hajnali-beall { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin: 2px 0 4px; }
+.hajnali-sor { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.kezelo-urlap .hajnali-sor label, .kezelo-urlap label.hajnali-kapcs { margin: 0; font-size: 16px; }
+.kezelo-urlap .hajnali-sor select { width: auto; min-height: 40px; font-size: 16px; padding: 4px 8px; }
+.kezelo-urlap label.hajnali-kapcs { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+.kezelo-urlap .hajnali-kapcs input { width: 22px; height: 22px; min-height: 0; margin: 0; flex: none; accent-color: #823D02; }
+.hajnali-most { border-top: 1.5px dashed #d9c6b3; padding-top: 10px; margin-top: 4px; display: grid; gap: 8px; }
+.hajnali-most h3 { margin: 0; font-size: 16px; }
+.kis-gombok { display: flex; flex-wrap: wrap; gap: 8px; }
+.kis-gombok button { min-height: 40px; padding: 6px 14px; font-size: 15px; border-radius: 10px; flex: 0 0 auto; }
+#riport-urlap .parban button { min-height: 44px; padding: 6px 18px; font-size: 16px; }
+/* címzettek: felvétel egyenként, törölhető címkékkel */
+#ru-cimek { display: none; }
+.cimzett-lista { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.cimzett-lista li { display: inline-flex; align-items: center; gap: 4px; background: var(--liszt); border: 1px solid var(--morzsa); border-radius: 999px; padding: 3px 4px 3px 12px; font-size: 15px; font-weight: 700; color: var(--kakao); max-width: 100%; }
+.cimzett-lista li span { overflow-wrap: anywhere; }
+.cimzett-lista li button { width: 28px; height: 28px; min-height: 0; border: 0; border-radius: 50%; background: transparent; color: var(--masodlagos); font: 700 18px/1 var(--szoveg); padding: 0; cursor: pointer; flex: none; }
+.cimzett-lista li button:hover { background: var(--morzsa); color: var(--kakao); }
+.cimzett-ures { font-size: 15px; color: var(--masodlagos); font-style: italic; margin: 0; }
+.cimzett-uj { display: flex; gap: 8px; }
+.kezelo-urlap .cimzett-uj input { flex: 1; min-width: 0; min-height: 42px; font-size: 16px; }
+.cimzett-uj button { min-height: 42px; padding: 6px 14px; font-size: 15px; flex: none; }
+/* kis naptár mező (ugyanaz a naptár, mint a zárás dátumánál) */
+.kis-datum { position: relative; display: inline-block; }
+.kezelo-urlap .kis-datum input { width: 170px; min-height: 40px; font-size: 16px; font-weight: 700; padding-right: 40px; cursor: pointer; }
+.kis-datum .datum-ikon { right: 10px; width: 22px; height: 22px; }
+.kis-datum .naptar { width: min(330px, calc(100vw - 48px)); }
 .kezelo-urlap label { font-size: 17px; font-weight: 700; margin-top: 4px; }
 .kezelo-urlap input, .kezelo-urlap select { width: 100%; }
 .szerk-sav .gombsor { flex: 1 1 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }   /* menü: legalább 2 oszlop */
@@ -1478,15 +1496,20 @@ html.napsugar .iroda, html.napsugar .bevezeto { box-shadow: 0 0 0 3px rgba(255,1
         <label class="hajnali-kapcs"><input type="checkbox" id="rh-be"> Automatikus küldés minden nap</label>
         <div class="hajnali-sor"><label for="rh-ora">Időpont:</label><select id="rh-ora"></select></div>
       </div>
-      <label for="ru-cimek">E-mail címek (soronként egy)</label>
+      <label for="ru-uj">Címzettek</label>
+      <ul class="cimzett-lista" id="ru-lista" aria-label="Címzettek"></ul>
+      <p class="cimzett-ures" id="ru-ures">Még nincs címzett.</p>
+      <div class="cimzett-uj"><input type="email" id="ru-uj" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="pl. vezeto@lipotipekseg.hu" enterkeyhint="done"><button type="button" class="gomb-2" id="ru-hozzaad">+ Hozzáadás</button></div>
       <textarea id="ru-cimek" rows="5" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="pl. vezeto@lipotipekseg.hu"></textarea>
       <p class="uzenet hiba" id="ru-hiba" role="alert" hidden></p>
       <p class="uzenet ok" id="ru-ok" role="status" hidden></p>
       <div class="parban"><button type="button" class="gomb-2" id="ru-megse">Vissza</button><button type="submit" class="gomb-fo">Mentés</button></div>
       <div class="hajnali-most" id="rh-most" hidden>
         <h3>Küldés most</h3>
-        <div class="hajnali-sor"><label for="rh-nap">Melyik nap zárásai:</label><input type="date" id="rh-nap"></div>
-        <div class="riport-also"><button type="button" class="gomb-fo" id="rh-mindenkinek">Elküldöm most a címzetteknek</button><button type="button" class="gomb-2" id="rh-nekem">Csak nekem (próba)</button></div>
+        <div class="hajnali-sor"><label for="rh-nap">Melyik nap zárásai:</label>
+          <div class="kis-datum" id="rh-nap-hely"><input type="text" id="rh-nap" inputmode="none" readonly autocomplete="off" aria-haspopup="dialog" aria-expanded="false">
+            <svg class="datum-ikon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 10h17M8 3v4M16 3v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div></div>
+        <div class="kis-gombok"><button type="button" class="gomb-fo" id="rh-mindenkinek">Küldés a címzetteknek</button><button type="button" class="gomb-2" id="rh-nekem">Próba csak nekem</button></div>
         <p class="uzenet hiba" id="rh-hiba" role="alert" hidden></p>
         <p class="uzenet ok" id="rh-ok" role="status" hidden></p>
       </div>
@@ -7653,6 +7676,26 @@ function riportLista() {
   });
   const a = $('riport-archiv'); a.hidden = !d.archiv; if (d.archiv) a.href = d.archiv;
 }
+/* címzettek: a rejtett #ru-cimek tárolja (soronként egy), a felületen címkék + egyenkénti felvétel */
+function ruCimek() { return $('ru-cimek').value.split(/[\s,;]+/).map(x => x.trim().toLowerCase()).filter(Boolean); }
+function ruRajz() {
+  const l = ruCimek(), ul = $('ru-lista'); ul.textContent = '';
+  l.forEach(c => {
+    const li = document.createElement('li'), sp = document.createElement('span'), x = document.createElement('button');
+    sp.textContent = c; x.type = 'button'; x.textContent = '×'; x.setAttribute('aria-label', `${c} törlése`);
+    x.addEventListener('click', () => { $('ru-cimek').value = ruCimek().filter(y => y !== c).join('\n'); ruRajz(); $('ru-uj').focus(); });
+    li.append(sp, x); ul.appendChild(li);
+  });
+  ul.hidden = !l.length; $('ru-ures').hidden = !!l.length;
+}
+function ruHozzaad() {   // true: rendben (vagy üres volt a mező)
+  const c = $('ru-uj').value.trim().toLowerCase(); if (!c) return true;
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c)) { $('ru-hiba').textContent = `Ez nem helyes e-mail cím: ${c}`; $('ru-hiba').hidden = false; $('ru-ok').hidden = true; return false; }
+  const l = ruCimek(); if (!l.includes(c)) l.push(c);
+  $('ru-cimek').value = l.join('\n'); $('ru-uj').value = ''; $('ru-hiba').hidden = true; ruRajz(); return true;
+}
+$('ru-hozzaad').addEventListener('click', () => { ruHozzaad(); $('ru-uj').focus(); });
+$('ru-uj').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); ruHozzaad(); } });
 function riportUrlap(b) {
   riportBolt = b;
   const minden = b === MINDEN_BOLT, hajnali = b === HAJNALI, cimek = minden ? riportBe.minden : hajnali ? (riportBe.hajnali || []) : (riportBe.boltok[b] || []);
@@ -7660,7 +7703,7 @@ function riportUrlap(b) {
   $('ru-magyar').textContent = hajnali ? 'Minden nap a beállított időben Excel táblázat megy az előző nap zárásairól: bolt neve, NAV forgalom, munkaóra (a szendvicsüzemes boltoknál a pult és a szendvicsüzem munkaórája külön). Minden aktív bolt benne van, az új boltok is maguktól. Lent bármikor azonnal is elküldheted.'
     : minden ? 'Ők minden bolt zárásáról kapnak levelet (a teljes archívum linkjével), és látják a teljes archívumot és minden bolt táblázatát. Ide a saját címedet írd.'
     : 'Ők kapnak levelet ennek a boltnak minden zárásáról, és csak ennek a boltnak a táblázatát látják. Ha valakit kitörölsz, a táblázathoz való joga is megszűnik.';
-  $('ru-cimek').value = cimek.join('\n');
+  $('ru-cimek').value = cimek.join('\n'); $('ru-uj').value = ''; ruRajz();
   $('ru-hiba').hidden = true; $('ru-ok').hidden = true;
   $('ru-proba').hidden = minden || hajnali;
   $('ru-hajnali').hidden = $('rh-most').hidden = !hajnali; $('rh-hiba').hidden = $('rh-ok').hidden = true;
@@ -7668,17 +7711,18 @@ function riportUrlap(b) {
     const hb = riportBe.hajnaliBeall || { ora: 5, be: true };
     const sel = $('rh-ora'); if (!sel.options.length) for (let o = 0; o < 24; o++) sel.add(new Option(`${o}:00 és ${o + 1}:00 között`, o));
     sel.value = hb.ora; $('rh-be').checked = hb.be !== false;
-    const t = new Date(Date.now() - 864e5); $('rh-nap').value = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
+    const t = new Date(Date.now() - 864e5); $('rh-nap').value = `${t.getFullYear()}.${String(t.getMonth() + 1).padStart(2, '0')}.${String(t.getDate()).padStart(2, '0')}.`;
   }
   const t = hajnali ? '' : minden ? riportBe.archiv : riportBe.tablak[b]; $('ru-tabla').hidden = !t; if (t) $('ru-tabla').href = t;
   $('ru-tabla').textContent = minden ? 'A teljes archívum megnyitása' : 'A bolt táblázatának megnyitása';
-  $('riport-lista-nezet').hidden = true; $('riport-urlap').hidden = false; $('ru-cimek').focus();
+  $('riport-lista-nezet').hidden = true; $('riport-urlap').hidden = false; $('ru-uj').focus();
 }
 $('ru-megse').addEventListener('click', riportLista);
 $('riport-urlap').addEventListener('submit', async e => {
   e.preventDefault();
   const h = t => { $('ru-hiba').textContent = t; $('ru-hiba').hidden = false; $('ru-ok').hidden = true; };
-  const cimek = $('ru-cimek').value.split(/[\s,;]+/).map(x => x.trim()).filter(Boolean);
+  if (!ruHozzaad()) return;   // a beírt, de még fel nem vett címet is mentjük
+  const cimek = ruCimek();
   const rossz = cimek.find(c => !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c));
   if (rossz) return h(`Ez nem helyes e-mail cím: ${rossz}`);
   try {
@@ -7696,9 +7740,9 @@ $('ru-proba').addEventListener('click', async () => {
 });
 async function hajnaliKuld(mindenkinek) {
   $('rh-hiba').hidden = true; $('rh-ok').hidden = true;
-  const nap = $('rh-nap').value; if (!nap) { $('rh-hiba').textContent = 'Válaszd ki a napot.'; $('rh-hiba').hidden = false; return; }
+  const nap = $('rh-nap').value.replace(/\.$/, '').replace(/\./g, '-'); if (!/^\d{4}-\d{2}-\d{2}$/.test(nap)) { $('rh-hiba').textContent = 'Válaszd ki a napot.'; $('rh-hiba').hidden = false; return; }
   if (mindenkinek) {
-    const most = $('ru-cimek').value.split(/[\s,;]+/).filter(Boolean).join(',').toLowerCase(), mentett = (riportBe.hajnali || []).join(',');
+    const most = ruCimek().concat($('ru-uj').value.trim() ? [$('ru-uj').value.trim().toLowerCase()] : []).join(','), mentett = (riportBe.hajnali || []).join(',');
     if (most !== mentett) { $('rh-hiba').textContent = 'Előbb mentsd el a címzetteket, utána küldd el.'; $('rh-hiba').hidden = false; return; }
   }
   try {
@@ -7706,6 +7750,45 @@ async function hajnaliKuld(mindenkinek) {
     $('rh-ok').textContent = `✓ Elküldve ide: ${d.kinek}. ${nap.replace(/-/g, '.')}. napi jelentés, ${d.db} bolt zárásával.`; $('rh-ok').hidden = false;
   } catch (er) { $('rh-hiba').textContent = er.code === 'BAD' && /Ismeretlen kérés/.test(er.message) ? 'A szerver programot még frissíteni kell (új verzió telepítése).' : er.message; $('rh-hiba').hidden = false; }
 }
+/* Kis naptár: ugyanaz a naptár (kinézet és működés), mint a zárás dátumánál – bármelyik dátum mezőhöz */
+function kisNaptar(hely, input) {
+  const n = document.createElement('div'); n.className = 'naptar'; n.hidden = true; n.setAttribute('role', 'dialog'); n.setAttribute('aria-label', 'Naptár: válaszd ki a napot');
+  n.innerHTML = '<div class="naptar-fej"><button type="button" class="naptar-lep" aria-label="Előző hónap">‹</button><strong></strong><button type="button" class="naptar-lep" aria-label="Következő hónap">›</button></div>'
+    + '<div class="naptar-napok" aria-hidden="true"><span>H</span><span>K</span><span>Sze</span><span>Cs</span><span>P</span><span>Szo</span><span>V</span></div><div class="naptar-racs"></div>'
+    + '<div class="naptar-lab"><button type="button" class="gomb-2">Tegnap</button><button type="button" class="gomb-2">Bezárás</button></div>';
+  hely.appendChild(n);
+  const [elozo, kov] = n.querySelectorAll('.naptar-lep'), racs = n.querySelector('.naptar-racs'), [tegnapG, bezar] = n.querySelectorAll('.naptar-lab button');
+  let ev, ho;
+  const olvasD = () => { const m = /^(\d{4})\.(\d{2})\.(\d{2})/.exec(input.value); return m ? { y: +m[1], mo: +m[2], d: +m[3] } : null; };
+  const ir = (y, mo, d) => { input.value = `${y}.${String(mo).padStart(2, '0')}.${String(d).padStart(2, '0')}.`; };
+  const rajz = () => {
+    n.querySelector('strong').textContent = `${ev}. ${HONAPOK[ho]}`; racs.textContent = '';
+    const kihagy = (new Date(Date.UTC(ev, ho, 1)).getUTCDay() + 6) % 7, napok = new Date(Date.UTC(ev, ho + 1, 0)).getUTCDate();
+    const m = new Date(), ma = { y: m.getFullYear(), mo: m.getMonth() + 1, d: m.getDate() }, v = olvasD();
+    for (let i = 0; i < kihagy; i++) racs.appendChild(document.createElement('span'));
+    for (let d = 1; d <= napok; d++) {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = d;
+      b.setAttribute('aria-label', `${ev}. ${HONAPOK[ho]} ${d}.`);
+      if (ma.y === ev && ma.mo === ho + 1 && ma.d === d) b.classList.add('ma');
+      if (ev * 10000 + (ho + 1) * 100 + d > ma.y * 10000 + ma.mo * 100 + ma.d) b.classList.add('jovo');
+      b.setAttribute('aria-pressed', String(!!(v && v.y === ev && v.mo === ho + 1 && v.d === d)));
+      b.addEventListener('click', () => { ir(ev, ho + 1, d); zar(true); });
+      racs.appendChild(b);
+    }
+  };
+  const nyit = () => { if (!n.hidden) return; const v = olvasD() || (() => { const t = new Date(); return { y: t.getFullYear(), mo: t.getMonth() + 1 }; })(); ev = v.y; ho = v.mo - 1; rajz(); n.hidden = false; input.setAttribute('aria-expanded', 'true');
+    const f = racs.querySelector('[aria-pressed="true"]') || racs.querySelector('.ma'); if (f) f.focus({ preventScroll: true }); requestAnimationFrame(() => n.scrollIntoView({ block: 'nearest', behavior: 'smooth' })); };
+  const zar = fokusz => { n.hidden = true; input.setAttribute('aria-expanded', 'false'); if (fokusz) input.focus({ preventScroll: true }); };
+  input.addEventListener('click', nyit);
+  input.addEventListener('keydown', e => { if (e.key === 'ArrowDown' || e.key === 'Enter') { e.preventDefault(); nyit(); } });
+  elozo.addEventListener('click', () => { if (--ho < 0) { ho = 11; ev--; } rajz(); });
+  kov.addEventListener('click', () => { if (++ho > 11) { ho = 0; ev++; } rajz(); });
+  tegnapG.addEventListener('click', () => { const t = new Date(Date.now() - 864e5); ir(t.getFullYear(), t.getMonth() + 1, t.getDate()); zar(true); });
+  bezar.addEventListener('click', () => zar(true));
+  n.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); zar(true); } });
+  document.addEventListener('click', e => { if (!n.hidden && !hely.contains(e.target)) zar(false); });
+}
+kisNaptar($('rh-nap-hely'), $('rh-nap'));
 $('rh-mindenkinek').addEventListener('click', () => hajnaliKuld(true));
 $('rh-nekem').addEventListener('click', () => hajnaliKuld(false));
 $('szerk-riport').addEventListener('click', async () => {
@@ -8201,7 +8284,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261208220928';
+const VALTOZAT = '20261208221443';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
