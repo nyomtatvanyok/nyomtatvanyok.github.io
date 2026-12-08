@@ -1193,6 +1193,8 @@ function hajnaliJelentes(csakNeki, isoKert) {
   var tegnap = new Date(Date.now() - 24 * 3600 * 1000);
   var iso = typeof isoKert === 'string' && isoKert ? isoKert : Utilities.formatDate(tegnap, 'Europe/Budapest', 'yyyy-MM-dd'), datum = iso.replace(/-/g, '.') + '.';
   var napNev = ['vasárnap', 'hétfő', 'kedd', 'szerda', 'csütörtök', 'péntek', 'szombat'][new Date(iso + 'T12:00:00Z').getUTCDay()];
+  var lepes = 'archívum olvasása';
+  try {
   var arch = archivTabla(), z = arch.getSheetByName('Zárások'), tz = arch.getSpreadsheetTimeZone();
   var utolso = z.getLastRow(), zarasok = {};
   if (utolso > 1) {
@@ -1220,6 +1222,7 @@ function hajnaliJelentes(csakNeki, isoKert) {
   var szum = function (i) { return sorok.reduce(function (t, r) { return t + (typeof r[i] === 'number' ? r[i] : 0); }, 0); };
   var ossz = ['Összesen', szum(1), szum(2)].concat(vanSzendvics ? [szum(3)] : []);
   // ideiglenes táblázat → Excel → kuka
+  lepes = 'ideiglenes táblázat készítése';
   var ss = SpreadsheetApp.create('Napi jelentés ' + iso), l = ss.getSheets()[0], n = fejlec.length;
   l.setName('Jelentés');
   l.getRange(1, 1).setValue('Napi jelentés – ' + datum + ' (' + napNev + ')').setFontWeight('bold').setFontSize(14);
@@ -1233,14 +1236,22 @@ function hajnaliJelentes(csakNeki, isoKert) {
   SpreadsheetApp.flush();
   var fajl = DriveApp.getFileById(ss.getId());
   try {
+    lepes = 'Excel letöltése';
     var xlsx = excelExport(ss.getId()).setName('Napi_jelentes_' + iso + '.xlsx');
     var html = '<div style="font-family:Arial,sans-serif;font-size:14px">Szia!<br><br>Csatolva a ' + datum + ' (' + napNev + ') napi jelentés: ' + db + ' bolt zárt'
       + (boltok.length > db ? ', ' + (boltok.length - db) + ' boltból nem jött zárás' : '') + '.<br>NAV forgalom összesen: <b>' + Math.round(ossz[1]).toLocaleString('hu-HU') + ' Ft</b>.'
       + '<p style="font-size:12px;color:#7a6a5a">Ezt a levelet a Lipóti zárós papír rendszer küldte automatikusan, minden hajnalban.</p></div>';
+    lepes = 'e-mail küldése';
     MailApp.sendEmail({ to: kinek.join(','), subject: (csakNeki ? 'PRÓBA – ' : '') + 'Napi jelentés – ' + datum + ' (' + napNev + ')', htmlBody: html, name: FELADO_NEV, attachments: [xlsx] });
   } finally { try { fajl.setTrashed(true); } catch (e) {} }
   if (!csakNeki) naplo(HAJNALI, datum, 'Hajnali Excel jelentés elküldve: ' + kinek.length + ' címzett, ' + db + ' bolt.');
   return db;
+  } catch (e) {
+    if (e && e.kod) throw e;
+    console.error(e && e.stack || e);
+    if (!csakNeki) try { naplo(HAJNALI, datum, 'Hajnali jelentés HIBA (' + lepes + '): ' + (e && e.message || e)); } catch (e2) {}
+    dob('Hajnali jelentés – hiba itt: ' + lepes + '. ' + String(e && e.message || e).slice(0, 300), 'BAD');
+  }
 }
 
 /**
