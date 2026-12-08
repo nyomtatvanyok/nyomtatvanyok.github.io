@@ -779,7 +779,7 @@ input.cimletes { cursor: pointer; background: var(--feher); }
 .uj-valtozat .uv-szoveg b { display: block; font-size: 17px; color: var(--barna); }
 .uj-valtozat button { flex: none; background: var(--barna); color: var(--feher); border: 0; border-radius: 999px; min-height: 44px; padding: 6px 18px; font: 700 17px var(--szoveg); cursor: pointer; }
 .uj-valtozat button:hover { background: var(--gomb-hover); }
-.uv-ablak { z-index: 97; background: rgba(74,40,16,.55); }
+.uv-ablak { z-index: 1000; background: rgba(74,40,16,.55); }
 .uv-kartya { width: min(440px, 100%) !important; border: 5px solid var(--barna) !important; border-radius: 22px !important; text-align: center; justify-items: center; gap: 12px !important; padding: 26px 22px 22px !important;
   box-shadow: 0 0 0 6px rgba(255,255,255,.35), 0 22px 60px rgba(0,0,0,.4); animation: uvBe .35s ease-out, uvLuktet 2.2s ease-in-out .4s infinite; }
 .uv-nagy-ikon { width: 72px; height: 72px; border-radius: 50%; background: var(--barna); color: #fff; display: grid; place-items: center; }
@@ -5827,9 +5827,34 @@ const gasMod = !claudeFelulet && !!SUGO_API;
 let gasToken = olvas('zarospapir:token') || '';
 const kepGyorsitotar = {};   // kepId -> megjeleníthető cím
 
+// Régi változatból semmi nem mehet a szerverre: minden mentés előtt megnézzük, van-e újabb változat.
+// Ha van, a kérés nem megy el, és felugrik a „Frissítés most” ablak (a beírt adatok megmaradnak).
+const GAS_OLVAS = new Set(['sugok', 'elozoAllas']);
+let valtozatUtolso = 0;
+async function valtozatOr() {
+  if (!/^https?:/.test(location.protocol) || claudeFelulet || typeof VALTOZAT === 'undefined') return;
+  if (!ujValtozat && Date.now() - valtozatUtolso < 15000) return;
+  if (!ujValtozat) {
+    try {
+      const u = new URL(location.href); u.searchParams.set('_', Date.now());
+      const t = await (await fetch(u.toString(), { cache: 'no-store' })).text();
+      const m = /const VALTOZAT = '(\d{14})'/.exec(t);
+      valtozatUtolso = Date.now();
+      if (m && m[1] !== VALTOZAT) ujValtozat = m[1];
+    } catch (e) { return; }   // nincs net: a kérés úgyis a szokásos módon jár el
+  }
+  if (ujValtozat) {
+    try { ujValtozatJelez(); } catch (e) {}
+    const e = new Error('Közben új változat jött ki, ezért ez a mentés nem ment el. Nyomd meg a „Frissítés most” gombot, utána csináld újra.'); e.code = 'UJ_VALTOZAT'; throw e;
+  }
+}
 function gasHivas(action, payload) {
+  if (!GAS_OLVAS.has(action)) return valtozatOr().then(() => gasHivasKuld(action, payload));
+  return gasHivasKuld(action, payload);
+}
+function gasHivasKuld(action, payload) {
   const ac = typeof AbortController === 'function' ? new AbortController() : null;   // gyenge térerőnél se akadjon be: legfeljebb 25 mp-et vár
-  const ido = ac ? setTimeout(() => ac.abort(), action === 'atvetel' ? 90000 : (action === 'zarasArchiv' || /^riport/.test(action)) ? 60000 : 15000) : null;
+  const ido = ac ? setTimeout(() => ac.abort(), action === 'atvetel' ? 90000 : action === 'qrMentes' ? 45000 : (action === 'zarasArchiv' || /^riport/.test(action)) ? 60000 : 15000) : null;
   return fetch(SUGO_API, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
     body: JSON.stringify({ action, key: gasToken || '', payload: payload || {} }), signal: ac ? ac.signal : undefined })
     .finally(() => { if (ido) clearTimeout(ido); })
@@ -6768,17 +6793,30 @@ $('boltok-urlap').addEventListener('submit', async e => {
   const boltok = BOLTOK.filter(b => bkUj.get(b) === 'aktiv'), rejtett = BOLTOK.filter(b => bkUj.get(b) === 'rejtett'), torolt = BOLTOK.filter(b => bkUj.get(b) === 'torolt');
   if (!boltok.length) return hiba('Legalább egy boltnak aktívnak kell lennie.');
   const qr = (aktivAdat.qr2 || []).filter(b => boltok.includes(b));   // qr2: A/4-es PDF 2 db feliratos A/7-es kártyával (a régi, 8 kártyás „qr4” mind újra elkészül)
-  betoltoMutat('Boltok mentése, QR-kódok készítése…'); merfold(50);
+  try { await valtozatOr(); } catch (er) { return hiba(er.message); }   // régi változatból nem mentünk
+  const keszul = gasMod ? boltok.filter(b => !qr.includes(b)) : [];
+  const osszesKell = gasMod && JSON.stringify(aktivAdat.qrOsszes) !== JSON.stringify(qrOsszesBoltok(boltok));
+  const lepesek = keszul.length + (osszesKell ? 1 : 0) + 1; let kesz_db = 0;
+  const halad = () => { kesz_db++; $('betolto-szoveg').textContent = `QR-kódok készítése: ${Math.min(kesz_db, lepesek - 1)} / ${lepesek - 1}`; merfold(Math.round(95 * (kesz_db + 1) / lepesek)); };
+  betoltoMutat(keszul.length || osszesKell ? `QR-kódok készítése: 0 / ${lepesek - 1}` : 'Boltok mentése…'); merfold(Math.round(95 / lepesek));
   let qrHiba = '';
-  if (gasMod) for (const b of boltok) if (!qr.includes(b)) {   // az új aktív boltok QR-kódja a Drive-ra kerül
-    try { await gasHivas('qrMentes', { bolt: b, link: boltLink(b), pdf: bajtBase64(await qrPdf(b)) }); qr.push(b); }
+  // az új aktív boltok QR-kódja a Drive-ra kerül: egyszerre 3 bolt, hogy gyorsabb legyen
+  let qi = 0;
+  const qrMunkas = async () => {
+    while (qi < keszul.length) {
+      const b = keszul[qi++];
+      try { await gasHivas('qrMentes', { bolt: b, link: boltLink(b), pdf: bajtBase64(await qrPdf(b)) }); qr.push(b); }
     catch (er) { qrHiba = er && er.code === 'BAD' && /Ismeretlen kérés/.test(er.message) ? 'A boltok elmentve, de a QR-kódok Drive-ba mentéséhez frissíteni kell a szerverkódot (Apps Script). Utána mentsd el újra ezt az ablakot.' : 'A boltok elmentve, de néhány QR-kódot nem sikerült a Drive-ra menteni. Mentsd el újra az ablakot.'; break; }
-  }
+      halad();
+    }
+  };
+  await Promise.all([qrMunkas(), qrMunkas(), qrMunkas()]);
   let qrOsszes = aktivAdat.qrOsszes;   // az összes aktív bolt egy PDF-ben: ha bővült vagy szűkült a lista, újra elkészül
-  if (gasMod && JSON.stringify(qrOsszes) !== JSON.stringify(qrOsszesBoltok(boltok))) {
+  if (osszesKell) {
     try { await gasHivas('qrMentes', { bolt: QR_OSSZES, link: QR_ALAP, pdf: bajtBase64(await qrPdfOsszes(boltok)) }); qrOsszes = qrOsszesBoltok(boltok); }
     catch (er) { if (!qrHiba) qrHiba = er && er.code === 'BAD' && /Ismeretlen/.test(er.message) ? 'A boltok elmentve, de az „Összes bolt” QR-nyomtatványhoz frissíteni kell a szerverkódot (Apps Script). Utána mentsd el újra ezt az ablakot.' : 'A boltok elmentve, de az „Összes bolt” QR-nyomtatványt nem sikerült a Drive-ra menteni. Mentsd el újra ezt az ablakot.'; }
   }
+  if (osszesKell) halad();
   const kulcs = 'aktiv-boltok'; sugoCimek[kulcs] = 'Aktív boltok';
   const szoveg = JSON.stringify({ t: 'aktiv', boltok, rejtett, torolt, qr2: qr, qrOsszes, ellenorzott: BOLTOK.slice(), ellenorzott2: BOLTOK.slice() });
   try {
@@ -7847,7 +7885,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261208154029';
+const VALTOZAT = '20261208154335';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
@@ -7864,12 +7902,12 @@ async function valtozatEllenoriz(elso) {
   try {
     const u = new URL(location.href); u.searchParams.set('_', Date.now());
     const t = await (await fetch(u.toString(), { cache: 'no-store' })).text();
-    const m = /const VALTOZAT = '([^']+)'/.exec(t);
+    const m = /const VALTOZAT = '(\d{14})'/.exec(t);
     if (!m || m[1] === VALTOZAT) return;
     ujValtozat = m[1];
     // A fő oldal magától frissül, ha még nincs beírt adat (a bolt és a dátum választása nem számít, azok megmaradnak).
     // Ha már van beírt szám, kiadás vagy aláírás, nem frissül: ekkor jelenik meg a „Frissítés” kártya.
-    if (elso || (!ONALLO && !nyitottAblak() && !vanBeirtAdat())) { onFrissitesElott(); location.replace(ujCim(ujValtozat)); }
+    if (elso || (!nyitottAblak() && !vanBeirtAdat())) { onFrissitesElott(); location.replace(ujCim(ujValtozat)); }
     else ujValtozatJelez();   // feltűnő, középen felugró ablak
   } catch (e) { /* offline: marad a mostani */ }
   finally { ellenorzesFut = false; }
@@ -7877,8 +7915,7 @@ async function valtozatEllenoriz(elso) {
 // Új változat: középen felugró, feltűnő ablak; csak a „Frissítés most” gombbal zárható be (a beírt adatok megmaradnak).
 let uvHalasztva = 0;
 function ujValtozatJelez() {   // csak a középen felugró ablak (a régi felső kártya nem jelenik meg)
-  const masAblak = ['valto-ablak', 'sugo-ablak', 'cimlet-ablak', 'alairas-ablak', 'atkerdes', 'belepo-ablak', 'kezelo-ablak', 'bolt-ablak', 'keplet-ablak', 'boltok-ablak', 'qr-ablak', 'elso-ablak'].some(id => $(id) && !$(id).hidden);
-  if (masAblak || !$('uv-ablak').hidden) return;   // ha épp más ablak van nyitva, a következő ellenőrzéskor jelenik meg
+  if (!$('uv-ablak').hidden) return;   // minden más ablak fölött jelenik meg: régi változattal nem lehet tovább dolgozni
   try { if (typeof billMezo !== 'undefined' && billMezo) billRejt(); } catch (e) {}
   $('uv-megj').hidden = !vanBeirtAdat();
   $('uv-ablak').hidden = false; $('uv-most').focus();
