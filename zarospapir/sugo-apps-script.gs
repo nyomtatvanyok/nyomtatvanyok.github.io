@@ -1129,28 +1129,63 @@ function hajnaliBeallitas() {
   var b = hajnaliBeallOlvas();
   Logger.log('Kész: a hajnali Excel jelentés ' + (b.be ? 'minden nap ' + b.ora + ' óra körül megy.' : 'ki van kapcsolva.') + ' Címzettek: ' + ((cimekOlvas()[HAJNALI] || []).join(', ') || 'még nincs megadva (Riport e-mailek → Hajnali Excel jelentés)'));
 }
-/** A Google táblázat Excel (xlsx) változata. Először a Drive API-n át, ha az nem megy, a táblázat letöltő címén. */
-function excelExport(id) {
-  var fej = { headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() }, muteHttpExceptions: true };
-  var cimek = ['https://www.googleapis.com/drive/v3/files/' + id + '/export?mimeType=' + encodeURIComponent('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'),
-    'https://docs.google.com/spreadsheets/d/' + id + '/export?format=xlsx'];
-  var utolso = '';
-  for (var i = 0; i < cimek.length; i++) {
-    for (var proba = 0; proba < 3; proba++) {   // a frissen létrehozott táblázat néha pár másodpercig még nem tölthető le
-      var v = UrlFetchApp.fetch(cimek[i], fej);
-      if (v.getResponseCode() === 200) return v.getBlob();
-      utolso = v.getResponseCode() + ' ' + String(v.getContentText()).slice(0, 200);
-      Utilities.sleep(2000);
-    }
-  }
-  dob('Az Excel fájlt nem sikerült elkészíteni (' + utolso + ').', 'ERR');
+/**
+ * Egyszerű Excel (xlsx) fájl összeállítása saját kóddal (az xlsx egy ZIP-be csomagolt XML-csomag).
+ * Az 1. sor a cím, a 3. sor a fejléc (barna háttér), alatta az adatok, a végén az Összesen sor.
+ * tipusok: a 2. oszloptól kezdve oszloponként 'ft' vagy 'ora' (számformátum).
+ */
+function xlsxFajlok(lapNev, cim, fejlec, sorok, ossz, tipusok) {
+  var esc = function (v) { return String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
+  var oszlop = function (i) { return String.fromCharCode(65 + i); };
+  var cella = function (r, i, v, st) {
+    var ref = oszlop(i) + r, s = st ? ' s="' + st + '"' : '';
+    if (typeof v === 'number' && isFinite(v)) return '<c r="' + ref + '"' + s + '><v>' + v + '</v></c>';
+    if (v === '' || v == null) return st ? '<c r="' + ref + '"' + s + '/>' : '';
+    return '<c r="' + ref + '"' + s + ' t="inlineStr"><is><t xml:space="preserve">' + esc(v) + '</t></is></c>';
+  };
+  var szamSt = function (i, osszes) { var t = tipusok[i - 1]; return osszes ? (t === 'ft' ? 6 : t === 'ora' ? 7 : 5) : (t === 'ft' ? 3 : t === 'ora' ? 4 : 0); };
+  var x = [];
+  x.push('<row r="1" ht="22" customHeight="1">' + cella(1, 0, cim, 1) + '</row>');
+  x.push('<row r="3" ht="34" customHeight="1">' + fejlec.map(function (f, i) { return cella(3, i, f, 2); }).join('') + '</row>');
+  sorok.forEach(function (sor, k) { var r = 4 + k; x.push('<row r="' + r + '">' + sor.map(function (v, i) { return cella(r, i, v, i ? szamSt(i, false) : 0); }).join('') + '</row>'); });
+  var rO = 4 + sorok.length;
+  x.push('<row r="' + rO + '">' + ossz.map(function (v, i) { return cella(rO, i, v, i ? szamSt(i, true) : 5); }).join('') + '</row>');
+  var szel = fejlec.map(function (f, i) { return '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + (i ? 22 : 30) + '" customWidth="1"/>'; }).join('');
+  var lap = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+    + '<sheetViews><sheetView workbookViewId="0"><pane ySplit="3" topLeftCell="A4" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>'
+    + '<cols>' + szel + '</cols><sheetData>' + x.join('') + '</sheetData></worksheet>';
+  var stilus = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+    + '<numFmts count="1"><numFmt numFmtId="164" formatCode="#,##0&quot; Ft&quot;"/></numFmts>'
+    + '<fonts count="4"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="14"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts>'
+    + '<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF823D02"/><bgColor indexed="64"/></patternFill></fill></fills>'
+    + '<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left/><right/><top style="thin"><color auto="1"/></top><bottom/><diagonal/></border></borders>'
+    + '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
+    + '<cellXfs count="8">'
+    + '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'
+    + '<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>'
+    + '<xf numFmtId="0" fontId="2" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment wrapText="1" vertical="center"/></xf>'
+    + '<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>'
+    + '<xf numFmtId="2" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>'
+    + '<xf numFmtId="0" fontId="3" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1"/>'
+    + '<xf numFmtId="164" fontId="3" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1"/>'
+    + '<xf numFmtId="2" fontId="3" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1"/>'
+    + '</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+  var fej = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+  return [
+    ['[Content_Types].xml', fej + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>'
+      + '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'
+      + '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'],
+    ['_rels/.rels', fej + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+    ['xl/workbook.xml', fej + '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="' + esc(lapNev) + '" sheetId="1" r:id="rId1"/></sheets></workbook>'],
+    ['xl/_rels/workbook.xml.rels', fej + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
+    ['xl/styles.xml', stilus],
+    ['xl/worksheets/sheet1.xml', lap]
+  ];
 }
-function hajnaliBeallOlvas() {
-  var pr = PropertiesService.getScriptProperties(), o = parseInt(pr.getProperty('hajnaliOra'), 10);
-  var van = false; try { van = ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === 'hajnaliJelentes'; }); } catch (e) {}
-  return { ora: isNaN(o) ? 5 : o, be: pr.getProperty('hajnaliBe') !== '0', idozitve: van };
+function xlsxKeszit(lapNev, cim, fejlec, sorok, ossz, tipusok) {
+  var blobok = xlsxFajlok(lapNev, cim, fejlec, sorok, ossz, tipusok).map(function (f) { return Utilities.newBlob(f[1], 'application/xml', f[0]); });
+  return Utilities.zip(blobok, 'jelentes.xlsx').setContentType('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
 }
-/** Az időzítő a beállítás szerint: be van-e kapcsolva, és hány órakor (Budapest idő szerint, az adott órában valamikor fut). */
 function hajnaliIdozito() {
   var b = hajnaliBeallOlvas();
   ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'hajnaliJelentes') ScriptApp.deleteTrigger(t); });
@@ -1221,29 +1256,15 @@ function hajnaliJelentes(csakNeki, isoKert) {
   });
   var szum = function (i) { return sorok.reduce(function (t, r) { return t + (typeof r[i] === 'number' ? r[i] : 0); }, 0); };
   var ossz = ['Összesen', szum(1), szum(2)].concat(vanSzendvics ? [szum(3)] : []);
-  // ideiglenes táblázat → Excel → kuka
-  lepes = 'ideiglenes táblázat készítése';
-  var ss = SpreadsheetApp.create('Napi jelentés ' + iso), l = ss.getSheets()[0], n = fejlec.length;
-  l.setName('Jelentés');
-  l.getRange(1, 1).setValue('Napi jelentés – ' + datum + ' (' + napNev + ')').setFontWeight('bold').setFontSize(14);
-  l.getRange(3, 1, 1, n).setValues([fejlec]).setFontWeight('bold').setBackground('#823D02').setFontColor('#ffffff').setWrap(true);
-  l.getRange(4, 1, sorok.length, n).setValues(sorok);
-  l.getRange(4 + sorok.length, 1, 1, n).setValues([ossz]).setFontWeight('bold').setBorder(true, null, null, null, null, null);
-  l.getRange(4, 2, sorok.length + 1, 1).setNumberFormat('#,##0" Ft"');
-  l.getRange(4, 3, sorok.length + 1, n - 2).setNumberFormat('0.00');
-  l.setColumnWidth(1, 220); for (var c = 2; c <= n; c++) l.setColumnWidth(c, 150);
-  l.setFrozenRows(3);
-  SpreadsheetApp.flush();
-  var fajl = DriveApp.getFileById(ss.getId());
-  try {
-    lepes = 'Excel letöltése';
-    var xlsx = excelExport(ss.getId()).setName('Napi_jelentes_' + iso + '.xlsx');
-    var html = '<div style="font-family:Arial,sans-serif;font-size:14px">Szia!<br><br>Csatolva a ' + datum + ' (' + napNev + ') napi jelentés: ' + db + ' bolt zárt'
-      + (boltok.length > db ? ', ' + (boltok.length - db) + ' boltból nem jött zárás' : '') + '.<br>NAV forgalom összesen: <b>' + Math.round(ossz[1]).toLocaleString('hu-HU') + ' Ft</b>.'
-      + '<p style="font-size:12px;color:#7a6a5a">Ezt a levelet a Lipóti zárós papír rendszer küldte automatikusan, minden hajnalban.</p></div>';
-    lepes = 'e-mail küldése';
-    MailApp.sendEmail({ to: kinek.join(','), subject: (csakNeki ? 'PRÓBA – ' : '') + 'Napi jelentés – ' + datum + ' (' + napNev + ')', htmlBody: html, name: FELADO_NEV, attachments: [xlsx] });
-  } finally { try { fajl.setTrashed(true); } catch (e) {} }
+  // Excel (xlsx) fájl közvetlenül, saját kóddal: nem kell hozzá ideiglenes táblázat, sem külön engedély
+  lepes = 'Excel készítése';
+  var xlsx = xlsxKeszit('Jelentés', 'Napi jelentés – ' + datum + ' (' + napNev + ')', fejlec, sorok, ossz, ['ft'].concat(fejlec.slice(2).map(function () { return 'ora'; })))
+    .setName('Napi_jelentes_' + iso + '.xlsx');
+  var html = '<div style="font-family:Arial,sans-serif;font-size:14px">Szia!<br><br>Csatolva a ' + datum + ' (' + napNev + ') napi jelentés: ' + db + ' bolt zárt'
+    + (boltok.length > db ? ', ' + (boltok.length - db) + ' boltból nem jött zárás' : '') + '.<br>NAV forgalom összesen: <b>' + Math.round(ossz[1]).toLocaleString('hu-HU') + ' Ft</b>.'
+    + '<p style="font-size:12px;color:#7a6a5a">Ezt a levelet a Lipóti zárós papír rendszer küldte automatikusan, minden hajnalban.</p></div>';
+  lepes = 'e-mail küldése';
+  MailApp.sendEmail({ to: kinek.join(','), subject: (csakNeki ? 'PRÓBA – ' : '') + 'Napi jelentés – ' + datum + ' (' + napNev + ')', htmlBody: html, name: FELADO_NEV, attachments: [xlsx] });
   if (!csakNeki) naplo(HAJNALI, datum, 'Hajnali Excel jelentés elküldve: ' + kinek.length + ' címzett, ' + db + ' bolt.');
   return db;
   } catch (e) {
