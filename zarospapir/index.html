@@ -4911,10 +4911,11 @@ function rajzol(canvas) {
   }
 
   // „Maradék eltétel másnapra”: a felirat és a szám cellája is vastag keretet kap
-  ctx.save(); ctx.lineWidth = Math.max(3, 4.5 * s); ctx.strokeStyle = '#000';
-  ctx.strokeRect(xs[0], ys[15], xs[1] - xs[0], ys[16] - ys[15]);
-  ctx.strokeRect(xs[1], ys[15], xs[2] - xs[1], ys[16] - ys[15]);
-  ctx.restore();
+  // (a keret a sor belsejébe kerül, így nem lóg rá a szomszéd sorokra)
+  { ctx.save(); const lw = Math.max(2, 2.6 * s), f = lw / 2; ctx.lineWidth = lw; ctx.strokeStyle = '#000'; ctx.lineCap = 'butt';
+    ctx.strokeRect(xs[0] + f, ys[15] + f, xs[2] - xs[0] - lw, ys[16] - ys[15] - lw);
+    ctx.beginPath(); ctx.moveTo(xs[1], ys[15] + lw); ctx.lineTo(xs[1], ys[16] - lw); ctx.stroke();
+    ctx.restore(); }
 
   // Napi kiadás: a fel nem használt sorokat fordított Z-vel húzzuk át (ahogy a könyvelésben szokás)
   const kiadasDb = Math.min(allapot.kiadas.length, MAX_KIADAS);
@@ -7985,7 +7986,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261208164308';
+const VALTOZAT = '20261208164731';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
