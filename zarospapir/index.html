@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://script.google.com">
 <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <title>Lipóti – Zárós papír</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Carlito:ital,wght@0,400;0,700&family=Kalam:wght@700&family=Montserrat:wght@800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Carlito:ital,wght@0,400;0,700&family=Kalam:wght@400;700&family=Montserrat:wght@800&display=swap">
 <style>
 /* Elrendezés: egy oszlop, számozott lépések; alul élő A4-es előnézet a kész zárós papírról. */
 :root {
@@ -424,7 +424,15 @@ html.szerk-mod #urlap .hiany-uzenet, html.szerk-mod #urlap .figy-narancs, html.s
 .valto-figy .vf-lepesek { margin: 0; padding-left: 22px; display: grid; gap: 6px; }
 .valto-ok.ujra { background: var(--barna); }
 #valto-ablak.kimaradt #valto-lista, #valto-ablak.kimaradt #valto-boritek, #valto-ablak.kimaradt #valto-megj, #valto-ablak.kimaradt .valto-ablak-fej small { display: none; }
-.vf-szamok { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; margin: 10px 0; padding: 8px 12px; background: #fff; border-radius: 10px; font-size: 15px; }
+.vf-szamok { display: grid; grid-template-columns: 1fr auto; gap: 0 12px; margin: 8px 0; padding: 6px 12px; background: #fff; border-radius: 10px; font-size: 15px; line-height: 1.45; }
+.vf-szamok .vf-osszeg { border-top: 1.5px solid #e3a1a1; padding-top: 2px; margin-top: 2px; }
+#valto-ablak.kimaradt .valto-ablak-fej { display: none; }   /* egy képernyőre férjen: a piros cím a fejléc */
+#valto-ablak.kimaradt .valto-ablak-kartya { gap: 8px !important; padding-top: 14px; padding-bottom: 14px; }
+#valto-ablak.kimaradt .valto-figy { font-size: 15px; line-height: 1.35; padding: 10px 12px; }
+#valto-ablak.kimaradt .vf-cim { font-size: 19px; margin-bottom: 4px; }
+#valto-ablak.kimaradt .vf-teendo { margin: 0; font-weight: 700; }
+#valto-ablak.kimaradt .valto-ok { min-height: 52px; font-size: 17px; }
+#valto-ablak.kimaradt .valto-megse { min-height: 44px; }
 .vf-szamok b { text-align: right; white-space: nowrap; }
 .vf-szamok .vf-hiany { color: var(--hiba); }
 .valto-megse { min-height: 48px; border-radius: 12px; border: 2px solid var(--barna); background: var(--feher); color: var(--barna); font: 700 15px var(--szoveg); padding: 6px 12px; cursor: pointer; }
@@ -4884,9 +4892,28 @@ function rajzol(canvas) {
   // oszlopszélesség ≈ karakter × 7 + 5 px, sormagasság pt × 4/3 px.
   const oszlopPx = OSZLOP.map(w => w * 7 + 5);
   const sorPx = LAYOUT.map(r => r[0] * 4 / 3);
-  const lapW = oszlopPx.reduce((a, b) => a + b, 0), lapH = sorPx.reduce((a, b) => a + b, 0);
+  const lapW = oszlopPx.reduce((a, b) => a + b, 0), tablaH = sorPx.reduce((a, b) => a + b, 0);
   // Egyforma nagyítás vízszintesen és függőlegesen (mint a „Laphoz igazítás” nyomtatásnál), keskeny margóval.
   const margo = 0.3 / 8.27 * W;
+  // Területi vezetőnek holnapi feladat: ha van, a táblázat alatt helyet hagyunk neki (a táblázat ennyivel kisebb lesz)
+  const feladatok = holnapiFeladatok(szamol());
+  // A betűméret a feladatok mennyiségéhez igazodik: a lehető legnagyobb, amivel a táblázat még legfeljebb ~20%-kal lesz kisebb.
+  let FB = 26, FSOR, FKOZ;   // FKOZ: üres hely a pontok között
+  let fSorok = [];
+  const fTord = (szel) => { fSorok = []; ctx.font = `400 ${FB}px ${TOLL_BETU}`; feladatok.forEach((f, i) => sorokra(ctx, `${i + 1}. ${f.t}`.replace(/(\d) (?=\d{3}\b)/g, '$1\u0001').replace(/(\d) (Ft|óra)/g, '$1\u0001$2'), szel).forEach((t, j) => fSorok.push({ t: t.replace(/\u0001/g, ' '), beh: j > 0, uj: j === 0 && i > 0 }))); };   // a számok és a „Ft” nem törnek el
+  const s0 = Math.min((W - 2 * margo) / lapW, (H - 2 * margo) / tablaH);   // a táblázat mérete feladatok nélkül
+  let fH = 0;
+  if (feladatok.length) for (FB = 26; ; FB--) {
+    FSOR = FB * 1.3; FKOZ = FSOR * 0.45;
+    let sB = s0;
+    for (let k = 0; k < 3; k++) {   // tördelés a lap teljes szélességére (margóval), a várható nagyítással
+      fTord((W - 2 * margo) / sB);
+      fH = 14 + FSOR * 1.3 + fSorok.length * FSOR + (feladatok.length - 1) * FKOZ + 6;
+      sB = Math.min(s0, (H - 2 * margo) / (tablaH + fH));
+    }
+    if (FB <= 15 || sB >= s0 * 0.8) break;
+  }
+  const lapH = tablaH + fH;
   const s = Math.min((W - 2 * margo) / lapW, (H - 2 * margo) / lapH);
   // A cellák szélesebbek a Sheet arányánál (legfeljebb 1,15-szörös), hogy a lap szélességét jobban kitöltse a táblázat.
   const sx = Math.min(s * 1.15, (W - 2 * margo) / lapW);
@@ -5092,6 +5119,21 @@ function rajzol(canvas) {
       ctx.fillText(s, x, kezd + i * sorMag);
     });
   }));
+  if (feladatok.length) {   // kék kézírással: Területi vezetőnek holnapi feladat
+    const bx = margo, bw = W - 2 * margo;   // a lap bal szélétől végig, enyhe margóval (a táblázat középen marad)
+    fTord(bw / s);   // a valódi szélességre tördelünk
+    let y = ys[ys.length - 1] + 14 * s;
+    ctx.save(); ctx.fillStyle = TOLL_SZIN; ctx.strokeStyle = TOLL_SZIN; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    ctx.font = `700 ${FB * 1.2 * s}px ${TOLL_BETU}`; ctx.fillStyle = ctx.strokeStyle = '#C00000';   // a címsor piros
+    const cim = 'Területi vezetőnek holnapi feladat:';
+    ctx.fillText(cim, bx, y + FSOR * 1.2 * s * 0.75);
+    ctx.lineWidth = Math.max(1.5, 1.4 * s); ctx.beginPath(); const cw = ctx.measureText(cim).width; ctx.moveTo(bx, y + FSOR * 1.2 * s * 0.88); ctx.lineTo(bx + cw, y + FSOR * 1.2 * s * 0.88); ctx.stroke();
+    y += FSOR * 1.3 * s; ctx.fillStyle = TOLL_SZIN;
+    ctx.font = `400 ${FB * s}px ${TOLL_BETU}`;   // a pontok nem félkövérek, hogy olvashatóbb legyen
+    const behuz = ctx.measureText('9. ').width;
+    fSorok.forEach(sor => { if (sor.uj) y += FKOZ * s; ctx.fillText(sor.t, bx + (sor.beh ? behuz : 0), y + FSOR * s * 0.78); y += FSOR * s; });
+    ctx.restore();
+  }
 }
 
 /* ---------- előnézet ---------- */
@@ -5493,9 +5535,9 @@ function valtoAblakNyit() {
     const tk = szamOlvas(allapot.ertek.teljesKp);
     f.hidden = false; valtoHianyos = false;
     f.innerHTML = `<b class="vf-cim">⚠ Kimaradt a váltópénz?</b>
-      <div>A borítékba <b class="nowrap">${szamIr(hi)} Ft</b>-tal kevesebb jutna, mint amennyit a napi forgalom alapján várunk. Ez majdnem annyi, mint a váltópénz (<b class="nowrap">${szamIr(v.ossz)} Ft</b>).</div>
-      <div class="vf-szamok"><span>Leszámolt teljes készpénz</span><b>${szamIr(tk)} Ft</b><span>− váltópénz</span><b>${szamIr(v.ossz)} Ft</b><span>= borítékba</span><b>${szamIr(tk - v.ossz)} Ft</b><span>Várt készpénz</span><b>${szamIr(ee.vartKp)} Ft</b><span>Hiány</span><b class="vf-hiany">${szamIr(hi)} Ft</b></div>
-      <ol class="vf-lepesek"><li>Ha a váltópénzt <b>kivetted, mielőtt leszámoltad</b>, tedd vissza a többi pénz mellé.</li><li>Számold le újra <b>a kasszafiók teljes tartalmát, a váltópénzzel együtt</b>.</li></ol>`;
+      <div>A hiány majdnem annyi, mint a váltópénz.</div>
+      <div class="vf-szamok"><span>Leszámoltál</span><b>${szamIr(tk)} Ft</b><span>− váltópénz</span><b>${szamIr(v.ossz)} Ft</b><span class="vf-osszeg">= borítékba</span><b class="vf-osszeg">${szamIr(tk - v.ossz)} Ft</b><span>Várt</span><b>${szamIr(ee.vartKp)} Ft</b><span class="vf-hiany">Hiány</span><b class="vf-hiany">${szamIr(hi)} Ft</b></div>
+      <p class="vf-teendo">Tedd vissza a váltópénzt, és számold le újra a kasszafiók teljes tartalmát, a váltópénzzel együtt.</p>`;
     $('valto-cim').textContent = 'Ellenőrizd a leszámolt pénzt';
     $('valto-ok').textContent = '↻ Újraszámolom, a váltópénzzel együtt'; $('valto-ok').classList.add('ujra');
     $('valto-megse').textContent = 'Jól számoltam, a váltópénz benne van'; $('valto-megse').hidden = false;
@@ -5674,7 +5716,7 @@ function mentoIr() {
 function mentoTorol() { try { localStorage.removeItem(MENTO); } catch (e) {} }
 async function zarasKeszites() {
   merfold(30);
-  try { await Promise.race([Promise.all([document.fonts.load(`700 40px Carlito`), document.fonts.load(`700 40px Kalam`, '0123456789 Ftdbóra őű')]), varj(3500)]); await Promise.race([document.fonts.ready, varj(2000)]); } catch (e) {}
+  try { await Promise.race([Promise.all([document.fonts.load(`700 40px Carlito`), document.fonts.load(`700 40px Kalam`, '0123456789 Ftdbóra őű'), document.fonts.load(`400 40px Kalam`, 'Területi vezető feladat őű')]), varj(3500)]); await Promise.race([document.fonts.ready, varj(2000)]); } catch (e) {}
   merfold(70); await varj(120);
   const nagy = document.createElement('canvas'); nagy.width = 2480; nagy.height = 3508; // A4, 300 dpi
   rajzol(nagy);
@@ -6323,6 +6365,36 @@ function kiemeltCellak(e) {
     });
   });
   return ki;
+}
+/* „Területi vezetőnek holnapi feladat”: a zárós papír aljára, kék kézírással – csak ha van hiba (kiemelt érték vagy pénztárhiány) */
+function holnapiFeladatok(e) {
+  const ki = []; if (!allapot.bolt) return ki;
+  const ertek = mk => { const info = mezoInfo[mk]; if (!info) return null; const v = info.auto ? e[mk] : szamOlvas(allapot.ertek[mk]); return v == null || isNaN(v) ? null : v; };
+  const ft = v => szamIr(v) + ' Ft', ora = v => szamIr(v, true) + ' óra';
+  const szintNev = sz => ['enyhe', 'jelentős', 'kritikus'][sz];
+  if (e.borravaloHiany > 0) {
+    const nev = String(allapot.ertek.nev || '').trim();
+    ki.push({ sz: 3, t: `Pénztárhiány: ${ft(e.borravaloHiany)}. Ellenőrizd le, számoltasd át, és derítsd ki a hiány okát. Ha a hiány valódi, legyen befizetve.` });
+  }
+  if (KIEMELES_BE) {
+    const b = boltBeall().kiemeles;
+    const szint = (m, v) => { if (m.abs) v = Math.abs(v); let sz = -1; b[m.k].forEach((h, i) => { if (h != null && (m.irany === 'fel' ? v >= h : v < h)) sz = i; }); return sz; };
+    const reszlet = sorok => sorok.map(mk => [mk, ertek(mk)]).filter(([, v]) => v).map(([mk, v]) => `${mezoInfo[mk].cim.replace(/\s*\(.*\)$/, '')} ${ft(v)}`).join(', ');
+    KIEMELES_MUTATOK.forEach(m => {
+      const sorok = m.valaszt ? b.sorok[m.k] : [];
+      const vk = (m.osszeg ? sorok : m.mezok).map(ertek).filter(v => v != null); if (!vk.length) return;
+      const v = vk.reduce((a, x) => a + x, 0), sz = szint(m, v); if (sz < 0) return;
+      const jel = ` (${szintNev(sz)})`;
+      if (m.k === 'maradek') ki.push({ sz, t: `Maradék optimalizálása${jel}: ${ft(v)}. Kérlek, nézzétek át a rendelést és a sütést, ne csak reggel, napközben is figyeljétek a fogyást. A sütés ne megszokásból menjen, hanem a tényleges forgalomhoz igazítva; délután csak a fogyó termékekből süssetek utána.` });
+      else if (m.k === 'selejt') ki.push({ sz, t: `Sok selejt${jel}: ${ft(v)}. ${sz > 0 ? 'Ez már jóval a megengedett felett van, ezen mindenképpen változtatni kell.' : 'Ez a megengedett felett van.'} Kérlek, nézzétek át a rendelési mennyiségeket, a sütési tervet (reggeli és napközbeni) és a napközbeni termékkezelést, és ennek megfelelően csökkentsétek a selejtet.` });
+      else if (m.k === 'elteres') ki.push({ sz, t: `NAV és R_keeper eltérés${jel}: ${szamIr(v)} Ft. Derítsd ki az okát (sztornó, kézi nyugta, számla, MUNCH).` });
+      else if (m.k === 'eladora') {
+        const mo = ertek('munkaora'), pr = ertek('probaora');
+        ki.push({ sz, t: `Munkaóra, egy eladóra jutó${jel}: ${ft(v)}${mo != null ? ` (${ora(mo)})` : ''}. A csökkenő forgalom miatt a munkaórákat aktualizálni kell. Üzletvezetővel egyeztetés a beosztásról: igazodjon a várható forgalomhoz, a csendes órákban kevesebb ember legyen.` });
+      }
+    });
+  }
+  return ki.sort((a, b2) => b2.sz - a.sz);
 }
 function boltBeallKulcs(bolt) { return 'b-' + boltSlug(bolt || allapot.bolt); }
 // A mintabolttól eltérő alapbeállítások (amíg a szerkesztő el nem menti a bolt saját beállítását)
@@ -8084,7 +8156,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261208191920';
+const VALTOZAT = '20261208213400';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
