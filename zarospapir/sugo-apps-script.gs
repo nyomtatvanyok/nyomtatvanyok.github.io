@@ -42,13 +42,11 @@ var BOLTOK = ['Oroszlány', 'Tatabánya', 'Bp, Bécsi út', 'Bp, Kőris utca', '
   'Bp, Gazdagrét', 'Bp, Rózsakert', 'Szhely, Fő tér', 'Szhely, Király', 'Szhely, Szűrcsapó', 'Szhely, Tesco', 'Győr, Arany', 'Győr, Bercsényi Liget',
   'Győr, ETO Park', 'Győr, Pláza', 'Győr, Interspar', 'Győr, Rónay', 'Győr, Vásárcsarnok', 'Balatonfüred', 'Sopron, Ágfalvi út',
   'Sopron, Buszpályaudvar', 'Sopron, Tesco', 'Móvár, Magyar utca', 'Móvár, Kossuth utca'];
-var HONAPOK = ['január', 'február', 'március', 'április', 'május', 'június', 'július', 'augusztus', 'szeptember', 'október', 'november', 'december'];
 /* A súgók táblázata és a Drive mappák (így a program önállóan, másik Google fiókból telepítve is megtalálja őket). */
 var SUGO_TABLA = '15Aqvcylrh7_Hlejs7kD1Zg8qp7pHIKqlUZ7SwofeEbg';   // „Zárós papír – súgók”
 var ZAROS_MAPPA = '1qoL_alsEmVjpaTZABqjb0DGAphzqJplA';          // „Zárós papír” mappa
 var KEP_MAPPA_ALAP = '15ONu9uiVdrWjbKcIa0-sOE4xxqF6tpGj';       // „Zárós papír – súgóképek”
 function tabla() { return SpreadsheetApp.getActive() || SpreadsheetApp.openById(SUGO_TABLA); }
-var NAPOK = ['vasárnap', 'hétfő', 'kedd', 'szerda', 'csütörtök', 'péntek', 'szombat'];
 
 /* ===================== Belépési pont ===================== */
 
@@ -597,61 +595,6 @@ function lapKell(nev) {
   var lap = tabla().getSheetByName(nev);
   if (!lap) dob('A „' + nev + '” fül hiányzik. Futtasd a „beallitas” függvényt.', 'SERVER');
   return lap;
-}
-
-
-/**
- * EGYSZERI: a régi, hosszú nevű archív fájlokat átnevezi az új, rövid formára.
- *   „2026.11.26. csütörtök – Bp, Békásmegyeri Piac – zárós papír – 2. változat.png” → „261126._Bp, Békásmegyeri Piac_zárós papír_2. változat.png”
- * Futtatás: az Apps Script szerkesztőben válaszd ki a „regiNevekAtnevezese” függvényt, és nyomd meg a Futtatás gombot.
- */
-function regiNevekAtnevezese() {
-  var it = DriveApp.getFolderById(ARCHIV_MAPPA).getFiles(), db = 0;
-  while (it.hasNext()) {
-    var f = it.next(), n = f.getName();
-    var m = /^(\d{4})\.(\d{2})\.(\d{2})\. \S+ – (.+) – zárós papír(?: – (\d+)\. változat)?\.png$/.exec(n);
-    if (!m) continue;
-    f.setName(m[1].slice(-2) + m[2] + m[3] + '._' + m[4] + '_zárós papír' + (m[5] ? '_' + m[5] + '. változat' : '') + '.png');
-    db++;
-  }
-  Logger.log(db + ' fájl átnevezve.');
-}
-
-
-/**
- * EGYSZERI: az archívum gyökerében lévő zárásokat a boltok saját mappájába rendezi.
- *   „261126._Bp, Békásmegyeri Piac_zárós papír.png” → „Bp, Békásmegyeri Piac” mappa
- * Futtatás: az Apps Script szerkesztőben válaszd ki a „boltMappakbaRendezes” függvényt, és nyomd meg a Futtatás gombot.
- */
-function boltMappakbaRendezes() {
-  var gyoker = DriveApp.getFolderById(ARCHIV_MAPPA), it = gyoker.getFiles(), db = 0;
-  while (it.hasNext()) {
-    var f = it.next(), n = f.getName(), bolt = '';
-    var m = /^\d{6}\._(.+?)_zárós papír/.exec(n);                         // új, rövid név
-    var r = /^\d{4}\.\d{2}\.\d{2}\. \S+ – (.+?) – zárós papír/.exec(n);   // régi, hosszú név
-    if (m) bolt = m[1]; else if (r) bolt = r[1];
-    if (!bolt || BOLTOK.indexOf(bolt) < 0) continue;
-    f.moveTo(almappa(gyoker, bolt));
-    db++;
-  }
-  Logger.log(db + ' zárás áthelyezve a boltok mappáiba.');
-}
-
-
-/**
- * EGYSZERI: a már feltöltött súgóképeket átnevezi beszédes névre a táblázat alapján (bolt neve + a magyarázat kategóriája).
- *   „f0_1795760412706.jpg” → „Bp, Békásmegyeri Piac_NAV0%.jpg”
- * Futtatás: az Apps Script szerkesztőben válaszd ki a „sugokepekAtnevezese” függvényt, és nyomd meg a Futtatás gombot.
- */
-function sugokepekAtnevezese() {
-  var bolt = 'Bp, Békásmegyeri Piac';   // eddig csak ebben a boltban töltöttek fel súgóképet
-  var adat = lapKell(LAP_SUGOK).getDataRange().getValues(), db = 0;
-  for (var i = 1; i < adat.length; i++) {
-    var kulcs = String(adat[i][0] || '').trim(), cim = String(adat[i][1] || '').trim(), id = String(adat[i][3] || '').trim();
-    if (!id) continue;
-    try { var f = DriveApp.getFileById(id); f.setName(sugokepNev(bolt, kulcs, cim, f.getMimeType())); db++; } catch (e) {}
-  }
-  Logger.log(db + ' súgókép átnevezve.');
 }
 
 /* ===================== Zárás riport: e-mail, bolti táblázatok, teljes archívum ===================== */
@@ -1216,53 +1159,6 @@ function hajnaliKuld(admin, p) {
   var db = hajnaliJelentes(csak, iso);
   if (!db) dob('Erről a napról még nincs zárás, ezért nincs mit elküldeni.', 'BAD');
   return { kinek: csak || (cimekOlvas()[HAJNALI] || []).join(', '), db: db };
-}
-/* ---------- egyszeri javítás: kimaradt mező pótlása egy már beküldött zárásban ----------
-   Az Apps Script szerkesztőben: fent a függvénylistában válaszd a „javitasRomai20261208” sort, és nyomd meg a „Futtatás” gombot.
-   Beírja a hiányzó számot a teljes archívumba és a bolt táblázatába, majd újraküldi a napi Excel jelentést a címzetteknek. */
-function javitasRomai20261208() {
-  var e = zarasMezoPotol('Bp, Római tér', '2026-12-08', 'Munkaóra', 'szendvicsOra', 'Szendvicsüzem munkaóra (próbanapossal együtt)', 'óra', 31.9, 'munkaora');
-  var db = hajnaliJelentes('', '2026-12-08');
-  Logger.log('Kész. Archívum: ' + e.archiv + ' sor, bolt táblázata: ' + (e.boltTabla ? 'javítva' : 'nem volt benne') + ', Excel jelentés elküldve (' + db + ' zárás).');
-}
-function zarasMezoPotol(bolt, iso, csoportCim, k, cim, me, ertekUj, utana) {
-  var javit = function (a) {   // a mező beírása (ha nincs, létrehozza a csoportban, a megadott mező után)
-    var cs = a.csoportok.filter(function (c) { return c.cim === csoportCim; })[0];
-    if (!cs) throw new Error('Nincs ilyen csoport a zárásban: ' + csoportCim);
-    var r = cs.sorok.filter(function (x) { return x.k === k; })[0];
-    if (r) { r.ertek = ertekUj; return; }
-    var i = cs.sorok.map(function (x) { return x.k; }).indexOf(utana);
-    cs.sorok.splice(i < 0 ? cs.sorok.length : i + 1, 0, { k: k, cim: cim, me: me, ertek: ertekUj, reszek: null });
-  };
-  var zar = LockService.getScriptLock(); zar.waitLock(30000);
-  var ered = { archiv: 0, boltTabla: false };
-  try {
-    // 1) teljes archívum: a legfrissebb változat sora
-    var arch = archivTabla(), z = arch.getSheetByName('Zárások'), tz = arch.getSpreadsheetTimeZone();
-    var fej = z.getRange(1, 1, 1, z.getLastColumn()).getValues()[0].map(String), gep = fej.indexOf('Minden adat (gépi)') + 1;
-    var oszlopNev = csoportCim + ': ' + cim, oszlop = fej.indexOf(oszlopNev) + 1;
-    if (!oszlop) { oszlop = fej.length + 1; z.getRange(1, oszlop).setValue(oszlopNev).setBackground('#823D02').setFontColor('#ffffff').setFontWeight('bold').setWrap(true); }
-    var utolso = z.getLastRow(), tol = Math.max(2, utolso - 3000);
-    var adat = z.getRange(tol, 1, utolso - tol + 1, gep).getValues();
-    adat.forEach(function (s, i) {
-      var d = s[1] instanceof Date ? Utilities.formatDate(s[1], tz, 'yyyy-MM-dd') : String(s[1]);
-      if (d !== iso || String(s[2]) !== bolt || Number(s[4]) !== 1) return;
-      var a = JSON.parse(String(s[gep - 1])); javit(a);
-      z.getRange(tol + i, gep).setValue(JSON.stringify(a).slice(0, 49000));
-      z.getRange(tol + i, oszlop).setValue(ertekUj).setNumberFormat('#,##0.##');
-      ered.archiv++;
-    });
-    if (!ered.archiv) throw new Error('Nem találom a zárást az archívumban: ' + bolt + ', ' + iso);
-    // 2) a bolt táblázata (a „_adat” fülből minden fül újraépül)
-    var bt = boltTabla(bolt, true), ad = bt && bt.getSheetByName('_adat');
-    if (ad && ad.getLastRow()) ad.getRange(1, 1, ad.getLastRow(), 4).getValues().forEach(function (r) {
-      if (String(r[0]) !== iso) return;
-      var j = JSON.parse(String(r[3])), a = adatTisztit(j.a); javit(a);
-      boltTablaIr(bt, iso, Number(r[1]) || 1, a, String(r[2]), j.kep || '');
-      ered.boltTabla = true;
-    });
-  } finally { zar.releaseLock(); }
-  return ered;
 }
 function szendvicsBolt(bolt) {   // a bolt beállításában be van-e kapcsolva a szendvicsüzem
   var slug = String(bolt || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
