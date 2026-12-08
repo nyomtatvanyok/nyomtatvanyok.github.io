@@ -1662,7 +1662,7 @@ html.napsugar .iroda, html.napsugar .bevezeto { box-shadow: 0 0 0 3px rgba(255,1
       <span class="vezerlo"><button type="button" class="pm" data-cel="fagyigep" data-lep="-1" aria-label="Eggyel kevesebb fagyigép">−</button><input type="text" id="bb-fagyigep" readonly aria-label="Fagyigépek száma"><button type="button" class="pm" data-cel="fagyigep" data-lep="1" aria-label="Eggyel több fagyigép">+</button></span>
     </div>
     <div class="szamlalo-sor">
-      <span class="cim">Szendvicsüzem<small>Ha van, a zárásban megjelenik a „Szendvicsüzem munkaóra” mező. Az egy eladóra jutó árbevétel csak az értékesítési munkaórából számol.</small></span>
+      <span class="cim">Szendvicsüzem<small>Ha van, a zárásban így jönnek a munkaórák: Pult munkaóra → Szendvicsüzem munkaóra → Próbanapos munkaóra összesen (pult + szendvicsüzem). Az egy eladóra jutó árbevétel csak a pult munkaórájából számol. A zárós papír nem változik.</small></span>
       <span class="bk-valaszto" id="bb-szendvics" role="radiogroup" aria-label="Szendvicsüzem"><button type="button" data-van="0">Nincs</button><button type="button" data-van="1">Van</button></span>
     </div>
     <div class="valto-blokk" id="bb-valto-blokk"></div>
@@ -7971,7 +7971,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261208163716';
+const VALTOZAT = '20261208163814';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
