@@ -4716,7 +4716,8 @@ function szendvicsE() { return !!allapot.bolt && boltBeall().szendvics; }   // v
 function tobbletHibak() {
   const n = k => { const x = szamOlvas(allapot.ertek[k]); return x == null || isNaN(x) ? null : x; };
   const e = szamol(), ki = {};
-  if (e.kartya != null && e.forgOssz != null && e.kartya > e.forgOssz)
+  const rkBeirva = ['forgDe', 'forgDu'].every(k => reszesE(k) ? Array.from({ length: reszDb(k) }, (_, i) => String((allapot.reszek[k] || [])[i] || '').trim() !== '').every(Boolean) : String(allapot.ertek[k] || '').trim() !== '');   // csak ha az R_keeper délelőtti és délutáni forgalma is be van írva (0 is lehet)
+  if (rkBeirva && e.kartya != null && e.forgOssz != null && e.kartya > e.forgOssz)
     ki.kartya = `⚠ A kártyás forgalom (SZÉP + bankkártya: ${szamIr(e.kartya)} Ft) nem lehet több, mint az R_keeper forgalom összesen (${szamIr(e.forgOssz)} Ft). Valamelyik szám el van írva.`;
   const md = n('megszDb'), nv = n('navVevo');
   if (md != null && nv != null && md > 0 && md > nv) ki.megszDb = `⚠ A nyugta megszakítások száma (${szamIr(md, true)}) nem lehet több, mint a NAV vevőszám (${szamIr(nv, true)}).`;
@@ -7962,7 +7963,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261208160716';
+const VALTOZAT = '20261208161302';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
