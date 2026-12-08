@@ -663,6 +663,7 @@ function sugokepekAtnevezese() {
  */
 var LAP_RIPORT = 'Riport címzettek';
 var MINDEN_BOLT = '★ Minden bolt';
+var HAJNALI = '★ Hajnali Excel jelentés';   // a „Riport címzettek” fülön ennek a sornak a címzettjei kapják a hajnali Excelt
 var RIPORT_DB = 6;                       // ennyi zárás látszik a bolt táblázatában
 var FELADO_NEV = 'Lipóti zárós papír';
 var RIPORT_MAPPA_NEV = 'Zárás riportok';
@@ -703,12 +704,12 @@ function riportBeall(admin) {
   var archId = PropertiesService.getScriptProperties().getProperty('riportArchiv');
   var kuldo = ''; try { kuldo = Session.getEffectiveUser().getEmail(); } catch (e) {}
   var kvota = null; try { kvota = MailApp.getRemainingDailyQuota(); } catch (e) {}
-  return { boltok: boltok, minden: c[MINDEN_BOLT] || [], tablak: tablak, archiv: archId ? 'https://docs.google.com/spreadsheets/d/' + archId + '/edit' : '', kuldo: kuldo, kvota: kvota };
+  return { boltok: boltok, minden: c[MINDEN_BOLT] || [], hajnali: c[HAJNALI] || [], tablak: tablak, archiv: archId ? 'https://docs.google.com/spreadsheets/d/' + archId + '/edit' : '', kuldo: kuldo, kvota: kvota };
 }
 
 function riportMent(admin, p) {
   var bolt = String(p.bolt || '').trim();
-  if (bolt !== MINDEN_BOLT && BOLTOK.indexOf(bolt) < 0) dob('Ismeretlen üzlet.', 'BAD');
+  if (bolt !== MINDEN_BOLT && bolt !== HAJNALI && BOLTOK.indexOf(bolt) < 0) dob('Ismeretlen üzlet.', 'BAD');
   var nyers = Array.isArray(p.cimek) ? p.cimek : [];
   var rossz = nyers.map(function (c) { return String(c || '').trim(); }).filter(function (c) { return c && !EMAIL_RE.test(c); });
   if (rossz.length) dob('Ez nem helyes e-mail cím: ' + rossz[0], 'BAD');
@@ -722,6 +723,7 @@ function riportMent(admin, p) {
     if (sor > 0) lap.getRange(sor, 1, 1, 4).setValues(ertek); else lap.appendRow(ertek[0]);
   } finally { zar.releaseLock(); }
   // jogok: a bolt címzettjei a bolt táblázatát, a „Minden bolt” címzettjei a teljes archívumot és az összes bolt táblázatát látják
+  if (bolt === HAJNALI) { try { hajnaliIdozito(); } catch (e) {} var k0 = riportBeall(admin); k0.hibak = []; return k0; }   // táblázat-jog itt nem kell
   var hibak = [];
   if (bolt === MINDEN_BOLT) hibak = jogSzinkron(DriveApp.getFileById(archivTabla().getId()), cimek, 'minden');
   else if (cimek.length || PropertiesService.getScriptProperties().getProperty(boltTablaKulcs(bolt))) hibak = jogSzinkron(DriveApp.getFileById(boltTabla(bolt).getId()), cimek.concat(cimekOlvas()[MINDEN_BOLT] || []), 'bolt');
@@ -1098,6 +1100,7 @@ function elozoAllas(p) {
 /** Próba e-mail a bejelentkezett adminnak: a bolt legutolsó zárásából. */
 function riportProba(admin, p) {
   var bolt = String(p.bolt || '').trim();
+  if (bolt === HAJNALI) { var h = hajnaliJelentes(admin.email); if (!h) dob('A tegnapi napról még nincs zárás, ezért most nincs mit elküldeni.', 'BAD'); return { kinek: admin.email, hajnali: true }; }
   if (BOLTOK.indexOf(bolt) < 0) dob('Ismeretlen üzlet.', 'BAD');
   var ss = boltTabla(bolt, true);
   var ad = ss && ss.getSheetByName('_adat');
@@ -1108,6 +1111,83 @@ function riportProba(admin, p) {
   var datum = String(s[0]).replace(/-/g, '.') + '.';
   levelKuld(bolt, datum, Number(s[1]) || 1, a, String(s[2]), blob, kepUrl, ss.getUrl(), archivTabla().getUrl(), admin.email);
   return { kinek: admin.email };
+}
+
+/* ===================== Hajnali Excel jelentés ===================== */
+/**
+ * Minden hajnalban (kb. 5 órakor) Excel jelentés megy a „★ Hajnali Excel jelentés” címzettjeinek
+ * (a szerkesztőben: Riport e-mailek → Hajnali Excel jelentés) az előző nap zárásairól:
+ * bolt neve, NAV forgalom, munkaóra (szendvicsüzemes boltban a pult és a szendvicsüzem munkaórája külön).
+ * A boltok listája magától bővül: benne van minden aktív bolt és minden bolt, amelyik aznap zárt.
+ * Bekapcsolás (egyszer): válaszd a „hajnaliBeallitas” függvényt → Futtatás → engedélyezd.
+ */
+function hajnaliBeallitas() {
+  hajnaliIdozito();
+  Logger.log('Kész: a hajnali Excel jelentés minden nap 5 óra körül megy. Címzettek: ' + ((cimekOlvas()[HAJNALI] || []).join(', ') || 'még nincs megadva (Riport e-mailek → Hajnali Excel jelentés)'));
+}
+function hajnaliIdozito() {
+  var van = ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === 'hajnaliJelentes'; });
+  if (!van) ScriptApp.newTrigger('hajnaliJelentes').timeBased().atHour(5).everyDays(1).inTimezone('Europe/Budapest').create();
+}
+function aktivBoltok() {
+  try { var j = JSON.parse((sugokOlvas()['aktiv-boltok'] || {}).szoveg || '{}'); var torolt = j.torolt || [];
+    return (j.boltok || []).filter(function (b) { return torolt.indexOf(b) < 0; }); } catch (e) { return []; }
+}
+/** Az előző nap jelentése. Időzítőből: a címzetteknek; próbából: csak a megadott címre. Visszaadja, hány bolt zárt. */
+function hajnaliJelentes(csakNeki) {
+  if (typeof csakNeki !== 'string') csakNeki = '';
+  var kinek = csakNeki ? [csakNeki] : (cimekOlvas()[HAJNALI] || []);
+  if (!kinek.length) return 0;
+  var tegnap = new Date(Date.now() - 24 * 3600 * 1000);
+  var iso = Utilities.formatDate(tegnap, 'Europe/Budapest', 'yyyy-MM-dd'), datum = iso.replace(/-/g, '.') + '.';
+  var napNev = ['vasárnap', 'hétfő', 'kedd', 'szerda', 'csütörtök', 'péntek', 'szombat'][new Date(iso + 'T12:00:00Z').getUTCDay()];
+  var arch = archivTabla(), z = arch.getSheetByName('Zárások'), tz = arch.getSpreadsheetTimeZone();
+  var utolso = z.getLastRow(), zarasok = {};
+  if (utolso > 1) {
+    var fej = z.getRange(1, 1, 1, z.getLastColumn()).getValues()[0].map(String), gep = fej.indexOf('Minden adat (gépi)');
+    var tol = Math.max(2, utolso - 2000), adat = z.getRange(tol, 1, utolso - tol + 1, gep + 1).getValues();
+    adat.forEach(function (s) {
+      var d = s[1] instanceof Date ? Utilities.formatDate(s[1], tz, 'yyyy-MM-dd') : String(s[1]);
+      if (d !== iso || Number(s[4]) !== 1) return;
+      var a = {}; try { a = JSON.parse(String(s[gep])); } catch (e) {}
+      var nav = s[6] === '' ? null : Number(s[6]);
+      zarasok[String(s[2])] = { nav: nav, ora: a.csoportok ? ertek(a, 'munkaora') : null, szendvics: a.csoportok ? ertek(a, 'szendvicsOra') : null };
+    });
+  }
+  var db = Object.keys(zarasok).length; if (!db) return 0;
+  var boltok = aktivBoltok().concat(Object.keys(zarasok)).filter(function (b, i, t) { return t.indexOf(b) === i; }).sort(function (x, y) { return x.localeCompare(y, 'hu'); });
+  var vanSzendvics = boltok.some(function (b) { return zarasok[b] && zarasok[b].szendvics != null; });
+  var fejlec = ['Bolt', 'NAV forgalom (Ft)', vanSzendvics ? 'Pult munkaóra' : 'Munkaóra'].concat(vanSzendvics ? ['Szendvicsüzem munkaóra'] : []);
+  var sorok = boltok.map(function (b) {
+    var x = zarasok[b];
+    if (!x) return [b, 'nincs zárás', ''].concat(vanSzendvics ? [''] : []);
+    return [b, x.nav == null ? '' : x.nav, x.ora == null ? '' : x.ora].concat(vanSzendvics ? [x.szendvics == null ? '' : x.szendvics] : []);
+  });
+  var szum = function (i) { return sorok.reduce(function (t, r) { return t + (typeof r[i] === 'number' ? r[i] : 0); }, 0); };
+  var ossz = ['Összesen', szum(1), szum(2)].concat(vanSzendvics ? [szum(3)] : []);
+  // ideiglenes táblázat → Excel → kuka
+  var ss = SpreadsheetApp.create('Napi jelentés ' + iso), l = ss.getSheets()[0], n = fejlec.length;
+  l.setName('Jelentés');
+  l.getRange(1, 1).setValue('Napi jelentés – ' + datum + ' (' + napNev + ')').setFontWeight('bold').setFontSize(14);
+  l.getRange(3, 1, 1, n).setValues([fejlec]).setFontWeight('bold').setBackground('#823D02').setFontColor('#ffffff').setWrap(true);
+  l.getRange(4, 1, sorok.length, n).setValues(sorok);
+  l.getRange(4 + sorok.length, 1, 1, n).setValues([ossz]).setFontWeight('bold').setBorder(true, null, null, null, null, null);
+  l.getRange(4, 2, sorok.length + 1, 1).setNumberFormat('#,##0" Ft"');
+  l.getRange(4, 3, sorok.length + 1, n - 2).setNumberFormat('0.00');
+  l.setColumnWidth(1, 220); for (var c = 2; c <= n; c++) l.setColumnWidth(c, 150);
+  l.setFrozenRows(3);
+  SpreadsheetApp.flush();
+  var fajl = DriveApp.getFileById(ss.getId());
+  try {
+    var xlsx = UrlFetchApp.fetch('https://docs.google.com/spreadsheets/d/' + ss.getId() + '/export?format=xlsx',
+      { headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() } }).getBlob().setName('Napi_jelentes_' + iso + '.xlsx');
+    var html = '<div style="font-family:Arial,sans-serif;font-size:14px">Szia!<br><br>Csatolva a ' + datum + ' (' + napNev + ') napi jelentés: ' + db + ' bolt zárt'
+      + (boltok.length > db ? ', ' + (boltok.length - db) + ' boltból nem jött zárás' : '') + '.<br>NAV forgalom összesen: <b>' + Math.round(ossz[1]).toLocaleString('hu-HU') + ' Ft</b>.'
+      + '<p style="font-size:12px;color:#7a6a5a">Ezt a levelet a Lipóti zárós papír rendszer küldte automatikusan, minden hajnalban.</p></div>';
+    MailApp.sendEmail({ to: kinek.join(','), subject: (csakNeki ? 'PRÓBA – ' : '') + 'Napi jelentés – ' + datum + ' (' + napNev + ')', htmlBody: html, name: FELADO_NEV, attachments: [xlsx] });
+  } finally { try { fajl.setTrashed(true); } catch (e) {} }
+  if (!csakNeki) naplo(HAJNALI, datum, 'Hajnali Excel jelentés elküldve: ' + kinek.length + ' címzett, ' + db + ' bolt.');
+  return db;
 }
 
 /**
