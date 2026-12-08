@@ -499,6 +499,8 @@ li.nev-alairas-tipp { font-size: clamp(12.5px, calc((100vw - 82px) * .053), 16px
 .mezo-fej { display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; }
 .mezo-fej > span { min-width: 0; }   /* a hosszú mezőnév a gomb mellett tördelődik, a gomb ugyanabban a sorban marad */
 .mezo-fej > span { font-size: 17px; font-weight: 700; line-height: 1.25; }
+.mezo-fej > span.egysor { white-space: nowrap; overflow: hidden; flex: 1 1 auto; }
+.mezo.egysor-mezo, .mezo.egysor-mezo > .mezo-fej { min-width: 0; }   /* a felirat ne nyújtsa szét a mezőt */   /* munkaórák: a felirat egy sorban, szükség esetén kisebb betűvel */
 html.szerk-mod .mezo-fej { flex-wrap: wrap; row-gap: 6px; }   /* szerkesztőben két gomb is van: keskeny telefonon a gombok a felirat alá kerülnek, ne lógjanak ki */
 html.szerk-mod .mezo-fej > span { flex: 1 1 140px; }
 .info { position: relative; flex: none; display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; min-height: 28px; white-space: nowrap;
@@ -1662,7 +1664,7 @@ html.napsugar .iroda, html.napsugar .bevezeto { box-shadow: 0 0 0 3px rgba(255,1
       <span class="vezerlo"><button type="button" class="pm" data-cel="fagyigep" data-lep="-1" aria-label="Eggyel kevesebb fagyigép">−</button><input type="text" id="bb-fagyigep" readonly aria-label="Fagyigépek száma"><button type="button" class="pm" data-cel="fagyigep" data-lep="1" aria-label="Eggyel több fagyigép">+</button></span>
     </div>
     <div class="szamlalo-sor">
-      <span class="cim">Szendvicsüzem<small>Ha van, a zárásban így jönnek a munkaórák: Pult munkaóra → Szendvicsüzem munkaóra → Próbanapos munkaóra összesen (pult + szendvicsüzem). Az egy eladóra jutó árbevétel csak a pult munkaórájából számol. A zárós papír nem változik.</small></span>
+      <span class="cim">Szendvicsüzem<small>Ha van, a zárásban így jönnek a munkaórák: Pult munkaóra (próbanapossal együtt) → Szendvicsüzem munkaóra (próbanapossal együtt) → Próbanapos munkaóra összesen (pult + szendvicsüzem). Az egy eladóra jutó árbevétel csak a pult munkaórájából számol. A zárós papír nem változik.</small></span>
       <span class="bk-valaszto" id="bb-szendvics" role="radiogroup" aria-label="Szendvicsüzem"><button type="button" data-van="0">Nincs</button><button type="button" data-van="1">Van</button></span>
     </div>
     <div class="valto-blokk" id="bb-valto-blokk"></div>
@@ -4118,7 +4120,7 @@ const MEZOK = {
   ],
   'g-ora': [
     ['munkaora', 'E16', 'Értékesítés munkaóra (próbanapossal együtt)', 'ora'],
-    ['szendvicsOra', '', 'Szendvicsüzem munkaóra', 'ora', 'Csak a szendvicsüzemben dolgozók órái. Ez nem számít bele az egy eladóra jutó árbevételbe.'],
+    ['szendvicsOra', '', 'Szendvicsüzem munkaóra (próbanapossal együtt)', 'ora', 'Csak a szendvicsüzemben dolgozók órái. Ez nem számít bele az egy eladóra jutó árbevételbe.'],
     ['probaora', 'E17', 'Ebből próbanapos munkaóra', 'ora', 'Ha ma nem volt próbanapos, írj be 0-t.'],
     ['=eladora', 'E19', 'Egy eladóra jutó árbevétel', 'ft', 'Automata kiszámolás: a nagyobb forgalom (NAV teljes vagy R_keeper összesen) ÷ munkaóra × 8']
   ],
@@ -4713,7 +4715,7 @@ function elozoAllasKer() {
   }).catch(() => { if (elozoAllas && elozoAllas.bolt === bolt) elozoAllas = { bolt, ma: iso }; });
 }
 // Lehetetlen esetek (piros, tiltás)
-const SZENDVICS_CIM = { munkaora: 'Pult munkaóra', probaora: 'Próbanapos munkaóra összesen (pult + szendvicsüzem)' };   // csak a felületen; a papír fix
+const SZENDVICS_CIM = { munkaora: 'Pult munkaóra (próbanapossal együtt)', probaora: 'Próbanapos munkaóra összesen (pult + szendvicsüzem)' };   // csak a felületen; a papír fix
 function cimMost(k) { return (szendvicsE() && SZENDVICS_CIM[k]) || mezoInfo[k].cim; }
 function szendvicsE() { return !!allapot.bolt && boltBeall().szendvics; }   // van-e a boltban szendvicsüzem
 function tobbletHibak() {
@@ -6463,7 +6465,8 @@ function reszekRajz() {
     for (const k of ['munkaora', 'probaora']) {   // szendvicsüzemes boltban más a felirat (a papíron nem)
       const c = cimMost(k), sp = $('m-' + k).closest('.mezo').querySelector('.mezo-fej > span');
       if (sp && sp.firstChild && sp.firstChild.nodeType === 3) { if (sp.firstChild.nodeValue !== c) sp.firstChild.nodeValue = c; } else if (sp && sp.textContent !== c) sp.textContent = c;
-    } }
+    }
+    requestAnimationFrame(egySorIgazit); }
   for (const k of [...Object.keys(KASSZAS), 'hibas']) {
     const db = reszDb(k), rh = $('reszek-' + k), fo = $('m-' + k), wrap = fo.closest('.mezo'), info = mezoInfo[k];
     rh.textContent = '';
@@ -6525,6 +6528,17 @@ function szamIgazit(i) {
 }
 function szamokIgazit() { document.querySelectorAll('input.szamos').forEach(szamIgazit); }
 document.addEventListener('input', e => szamIgazit(e.target), true);
+function egySorIgazit() {   // a munkaóra-feliratok mindig egy sorba férjenek: ha kell, kisebb betű (legkisebb 11px)
+  for (const k of ['munkaora', 'szendvicsOra']) {
+    const el = $('m-' + k), sp = el && el.closest('.mezo').querySelector('.mezo-fej > span');
+    if (!sp) continue;
+    if (!szendvicsE() || el.closest('.mezo').hidden) { sp.classList.remove('egysor'); el.closest('.mezo').classList.remove('egysor-mezo'); sp.style.fontSize = ''; continue; }   // csak szendvicsüzemes boltban
+    sp.classList.add('egysor'); el.closest('.mezo').classList.add('egysor-mezo'); sp.style.fontSize = '';
+    let f = parseFloat(getComputedStyle(sp).fontSize);
+    while (sp.scrollWidth > sp.clientWidth + 0.5 && f > 11) { f -= 0.5; sp.style.fontSize = f + 'px'; }
+  }
+}
+window.addEventListener('resize', () => { clearTimeout(egySorIgazit.t); egySorIgazit.t = setTimeout(egySorIgazit, 150); });
 window.addEventListener('resize', () => { clearTimeout(szamokIgazit.t); szamokIgazit.t = setTimeout(szamokIgazit, 150); });
 try { document.fonts.ready.then(() => szamokIgazit()); } catch (e) {}
 window.addEventListener('resize', () => { clearTimeout(autoFeliratIgazit.t); autoFeliratIgazit.t = setTimeout(autoFeliratIgazit, 150); });
@@ -7971,7 +7985,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261208163814';
+const VALTOZAT = '20261208164042';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
