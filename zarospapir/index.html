@@ -5065,6 +5065,20 @@ function rajzol(canvas) {
       }
       return;
     }
+    if (nev === 'E16' && vanErtek && szendvicsE()) {   // szendvicsüzemes bolt: a munkaóra cellában a pult és alatta a szendvicsüzem munkaórája
+      const so = szamOlvas(allapot.ertek.szendvicsOra);
+      if (so != null && !isNaN(so)) {
+        const also = '+ szendvicsüzem: ' + papirIr(so, 'ora');
+        const jobb = x2 - pad - 2 * s - 7 * s, belsoW = (x2 - x1) - 2 * pad - 2 * s - 7 * s, h = y2 - y1;
+        let m1 = Math.min(alapBetu * 1.6, (18.75 * 4 / 3) * s * 0.68 / 0.76), m2 = m1 * 0.62;
+        ctx.font = `700 ${m1}px ${TOLL_BETU}`; while (ctx.measureText(cimke).width > belsoW && m1 > 6) { m1 *= 0.94; ctx.font = `700 ${m1}px ${TOLL_BETU}`; }
+        ctx.font = `700 ${m2}px ${TOLL_BETU}`; while (ctx.measureText(also).width > belsoW && m2 > 5) { m2 *= 0.94; ctx.font = `700 ${m2}px ${TOLL_BETU}`; }
+        ctx.save(); ctx.fillStyle = TOLL_SZIN; ctx.textAlign = 'right'; ctx.textBaseline = 'alphabetic';
+        ctx.font = `700 ${m1}px ${TOLL_BETU}`; ctx.fillText(cimke, jobb, y1 + h * 0.52);
+        ctx.font = `700 ${m2}px ${TOLL_BETU}`; ctx.fillText(also, jobb, y1 + h * 0.86);
+        ctx.restore(); return;
+      }
+    }
     if (vanErtek && !kicsi) {   // kék tollas érték: a cellán belül marad (a kézírásos betű magasabb, ezért a valódi méretével számolunk)
       const szovegE = nev === 'B1' || nev === 'E37' || c === 3;   // nevek balra, számok jobbra
       ctx.textBaseline = 'alphabetic';   // a méréshez és a rajzoláshoz ugyanaz az alapvonal kell, különben a szöveg feljebb csúszik
@@ -8284,7 +8298,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261208221443';
+const VALTOZAT = '20261208230625';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
