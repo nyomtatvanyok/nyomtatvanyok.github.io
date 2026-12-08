@@ -4118,8 +4118,8 @@ const MEZOK = {
   ],
   'g-ora': [
     ['munkaora', 'E16', 'Értékesítés munkaóra (próbanapossal együtt)', 'ora'],
-    ['probaora', 'E17', 'Ebből próbanapos munkaóra', 'ora', 'Ha ma nem volt próbanapos, írj be 0-t.'],
     ['szendvicsOra', '', 'Szendvicsüzem munkaóra', 'ora', 'Csak a szendvicsüzemben dolgozók órái. Ez nem számít bele az egy eladóra jutó árbevételbe.'],
+    ['probaora', 'E17', 'Ebből próbanapos munkaóra', 'ora', 'Ha ma nem volt próbanapos, írj be 0-t.'],
     ['=eladora', 'E19', 'Egy eladóra jutó árbevétel', 'ft', 'Automata kiszámolás: a nagyobb forgalom (NAV teljes vagy R_keeper összesen) ÷ munkaóra × 8']
   ],
   'g-torles': [   // kitöltési sorrend (a papíron és a riportban a sorrend nem változik)
@@ -7964,7 +7964,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261208162946';
+const VALTOZAT = '20261208163427';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
@@ -8132,7 +8132,7 @@ function billMutat(el) {
   $('billentyuzet-cim').textContent = billMezoCim(el);
   const ib = billSugoGomb(el); $('billentyuzet-cim').disabled = !ib;   // csak ha a szerkesztőben be van kapcsolva (látszik a „Honnan tudod leírni?”)
   $('billentyuzet-cim').setAttribute('aria-label', ib ? billMezoCim(el) + ' – Honnan tudod leírni?' : billMezoCim(el));
-  $('billentyu-vesszo').disabled = !/munkaora|probaora/.test(el.id);
+  $('billentyu-vesszo').disabled = !/munkaora|probaora|szendvicsOra/.test(el.id);
   const szoveg = szovegMezoE(el);
   $('bill-szam').hidden = szoveg; $('bill-betu').hidden = !szoveg;
   if (szoveg) { billJelek = false; billNagy = nagyKezdo(el); betuRajz(); }
