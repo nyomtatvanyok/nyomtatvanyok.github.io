@@ -694,6 +694,11 @@ input.cimletes { cursor: pointer; background: var(--feher); }
 .zt-lista .nincs { font-style: italic; color: var(--tipp); }
 .zt-megnez { text-decoration: none; text-align: center; }
 .zt-teszt { background: #ffe3ee !important; color: #c62828 !important; }
+.zt-lista li:nth-child(even) { background: none; }
+.zt-lista li.zt-csik { background: var(--csik); }
+.zt-lista li.zt-fej { background: var(--barna); color: #fff; padding: 9px 14px; font-size: 17px; font-weight: 800; justify-content: space-between; }
+.zt-lista li.zt-fej small { font-size: 14px; font-weight: 700; opacity: .9; }
+.zt-lista li.zt-csoport { background: var(--morzsa); color: var(--kakao); padding: 6px 14px; font-size: 14px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; }
 .riport-also { display: flex; flex-wrap: wrap; gap: 10px; }
 .riport-also > * { flex: 1 1 200px; }
 #ru-cimek { min-height: 130px; font-size: 17px; }
@@ -7549,20 +7554,48 @@ $('zt-ablak').addEventListener('mousedown', e => { if (e.target === $('zt-ablak'
 $('zt-ablak').addEventListener('keydown', e => { if (e.key === 'Escape' && $('atkerdes').hidden) { e.preventDefault(); ztZar(); } });
 $('zt-bolt').addEventListener('change', ztRajz);
 function ztIdo(ms) { const d = new Date(ms); const k = n => String(n).padStart(2, '0'); return `${d.getFullYear()}.${k(d.getMonth() + 1)}.${k(d.getDate())}. ${k(d.getHours())}:${k(d.getMinutes())}`; }
-function ztValaszto() {   // boltonként hány zárás van (a választott bolt megmarad)
-  const sel = $('zt-bolt'), regi = sel.value, boltok = [...new Set(ztAdat.map(z => z.bolt))].sort((a, b) => a.localeCompare(b, 'hu'));
-  sel.textContent = ''; [['', `Minden bolt (${ztAdat.length})`]].concat(boltok.map(b => [b, `${b} (${ztAdat.filter(z => z.bolt === b).length})`])).forEach(([v, t]) => { const o = document.createElement('option'); o.value = v; o.textContent = t; sel.appendChild(o); });
-  sel.value = boltok.includes(regi) ? regi : '';
+function ztCsoportok() {   // a zárások boltjai a szokásos csoportokban (új bolt automatikusan bekerül): [[csoport, [bolt…]]…]
+  const boltok = [...new Set(ztAdat.map(z => z.bolt))];
+  return [['Aktív boltok', b => KESZ.has(b)], ['Hamarosan', b => !KESZ.has(b) && BOLTOK.includes(b) && !REJTETT.has(b) && !TOROLT.has(b)],
+    ['Rejtve', b => !KESZ.has(b) && REJTETT.has(b) && !TOROLT.has(b)], ['Egyéb', b => !KESZ.has(b) && (!BOLTOK.includes(b) || TOROLT.has(b))]]
+    .map(([cim, f]) => [cim, boltok.filter(f).sort((a, b) => a.localeCompare(b, 'hu'))]).filter(([, l]) => l.length);
+}
+function ztValaszto() {   // boltonként hány zárás van, csoportosítva (a választott bolt megmarad)
+  const sel = $('zt-bolt'), regi = sel.value, db = b => ztAdat.filter(z => z.bolt === b).length;
+  sel.textContent = '';
+  const o0 = document.createElement('option'); o0.value = ''; o0.textContent = `Minden bolt, boltonként (${ztAdat.length})`; sel.appendChild(o0);
+  let van = false;
+  ztCsoportok().forEach(([cim, l]) => {
+    const g = document.createElement('optgroup'); g.label = `${cim} (${l.length})`;
+    l.forEach(b => { const o = document.createElement('option'); o.value = b; o.textContent = `${b} (${db(b)})`; g.appendChild(o); if (b === regi) van = true; });
+    sel.appendChild(g);
+  });
+  sel.value = van ? regi : '';
 }
 function ztRajz() {
   const ul = $('zt-lista'); ul.textContent = '';
   const szuro = $('zt-bolt').value;
   const lista = ztAdat.filter(z => !szuro || z.bolt === szuro);
   if (!lista.length) { const li = document.createElement('li'); li.className = 'nincs'; li.textContent = 'Nincs zárás.'; ul.appendChild(li); return; }
-  lista.forEach(z => {
-    const li = document.createElement('li');
+  // boltonként külön blokk, saját fejléccel (a csoportok: Aktív / Hamarosan / Rejtve / Egyéb)
+  const csop = ztCsoportok(), tobbCsop = csop.length > 1;
+  csop.forEach(([cim, boltok]) => {
+    const bl = boltok.filter(b => lista.some(z => z.bolt === b)); if (!bl.length) return;
+    if (!szuro && tobbCsop) { const li = document.createElement('li'); li.className = 'zt-csoport'; li.textContent = cim; ul.appendChild(li); }
+    bl.forEach(bolt => {
+      const sajat = lista.filter(z => z.bolt === bolt);
+      const fej = document.createElement('li'); fej.className = 'zt-fej';
+      const n = document.createElement('span'); n.textContent = bolt; const c = document.createElement('small'); c.textContent = `${sajat.length} zárás`;
+      fej.append(n, c); ul.appendChild(fej);
+      sajat.forEach((z, i) => ztSor(ul, z, i));
+    });
+  });
+}
+function ztSor(ul, z, i) {
+  {
+    const li = document.createElement('li'); if (i % 2) li.className = 'zt-csik';
     const ki = document.createElement('div'); ki.className = 'ki';
-    const b = document.createElement('b'); b.textContent = `${z.datum} · ${z.bolt}`;
+    const b = document.createElement('b'); b.textContent = z.datum;   // a bolt neve a blokk fejlécében van
     const v = /_(\d+)\. változat/.exec(z.nev); if (v) { const p = document.createElement('span'); p.className = 'pirula-kicsi'; p.textContent = v[1] + '. változat'; b.appendChild(p); }
     if (/teszt/i.test(z.kitolto)) { const p = document.createElement('span'); p.className = 'pirula-kicsi zt-teszt'; p.textContent = 'Teszt?'; b.appendChild(p); }
     const e = document.createElement('span'); e.textContent = `Kitöltötte: ${z.kitolto || '–'} · Feltöltve: ${ztIdo(z.feltoltve)}`;
@@ -7581,7 +7614,7 @@ function ztRajz() {
         } catch (er) { $('zt-ok').className = 'uzenet hiba'; $('zt-ok').textContent = er.message; $('zt-ok').hidden = false; }
       }));
     li.append(ki, a, k); ul.appendChild(li);
-  });
+  }
 }
 $('szerk-zarasok').addEventListener('click', async () => {
   let d;
@@ -7986,7 +8019,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261208164731';
+const VALTOZAT = '20261208180902';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
