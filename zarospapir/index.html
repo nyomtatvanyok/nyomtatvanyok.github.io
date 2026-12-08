@@ -6529,7 +6529,7 @@ function szamIgazit(i) {
 function szamokIgazit() { document.querySelectorAll('input.szamos').forEach(szamIgazit); }
 document.addEventListener('input', e => szamIgazit(e.target), true);
 function egySorIgazit() {   // a munkaóra-feliratok mindig egy sorba férjenek: ha kell, kisebb betű (legkisebb 11px)
-  for (const k of ['munkaora', 'szendvicsOra']) {
+  for (const k of ['munkaora', 'szendvicsOra', 'probaora']) {
     const el = $('m-' + k), sp = el && el.closest('.mezo').querySelector('.mezo-fej > span');
     if (!sp) continue;
     if (!szendvicsE() || el.closest('.mezo').hidden) { sp.classList.remove('egysor'); el.closest('.mezo').classList.remove('egysor-mezo'); sp.style.fontSize = ''; continue; }   // csak szendvicsüzemes boltban
@@ -7985,7 +7985,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261208164042';
+const VALTOZAT = '20261208164308';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
