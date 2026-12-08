@@ -4933,7 +4933,8 @@ function rajzol(canvas) {
   // A táblázat valódi méretei (képpontban, ahogy a Google Sheet mutatja):
   // oszlopszélesség ≈ karakter × 7 + 5 px, sormagasság pt × 4/3 px.
   const oszlopPx = OSZLOP.map(w => w * 7 + 5);
-  const sorPx = LAYOUT.map(r => r[0] * 4 / 3);
+  const SZENDV = szendvicsE();   // szendvicsüzemes boltnál a munkaóra sora kétszer olyan magas: két külön sor (szendvicsüzem, értékesítés)
+  const sorPx = LAYOUT.map((r, i) => r[0] * 4 / 3 * (SZENDV && i === 15 ? 2 : 1));
   const lapW = oszlopPx.reduce((a, b) => a + b, 0), tablaH = sorPx.reduce((a, b) => a + b, 0);
   // Egyforma nagyítás vízszintesen és függőlegesen (mint a „Laphoz igazítás” nyomtatásnál), keskeny margóval.
   const margo = 0.3 / 8.27 * W;
@@ -4970,7 +4971,8 @@ function rajzol(canvas) {
   const kiem = kiemeltCellak(szamol());   // határérték-figyelés: kitöltés a felirat és a szám cellája mögé
   for (const [cn, sz] of Object.entries(kiem)) {
     const c = 'ABCDE'.indexOf(cn[0]), r = +cn.slice(1) - 1;
-    ctx.fillStyle = KIEMELES_SZINTEK[sz].hatter; ctx.fillRect(xs[c], ys[r], xs[c + 1] - xs[c], ys[r + 1] - ys[r]);
+    const yf = SZENDV && r === 15 && c >= 3 ? (ys[r] + ys[r + 1]) / 2 : ys[r];   // szendvicsüzemes boltnál a munkaóra kiemelése csak az alsó (értékesítés) sorban
+    ctx.fillStyle = KIEMELES_SZINTEK[sz].hatter; ctx.fillRect(xs[c], yf, xs[c + 1] - xs[c], ys[r + 1] - yf);
   }
 
   const osszevonas = {}; const takart = new Set();
@@ -4991,6 +4993,7 @@ function rajzol(canvas) {
     if (b.includes('T')) vonal(x1, y1, x2, y1);
     if (b.includes('B')) vonal(x1, y2, x2, y2);
   }));
+  if (SZENDV) vonal(xs[3], (ys[15] + ys[16]) / 2, xs[5], (ys[15] + ys[16]) / 2);   // a szendvicsüzem és az értékesítés munkaórája külön sorban
 
   // aláírás az E38 cellába
   if (allapot.alairas && allapot.alairasVonal && allapot.alairasVonal.v.length) {
@@ -5035,11 +5038,18 @@ function rajzol(canvas) {
 
   // szövegek
   ctx.textBaseline = 'middle';
-  LAYOUT.forEach((sor, r) => sor[1].forEach((cell, c) => {
-    const nev = cellaNev(r, c);
+  const cellaSzoveg = (cell, r, c, fel) => {   // fel: a szendvicsüzemes munkaóra-cella egyik fele (saját magasság, felirat, érték)
+    const nev = fel ? fel.nev : cellaNev(r, c);
     if (takart.has(nev)) return;
     const [cs, rs] = osszevonas[nev] || [1, 1];
-    const x1 = xs[c], x2 = xs[c + cs], y1 = ys[r], y2 = ys[r + rs];
+    const x1 = xs[c], x2 = xs[c + cs], y1 = fel ? fel.y1 : ys[r], y2 = fel ? fel.y2 : ys[r + rs];
+    if (!fel && SZENDV && (nev === 'D16' || nev === 'E16')) {   // szendvicsüzemes bolt: felül a szendvicsüzem, alatta az értékesítés munkaórája
+      const yk = (y1 + y2) / 2;
+      cellaSzoveg(nev === 'D16' ? ['Szendvicsüzem munkaóra (Próbanapossal együtt)', 0, '', 'l'] : ['', 0, '', ''], r, c,
+        { nev: nev + 'sz', y1, y2: yk, ertek: nev === 'E16' ? papirIr(szamOlvas(allapot.ertek.szendvicsOra), 'ora') : '' });
+      cellaSzoveg(cell, r, c, { nev, y1: yk, y2 });
+      return;
+    }
     let cimke = cell[0], felk = cell[1], igazit = cell[3];
     if (cimke === 'Forgalom összesen NAV (számlával, MUNCH-val együtt, hibás bevitel nélkül)' && allapot.bolt && boltBeall().navTipus === 'osszekotott') cimke = 'Forgalom összesen NAV (MUNCH-val együtt, hibás bevitel nélkül)';
     let vanErtek = false;
@@ -5047,6 +5057,7 @@ function rajzol(canvas) {
     if (nev === 'D1' || nev === 'E1') { elotag = cell[0] + ' '; cimke = String(ertek[nev] || '').slice(cell[0].length).trim(); vanErtek = !!cimke; }
     else if (nev === 'B1') { cimke = ertek[nev]; vanErtek = !!cimke; }
     else if (nev in ertek && !cimke) { cimke = ertek[nev]; vanErtek = !!cimke; }
+    else if (fel && fel.ertek) { cimke = fel.ertek; vanErtek = true; }
     if (elotag && !cimke) { cimke = ''; }
     if (nev === 'D39') { cimke = 'online felület'; }
     if (!cimke && !elotag) return;
@@ -5064,20 +5075,6 @@ function rajzol(canvas) {
         ctx.fillStyle = TOLL_SZIN; ctx.textBaseline = 'alphabetic'; ctx.fillText(cimke, x1 + pad + w, kozepY + (a - de) / 2); ctx.textBaseline = 'middle';
       }
       return;
-    }
-    if (nev === 'E16' && vanErtek && szendvicsE()) {   // szendvicsüzemes bolt: a munkaóra cellában a pult és alatta a szendvicsüzem munkaórája
-      const so = szamOlvas(allapot.ertek.szendvicsOra);
-      if (so != null && !isNaN(so)) {
-        const also = '+ szendvicsüzem: ' + papirIr(so, 'ora');
-        const jobb = x2 - pad - 2 * s - 7 * s, belsoW = (x2 - x1) - 2 * pad - 2 * s - 7 * s, h = y2 - y1;
-        let m1 = Math.min(alapBetu * 1.6, (18.75 * 4 / 3) * s * 0.68 / 0.76), m2 = m1 * 0.62;
-        ctx.font = `700 ${m1}px ${TOLL_BETU}`; while (ctx.measureText(cimke).width > belsoW && m1 > 6) { m1 *= 0.94; ctx.font = `700 ${m1}px ${TOLL_BETU}`; }
-        ctx.font = `700 ${m2}px ${TOLL_BETU}`; while (ctx.measureText(also).width > belsoW && m2 > 5) { m2 *= 0.94; ctx.font = `700 ${m2}px ${TOLL_BETU}`; }
-        ctx.save(); ctx.fillStyle = TOLL_SZIN; ctx.textAlign = 'right'; ctx.textBaseline = 'alphabetic';
-        ctx.font = `700 ${m1}px ${TOLL_BETU}`; ctx.fillText(cimke, jobb, y1 + h * 0.52);
-        ctx.font = `700 ${m2}px ${TOLL_BETU}`; ctx.fillText(also, jobb, y1 + h * 0.86);
-        ctx.restore(); return;
-      }
     }
     if (vanErtek && !kicsi) {   // kék tollas érték: a cellán belül marad (a kézírásos betű magasabb, ezért a valódi méretével számolunk)
       const szovegE = nev === 'B1' || nev === 'E37' || c === 3;   // nevek balra, számok jobbra
@@ -5174,7 +5171,8 @@ function rajzol(canvas) {
       if (nev === 'D39') { ctx.textAlign = 'right'; x = x2 - pad; }
       ctx.fillText(s, x, kezd + i * sorMag);
     });
-  }));
+  };
+  LAYOUT.forEach((sor, r) => sor[1].forEach((cell, c) => cellaSzoveg(cell, r, c)));
   if (feladatok.length) {   // kék kézírással: Területi vezetőnek holnapi feladat
     const bx = margo, bw = W - 2 * margo;   // a lap bal szélétől végig, enyhe margóval (a táblázat középen marad)
     fTord(bw / s);   // a valódi szélességre tördelünk
@@ -8298,7 +8296,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261208230625';
+const VALTOZAT = '20261208231039';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
