@@ -90,6 +90,7 @@ function doPost(e) {
   } catch (err) {
     if (err && err.kod) return hiba(err.message, err.kod);
     console.error(err && err.stack || err);
+    if (/^(hajnali|riport)/.test(action)) return hiba('Hiba történt a szerveren: ' + String(err && err.message || err).slice(0, 300), 'SERVER');   // admin funkcióknál a pontos ok is látszik
     return hiba('Hiba történt a szerveren. Próbáld újra pár perc múlva.', 'SERVER');
   }
 }
