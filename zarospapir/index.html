@@ -7917,7 +7917,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261208155055';
+const VALTOZAT = '20261208155614';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
@@ -8173,8 +8173,12 @@ if (SAJAT_BILL) {
   billElokeszit(document);
   new MutationObserver(l => l.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1) { if (n.tagName === 'INPUT') billElokeszit(n.parentNode); else billElokeszit(n); } }))).observe(document.body, { childList: true, subtree: true });
   // ha a mező ablaka bezárul (vagy a mező eltűnik), a billentyűzet is tűnjön el
-  new MutationObserver(() => { if (billMezo && (!billMezo.isConnected || billMezo.closest('[hidden]'))) billRejt(); })
-    .observe(document.body, { attributes: true, attributeFilter: ['hidden'], subtree: true, childList: true });
+  new MutationObserver(l => {
+    if (!billMezo) return;
+    if (!billMezo.isConnected || billMezo.closest('[hidden]')) return billRejt();
+    // ha egy másik ablak nyílik meg (pl. aláírás), a billentyűzet ne takarja el a gombjait
+    if (l.some(m => m.type === 'attributes' && m.target.nodeType === 1 && !m.target.hidden && m.target.matches('[role="dialog"], [role="alertdialog"]') && !m.target.contains(billMezo))) billRejt();
+  }).observe(document.body, { attributes: true, attributeFilter: ['hidden'], subtree: true, childList: true });
   const bill = $('billentyuzet');
   const nyom = e => {
     const g = e.target.closest && e.target.closest('button'); if (!g) return;
