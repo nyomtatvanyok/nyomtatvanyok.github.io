@@ -423,6 +423,10 @@ html.szerk-mod #urlap .hiany-uzenet, html.szerk-mod #urlap .figy-narancs, html.s
 .valto-figy .nowrap { white-space: nowrap; }
 .valto-figy .vf-lepesek { margin: 0; padding-left: 22px; display: grid; gap: 6px; }
 .valto-ok.ujra { background: var(--barna); }
+#valto-ablak.kimaradt #valto-lista, #valto-ablak.kimaradt #valto-boritek, #valto-ablak.kimaradt #valto-megj, #valto-ablak.kimaradt .valto-ablak-fej small { display: none; }
+.vf-szamok { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; margin: 10px 0; padding: 8px 12px; background: #fff; border-radius: 10px; font-size: 15px; }
+.vf-szamok b { text-align: right; white-space: nowrap; }
+.vf-szamok .vf-hiany { color: var(--hiba); }
 .valto-megse { min-height: 48px; border-radius: 12px; border: 2px solid var(--barna); background: var(--feher); color: var(--barna); font: 700 15px var(--szoveg); padding: 6px 12px; cursor: pointer; }
 .valto-lista section.vl-hianyzik { border-color: #e3a1a1; }
 .vl-hiany { margin: 0; padding: 6px 12px; background: #fdecec; color: var(--hiba); font-size: 15px; line-height: 1.35; border-top: 1px solid #e3a1a1; }
@@ -5481,6 +5485,24 @@ function valtoAblakNyit() {
   $('valto-boritek').lastChild.textContent = (bor == null || isNaN(bor) ? '–' : szamIr(bor)) + ' Ft';
   const hianyos = kiosztas.filter(k => k.hiany > 0), f = $('valto-figy'); f.hidden = !hianyos.length;
   valtoHianyos = hianyos.length > 0;
+  // kimaradt a váltópénz? (a pénztárhiány nagyjából akkora, mint a váltópénz)
+  const ee = szamol(), hi = ee.borravaloHiany || 0;
+  valtoKimaradt = !valtoKimaradtNem && hi > 0 && hi >= v.ossz * 0.4 && hi <= v.ossz * 1.2;
+  $('valto-ablak').classList.toggle('kimaradt', valtoKimaradt);
+  if (valtoKimaradt) {
+    const tk = szamOlvas(allapot.ertek.teljesKp);
+    f.hidden = false; valtoHianyos = false;
+    f.innerHTML = `<b class="vf-cim">⚠ Kimaradt a váltópénz?</b>
+      <div>A borítékba <b class="nowrap">${szamIr(hi)} Ft</b>-tal kevesebb jutna, mint amennyit a napi forgalom alapján várunk. Ez majdnem annyi, mint a váltópénz (<b class="nowrap">${szamIr(v.ossz)} Ft</b>).</div>
+      <div class="vf-szamok"><span>Leszámolt teljes készpénz</span><b>${szamIr(tk)} Ft</b><span>− váltópénz</span><b>${szamIr(v.ossz)} Ft</b><span>= borítékba</span><b>${szamIr(tk - v.ossz)} Ft</b><span>Várt készpénz</span><b>${szamIr(ee.vartKp)} Ft</b><span>Hiány</span><b class="vf-hiany">${szamIr(hi)} Ft</b></div>
+      <ol class="vf-lepesek"><li>Ha a váltópénzt <b>kivetted, mielőtt leszámoltad</b>, tedd vissza a többi pénz mellé.</li><li>Számold le újra <b>a kasszafiók teljes tartalmát, a váltópénzzel együtt</b>.</li></ol>`;
+    $('valto-cim').textContent = 'Ellenőrizd a leszámolt pénzt';
+    $('valto-ok').textContent = '↻ Újraszámolom, a váltópénzzel együtt'; $('valto-ok').classList.add('ujra');
+    $('valto-megse').textContent = 'Jól számoltam, a váltópénz benne van'; $('valto-megse').hidden = false;
+    valtoElozo = document.activeElement; $('valto-ablak').hidden = false; $('valto-ok').focus({ preventScroll: true }); $('valto-ablak').firstElementChild.scrollTop = 0;
+    return;
+  }
+  $('valto-cim').textContent = 'Váltópénz visszahelyezése'; $('valto-megse').textContent = 'Nem tudom felváltani, így rakom vissza';
   if (valtoHianyos) {   // nincs elég apró: lépésenként, mit kell tenni
     const nagyok = Object.keys(allapot.cimlet.teljesKp || {}).map(Number).filter(c => c >= 5000 && allapot.cimlet.teljesKp[c] > 0).sort((a, b) => b - a);
     f.innerHTML = '<b class="vf-cim">⚠ Nincs elég apró a váltóhoz</b><ol class="vf-lepesek"><li></li><li></li><li></li></ol>';
@@ -5497,9 +5519,9 @@ function valtoAblakNyit() {
   $('valto-alcim').textContent = v.kasszak.length > 1 ? 'Tedd vissza ezeket a címleteket a kasszákba.' : 'Tedd vissza ezeket a címleteket a kasszába.';
   valtoElozo = document.activeElement; $('valto-ablak').hidden = false; $('valto-ok').focus({ preventScroll: true }); $('valto-ablak').firstElementChild.scrollTop = 0;   // a tetejéről induljon (cím, első kassza)
 }
-let valtoHianyos = false;
+let valtoHianyos = false, valtoKimaradt = false, valtoKimaradtNem = false;   // valtoKimaradtNem: a dolgozó megerősítette, hogy jól számolt
 $('valto-ok').addEventListener('click', () => {
-  if (valtoHianyos) {   // felváltotta: újra a teljes készpénz leszámolása
+  if (valtoHianyos || valtoKimaradt) {   // felváltotta: újra a teljes készpénz leszámolása
     $('valto-ablak').hidden = true;
     const m = $('m-teljesKp'); if (m) m.scrollIntoView({ block: 'center' });
     cimletNyit('teljesKp'); return;
@@ -5508,6 +5530,7 @@ $('valto-ok').addEventListener('click', () => {
   if (valtoElozo && valtoElozo.isConnected) valtoElozo.focus();
 });
 $('valto-megse').addEventListener('click', () => {   // nem tudja felváltani: így marad (a hiányzó váltót máshonnan pótolják)
+  if (valtoKimaradt) { valtoKimaradtNem = true; valtoAblakNyit(); return; }   // jól számolt: jöhet a szokásos váltópénz-lista
   allapot.ertek.valtoVissza = '1'; $('valto-ablak').hidden = true; frissit();
   if (valtoElozo && valtoElozo.isConnected) valtoElozo.focus();
 });
@@ -7921,7 +7944,7 @@ $('cimlet-kesz').addEventListener('click', () => {
   allapot.cimlet[k] = Object.assign({}, cimletDb);
   allapot.ertek[k] = tagolSzoveg(String(ossz));
   $('m-' + k).value = allapot.ertek[k];
-  if (valtott) allapot.ertek.valtoVissza = '';   // más lett a leszámolt pénz: a váltópénzt újra jóvá kell hagyni
+  if (valtott) { allapot.ertek.valtoVissza = ''; valtoKimaradtNem = false; }   // más lett a leszámolt pénz: a váltópénzt újra jóvá kell hagyni
   const valtoUtana = cimletKotelezo;
   frissit(); cimletZar();
   if (valtoUtana) { allapot.ertek.valtoVissza = ''; frissit(); setTimeout(valtoAblakNyit, 150); }   // mindig felugrik, és mindig újra jóvá kell hagyni
@@ -8061,7 +8084,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261208181746';
+const VALTOZAT = '20261208191920';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
