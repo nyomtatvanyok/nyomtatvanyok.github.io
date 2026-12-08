@@ -53,7 +53,7 @@ var NAPOK = ['vasárnap', 'hétfő', 'kedd', 'szerda', 'csütörtök', 'péntek'
 /* ===================== Belépési pont ===================== */
 
 function doGet() {
-  return valasz({ ok: true, data: { nev: 'Lipóti – Zárós papír súgók', verzio: '2026.12.08. – hajnali Excel jelentés (3)', ido: new Date().toISOString() } });
+  return valasz({ ok: true, data: { nev: 'Lipóti – Zárós papír súgók', verzio: '2026.12.08. – hajnali Excel jelentés (4)', ido: new Date().toISOString() } });
 }
 
 function doPost(e) {
@@ -1186,6 +1186,12 @@ function xlsxKeszit(lapNev, cim, fejlec, sorok, ossz, tipusok) {
   var blobok = xlsxFajlok(lapNev, cim, fejlec, sorok, ossz, tipusok).map(function (f) { return Utilities.newBlob(f[1], 'application/xml', f[0]); });
   return Utilities.zip(blobok, 'jelentes.xlsx').setContentType('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
 }
+function hajnaliBeallOlvas() {
+  var pr = PropertiesService.getScriptProperties(), o = parseInt(pr.getProperty('hajnaliOra'), 10);
+  var van = false; try { van = ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === 'hajnaliJelentes'; }); } catch (e) {}
+  return { ora: isNaN(o) ? 5 : o, be: pr.getProperty('hajnaliBe') !== '0', idozitve: van };
+}
+/** Az időzítő a beállítás szerint: be van-e kapcsolva, és hány órakor (Budapest idő szerint, az adott órában valamikor fut). */
 function hajnaliIdozito() {
   var b = hajnaliBeallOlvas();
   ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'hajnaliJelentes') ScriptApp.deleteTrigger(t); });
