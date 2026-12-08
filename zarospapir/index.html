@@ -4122,8 +4122,13 @@ const MEZOK = {
     ['szendvicsOra', '', 'Szendvicsüzem munkaóra', 'ora', 'Csak a szendvicsüzemben dolgozók órái. Ez nem számít bele az egy eladóra jutó árbevételbe.'],
     ['=eladora', 'E19', 'Egy eladóra jutó árbevétel', 'ft', 'Automata kiszámolás: a nagyobb forgalom (NAV teljes vagy R_keeper összesen) ÷ munkaóra × 8']
   ],
-  'g-torles': [
+  'g-torles': [   // kitöltési sorrend (a papíron és a riportban a sorrend nem változik)
     ['t8', 'B23', 'Ajándék', 'ft'],
+    ['t3', 'B18', 'Selejt - hibás termék', 'ft'],
+    ['t2', 'B17', 'Selejt - lejárt termék', 'ft'],
+    ['t9', 'B24', 'Adomány', 'ft'],
+    ['t13', 'B28', 'Alapanyagként felhasznált termék', 'ft'],
+    ['t14', 'B29', 'NAV-os nyugta nem jött ki', 'ft'],
     ['t10', 'B25', 'Próbavásárlás', 'ft'],
     ['t11', 'B26', 'Vásárló elállás, téves bevitel', 'ft'],
     ['t5', 'B20', 'Aznapi maradék', 'ft'],
@@ -4131,12 +4136,7 @@ const MEZOK = {
     ['t4', 'B19', 'Előző napi maradék (Maradékos falról)', 'ft'],
     ['t12', 'B27', 'Leltár', 'ft'],
     ['t6', 'B21', 'Átvitel másik üzletbe', 'ft'],
-    ['t7', 'B22', 'Maradék átvitel másik üzletbe', 'ft'],
-    ['t3', 'B18', 'Selejt - hibás termék', 'ft'],
-    ['t2', 'B17', 'Selejt - lejárt termék', 'ft'],
-    ['t9', 'B24', 'Adomány', 'ft'],
-    ['t13', 'B28', 'Alapanyagként felhasznált termék', 'ft'],
-    ['t14', 'B29', 'NAV-os nyugta nem jött ki', 'ft']
+    ['t7', 'B22', 'Maradék átvitel másik üzletbe', 'ft']
   ],
   'g-termek': [
     ['kifli', 'B32', 'Kifli eladás', 'db'],   // kitöltési sorrend (a papíron a sorrend nem változik)
@@ -5649,11 +5649,12 @@ async function zarasKeszites() {
    a kiadások, a váltópénz kasszánként és a boríték címletenként. A szerver ebből írja a levelet és a táblázatokat. */
 const RIPORT_CSOPORT = { 'g-kassza': 'Készpénz', 'g-nav': 'NAV pénztárgép', 'g-rk': 'Kártya és R_keeper', 'g-ora': 'Munkaóra',
   'g-torles': 'Törlések', 'g-termek': 'Termékek és óraállások', 'g-zaro': 'Boríték és borravaló' };
+const TORLES_RIPORT_SOR = ['t8', 't10', 't11', 't5', 't1', 't4', 't12', 't6', 't7', 't3', 't2', 't9', 't13', 't14'];   // a riport régi sorrendje (a riport fagyasztva)
 function riportAdat() {
   const e = szamol(), b = boltBeall();
   const sz = x => { const n = szamOlvas(x); return n == null || isNaN(n) ? null : n; };
   const szamE = x => (typeof x === 'number' && isFinite(x)) ? Math.round(x * 100) / 100 : null;
-  const csoportok = Object.entries(MEZOK).map(([cs, lista]) => ({ cim: RIPORT_CSOPORT[cs] || cs, sorok: lista.filter(m => m[3] !== 'szoveg' && m[1]).map(([kulcs, , cim, tipus]) => {
+  const csoportok = Object.entries(MEZOK).map(([cs, lista]) => ({ cim: RIPORT_CSOPORT[cs] || cs, sorok: (cs === 'g-torles' ? TORLES_RIPORT_SOR.map(k => lista.find(m => m[0] === k)) : lista).filter(m => m[3] !== 'szoveg' && m[1]).map(([kulcs, , cim, tipus]) => {
     const auto = kulcs.startsWith('='), k = auto ? kulcs.slice(1) : kulcs;
     const sor = { k, cim, me: ME[tipus] || '', ertek: szamE(auto ? e[k] : sz(allapot.ertek[k])) };
     if (!auto && reszesE(k)) {
@@ -7963,7 +7964,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261208161302';
+const VALTOZAT = '20261208162946';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
