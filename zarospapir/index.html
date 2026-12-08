@@ -5758,7 +5758,7 @@ function riportAdat() {
   const e = szamol(), b = boltBeall();
   const sz = x => { const n = szamOlvas(x); return n == null || isNaN(n) ? null : n; };
   const szamE = x => (typeof x === 'number' && isFinite(x)) ? Math.round(x * 100) / 100 : null;
-  const csoportok = Object.entries(MEZOK).map(([cs, lista]) => ({ cim: RIPORT_CSOPORT[cs] || cs, sorok: (cs === 'g-torles' ? TORLES_RIPORT_SOR.map(k => lista.find(m => m[0] === k)) : lista).filter(m => m[3] !== 'szoveg' && m[1]).map(([kulcs, , cim, tipus]) => {
+  const csoportok = Object.entries(MEZOK).map(([cs, lista]) => ({ cim: RIPORT_CSOPORT[cs] || cs, sorok: (cs === 'g-torles' ? TORLES_RIPORT_SOR.map(k => lista.find(m => m[0] === k)) : lista).filter(m => m[3] !== 'szoveg' && (m[1] || (m[0] === 'szendvicsOra' && szendvicsE()))).map(([kulcs, , cim, tipus]) => {   // a szendvicsüzem munkaórája nincs a papíron, de a riportba bekerül
     const auto = kulcs.startsWith('='), k = auto ? kulcs.slice(1) : kulcs;
     const sor = { k, cim, me: ME[tipus] || '', ertek: szamE(auto ? e[k] : sz(allapot.ertek[k])) };
     if (!auto && reszesE(k)) {
@@ -8159,7 +8159,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261208214335';
+const VALTOZAT = '20261208214610';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }

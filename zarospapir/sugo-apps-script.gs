@@ -1129,6 +1129,11 @@ function hajnaliIdozito() {
   var van = ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === 'hajnaliJelentes'; });
   if (!van) ScriptApp.newTrigger('hajnaliJelentes').timeBased().atHour(5).everyDays(1).inTimezone('Europe/Budapest').create();
 }
+function szendvicsBolt(bolt) {   // a bolt beállításában be van-e kapcsolva a szendvicsüzem
+  var slug = String(bolt || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  try { var j = JSON.parse((sugokOlvas()['b-' + slug] || {}).szoveg || '{}'); if (typeof j.szendvics === 'boolean') return j.szendvics; } catch (e) {}
+  return bolt === 'Bp, Római tér';   // alapból (amíg nincs elmentett beállítás) a Római téren van szendvicsüzem
+}
 function aktivBoltok() {
   try { var j = JSON.parse((sugokOlvas()['aktiv-boltok'] || {}).szoveg || '{}'); var torolt = j.torolt || [];
     return (j.boltok || []).filter(function (b) { return torolt.indexOf(b) < 0; }); } catch (e) { return []; }
@@ -1156,12 +1161,14 @@ function hajnaliJelentes(csakNeki) {
   }
   var db = Object.keys(zarasok).length; if (!db) return 0;
   var boltok = aktivBoltok().concat(Object.keys(zarasok)).filter(function (b, i, t) { return t.indexOf(b) === i; }).sort(function (x, y) { return x.localeCompare(y, 'hu'); });
-  var vanSzendvics = boltok.some(function (b) { return zarasok[b] && zarasok[b].szendvics != null; });
-  var fejlec = ['Bolt', 'NAV forgalom (Ft)', vanSzendvics ? 'Pult munkaóra' : 'Munkaóra'].concat(vanSzendvics ? ['Szendvicsüzem munkaóra'] : []);
+  // szendvicsüzemes bolt: a bolt beállítása szerint, vagy ha a zárásban külön meg van adva a szendvicsüzem munkaórája
+  var szendvicsek = boltok.filter(function (b) { return szendvicsBolt(b) || (zarasok[b] && zarasok[b].szendvics != null); });
+  var vanSzendvics = szendvicsek.length > 0;
+  var fejlec = ['Bolt', 'NAV forgalom (Ft)', vanSzendvics ? 'Értékesítés (pult) munkaóra' : 'Munkaóra'].concat(vanSzendvics ? ['Szendvicsüzem munkaóra'] : []);
   var sorok = boltok.map(function (b) {
-    var x = zarasok[b];
+    var x = zarasok[b], sz = szendvicsek.indexOf(b) >= 0;
     if (!x) return [b, 'nincs zárás', ''].concat(vanSzendvics ? [''] : []);
-    return [b, x.nav == null ? '' : x.nav, x.ora == null ? '' : x.ora].concat(vanSzendvics ? [x.szendvics == null ? '' : x.szendvics] : []);
+    return [b, x.nav == null ? '' : x.nav, x.ora == null ? '' : x.ora].concat(vanSzendvics ? [sz ? (x.szendvics == null ? 'nincs külön megadva' : x.szendvics) : '–'] : []);
   });
   var szum = function (i) { return sorok.reduce(function (t, r) { return t + (typeof r[i] === 'number' ? r[i] : 0); }, 0); };
   var ossz = ['Összesen', szum(1), szum(2)].concat(vanSzendvics ? [szum(3)] : []);
