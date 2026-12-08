@@ -1217,6 +1217,53 @@ function hajnaliKuld(admin, p) {
   if (!db) dob('Erről a napról még nincs zárás, ezért nincs mit elküldeni.', 'BAD');
   return { kinek: csak || (cimekOlvas()[HAJNALI] || []).join(', '), db: db };
 }
+/* ---------- egyszeri javítás: kimaradt mező pótlása egy már beküldött zárásban ----------
+   Az Apps Script szerkesztőben: fent a függvénylistában válaszd a „javitasRomai20261208” sort, és nyomd meg a „Futtatás” gombot.
+   Beírja a hiányzó számot a teljes archívumba és a bolt táblázatába, majd újraküldi a napi Excel jelentést a címzetteknek. */
+function javitasRomai20261208() {
+  var e = zarasMezoPotol('Bp, Római tér', '2026-12-08', 'Munkaóra', 'szendvicsOra', 'Szendvicsüzem munkaóra (próbanapossal együtt)', 'óra', 31.9, 'munkaora');
+  var db = hajnaliJelentes('', '2026-12-08');
+  Logger.log('Kész. Archívum: ' + e.archiv + ' sor, bolt táblázata: ' + (e.boltTabla ? 'javítva' : 'nem volt benne') + ', Excel jelentés elküldve (' + db + ' zárás).');
+}
+function zarasMezoPotol(bolt, iso, csoportCim, k, cim, me, ertekUj, utana) {
+  var javit = function (a) {   // a mező beírása (ha nincs, létrehozza a csoportban, a megadott mező után)
+    var cs = a.csoportok.filter(function (c) { return c.cim === csoportCim; })[0];
+    if (!cs) throw new Error('Nincs ilyen csoport a zárásban: ' + csoportCim);
+    var r = cs.sorok.filter(function (x) { return x.k === k; })[0];
+    if (r) { r.ertek = ertekUj; return; }
+    var i = cs.sorok.map(function (x) { return x.k; }).indexOf(utana);
+    cs.sorok.splice(i < 0 ? cs.sorok.length : i + 1, 0, { k: k, cim: cim, me: me, ertek: ertekUj, reszek: null });
+  };
+  var zar = LockService.getScriptLock(); zar.waitLock(30000);
+  var ered = { archiv: 0, boltTabla: false };
+  try {
+    // 1) teljes archívum: a legfrissebb változat sora
+    var arch = archivTabla(), z = arch.getSheetByName('Zárások'), tz = arch.getSpreadsheetTimeZone();
+    var fej = z.getRange(1, 1, 1, z.getLastColumn()).getValues()[0].map(String), gep = fej.indexOf('Minden adat (gépi)') + 1;
+    var oszlopNev = csoportCim + ': ' + cim, oszlop = fej.indexOf(oszlopNev) + 1;
+    if (!oszlop) { oszlop = fej.length + 1; z.getRange(1, oszlop).setValue(oszlopNev).setBackground('#823D02').setFontColor('#ffffff').setFontWeight('bold').setWrap(true); }
+    var utolso = z.getLastRow(), tol = Math.max(2, utolso - 3000);
+    var adat = z.getRange(tol, 1, utolso - tol + 1, gep).getValues();
+    adat.forEach(function (s, i) {
+      var d = s[1] instanceof Date ? Utilities.formatDate(s[1], tz, 'yyyy-MM-dd') : String(s[1]);
+      if (d !== iso || String(s[2]) !== bolt || Number(s[4]) !== 1) return;
+      var a = JSON.parse(String(s[gep - 1])); javit(a);
+      z.getRange(tol + i, gep).setValue(JSON.stringify(a).slice(0, 49000));
+      z.getRange(tol + i, oszlop).setValue(ertekUj).setNumberFormat('#,##0.##');
+      ered.archiv++;
+    });
+    if (!ered.archiv) throw new Error('Nem találom a zárást az archívumban: ' + bolt + ', ' + iso);
+    // 2) a bolt táblázata (a „_adat” fülből minden fül újraépül)
+    var bt = boltTabla(bolt, true), ad = bt && bt.getSheetByName('_adat');
+    if (ad && ad.getLastRow()) ad.getRange(1, 1, ad.getLastRow(), 4).getValues().forEach(function (r) {
+      if (String(r[0]) !== iso) return;
+      var j = JSON.parse(String(r[3])), a = adatTisztit(j.a); javit(a);
+      boltTablaIr(bt, iso, Number(r[1]) || 1, a, String(r[2]), j.kep || '');
+      ered.boltTabla = true;
+    });
+  } finally { zar.releaseLock(); }
+  return ered;
+}
 function szendvicsBolt(bolt) {   // a bolt beállításában be van-e kapcsolva a szendvicsüzem
   var slug = String(bolt || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   try { var j = JSON.parse((sugokOlvas()['b-' + slug] || {}).szoveg || '{}'); if (typeof j.szendvics === 'boolean') return j.szendvics; } catch (e) {}
