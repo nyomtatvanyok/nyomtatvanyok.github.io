@@ -1593,7 +1593,7 @@ html.napsugar .iroda, html.napsugar .bevezeto { box-shadow: 0 0 0 3px rgba(255,1
     <div class="belepo-fej"><h3 id="qr-ablak-cim">QR-kód</h3></div>
     <img id="qr-kep" alt="QR-kód" style="width:100%;max-width:360px;margin:0 auto;display:block;border-radius:12px;border:2px solid var(--morzsa)">
     <p class="tipp" style="text-align:center;word-break:break-all"><a id="qr-link" target="_blank" rel="noopener"></a></p>
-    <button type="button" class="gomb-fo qr-nyomtat" id="qr-nyomtat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3h10v6M7 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-3M7 14h10v7H7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Nyomtatás (A/4, 8 db A/7-es kártya)</button>
+    <button type="button" class="gomb-fo qr-nyomtat" id="qr-nyomtat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3h10v6M7 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-3M7 14h10v7H7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Nyomtatás (A/4, 2 db A/7-es kártya)</button>
     <div class="parban"><button type="button" class="gomb-2" id="qr-masol">Link másolása</button><button type="button" class="gomb-2" id="qr-letolt">PDF letöltése</button></div>
   </div>
 </div>
@@ -7847,7 +7847,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261208154022';
+const VALTOZAT = '20261208154029';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
