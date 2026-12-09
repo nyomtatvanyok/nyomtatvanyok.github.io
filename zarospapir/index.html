@@ -751,6 +751,9 @@ input.cimletes { cursor: pointer; background: var(--feher); }
 .cimzett-uj button { min-height: 42px; padding: 6px 14px; font-size: 15px; flex: none; }
 /* kis naptár mező (ugyanaz a naptár, mint a zárás dátumánál) */
 .kis-datum { position: relative; display: inline-block; }
+.gyors-nap { display: flex; gap: 6px; }
+.gyors-nap button { min-height: 40px; padding: 6px 12px; font-size: 15px; border-radius: 10px; }
+.gyors-nap button[aria-pressed="true"] { background: var(--gomb); border-color: var(--gomb); color: var(--feher); }
 .kezelo-urlap .kis-datum input { width: 170px; min-height: 40px; font-size: 16px; font-weight: 700; padding-right: 40px; cursor: pointer; }
 .kis-datum .datum-ikon { right: 10px; width: 22px; height: 22px; }
 .kis-datum .naptar { width: min(330px, calc(100vw - 48px)); }
@@ -1508,7 +1511,8 @@ html.napsugar .iroda, html.napsugar .bevezeto { box-shadow: 0 0 0 3px rgba(255,1
         <h3>Küldés most</h3>
         <div class="hajnali-sor"><label for="rh-nap">Melyik nap zárásai:</label>
           <div class="kis-datum" id="rh-nap-hely"><input type="text" id="rh-nap" inputmode="none" readonly autocomplete="off" aria-haspopup="dialog" aria-expanded="false">
-            <svg class="datum-ikon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 10h17M8 3v4M16 3v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div></div>
+            <svg class="datum-ikon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 10h17M8 3v4M16 3v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>
+          <div class="gyors-nap" role="group" aria-label="Gyors választás"><button type="button" class="gomb-2" data-nap="0" aria-pressed="false">Mai nap</button><button type="button" class="gomb-2" data-nap="1" aria-pressed="false">Tegnapi nap</button></div></div>
         <div class="kis-gombok"><button type="button" class="gomb-fo" id="rh-mindenkinek">Küldés a címzetteknek</button><button type="button" class="gomb-2" id="rh-nekem">Próba csak nekem</button></div>
         <p class="uzenet hiba" id="rh-hiba" role="alert" hidden></p>
         <p class="uzenet ok" id="rh-ok" role="status" hidden></p>
@@ -7723,7 +7727,7 @@ function riportUrlap(b) {
     const hb = riportBe.hajnaliBeall || { ora: 5, be: true };
     const sel = $('rh-ora'); if (!sel.options.length) for (let o = 0; o < 24; o++) sel.add(new Option(`${o}:00 és ${o + 1}:00 között`, o));
     sel.value = hb.ora; $('rh-be').checked = hb.be !== false;
-    const t = new Date(Date.now() - 864e5); $('rh-nap').value = `${t.getFullYear()}.${String(t.getMonth() + 1).padStart(2, '0')}.${String(t.getDate()).padStart(2, '0')}.`;
+    rhNapAllit(1);   // alapból a tegnapi nap (a naptár is erre nyílik)
   }
   const t = hajnali ? '' : minden ? riportBe.archiv : riportBe.tablak[b]; $('ru-tabla').hidden = !t; if (t) $('ru-tabla').href = t;
   $('ru-tabla').textContent = minden ? 'A teljes archívum megnyitása' : 'A bolt táblázatának megnyitása';
@@ -7772,7 +7776,7 @@ function kisNaptar(hely, input) {
   const [elozo, kov] = n.querySelectorAll('.naptar-lep'), racs = n.querySelector('.naptar-racs'), [tegnapG, bezar] = n.querySelectorAll('.naptar-lab button');
   let ev, ho;
   const olvasD = () => { const m = /^(\d{4})\.(\d{2})\.(\d{2})/.exec(input.value); return m ? { y: +m[1], mo: +m[2], d: +m[3] } : null; };
-  const ir = (y, mo, d) => { input.value = `${y}.${String(mo).padStart(2, '0')}.${String(d).padStart(2, '0')}.`; };
+  const ir = (y, mo, d) => { input.value = `${y}.${String(mo).padStart(2, '0')}.${String(d).padStart(2, '0')}.`; input.dispatchEvent(new Event('change')); };
   const rajz = () => {
     n.querySelector('strong').textContent = `${ev}. ${HONAPOK[ho]}`; racs.textContent = '';
     const kihagy = (new Date(Date.UTC(ev, ho, 1)).getUTCDay() + 6) % 7, napok = new Date(Date.UTC(ev, ho + 1, 0)).getUTCDate();
@@ -7801,6 +7805,12 @@ function kisNaptar(hely, input) {
   document.addEventListener('click', e => { if (!n.hidden && !hely.contains(e.target)) zar(false); });
 }
 kisNaptar($('rh-nap-hely'), $('rh-nap'));
+// „Mai nap” / „Tegnapi nap” gyors gombok: egy koppintással kijelölik a napot; a kijelölt gomb kiemelve
+function rhNapStr(vissza) { const t = new Date(Date.now() - vissza * 864e5); return `${t.getFullYear()}.${String(t.getMonth() + 1).padStart(2, '0')}.${String(t.getDate()).padStart(2, '0')}.`; }
+function rhGyorsJelol() { document.querySelectorAll('.gyors-nap button').forEach(b => b.setAttribute('aria-pressed', String($('rh-nap').value === rhNapStr(+b.dataset.nap)))); }
+function rhNapAllit(vissza) { $('rh-nap').value = rhNapStr(vissza); rhGyorsJelol(); }
+document.querySelectorAll('.gyors-nap button').forEach(b => b.addEventListener('click', () => { rhNapAllit(+b.dataset.nap); $('rh-hiba').hidden = true; }));
+$('rh-nap').addEventListener('change', rhGyorsJelol);
 $('rh-mindenkinek').addEventListener('click', () => hajnaliKuld(true));
 $('rh-nekem').addEventListener('click', () => hajnaliKuld(false));
 $('szerk-riport').addEventListener('click', async () => {
@@ -8296,7 +8306,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261208231039';
+const VALTOZAT = '20261209060730';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
