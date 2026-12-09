@@ -5202,7 +5202,7 @@ function rajzol(canvas) {
     ctx.restore();
   }
   // Vastag fekete keret a lap szélén körbe: látszik, mi tartozik egybe (a táblázat és a feladatok is benne vannak)
-  { ctx.save(); const lw = Math.max(4, W * 0.005), be = W * 0.008 + lw / 2;
+  { ctx.save(); const lw = Math.max(7, W * 0.0105), be = W * 0.007 + lw / 2;
     ctx.strokeStyle = '#000'; ctx.lineWidth = lw; ctx.lineJoin = 'miter'; ctx.strokeRect(be, be, W - 2 * be, H - 2 * be); ctx.restore(); }
   // A lap teteje: figyelmeztetés, hogy a képet egészben kell elküldeni (rövid, nagy betűvel)
   { ctx.save(); ctx.fillStyle = '#C00000'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -8344,7 +8344,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261209202217';
+const VALTOZAT = '20261209202301';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
