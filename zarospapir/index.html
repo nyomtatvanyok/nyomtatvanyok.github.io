@@ -5199,24 +5199,12 @@ function rajzol(canvas) {
     let m = FELSO * s * 0.72; ctx.font = `700 ${m}px ${BETU_ALAP}`;
     while (ctx.measureText(t).width > W - 2 * margo && m > 8) { m *= 0.95; ctx.font = `700 ${m}px ${BETU_ALAP}`; }
     ctx.fillText(t, W / 2, y0 + FELSO * s * 0.42); ctx.restore(); }
-  // A lap alja: fekete szaggatott vágási vonal ollóval, közvetlenül a tartalom alatt (csak ez alatt szabad vágni)
+  // A lap alja: fekete szaggatott vágási vonal, közvetlenül a tartalom alatt (csak ez alatt szabad vágni)
   { const vy = y0 + (lapH - ALSO * 0.42) * s, x1 = margo, x2 = W - margo;
     ctx.save(); ctx.strokeStyle = ctx.fillStyle = '#000'; ctx.lineWidth = Math.max(2, 1.8 * s); ctx.lineCap = 'butt';
     const t = 'A fenti szöveget ne vágd le!';
     ctx.font = `700 ${ALSO * s * 0.55}px ${BETU_ALAP}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    // olló a vonal bal végén: két gyűrű (fogantyú) és két hegyes, egymást keresztező penge
-    const L = ALSO * s * 1.1, ox = x1, r = L * 0.14, gy = L * 0.19, hegy = ox + L * 1.4;
-    ctx.save(); ctx.lineWidth = Math.max(2, L * 0.065);
-    ctx.beginPath(); ctx.arc(ox + r, vy - gy, r, 0, 7); ctx.stroke();
-    ctx.beginPath(); ctx.arc(ox + r, vy + gy, r, 0, 7); ctx.stroke();
-    const penge = (y0p, ycel) => {   // a gyűrűtől a forgócsapon át a hegyig, a hegy felé elvékonyodva
-      const ax = ox + 2 * r * 0.9, ay = y0p, v = L * 0.17;
-      ctx.beginPath(); ctx.moveTo(ax, ay - v / 2); ctx.lineTo(ax, ay + v / 2); ctx.lineTo(hegy, ycel); ctx.closePath(); ctx.fill();
-    };
-    penge(vy - gy * 0.75, vy + L * 0.13); penge(vy + gy * 0.75, vy - L * 0.13);
-    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(ox + L * 0.6, vy, L * 0.04, 0, 7); ctx.fill();   // forgócsap
-    ctx.restore();
-    const kezd = hegy + 10 * s;
+    const kezd = x1;
     const tw = ctx.measureText(t).width + 30 * s;
     ctx.setLineDash([10 * s, 6 * s]);
     ctx.beginPath(); ctx.moveTo(kezd, vy); ctx.lineTo(W / 2 - tw / 2, vy); ctx.moveTo(W / 2 + tw / 2, vy); ctx.lineTo(x2, vy); ctx.stroke();
@@ -8356,7 +8344,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261209200645';
+const VALTOZAT = '20261209200804';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
