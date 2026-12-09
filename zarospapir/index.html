@@ -5202,7 +5202,7 @@ function rajzol(canvas) {
   // A lap alja: szaggatott vágási vonal közvetlenül a tartalom alatt (csak ez alatt szabad vágni)
   { const vy = y0 + (lapH - ALSO * 0.45) * s;
     ctx.save(); ctx.strokeStyle = '#777'; ctx.fillStyle = '#444'; ctx.lineWidth = Math.max(1.5, 1.3 * s); ctx.setLineDash([9 * s, 6 * s]);
-    const t = 'Ha vágod, csak e vonal alatt vágd le! A fenti szöveghez ne nyúlj!';
+    const t = 'Csak e vonal alatt szabad levágni! A fenti szöveghez ne nyúlj!';
     ctx.font = `700 ${alapBetu * 0.9}px ${BETU_ALAP}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     const tw = ctx.measureText(t).width + 24 * s, x1 = margo, x2 = W - margo;
     ctx.beginPath(); ctx.moveTo(x1, vy); ctx.lineTo(W / 2 - tw / 2, vy); ctx.moveTo(W / 2 + tw / 2, vy); ctx.lineTo(x2, vy); ctx.stroke();
@@ -5760,11 +5760,12 @@ $('letoltes').addEventListener('click', async () => {
   }
   hl.hidden = true;
   if (!kuldesSzabalyOk) {   // rövid figyelmeztetés minden zárás előtt: mit ne csináljon a képpel
-    kerdez('Elkészülhet a papír?', 'Fontos, mielőtt elküldöd a képet', '', [
-      { html: 'A kész képet <b>egészben</b> küldd el, <b>ne vágd le</b>! Az alján lévő <b>„Területi vezetőnek holnapi feladat”</b> is a papírhoz tartozik.' },
-      { html: 'Ha mégis vágod, csak a lap alján lévő <b>szaggatott vonal alatt</b> vágj.' },
-      { html: 'A képre <b>ne írj rá</b>, és ne küldj utólag javítást üzenetben. Ha zárás után változik valami, javítsd itt, és küldd be <b>újra</b> a zárást.' }
-    ], 'Értem, mehet', () => { kuldesSzabalyOk = true; $('letoltes').click(); }, { megse: 'Vissza', kozep: true, igenOsztaly: 'visszaallit' });
+    kerdez('Elkészülhet a zárós papír?', 'Fontos, mielőtt elküldöd a képet!', '', [
+      { html: 'A kész képet <b>egészben küldd el!</b> Az alján található „Területi vezetőnek holnapi feladat” rész is a zárós papírhoz tartozik.' },
+      { html: 'A képet kizárólag a lap alján található <b>szaggatott vonal alatt</b> szabad levágni.' },
+      { html: 'A képre <b>ne írj rá</b>, és ne küldj javítást külön üzenetben!' },
+      { html: 'Ha utólag módosítani kell valamit, javítsd az adatokat ezen a felületen, készíts új zárós papírt, és küldd be újra.' }
+    ], 'Értem, zárós papír elkészítése', () => { kuldesSzabalyOk = true; $('letoltes').click(); }, { megse: 'Vissza az adatokhoz', kozep: true, igenOsztaly: 'visszaallit' });
     return;
   }
   if (valtoKellNyitni()) { uzenet('Még egy lépés: tedd vissza a váltópénzt a kasszákba, és hagyd jóvá. Utána töltsd le a zárós papírt.', false); valtoAblakNyit(); return; }
@@ -8347,7 +8348,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261209194645';
+const VALTOZAT = '20261209195005';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
