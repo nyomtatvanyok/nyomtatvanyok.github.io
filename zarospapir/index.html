@@ -5202,7 +5202,7 @@ function rajzol(canvas) {
   // A lap alja: fekete szaggatott vágási vonal ollóval, közvetlenül a tartalom alatt (csak ez alatt szabad vágni)
   { const vy = y0 + (lapH - ALSO * 0.42) * s, x1 = margo, x2 = W - margo;
     ctx.save(); ctx.strokeStyle = ctx.fillStyle = '#000'; ctx.lineWidth = Math.max(2, 1.8 * s); ctx.lineCap = 'butt';
-    const t = 'Csak e vonal alatt szabad levágni!';
+    const t = 'A fenti szöveget ne vágd le!';
     ctx.font = `700 ${ALSO * s * 0.55}px ${BETU_ALAP}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     // olló a vonal bal végén: két gyűrű (fogantyú) és két hegyes, egymást keresztező penge
     const L = ALSO * s * 1.1, ox = x1, r = L * 0.14, gy = L * 0.19, hegy = ox + L * 1.4;
@@ -8358,7 +8358,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261209195716';
+const VALTOZAT = '20261209195852';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
