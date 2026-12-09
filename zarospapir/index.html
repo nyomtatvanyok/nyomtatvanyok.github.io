@@ -4948,25 +4948,26 @@ function rajzol(canvas) {
   let FB = 26, FSOR, FKOZ;   // FKOZ: üres hely a pontok között
   let fSorok = [];
   const fTord = (szel) => { fSorok = []; ctx.font = `400 ${FB}px ${TOLL_BETU}`; feladatok.forEach((f, i) => sorokra(ctx, `${i + 1}. ${f.t}`.replace(/(\d) (?=\d{3}\b)/g, '$1\u0001').replace(/(\d) (Ft|óra)/g, '$1\u0001$2'), szel).forEach((t, j) => fSorok.push({ t: t.replace(/\u0001/g, ' '), beh: j > 0, uj: j === 0 && i > 0 }))); };   // a számok és a „Ft” nem törnek el
-  const s0 = Math.min((W - 2 * margo) / lapW, (H - 2 * margo) / tablaH);   // a táblázat mérete feladatok nélkül
+  const s0 = Math.min((W - 2 * margo) / lapW, (H - 2 * margo) / (tablaH + 34 + 40));   // a táblázat mérete feladatok nélkül
   let fH = 0;
+  const FELSO = 34, ALSO = 40;   // a lap tetején a „ne vágd le” sor, alul a szaggatott vágási vonal (a táblázat egységében)
   if (feladatok.length) for (FB = 26; ; FB--) {
     FSOR = FB * 1.3; FKOZ = FSOR * 0.45;
     let sB = s0;
     for (let k = 0; k < 3; k++) {   // tördelés a lap teljes szélességére (margóval), a várható nagyítással
       fTord((W - 2 * margo) / sB);
       fH = 14 + FSOR * 1.3 + fSorok.length * FSOR + (feladatok.length - 1) * FKOZ + 6;
-      sB = Math.min(s0, (H - 2 * margo) / (tablaH + fH));
+      sB = Math.min(s0, (H - 2 * margo) / (tablaH + fH + FELSO + ALSO));
     }
     if (FB <= 15 || sB >= s0 * 0.8) break;
   }
-  const lapH = tablaH + fH;
+  const lapH = FELSO + tablaH + fH + ALSO;
   const s = Math.min((W - 2 * margo) / lapW, (H - 2 * margo) / lapH);
   // A cellák szélesebbek a Sheet arányánál (legfeljebb 1,15-szörös), hogy a lap szélességét jobban kitöltse a táblázat.
   const sx = Math.min(s * 1.15, (W - 2 * margo) / lapW);
   const x0 = (W - lapW * sx) / 2, y0 = (H - lapH * s) / 2;
   const xs = [x0]; oszlopPx.forEach(w => xs.push(xs[xs.length - 1] + w * sx));
-  const ys = [y0]; sorPx.forEach(h => ys.push(ys[ys.length - 1] + h * s));
+  const ys = [y0 + FELSO * s]; sorPx.forEach(h => ys.push(ys[ys.length - 1] + h * s));
   const alapBetu = 16 * s;              // 12 pt-os betű = 16 px a táblázatban
   const pad = 4 * s;
 
@@ -5192,6 +5193,25 @@ function rajzol(canvas) {
     fSorok.forEach(sor => { if (sor.uj) y += FKOZ * s; ctx.fillText(sor.t, bx + (sor.beh ? behuz : 0), y + FSOR * s * 0.78); y += FSOR * s; });
     ctx.restore();
   }
+  // A lap teteje: figyelmeztetés, hogy a képet egészben kell elküldeni
+  { ctx.save(); ctx.fillStyle = '#C00000'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const t = feladatok.length ? '⚠ A képet egészben küldd el, ne vágd le! Az alján a területi vezetőnek szóló feladat is rajta van.' : '⚠ A képet egészben küldd el, ne vágd le!';
+    let m = alapBetu * 1.05; ctx.font = `700 ${m}px ${BETU_ALAP}`;
+    while (ctx.measureText(t).width > W - 2 * margo && m > 8) { m *= 0.95; ctx.font = `700 ${m}px ${BETU_ALAP}`; }
+    ctx.fillText(t, W / 2, y0 + FELSO * s * 0.45); ctx.restore(); }
+  // A lap alja: szaggatott vágási vonal közvetlenül a tartalom alatt (csak ez alatt szabad vágni)
+  { const vy = y0 + (lapH - ALSO * 0.45) * s;
+    ctx.save(); ctx.strokeStyle = '#777'; ctx.fillStyle = '#444'; ctx.lineWidth = Math.max(1.5, 1.3 * s); ctx.setLineDash([9 * s, 6 * s]);
+    const t = 'Ha vágod, csak e vonal alatt vágd le! A fenti szöveghez ne nyúlj!';
+    ctx.font = `700 ${alapBetu * 0.9}px ${BETU_ALAP}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const tw = ctx.measureText(t).width + 24 * s, x1 = margo, x2 = W - margo;
+    ctx.beginPath(); ctx.moveTo(x1, vy); ctx.lineTo(W / 2 - tw / 2, vy); ctx.moveTo(W / 2 + tw / 2, vy); ctx.lineTo(x2, vy); ctx.stroke();
+    ctx.setLineDash([]); ctx.fillText(t, W / 2, vy);
+    // kis olló a vonal bal végén
+    const ox = x1 + 4 * s, r = 3.2 * s; ctx.lineWidth = Math.max(1.5, 1.2 * s);
+    ctx.beginPath(); ctx.arc(ox, vy - 4.5 * s, r, 0, 7); ctx.moveTo(ox + r, vy + 4.5 * s); ctx.arc(ox, vy + 4.5 * s, r, 0, 7); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(ox + 2 * s, vy - 2.5 * s); ctx.lineTo(ox + 18 * s, vy + 4 * s); ctx.moveTo(ox + 2 * s, vy + 2.5 * s); ctx.lineTo(ox + 18 * s, vy - 4 * s); ctx.stroke();
+    ctx.restore(); }
 }
 
 /* ---------- előnézet ---------- */
@@ -5706,7 +5726,7 @@ if (window.claude && typeof window.claude.use === 'function') {
 function uzenet(szoveg, ok) { const u = $('letoltes-uzenet'); u.hidden = !szoveg; u.textContent = szoveg; u.className = 'uzenet ' + (ok ? 'ok' : 'hiba'); }
 
 const ELTERES_FT = 1000, ELTERES_FO = 10;
-let elteresJovahagyva = false;
+let elteresJovahagyva = false, kuldesSzabalyOk = false;   // kuldesSzabalyOk: a „Mielőtt elküldöd” ablakot már jóváhagyta (a kép elkészültéig)
 function elteresPontok() {
   const e = szamol(), ki = [];
   const nav = e.navTeljes, rk = e.forgOssz;
@@ -5739,6 +5759,14 @@ $('letoltes').addEventListener('click', async () => {
     hl.hidden = false; uzenet('Javítsd a pirossal jelölt mezőket, utána töltsd le újra.', false); return;
   }
   hl.hidden = true;
+  if (!kuldesSzabalyOk) {   // rövid figyelmeztetés minden zárás előtt: mit ne csináljon a képpel
+    kerdez('Elkészülhet a papír?', 'Fontos, mielőtt elküldöd a képet', '', [
+      { html: 'A kész képet <b>egészben</b> küldd el, <b>ne vágd le</b>! Az alján lévő <b>„Területi vezetőnek holnapi feladat”</b> is a papírhoz tartozik.' },
+      { html: 'Ha mégis vágod, csak a lap alján lévő <b>szaggatott vonal alatt</b> vágj.' },
+      { html: 'A képre <b>ne írj rá</b>, és ne küldj utólag javítást üzenetben. Ha zárás után változik valami, javítsd itt, és küldd be <b>újra</b> a zárást.' }
+    ], 'Értem, mehet', () => { kuldesSzabalyOk = true; $('letoltes').click(); }, { megse: 'Vissza', kozep: true, igenOsztaly: 'visszaallit' });
+    return;
+  }
   if (valtoKellNyitni()) { uzenet('Még egy lépés: tedd vissza a váltópénzt a kasszákba, és hagyd jóvá. Utána töltsd le a zárós papírt.', false); valtoAblakNyit(); return; }
   // Nagy eltérés a NAV és az R_keeper között (forgalom legalább 1000 Ft VAGY nyugtaszám legalább 10 fő): rákérdezünk, mielőtt elkészül
   const elt = elteresPontok(), szk = szokatlanok().filter(x => x.kerdes).map(x => ({ html: x.pont }));
@@ -5749,6 +5777,7 @@ $('letoltes').addEventListener('click', async () => {
       { megse: 'Nem zárom le, átnézem újra', megseOsztaly: 'rozsa-gomb', igenOsztaly: 'visszaallit', kozep: true });
     return;
   }
+  kuldesSzabalyOk = false;   // a következő zárásnál újra megjelenik
   // Új lap azonnal, a kattintás pillanatában (később a böngésző letiltaná). Ide kerül a kép, és innen töltődik le.
   kepLap = null;
   if (!letoltoCap) {
@@ -8318,7 +8347,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261209101830';
+const VALTOZAT = '20261209194645';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
