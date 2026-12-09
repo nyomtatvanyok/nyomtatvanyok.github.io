@@ -5761,7 +5761,7 @@ $('letoltes').addEventListener('click', async () => {
     kerdez('Elkészülhet a zárós papír?', 'Fontos, mielőtt elküldöd a képet!', '', [
       { html: 'A kész képet <b>egészben küldd el!</b> Az alján található „Területi vezetőnek holnapi feladat” rész is a zárós papírhoz tartozik.' },
       { html: 'Ha utólag módosítani kell valamit, javítsd az adatokat ezen a felületen, készíts új zárós papírt, és küldd be újra.' }
-    ], 'Elkészítem a zárós papírt', () => { kuldesSzabalyOk = true; $('letoltes').click(); }, { megse: 'Nem készítem el, ellenőrzöm az adatokat', kozep: true, igenOsztaly: 'visszaallit' });
+    ], 'Elkészítem a zárós papírt', () => { kuldesSzabalyOk = true; $('letoltes').click(); }, { megse: 'Beküldés előtt ellenőrzöm az adatokat', kozep: true, igenOsztaly: 'visszaallit' });
     return;
   }
   if (valtoKellNyitni()) { uzenet('Még egy lépés: tedd vissza a váltópénzt a kasszákba, és hagyd jóvá. Utána töltsd le a zárós papírt.', false); valtoAblakNyit(); return; }
@@ -8344,7 +8344,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261209202034';
+const VALTOZAT = '20261209202217';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
