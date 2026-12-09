@@ -538,7 +538,7 @@ input[type=password] { max-width: none; }
 <script>
 /* Frissítés-ellenőrzés: a GitHub Pages és a böngésző 10 percig tárolhatja az oldalt.
    Betöltéskor gyorsítótár nélkül lekérjük a friss változatot; ha újabb, azonnal azt nyitjuk meg. */
-var OLDAL_VERZIO = '20261209170533';
+var OLDAL_VERZIO = '20261209171329';
 (function () {
   if (!/^https:/.test(location.protocol)) return;
   try {
@@ -1383,7 +1383,20 @@ var OLDAL_VERZIO = '20261209170533';
   // Aktiválom: a kattintással együtt megnyílik az Outlook a kitöltött levéllel, közben a rendszer Kész-re állítja
   function aktivaltam(r, utana) {
     if (r.level) location.href = levelLink(r.level);
-    call('keszSzerkeszto', { id: r.id }, 'Aktiválás…').then(function () {
+    // A Google néha egy-egy kérésnél percekig nem válaszol: 25 mp után nem várunk tovább, hanem ellenőrizzük, elkészült-e
+    var lejart = false, idozito;
+    var vedo = new Promise(function (_, reject) { idozito = setTimeout(function () { lejart = true; betoltoVege(); reject(new Error('LEJART')); }, 25000); });
+    var kesz = call('keszSzerkeszto', { id: r.id }, 'Aktiválás…');
+    kesz.catch(function () {});   // elkésett hiba ne maradjon kezeletlen
+    Promise.race([kesz, vedo]).then(function (d) { clearTimeout(idozito); return d; }, function (e) {
+      clearTimeout(idozito);
+      if (e.message !== 'LEJART') throw e;
+      // ellenőrzés: kikerült-e a várók közül
+      return call('listRequests', { allapot: 'var', levellel: true }, 'Ellenőrzés…').then(function (lista) {
+        S.teendok = lista;
+        if (lista.some(function (x) { return x.id === r.id; })) throw new Error('A szerver most nem válaszolt időben, ezért ' + r.empName + ' igénylése még nem lett Kész. Próbáld újra az Aktiválom gombbal.');
+      });
+    }).then(function () {
       S.teendok = (S.teendok || []).filter(function (x) { return x.id !== r.id; });
       (S.listaCache || []).forEach(function (x) { if (x.id === r.id) { x.status = 'Elkészült'; } });
       if (utana) utana();
