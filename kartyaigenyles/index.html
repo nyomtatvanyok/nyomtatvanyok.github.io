@@ -37,6 +37,11 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 /* 4.1 Fejléc (középen) */
 .fejlec { display: flex; gap: 18px; flex-wrap: wrap; align-items: center; justify-content: center; margin-bottom: 22px; }
+@media (min-width: 1101px) and (min-height: 640px) {
+  .felso-sav { position: sticky; top: 0; z-index: 40; background: var(--liszt); margin-top: -24px; padding-top: 24px; }
+  .felso-sav .fulek { margin-bottom: 0; padding-bottom: 16px; }
+  .oldal:has(.oszlop.teljes) .felso-sav { margin-top: 0; padding-top: 0; }
+}
 .fejlec img { width: 120px; height: 59px; object-fit: contain; mix-blend-mode: multiply; }
 h1 { margin: 0; font: 800 clamp(24px, 4vw, 34px)/1.15 var(--cim); color: var(--barna); }
 
@@ -487,7 +492,7 @@ input[type=password] { max-width: none; }
 <script>
 /* Frissítés-ellenőrzés: a GitHub Pages és a böngésző 10 percig tárolhatja az oldalt.
    Betöltéskor gyorsítótár nélkül lekérjük a friss változatot; ha újabb, azonnal azt nyitjuk meg. */
-var OLDAL_VERZIO = '20261209163423';
+var OLDAL_VERZIO = '20261209164030';
 (function () {
   if (!/^https:/.test(location.protocol)) return;
   try {
@@ -942,13 +947,15 @@ var OLDAL_VERZIO = '20261209163423';
       return;
     }
     var oldal = h('div', { class: 'oldal' });
-    oldal.appendChild(fejlec());
     if (S.boot) {
-      oldal.appendChild(h('div', { class: 'oszlop' }, profilsav()));
+      // Szerkesztő: a logó, a profil és a fülek egy rögzített felső sávban (asztali gépen görgetéskor is látszik)
+      var felso = h('div', { class: 'felso-sav' }, fejlec(), h('div', { class: 'oszlop' }, profilsav()));
+      oldal.appendChild(felso);
       // A szerkesztő nem ad le igénylést: belépve az „Új igénylés” nézet helyett az igénylések listája nyílik meg.
       if (S.view === 'new') S.view = 'todo';
-      oldal.appendChild(fulek());
+      felso.appendChild(fulek());
     } else {
+      oldal.appendChild(fejlec());
       oldal.appendChild(h('div', { style: 'height:6px' }));
     }
     var nezet = S.boot ? S.view : 'new';
