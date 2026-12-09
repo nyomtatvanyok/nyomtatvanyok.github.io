@@ -4937,8 +4937,8 @@ function rajzol(canvas) {
   // A táblázat valódi méretei (képpontban, ahogy a Google Sheet mutatja):
   // oszlopszélesség ≈ karakter × 7 + 5 px, sormagasság pt × 4/3 px.
   const oszlopPx = OSZLOP.map(w => w * 7 + 5);
-  const SZENDV = szendvicsE();   // szendvicsüzemes boltnál a munkaóra sora kétszer olyan magas: két külön sor (szendvicsüzem, értékesítés)
-  const sorPx = LAYOUT.map((r, i) => r[0] * 4 / 3 * (SZENDV && i === 15 ? 2 : 1));
+  const SZENDV = szendvicsE();   // szendvicsüzemes boltnál a munkaóra cellája két félre oszlik (szendvicsüzem, értékesítés)
+  const sorPx = LAYOUT.map(r => r[0] * 4 / 3);   // a sor magassága szendvicsüzemes boltnál sem változik (a Maradék sora marad a régi)
   const lapW = oszlopPx.reduce((a, b) => a + b, 0), tablaH = sorPx.reduce((a, b) => a + b, 0);
   // Egyforma nagyítás vízszintesen és függőlegesen (mint a „Laphoz igazítás” nyomtatásnál), keskeny margóval.
   const margo = 0.3 / 8.27 * W;
@@ -5058,9 +5058,9 @@ function rajzol(canvas) {
     const x1 = xs[c], x2 = xs[c + cs], y1 = fel ? fel.y1 : ys[r], y2 = fel ? fel.y2 : ys[r + rs];
     if (!fel && SZENDV && (nev === 'D16' || nev === 'E16')) {   // szendvicsüzemes bolt: felül a szendvicsüzem, alatta az értékesítés munkaórája
       const yk = (y1 + y2) / 2;
-      cellaSzoveg(nev === 'D16' ? ['Szendvicsüzem munkaóra (Próbanapossal együtt)', 0, '', 'l'] : ['', 0, '', ''], r, c,
+      cellaSzoveg(nev === 'D16' ? ['Szendvicsüzem munkaóra (próbanapossal)', 0, '', 'l'] : ['', 0, '', ''], r, c,
         { nev: nev + 'sz', y1, y2: yk, ertek: nev === 'E16' ? papirIr(szamOlvas(allapot.ertek.szendvicsOra), 'ora') : '' });
-      cellaSzoveg(cell, r, c, { nev, y1: yk, y2 });
+      cellaSzoveg(nev === 'D16' ? ['Értékesítés munkaóra (próbanapossal)', 0, '', 'l'] : cell, r, c, { nev, y1: yk, y2 });
       return;
     }
     let cimke = cell[0], felk = cell[1], igazit = cell[3];
@@ -8344,7 +8344,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261209202301';
+const VALTOZAT = '20261209211011';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
