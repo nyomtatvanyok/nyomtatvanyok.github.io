@@ -5772,8 +5772,6 @@ $('letoltes').addEventListener('click', async () => {
   if (!kuldesSzabalyOk) {   // rövid figyelmeztetés minden zárás előtt: mit ne csináljon a képpel
     kerdez('Elkészülhet a zárós papír?', 'Fontos, mielőtt elküldöd a képet!', '', [
       { html: 'A kész képet <b>egészben küldd el!</b> Az alján található „Területi vezetőnek holnapi feladat” rész is a zárós papírhoz tartozik.' },
-      { html: 'A képet kizárólag a lap alján található <b>szaggatott vonal alatt</b> szabad levágni.' },
-      { html: 'A képre <b>ne írj rá</b>, és ne küldj javítást külön üzenetben!' },
       { html: 'Ha utólag módosítani kell valamit, javítsd az adatokat ezen a felületen, készíts új zárós papírt, és küldd be újra.' }
     ], 'Elkészítem a zárós papírt', () => { kuldesSzabalyOk = true; $('letoltes').click(); }, { megse: 'Nem készítem el, ellenőrzöm az adatokat', kozep: true, igenOsztaly: 'visszaallit' });
     return;
@@ -8358,7 +8356,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261209195852';
+const VALTOZAT = '20261209200645';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
