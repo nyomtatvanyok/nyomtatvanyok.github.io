@@ -294,6 +294,21 @@ input[type=password] { max-width: none; }
 @media (max-width: 680px) { .szurok.ketto { grid-template-columns: 1fr; } }
 .szurok > * { max-width: none; }
 .talalat { color: #8a6a4e; font-size: 15px; margin: 0 0 8px; }
+/* Elkészítésre vár / Összes igénylés: tömör fejrész; asztali gépen a fejrész és a táblázat fejléce rögzített, csak a sorok görögnek */
+.lista-nezet { display: grid; gap: 8px; }
+.lista-nezet > .tipp { margin: 0; }
+.lista-nezet .talalat { margin: 0 0 6px; }
+.lista-nezet .szurok { margin: 2px 0 0; }
+.oldal:has(.oszlop.teljes) .fulek { margin: 14px 0 16px; }
+@media (min-width: 1101px) {
+  body:has(.oszlop.teljes) { overflow: hidden; }
+  .oldal:has(.oszlop.teljes) { height: 100vh; height: 100dvh; display: flex; flex-direction: column; padding-top: 16px; padding-bottom: 14px; }
+  .oldal:has(.oszlop.teljes) > * { flex: none; }
+  .oldal:has(.oszlop.teljes) > .oszlop.teljes { flex: 1 1 auto; min-height: 0; width: 100%; display: flex; flex-direction: column; }
+  .oszlop.teljes > .lista-nezet { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+  .lista-nezet > .lista-doboz { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+  .lista-doboz > .ig-hely { flex: 0 1 auto; min-height: 0; max-height: none; overflow: auto; }
+}
 
 /* Jelölőnégyzet-lista (felhasználó-szerkesztő) */
 .jelolok { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); border: 2px solid var(--morzsa); border-radius: 10px; overflow: hidden; background: #fff; }
@@ -472,7 +487,7 @@ input[type=password] { max-width: none; }
 <script>
 /* Frissítés-ellenőrzés: a GitHub Pages és a böngésző 10 percig tárolhatja az oldalt.
    Betöltéskor gyorsítótár nélkül lekérjük a friss változatot; ha újabb, azonnal azt nyitjuk meg. */
-var OLDAL_VERZIO = '20261209162615';
+var OLDAL_VERZIO = '20261209163423';
 (function () {
   if (!/^https:/.test(location.protocol)) return;
   try {
@@ -1207,7 +1222,7 @@ var OLDAL_VERZIO = '20261209162615';
         ujra.addEventListener('click', function () { render(); window.scrollTo(0, 0); });
         wrap.appendChild(h('div', { class: 'iroda' }, h('h2', {}, 'Igénylés rögzítve'),
           h('p', { class: 'uzenet-ok' }, '✓ ' + tipus + ' · ' + ki + ' · azonosító: ' + r.id),
-          h('p', { style: 'margin:0' }, 'Tervezett elkészítés: ', h('b', {}, r.deadline + ' ' + r.deadlineDay)),
+          h('p', { style: 'margin:0' }, 'Elkészítés határideje: ', h('b', {}, r.deadline + ' ' + r.deadlineDay)),
           osszegSor,
           r.mailError ? h('p', { class: 'uzenet-hiba' }, 'Az értesítő e-mailt nem sikerült elküldeni (' + r.mailError + '), de az igénylést rögzítettük.')
             : h('p', { class: 'tipp' }, 'A visszaigazolást elküldtük ' + szemely.name + ' e-mail címére. Az elkészültéről is értesítünk.'),
@@ -1322,7 +1337,7 @@ var OLDAL_VERZIO = '20261209162615';
       ['Terület', r.store ? r.area : ''], ['Beosztás', r.position], ['Igénylés oka', r.reason],
       ['Napi óra', fiz && r.hours ? r.hours + ' óra' : ''], ['Havi összeg', fiz ? r.amount : ''], ['Feltöltés', fiz ? r.topup : ''],
       ['Igénylő', r.reqName + (r.reqEmail ? ' · ' + r.reqEmail : '')], ['Igénylés dátuma', r.tsHosszu || r.ts],
-      ['Tervezett elkészítés', r.deadline ? r.deadline + (r.deadlineDay ? ' ' + r.deadlineDay : '') : ''], ['Azonosító', r.id], ['Megjegyzés', r.note]]
+      ['Elkészítés határideje', r.deadline ? r.deadline + (r.deadlineDay ? ' ' + r.deadlineDay : '') : ''], ['Azonosító', r.id], ['Megjegyzés', r.note]]
       .filter(function (x) { return x[1] !== '' && x[1] !== null && x[1] !== undefined; });
     var bezarGomb = gombMasod('Bezárás');
     var akt = aktivGomb(r, 'Aktiválom – értesítő levél küldése', true);
@@ -1337,15 +1352,15 @@ var OLDAL_VERZIO = '20261209162615';
     bezarGomb.addEventListener('click', bezar);
   }
   function nezetTeendok() {
-    var wrap = h('div', { style: 'display:grid;gap:14px' }, h('h2', { style: 'margin:0;font-size:24px;color:var(--barna)' }, 'Elkészítésre vár'),
+    var wrap = h('div', { class: 'lista-nezet' }, h('h2', { style: 'margin:0;font-size:24px;color:var(--barna)' }, 'Elkészítésre vár'),
       h('p', { class: 'tipp' }, 'Kattints a dolgozóra az adataiért. Ha a kártyát aktiválod, nyomd meg az „Aktiválom” gombot: az igénylés Kész lesz, és az Outlookban megnyílik az értesítő levél az igénylőnek.'));
-    var lista = h('div');
+    var lista = h('div', { class: 'lista-doboz' });
     wrap.appendChild(lista);
     function rajz(sorok) {
       lista.innerHTML = '';
       if (!sorok.length) return lista.appendChild(h('div', { class: 'ures-allapot' }, '✓ Nincs elkészítésre váró igénylés.'));
       var csakNap = function (t) { return String(t || '').replace(/\s+\d{1,2}:\d{2}$/, ''); };
-      var cim = ['#', 'Dolgozó', 'Kártya', 'Sorszám', 'Bolt / terület', 'Beosztás', 'Óra · összeg', 'Igénylő', 'Igénylés dátuma', 'Tervezett elkészítés', ''];
+      var cim = ['#', 'Dolgozó', 'Kártya', 'Sorszám', 'Bolt / terület', 'Beosztás', 'Óra · összeg', 'Igénylő', 'Igénylés dátuma', 'Elkészítés határideje', ''];
       var tb = h('tbody');
       sorok.forEach(function (r, i) {
         var fiz = /fizet/i.test(r.type);
@@ -1360,7 +1375,7 @@ var OLDAL_VERZIO = '20261209162615';
           h('td', { class: 'nw', 'data-c': 'Óra · összeg' }, ora),
           h('td', { class: 'nw', 'data-c': 'Igénylő' }, r.reqName),
           h('td', { class: 'nw', 'data-c': 'Igénylés dátuma' }, csakNap(r.tsHosszu || r.ts)),
-          h('td', { class: 'nw', 'data-c': 'Tervezett elkészítés' }, (r.deadline || '') + (r.deadlineDay ? ' ' + r.deadlineDay : '')),
+          h('td', { class: 'nw', 'data-c': 'Elkészítés határideje' }, (r.deadline || '') + (r.deadlineDay ? ' ' + r.deadlineDay : '')),
           h('td', { class: 'kozep' }, aktivGomb(r)));
         sor.addEventListener('click', function () { teendoAblak(r); });
         sor.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target === sor) teendoAblak(r); });
@@ -1383,7 +1398,7 @@ var OLDAL_VERZIO = '20261209162615';
 
   function nezetOsszes() {
     var F = S.filter;
-    var wrap = h('div', { style: 'display:grid;gap:14px' }, h('h2', { style: 'margin:0;font-size:24px;color:var(--barna)' }, 'Összes igénylés'),
+    var wrap = h('div', { class: 'lista-nezet' }, h('h2', { style: 'margin:0;font-size:24px;color:var(--barna)' }, 'Összes igénylés'),
       h('p', { class: 'tipp' }, 'Keress név, sorszám, bolt, terület, igénylő, beosztás vagy azonosító szerint; több szót is beírhatsz (pl. „Győr fizető”). A Státusz oszlopban jelölheted, ha a dolgozó már nem dolgozik nálunk.'));
     var q = h('input', { type: 'search', placeholder: 'Keresés: pl. Kiss, 0266, Szhely', value: F.q, 'aria-label': 'Keresés az igénylések között' });
     F.status = '';
@@ -1396,7 +1411,7 @@ var OLDAL_VERZIO = '20261209162615';
     dg.options[0].textContent = 'Minden dolgozó';
     q.addEventListener('input', function () { F.q = q.value; szurve(); });
     wrap.appendChild(h('div', { class: 'szurok negy' }, q, ty, al, dg));
-    var db = h('p', { class: 'talalat' }), lista = h('div');
+    var db = h('p', { class: 'talalat' }), lista = h('div', { class: 'lista-doboz' });
     wrap.appendChild(db); wrap.appendChild(lista);
     function rajz(sorok) {
         lista.innerHTML = '';
