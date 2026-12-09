@@ -51,7 +51,7 @@ function tabla() { return SpreadsheetApp.getActive() || SpreadsheetApp.openById(
 /* ===================== Belépési pont ===================== */
 
 function doGet() {
-  return valasz({ ok: true, data: { nev: 'Lipóti – Zárós papír súgók', verzio: '2026.12.08. – hajnali Excel jelentés (4)', ido: new Date().toISOString() } });
+  return valasz({ ok: true, data: { nev: 'Lipóti – Zárós papír súgók', verzio: '2026.12.09. – új Excel forma', ido: new Date().toISOString() } });
 }
 
 function doPost(e) {
@@ -1078,22 +1078,56 @@ function hajnaliBeallitas() {
  * tipusok: a 2. oszloptól kezdve oszloponként 'ft' vagy 'ora' (számformátum).
  */
 function xlsxFajlok(lapNev, cim, fejlec, sorok, ossz, tipusok) {
+  // Kinézet: rövid fejléc, a tartalomhoz igazított oszlopszélesség, a fejléc és a boltok sorai vastag keretben, alatta az Összesen sor.
   var esc = function (v) { return String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
   var oszlop = function (i) { return String.fromCharCode(65 + i); };
-  var cella = function (r, i, v, st) {
-    var ref = oszlop(i) + r, s = st ? ' s="' + st + '"' : '';
-    if (typeof v === 'number' && isFinite(v)) return '<c r="' + ref + '"' + s + '><v>' + v + '</v></c>';
-    if (v === '' || v == null) return st ? '<c r="' + ref + '"' + s + '/>' : '';
-    return '<c r="' + ref + '"' + s + ' t="inlineStr"><is><t xml:space="preserve">' + esc(v) + '</t></is></c>';
+  // stílusok nyilvántartása: [számformátum, betű, kitöltés, keret, jobbra igazítás] → sorszám
+  var keretek = ['<border><left/><right/><top/><bottom/><diagonal/></border>'], keretIdx = { '': 0 };
+  var keret = function (k) {   // k: a vastag oldalak betűi (L, R, T, B)
+    if (!(k in keretIdx)) {
+      var o = function (b, n) { return k.indexOf(b) >= 0 ? '<' + n + ' style="medium"><color auto="1"/></' + n + '>' : '<' + n + '/>'; };
+      keretIdx[k] = keretek.length; keretek.push('<border>' + o('L', 'left') + o('R', 'right') + o('T', 'top') + o('B', 'bottom') + '<diagonal/></border>');
+    }
+    return keretIdx[k];
   };
-  var szamSt = function (i, osszes) { var t = tipusok[i - 1]; return osszes ? (t === 'ft' ? 6 : t === 'ora' ? 7 : 5) : (t === 'ft' ? 3 : t === 'ora' ? 4 : 0); };
+  var xfek = ['<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'], xfIdx = {};
+  var st = function (fmt, font, fill, k, jobbra) {
+    var kulcs = [fmt, font, fill, k, jobbra ? 1 : 0].join('|');
+    if (!(kulcs in xfIdx)) {
+      xfIdx[kulcs] = xfek.length;
+      xfek.push('<xf numFmtId="' + fmt + '" fontId="' + font + '" fillId="' + fill + '" borderId="' + keret(k) + '" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1">'
+        + '<alignment vertical="center"' + (jobbra ? ' horizontal="right"' : '') + '/></xf>');
+    }
+    return xfIdx[kulcs];
+  };
+  var fmt = function (i) { var t = tipusok[i - 1]; return t === 'ft' ? 164 : t === 'ora' ? 2 : 0; };
+  var n = fejlec.length, utolso = 3 + sorok.length;   // a keret a 3. sortól (fejléc) az utolsó bolt soráig tart
+  var kk = function (r, i) { return (i === 0 ? 'L' : '') + (i === n - 1 ? 'R' : '') + (r === 3 ? 'T' : '') + (r === utolso ? 'B' : ''); };
+  var cella = function (r, i, v, s) {
+    var ref = oszlop(i) + r, a = ' s="' + s + '"';
+    if (typeof v === 'number' && isFinite(v)) return '<c r="' + ref + '"' + a + '><v>' + v + '</v></c>';
+    if (v === '' || v == null) return '<c r="' + ref + '"' + a + '/>';
+    return '<c r="' + ref + '"' + a + ' t="inlineStr"><is><t xml:space="preserve">' + esc(v) + '</t></is></c>';
+  };
   var x = [];
-  x.push('<row r="1" ht="22" customHeight="1">' + cella(1, 0, cim, 1) + '</row>');
-  x.push('<row r="3" ht="34" customHeight="1">' + fejlec.map(function (f, i) { return cella(3, i, f, 2); }).join('') + '</row>');
-  sorok.forEach(function (sor, k) { var r = 4 + k; x.push('<row r="' + r + '">' + sor.map(function (v, i) { return cella(r, i, v, i ? szamSt(i, false) : 0); }).join('') + '</row>'); });
-  var rO = 4 + sorok.length;
-  x.push('<row r="' + rO + '">' + ossz.map(function (v, i) { return cella(rO, i, v, i ? szamSt(i, true) : 5); }).join('') + '</row>');
-  var szel = fejlec.map(function (f, i) { return '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + (i ? 22 : 30) + '" customWidth="1"/>'; }).join('');
+  x.push('<row r="1" ht="22" customHeight="1">' + cella(1, 0, cim, st(0, 1, 0, '', false)) + '</row>');
+  x.push('<row r="3" ht="20" customHeight="1">' + fejlec.map(function (f, i) { return cella(3, i, f, st(0, 2, 2, kk(3, i), false)); }).join('') + '</row>');
+  sorok.forEach(function (sor, k) {
+    var r = 4 + k;
+    x.push('<row r="' + r + '">' + sor.map(function (v, i) { return cella(r, i, v, i ? st(fmt(i), 0, 0, kk(r, i), true) : st(0, 0, 0, kk(r, i), false)); }).join('') + '</row>');
+  });
+  var rO = utolso + 1;
+  x.push('<row r="' + rO + '">' + ossz.map(function (v, i) { return cella(rO, i, v, i ? st(fmt(i), 3, 0, '', true) : st(0, 3, 0, '', false)); }).join('') + '</row>');
+  // oszlopszélesség a leghosszabb tartalomhoz (a számok a kiírt formájukban: ezres tagolással, „ Ft”-tal)
+  var hossz = function (v, i) {
+    if (typeof v !== 'number') return String(v == null ? '' : v).length;
+    var t = tipusok[i - 1]; return t === 'ft' ? Math.round(v).toLocaleString('hu-HU').length + 3 : t === 'ora' ? v.toFixed(2).length : String(v).length;
+  };
+  var szel = fejlec.map(function (f, i) {
+    var m = f.length;
+    sorok.concat([ossz]).forEach(function (sor) { m = Math.max(m, hossz(sor[i], i)); });
+    return '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + Math.ceil(m + 2) + '" customWidth="1"/>';
+  }).join('');
   var lap = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
     + '<sheetViews><sheetView workbookViewId="0"><pane ySplit="3" topLeftCell="A4" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>'
     + '<cols>' + szel + '</cols><sheetData>' + x.join('') + '</sheetData></worksheet>';
@@ -1101,18 +1135,9 @@ function xlsxFajlok(lapNev, cim, fejlec, sorok, ossz, tipusok) {
     + '<numFmts count="1"><numFmt numFmtId="164" formatCode="#,##0&quot; Ft&quot;"/></numFmts>'
     + '<fonts count="4"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="14"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts>'
     + '<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF823D02"/><bgColor indexed="64"/></patternFill></fill></fills>'
-    + '<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left/><right/><top style="thin"><color auto="1"/></top><bottom/><diagonal/></border></borders>'
+    + '<borders count="' + keretek.length + '">' + keretek.join('') + '</borders>'
     + '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
-    + '<cellXfs count="8">'
-    + '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'
-    + '<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>'
-    + '<xf numFmtId="0" fontId="2" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment wrapText="1" vertical="center"/></xf>'
-    + '<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>'
-    + '<xf numFmtId="2" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>'
-    + '<xf numFmtId="0" fontId="3" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1"/>'
-    + '<xf numFmtId="164" fontId="3" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1"/>'
-    + '<xf numFmtId="2" fontId="3" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1"/>'
-    + '</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+    + '<cellXfs count="' + xfek.length + '">' + xfek.join('') + '</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
   var fej = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
   return [
     ['[Content_Types].xml', fej + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>'
@@ -1197,11 +1222,11 @@ function hajnaliJelentes(csakNeki, isoKert) {
   // szendvicsüzemes bolt: a bolt beállítása szerint, vagy ha a zárásban külön meg van adva a szendvicsüzem munkaórája
   var szendvicsek = boltok.filter(function (b) { return szendvicsBolt(b) || (zarasok[b] && zarasok[b].szendvics != null); });
   var vanSzendvics = szendvicsek.length > 0;
-  var fejlec = ['Bolt', 'NAV forgalom (Ft)', vanSzendvics ? 'Értékesítés (pult) munkaóra' : 'Munkaóra'].concat(vanSzendvics ? ['Szendvicsüzem munkaóra'] : []);
+  var fejlec = ['Bolt', 'NAV (Ft)', vanSzendvics ? 'Pult óra' : 'Munkaóra'].concat(vanSzendvics ? ['Szendvics óra'] : []);
   var sorok = boltok.map(function (b) {
     var x = zarasok[b], sz = szendvicsek.indexOf(b) >= 0;
     if (!x) return [b, 'nincs zárás', ''].concat(vanSzendvics ? [''] : []);
-    return [b, x.nav == null ? '' : x.nav, x.ora == null ? '' : x.ora].concat(vanSzendvics ? [sz ? (x.szendvics == null ? 'nincs külön megadva' : x.szendvics) : '–'] : []);
+    return [b, x.nav == null ? '' : x.nav, x.ora == null ? '' : x.ora].concat(vanSzendvics ? [sz ? (x.szendvics == null ? 'nincs megadva' : x.szendvics) : 'nincs'] : []);
   });
   var szum = function (i) { return sorok.reduce(function (t, r) { return t + (typeof r[i] === 'number' ? r[i] : 0); }, 0); };
   var ossz = ['Összesen', szum(1), szum(2)].concat(vanSzendvics ? [szum(3)] : []);
