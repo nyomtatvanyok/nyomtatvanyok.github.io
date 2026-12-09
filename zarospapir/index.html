@@ -6373,6 +6373,7 @@ const KIEMELES_TORLES = MEZOK['g-torles'].map(x => x[0]).sort((a, b) => +MEZOK['
 //   osszeg: a bejelölt sorok összegét nézi, és mindegyiket ugyanúgy kiemeli; tarsak: a bejelölt sorok is ugyanazt a kiemelést kapják
 const KIEMELES_MUTATOK = [
   { k: 'maradek', cim: 'Maradék összesen', osszeg: true, irany: 'fel', valaszt: KIEMELES_TORLES, alap: ['t1', 't5', 't7', 't8', 't9'], valasztCim: 'Mely sorok összegét nézze?', info: 'A bejelölt sorok összegét nézi. Ha eléri a határt, a bejelölt sorok mind ki lesznek emelve (a 0-s sor nem).' },
+  { k: 'maradekLe', cim: 'Alacsony maradék', osszeg: true, irany: 'le', valaszt: KIEMELES_TORLES, alap: ['t1', 't5', 't7', 't8', 't9'], valasztCim: 'Mely sorok összegét nézze?', info: 'Itt a kevés a rossz: akkor jelez, ha a bejelölt sorok összege a határ alá esik (lehet, hogy kevés volt az áru). Ilyenkor a bejelölt sorok ki lesznek emelve (ha mind 0, akkor is).' },
   { k: 'selejt', cim: 'Selejt összesen', osszeg: true, irany: 'fel', valaszt: KIEMELES_TORLES, alap: ['t2', 't3'], valasztCim: 'Mely sorok összegét nézze?', info: 'A bejelölt sorok összegét nézi. Ha eléri a határt, a bejelölt sorok mind ki lesznek emelve (a 0-s sor nem).' },
   { k: 'elteres', cim: 'Eltérés NAV és R_keeper forgalom között', mezok: ['elteres'], irany: 'fel', abs: true, info: 'Pluszban és mínuszban is: az eltérés nagyságát nézi.' },
   { k: 'eladora', cim: 'Egy eladóra jutó árbevétel', mezok: ['eladora'], tarsak: true, irany: 'le', valaszt: ['munkaora', 'probaora'], alap: ['munkaora', 'probaora'], valasztCim: 'Mely sorok legyenek még kiemelve?', info: 'Itt a kevés a rossz: akkor jelez, ha az érték a határ alá esik. Ilyenkor a bejelölt sorok is ki lesznek emelve (a 0-s sor nem).' }
@@ -6382,13 +6383,21 @@ const KIEMELES_SZINTEK = [
   { nev: 'Jelentős', hatter: '#E9C1C1', betu: '#C00000', felkover: true },
   { nev: 'Kritikus', hatter: '#FFFF00', betu: '#C00000', felkover: true }
 ];
-const KIEMELES_TESZT = { maradek: [50000, 80000, 100000], selejt: [15000, 20000, 30000], elteres: [1000, 5000, 10000], eladora: [140000, 120000, 110000] };
+const KIEMELES_TESZT = { maradek: [60000, 80000, 100000], maradekLe: [30000, null, null], selejt: [15000, 20000, 30000], elteres: [1000, 5000, 10000], eladora: [140000, 120000, 110000] };
 const KIEMELES_BE = true;    // főkapcsoló: false = a határérték-figyelés ki van kapcsolva (a beállítások megmaradnak, true-val visszakapcsolható)
 const KIEMELES_ALAP = {   // amíg a szerkesztő el nem menti a sajátját (a teszt boltok)
   'Bp, Békásmegyeri Piac': KIEMELES_TESZT, 'Budakalász': KIEMELES_TESZT, 'Szentendre': KIEMELES_TESZT, 'Bp, Bécsi út': KIEMELES_TESZT
 };
+const KIEMELES_VALTOZAT = 2;   // 2: új „Alacsony maradék” szabály, a maradék alsó határa 50 000 helyett 60 000 Ft
 function kiemelesTisztit(o) {
   const ki = {};
+  if (o && typeof o === 'object' && (o.v || 1) < KIEMELES_VALTOZAT) {   // régebben elmentett beállítás frissítése (egyszer; a szerkesztő mentése után már a sajátja marad)
+    o = Object.assign({}, o, { sorok: Object.assign({}, o.sorok || {}) });
+    if (Array.isArray(o.maradek) && o.maradek[0] === 50000) o.maradek = [60000].concat(o.maradek.slice(1));
+    if (!Array.isArray(o.maradekLe)) o.maradekLe = [30000, null, null];
+    if (!Array.isArray(o.sorok.maradekLe) && Array.isArray(o.sorok.maradek)) o.sorok.maradekLe = o.sorok.maradek.slice();
+  }
+  ki.v = KIEMELES_VALTOZAT;
   KIEMELES_MUTATOK.forEach(m => {
     const a = o && Array.isArray(o[m.k]) ? o[m.k] : [];
     ki[m.k] = [0, 1, 2].map(i => { const n = Math.round(+a[i]); return a[i] != null && a[i] !== '' && isFinite(n) && n > 0 ? Math.min(n, 999999999) : null; });
@@ -6419,7 +6428,9 @@ function kiemeltCellak(e) {
     csoportok.forEach(cs => {
       const vk = cs.map(ertek).filter(v => v != null); if (!vk.length) return;
       const sz = szint(m, vk.reduce((a, v) => a + v, 0)); if (sz < 0) return;
-      cs.concat(m.tarsak ? sorok : []).forEach(mk => { const v = ertek(mk); if (v != null && v !== 0) jelol(mk, sz); });   // a 0-s (vagy üres) sor nem kap kiemelést
+      let jelolt = cs.concat(m.tarsak ? sorok : []).filter(mk => { const v = ertek(mk); return v != null && v !== 0; });   // a 0-s (vagy üres) sor nem kap kiemelést
+      if (!jelolt.length && m.irany === 'le' && m.osszeg) jelolt = cs.filter(mk => ertek(mk) != null);   // alacsony maradék, ha minden sor 0: mind kiemelve
+      jelolt.forEach(mk => jelol(mk, sz));
     });
   });
   return ki;
@@ -6444,6 +6455,7 @@ function holnapiFeladatok(e) {
       const v = vk.reduce((a, x) => a + x, 0), sz = szint(m, v); if (sz < 0) return;
       const jel = ` (${szintNev(sz)})`;
       if (m.k === 'maradek') ki.push({ sz, t: `Maradék optimalizálása${jel}: ${ft(v)}. Kérlek, nézzétek át a rendelést és a sütést, ne csak reggel, napközben is figyeljétek a fogyást. A sütés ne megszokásból menjen, hanem a tényleges forgalomhoz igazítva; délután csak a fogyó termékekből süssetek utána.` });
+      else if (m.k === 'maradekLe') ki.push({ sz, t: `Alacsony maradék${jel}: ${ft(v)}. Lehet, hogy kevés volt az áru, és estére elfogyott a választék. Kérlek, nézzétek át a rendelést és a sütést: a nap végéig legyen elég termék a pultban, főleg a jól fogyókból.` });
       else if (m.k === 'selejt') ki.push({ sz, t: `Sok selejt${jel}: ${ft(v)}. ${sz > 0 ? 'Ez már jóval a megengedett felett van, ezen mindenképpen változtatni kell.' : 'Ez a megengedett felett van.'} Kérlek, nézzétek át a rendelési mennyiségeket, a sütési tervet (reggeli és napközbeni) és a napközbeni termékkezelést, és ennek megfelelően csökkentsétek a selejtet.` });
       else if (m.k === 'elteres') ki.push({ sz, t: `NAV és R_keeper eltérés${jel}: ${szamIr(v)} Ft. Derítsd ki az okát (sztornó, kézi nyugta, számla, MUNCH).` });
       else if (m.k === 'eladora') {
@@ -8306,7 +8318,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261209060730';
+const VALTOZAT = '20261209101830';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
