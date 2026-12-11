@@ -752,6 +752,11 @@ input.cimletes { cursor: pointer; background: var(--feher); }
 .zt-blokk > .zt-fej:focus-visible { outline: 3px solid var(--gomb); outline-offset: -3px; }
 .zt-sorok { list-style: none; margin: 0; padding: 0; display: grid; }
 .zn-ablak { z-index: 90; }
+.tegnapi-gomb { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; }
+.tegnapi-gomb svg { width: 22px; height: 22px; flex: none; color: var(--barna); }
+.tz-keret { overflow: auto; -webkit-overflow-scrolling: touch; background: #fff; }
+.tz-keret #tz-kep { display: block; width: 100%; height: auto; }
+.tz-keret .zn-tolt { position: absolute; inset: 0; text-align: center; padding: 16px; }
 .zn-kartya { width: min(900px, 100%); height: calc(100dvh - 32px); display: flex; flex-direction: column; }
 .zn-kartya > .belepo-fej h3 { font-size: 20px; }
 .zn-kartya .parban { flex: none; }
@@ -760,6 +765,8 @@ input.cimletes { cursor: pointer; background: var(--feher); }
 .zn-keret iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .zn-tolt { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; color: var(--masodlagos); font-weight: 700; }
 #zn-uj { text-decoration: none; text-align: center; }
+.zt-szuro input[type=search] { width: 100%; box-sizing: border-box; min-height: 52px; padding: 10px 16px; border: 2px solid var(--morzsa); border-radius: 12px; background: var(--feher); color: var(--kakao); font: 400 18px var(--szoveg); -webkit-appearance: none; appearance: none; }
+.zt-szuro input[type=search]:focus, .zt-szuro input[type=search].bill-aktiv { outline: none; border-color: var(--gomb); box-shadow: 0 0 0 3px rgba(138,69,19,.18); }
 .zt-szuro { display: grid; gap: 4px; font-size: 16px; font-weight: 700; color: var(--kakao); }
 .zt-lista .ki > span { display: block; }
 .zt-lista .nincs { font-style: italic; color: var(--tipp); }
@@ -1232,6 +1239,7 @@ html.bill-nyitva .telepito-golyo, html.gorgetve .telepito-golyo, body:has(#nev-p
       </div>
     </div>
     <p class="uzenet" id="zarolt-jel" hidden></p>
+    <button type="button" class="gomb-2 tegnapi-gomb" id="tegnapi-gomb" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Tegnapi zárás megnézése</button>
     <ul class="tipp">
       <li>Kattints a fehér mezőre. Kinyílik a boltok listája.</li>
       <li>Kattints a saját boltod nevére.</li>
@@ -1516,6 +1524,7 @@ html.bill-nyitva .telepito-golyo, html.gorgetve .telepito-golyo, body:has(#nev-p
     </div>
     <div class="zt-gorget" id="zt-gorget">
       <label class="zt-szuro"><span>Bolt</span><select id="zt-bolt"></select></label>
+      <label class="zt-szuro"><span>Keresés</span><input type="search" id="zt-kereso" placeholder="Dátum vagy név, pl. 12.10 vagy Anna" autocomplete="off" enterkeyhint="search"></label>
       <p class="uzenet ok" id="zt-ok" role="status" hidden></p>
       <ul class="kezelo-lista zt-lista" id="zt-lista"></ul>
     </div>
@@ -1531,6 +1540,17 @@ html.bill-nyitva .telepito-golyo, html.gorgetve .telepito-golyo, body:has(#nev-p
     <p class="zn-al" id="zn-al"></p>
     <div class="zn-keret"><p class="zn-tolt">A zárós papír betöltése…</p><iframe id="zn-kep" title="Zárós papír" allow="fullscreen"></iframe></div>
     <div class="parban"><a class="gomb-2" id="zn-uj" target="_blank" rel="noopener">Megnyitás a Drive-on</a><button type="button" class="gomb-fo" id="zn-vissza">Vissza a listához</button></div>
+  </div>
+</div>
+<div class="belepo-ablak zn-ablak" id="tz-ablak" hidden role="dialog" aria-modal="true" aria-labelledby="tz-cim">
+  <div class="belepo-kartya zn-kartya">
+    <button type="button" class="bezar-x" id="tz-x" aria-label="Ablak bezárása">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+    </button>
+    <div class="belepo-fej"><h3 id="tz-cim">Tegnapi zárás</h3></div>
+    <p class="zn-al" id="tz-al"></p>
+    <div class="zn-keret tz-keret"><p class="zn-tolt" id="tz-tolt">A zárós papír betöltése…</p><img id="tz-kep" alt="A bolt előző zárós papírja" hidden></div>
+    <div class="parban"><button type="button" class="gomb-fo" id="tz-vissza">Bezárás</button></div>
   </div>
 </div>
 <div class="belepo-ablak" id="riport-ablak" hidden role="dialog" aria-modal="true" aria-labelledby="riport-cim">
@@ -1553,7 +1573,7 @@ html.bill-nyitva .telepito-golyo, html.gorgetve .telepito-golyo, body:has(#nev-p
     <form id="riport-urlap" class="kezelo-urlap" novalidate hidden>
       <p class="tipp" id="ru-magyar"></p>
       <div class="hajnali-beall" id="ru-hajnali" hidden>
-        <label class="hajnali-kapcs"><input type="checkbox" id="rh-be"> Automatikus küldés minden nap</label>
+        <label class="hajnali-kapcs"><input type="checkbox" id="rh-be"> <span id="rh-be-felirat">Automatikus küldés minden nap</span></label>
         <div class="hajnali-sor"><label for="rh-ora">Időpont:</label><select id="rh-ora"></select></div>
       </div>
       <label for="ru-uj">Címzettek</label>
@@ -5527,6 +5547,7 @@ function boltBeallit(b) {
   if (window.__kepletKesz) { reszekRajz(); kepletekFrissit(); }
   try { infoFrissit(); } catch (e) {}
   try { elozoAllasKer(); } catch (e) {}
+  $('tegnapi-gomb').hidden = !gasMod;
 }
 function datumFrissit() {
   const d = datumOlvas($('datum').value);
@@ -6282,7 +6303,7 @@ const kepGyorsitotar = {};   // kepId -> megjeleníthető cím
 
 // Régi változatból semmi nem mehet a szerverre: minden mentés előtt megnézzük, van-e újabb változat.
 // Ha van, a kérés nem megy el, és felugrik a „Frissítés most” ablak (a beírt adatok megmaradnak).
-const GAS_OLVAS = new Set(['sugok', 'elozoAllas']);
+const GAS_OLVAS = new Set(['sugok', 'elozoAllas', 'tegnapiZaras']);
 let valtozatUtolso = 0;
 async function valtozatOr() {
   if (!/^https?:/.test(location.protocol) || claudeFelulet || typeof VALTOZAT === 'undefined') return;
@@ -6307,7 +6328,7 @@ function gasHivas(action, payload) {
 }
 function gasHivasKuld(action, payload) {
   const ac = typeof AbortController === 'function' ? new AbortController() : null;   // gyenge térerőnél se akadjon be: legfeljebb 25 mp-et vár
-  const ido = ac ? setTimeout(() => ac.abort(), action === 'atvetel' ? 90000 : action === 'qrMentes' ? 45000 : action === 'zarasArchiv' ? 180000 : /^riport/.test(action) ? 60000 : 15000) : null;
+  const ido = ac ? setTimeout(() => ac.abort(), action === 'atvetel' ? 90000 : action === 'qrMentes' ? 45000 : action === 'zarasArchiv' ? 180000 : action === 'tegnapiZaras' ? 45000 : /^(riport|hianyzo)/.test(action) ? 60000 : 15000) : null;
   return fetch(SUGO_API, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
     body: JSON.stringify({ action, key: gasToken || '', payload: payload || {} }), signal: ac ? ac.signal : undefined })
     .finally(() => { if (ido) clearTimeout(ido); })
@@ -7933,7 +7954,8 @@ $('szerk-ki').addEventListener('click', () => {
 
 /* --- riport e-mailek (admin): boltonként a címzettek --- */
 const MINDEN_BOLT = '★ Minden bolt';
-const HAJNALI = '★ Hajnali Excel jelentés';   // minden hajnalban Excel az előző nap zárásairól (bolt, NAV forgalom, munkaóra)
+const HAJNALI = '★ Hajnali Excel jelentés';
+const HIANYZO = '★ Hiányzó zárás figyelés';   // esti levél, ha egy aktív bolt még nem küldött zárást   // minden hajnalban Excel az előző nap zárásairól (bolt, NAV forgalom, munkaóra)
 let riportBe = null, riportBolt = null, riportElozo = null;
 function riportNyit() { riportElozo = document.activeElement; $('riport-ablak').hidden = false; $('riport-x').focus(); }
 function riportZar() { $('riport-ablak').hidden = true; if (riportElozo && riportElozo.isConnected) riportElozo.focus(); }
@@ -7946,21 +7968,23 @@ function riportLista() {
   $('riport-info').innerHTML = '';
   if (d.kuldo) { $('riport-info').append('A levelek innen mennek: '); const b = document.createElement('b'); b.textContent = d.kuldo; $('riport-info').append(b, '. '); }
   if (d.kvota != null) $('riport-info').append(`Ma még ${d.kvota} címzettnek tud levelet küldeni.`);
-  const boltok = [MINDEN_BOLT].concat([HAJNALI], BOLTOK.filter(b => !TOROLT.has(b) && (aktivAdat.boltok.includes(b) || (d.boltok[b] || []).length)));
+  const boltok = [MINDEN_BOLT].concat([HAJNALI, HIANYZO], BOLTOK.filter(b => !TOROLT.has(b) && (aktivAdat.boltok.includes(b) || (d.boltok[b] || []).length)));
   boltok.forEach(b => {
-    const cimek = b === MINDEN_BOLT ? d.minden : b === HAJNALI ? (d.hajnali || []) : (d.boltok[b] || []);
-    const li = document.createElement('li'); if (b === MINDEN_BOLT || b === HAJNALI) li.className = 'minden';
+    const cimek = b === MINDEN_BOLT ? d.minden : b === HAJNALI ? (d.hajnali || []) : b === HIANYZO ? (d.hianyzo || []) : (d.boltok[b] || []);
+    const li = document.createElement('li'); if (b === MINDEN_BOLT || b === HAJNALI || b === HIANYZO) li.className = 'minden';
     const ki = document.createElement('div'); ki.className = 'ki';
-    const nev = document.createElement('b'); nev.textContent = b === MINDEN_BOLT ? 'Minden bolt (te)' : b === HAJNALI ? 'Hajnali Excel jelentés' : b;
+    const nev = document.createElement('b'); nev.textContent = b === MINDEN_BOLT ? 'Minden bolt (te)' : b === HAJNALI ? 'Hajnali Excel jelentés' : b === HIANYZO ? 'Hiányzó zárás figyelés' : b;
     const p = document.createElement('span'); p.className = 'pirula-kicsi'; p.textContent = cimek.length ? `${cimek.length} címzett` : 'nincs címzett'; nev.appendChild(p);
     ki.appendChild(nev);
     if (b === MINDEN_BOLT) { const m = document.createElement('span'); m.textContent = 'Minden bolt levelét megkapja, és a teljes archívumot is látja.'; ki.appendChild(m); }
     const hb = d.hajnaliBeall;
     if (b === HAJNALI) { const m = document.createElement('span'); m.textContent = !d.hajnali ? 'Ehhez előbb frissíteni kell a szerver programot (új verzió telepítése).' : `Excel az előző nap zárásairól: bolt, NAV forgalom, munkaóra. ${hb && !hb.be ? 'Az automatikus küldés KI van kapcsolva.' : `Minden nap ${hb ? hb.ora : 5}:00 körül megy.`} Az új boltok maguktól bekerülnek.`; ki.appendChild(m); }
+    const hz = d.hianyzoBeall;
+    if (b === HIANYZO) { const m = document.createElement('span'); m.textContent = !d.hianyzo ? 'Ehhez előbb frissíteni kell a szerver programot (új verzió telepítése).' : (hz && !hz.be ? 'A figyelés KI van kapcsolva.' : `Minden nap ${hz ? hz.ora : 22}:00 körül megnézi, melyik aktív boltból nem jött még aznapi zárás, és levelet küld róla.`); ki.appendChild(m); }
     const c = document.createElement('span'); c.textContent = cimek.length ? cimek.join(', ') : 'Senki nem kap levelet.'; if (!cimek.length) c.classList.add('nincs'); ki.appendChild(c);
     const m = document.createElement('button'); m.type = 'button'; m.className = 'gomb-2'; m.textContent = 'Módosítás';
-    m.setAttribute('aria-label', `${b === MINDEN_BOLT ? 'Minden bolt' : b === HAJNALI ? 'Hajnali Excel jelentés' : b}: címzettek módosítása`);
-    m.addEventListener('click', () => riportUrlap(b)); if (b === HAJNALI && !d.hajnali) m.disabled = true;
+    m.setAttribute('aria-label', `${b === MINDEN_BOLT ? 'Minden bolt' : b === HAJNALI ? 'Hajnali Excel jelentés' : b === HIANYZO ? 'Hiányzó zárás figyelés' : b}: címzettek módosítása`);
+    m.addEventListener('click', () => riportUrlap(b)); if ((b === HAJNALI && !d.hajnali) || (b === HIANYZO && !d.hianyzo)) m.disabled = true;
     li.append(ki, m); ul.appendChild(li);
   });
   const a = $('riport-archiv'); a.hidden = !d.archiv; if (d.archiv) a.href = d.archiv;
@@ -7987,22 +8011,25 @@ $('ru-hozzaad').addEventListener('click', () => { ruHozzaad(); $('ru-uj').focus(
 $('ru-uj').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); ruHozzaad(); } });
 function riportUrlap(b) {
   riportBolt = b;
-  const minden = b === MINDEN_BOLT, hajnali = b === HAJNALI, cimek = minden ? riportBe.minden : hajnali ? (riportBe.hajnali || []) : (riportBe.boltok[b] || []);
-  $('riport-cim').textContent = minden ? 'Minden bolt' : hajnali ? 'Hajnali Excel jelentés' : b;
-  $('ru-magyar').textContent = hajnali ? 'Minden nap a beállított időben Excel táblázat megy az előző nap zárásairól: bolt neve, NAV forgalom, munkaóra (a szendvicsüzemes boltoknál a pult és a szendvicsüzem munkaórája külön). Minden aktív bolt benne van, az új boltok is maguktól. Lent bármikor azonnal is elküldheted.'
+  const minden = b === MINDEN_BOLT, hajnali = b === HAJNALI, hianyzo = b === HIANYZO, cimek = minden ? riportBe.minden : hajnali ? (riportBe.hajnali || []) : hianyzo ? (riportBe.hianyzo || []) : (riportBe.boltok[b] || []);
+  $('riport-cim').textContent = minden ? 'Minden bolt' : hajnali ? 'Hajnali Excel jelentés' : hianyzo ? 'Hiányzó zárás figyelés' : b;
+  $('ru-magyar').textContent = hianyzo ? 'Minden nap a beállított időben megnézi, melyik aktív boltból nem érkezett még aznapi zárás. Ha van ilyen, levelet kapnak a lenti címzettek a boltok listájával. Ha minden bolt zárt, nem megy levél.'
+    : hajnali ? 'Minden nap a beállított időben Excel táblázat megy az előző nap zárásairól: bolt neve, NAV forgalom, munkaóra (a szendvicsüzemes boltoknál a pult és a szendvicsüzem munkaórája külön). Minden aktív bolt benne van, az új boltok is maguktól. Lent bármikor azonnal is elküldheted.'
     : minden ? 'Ők minden bolt zárásáról kapnak levelet (a teljes archívum linkjével), és látják a teljes archívumot és minden bolt táblázatát. Ide a saját címedet írd.'
     : 'Ők kapnak levelet ennek a boltnak minden zárásáról, és csak ennek a boltnak a táblázatát látják. Ha valakit kitörölsz, a táblázathoz való joga is megszűnik.';
   $('ru-cimek').value = cimek.join('\n'); $('ru-uj').value = ''; ruRajz();
   $('ru-hiba').hidden = true; $('ru-ok').hidden = true;
-  $('ru-proba').hidden = minden || hajnali;
-  $('ru-hajnali').hidden = $('rh-most').hidden = !hajnali; $('rh-hiba').hidden = $('rh-ok').hidden = true;
-  if (hajnali) {
-    const hb = riportBe.hajnaliBeall || { ora: 5, be: true };
-    const sel = $('rh-ora'); if (!sel.options.length) for (let o = 0; o < 24; o++) sel.add(new Option(`${o}:00 és ${o + 1}:00 között`, o));
+  $('ru-proba').hidden = minden || hajnali; $('ru-proba').textContent = hianyzo ? 'Ellenőrzés most (csak nekem)' : 'Próba e-mail nekem';
+  $('ru-hajnali').hidden = !hajnali && !hianyzo; $('rh-most').hidden = !hajnali; $('rh-hiba').hidden = $('rh-ok').hidden = true;
+  $('rh-be-felirat').textContent = hianyzo ? 'Figyelés minden nap' : 'Automatikus küldés minden nap';
+  if (hajnali || hianyzo) {
+    const hb = (hianyzo ? riportBe.hianyzoBeall : riportBe.hajnaliBeall) || { ora: hianyzo ? 22 : 5, be: true };
+    const sel = $('rh-ora'); sel.textContent = '';
+    for (let o = hianyzo ? 12 : 0; o < 24; o++) sel.add(new Option(hianyzo ? `${o}:00 körül` : `${o}:00 és ${o + 1}:00 között`, o));
     sel.value = hb.ora; $('rh-be').checked = hb.be !== false;
-    rhNapAllit(1);   // alapból a tegnapi nap (a naptár is erre nyílik)
+    if (hajnali) rhNapAllit(1);   // alapból a tegnapi nap (a naptár is erre nyílik)
   }
-  const t = hajnali ? '' : minden ? riportBe.archiv : riportBe.tablak[b]; $('ru-tabla').hidden = !t; if (t) $('ru-tabla').href = t;
+  const t = hajnali || hianyzo ? '' : minden ? riportBe.archiv : riportBe.tablak[b]; $('ru-tabla').hidden = !t; if (t) $('ru-tabla').href = t;
   $('ru-tabla').textContent = minden ? 'A teljes archívum megnyitása' : 'A bolt táblázatának megnyitása';
   $('riport-lista-nezet').hidden = true; $('riport-urlap').hidden = false; $('ru-uj').focus();
 }
@@ -8016,6 +8043,7 @@ $('riport-urlap').addEventListener('submit', async e => {
   if (rossz) return h(`Ez nem helyes e-mail cím: ${rossz}`);
   try {
     const d = riportBolt === HAJNALI ? await kezeloHivas('hajnaliMent', { cimek, ora: +$('rh-ora').value, be: $('rh-be').checked }, 'Mentés…')
+      : riportBolt === HIANYZO ? await kezeloHivas('hianyzoMent', { cimek, ora: +$('rh-ora').value, be: $('rh-be').checked }, 'Mentés…')
       : await kezeloHivas('riportMent', { bolt: riportBolt, cimek }, 'Mentés…');
     riportBe = d;
     if (d.hibak && d.hibak.length) { riportUrlap(riportBolt); h(`Elmentve, de a táblázatot nem sikerült megosztani vele: ${d.hibak.join(', ')}. Ha ez nem Google fiók, a levelet akkor is megkapja.`); return; }
@@ -8024,7 +8052,7 @@ $('riport-urlap').addEventListener('submit', async e => {
 });
 $('ru-proba').addEventListener('click', async () => {
   $('ru-hiba').hidden = true; $('ru-ok').hidden = true;
-  try { const d = await kezeloHivas('riportProba', { bolt: riportBolt }, 'Próba e-mail küldése…'); $('ru-ok').textContent = d.hajnali ? `✓ Elküldve ide: ${d.kinek}. A tegnapi napi jelentést küldtük el Excelben, „PRÓBA” jelöléssel.` : `✓ Elküldve ide: ${d.kinek}. A bolt legutóbbi zárását küldtük el, „PRÓBA” jelöléssel.`; $('ru-ok').hidden = false; }
+  try { const d = await kezeloHivas('riportProba', { bolt: riportBolt }, 'Próba e-mail küldése…'); $('ru-ok').textContent = d.hianyzo ? (d.hianyzik && d.hianyzik.length ? `✓ Ma még ${d.hianyzik.length} boltból nem jött zárás: ${d.hianyzik.join(', ')}. A levelet elküldtük ide: ${d.kinek}.` : '✓ Ma minden aktív bolt küldött zárást, nincs hiányzó.') : d.hajnali ? `✓ Elküldve ide: ${d.kinek}. A tegnapi napi jelentést küldtük el Excelben, „PRÓBA” jelöléssel.` : `✓ Elküldve ide: ${d.kinek}. A bolt legutóbbi zárását küldtük el, „PRÓBA” jelöléssel.`; $('ru-ok').hidden = false; }
   catch (er) { $('ru-hiba').textContent = er.message; $('ru-hiba').hidden = false; }
 });
 async function hajnaliKuld(mindenkinek) {
@@ -8112,6 +8140,33 @@ $('zt-x').addEventListener('click', ztZar);
 $('zt-ablak').addEventListener('mousedown', e => { if (e.target === $('zt-ablak')) ztZar(); });
 $('zt-ablak').addEventListener('keydown', e => { if (e.key === 'Escape' && $('atkerdes').hidden && $('zn-ablak').hidden) { e.preventDefault(); ztZar(); } });
 $('zt-bolt').addEventListener('change', ztRajz);
+/* --- Tegnapi zárás: a dolgozó megnézheti a bolt előző (ma előtti) zárós papírját --- */
+let tzElozo = null, tzUrl = '';
+async function tzNyit() {
+  if (!allapot.bolt) return;
+  tzElozo = document.activeElement; $('tz-cim').textContent = 'Tegnapi zárás'; $('tz-al').textContent = allapot.bolt;
+  const kep = $('tz-kep'), t = $('tz-tolt'); kep.hidden = true; kep.removeAttribute('src'); t.hidden = false; t.textContent = 'A zárós papír betöltése…';
+  if (tzUrl) { URL.revokeObjectURL(tzUrl); tzUrl = ''; }
+  $('tz-ablak').hidden = false; $('tz-x').focus();
+  const bolt = allapot.bolt;
+  try {
+    const d = await gasHivas('tegnapiZaras', { bolt });
+    if ($('tz-ablak').hidden || bolt !== allapot.bolt) return;
+    if (d.nincs || !d.png) { t.textContent = 'Az elmúlt 7 napban nem volt zárás ebből a boltból.'; return; }
+    $('tz-cim').textContent = d.napja === 1 ? 'Tegnapi zárás' : 'Legutóbbi zárás';
+    $('tz-al').textContent = `${bolt} · ${d.datum}` + (d.napja > 1 ? ` (${d.napja} napja)` : '');
+    const bin = atob(d.png), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+    tzUrl = URL.createObjectURL(new Blob([u], { type: 'image/png' }));
+    kep.onload = () => { t.hidden = true; kep.hidden = false; };
+    kep.src = tzUrl;
+  } catch (er) { t.textContent = er && er.code === 'BAD' && /Ismeretlen kérés/.test(er.message) ? 'Ez a funkció még nem érhető el (a szervert frissíteni kell).' : '⚠ Nem sikerült betölteni. Ellenőrizd az internetet, és próbáld újra.'; }
+}
+function tzZar() { $('tz-ablak').hidden = true; if (tzElozo && tzElozo.isConnected) tzElozo.focus(); }
+$('tegnapi-gomb').addEventListener('click', tzNyit);
+$('tz-x').addEventListener('click', tzZar); $('tz-vissza').addEventListener('click', tzZar);
+$('tz-ablak').addEventListener('mousedown', e => { if (e.target === $('tz-ablak')) tzZar(); });
+$('tz-ablak').addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); tzZar(); } });
+$('zt-kereso').addEventListener('input', ztRajz);
 function ztIdo(ms) { const d = new Date(ms); const k = n => String(n).padStart(2, '0'); return `${d.getFullYear()}.${k(d.getMonth() + 1)}.${k(d.getDate())}. ${k(d.getHours())}:${k(d.getMinutes())}`; }
 function ztCsoportok() {   // a zárások boltjai a szokásos csoportokban (új bolt automatikusan bekerül): [[csoport, [bolt…]]…]
   const boltok = [...new Set(ztAdat.map(z => z.bolt))];
@@ -8134,16 +8189,17 @@ function ztValaszto() {   // boltonként hány zárás van, csoportosítva (a v�
 const ztNyitott = new Set();   // a Zárások törlése ablakban lenyitott boltok (törlés után is nyitva maradnak)
 function ztRajz() {
   const ul = $('zt-lista'); ul.textContent = '';
-  const szuro = $('zt-bolt').value;
-  const lista = ztAdat.filter(z => !szuro || z.bolt === szuro);
-  if (!lista.length) { const li = document.createElement('li'); li.className = 'nincs'; li.textContent = 'Nincs zárás.'; ul.appendChild(li); return; }
+  const szuro = $('zt-bolt').value, q = ekezetNelkul(($('zt-kereso').value || '').trim().toLowerCase());
+  const talal = z => !q || q.split(/\s+/).every(w => ekezetNelkul(`${z.datum} ${z.kitolto || ''} ${z.bolt}`.toLowerCase()).includes(w));   // több szó: mindegyiknek benne kell lennie
+  const lista = ztAdat.filter(z => (!szuro || z.bolt === szuro) && talal(z));
+  if (!lista.length) { const li = document.createElement('li'); li.className = 'nincs'; li.textContent = q ? 'Nincs ilyen zárás. Próbálj más keresést.' : 'Nincs zárás.'; ul.appendChild(li); return; }
   // boltonként külön blokk, saját fejléccel (a csoportok: Aktív / Hamarosan / Rejtve / Egyéb)
   const csop = ztCsoportok(), tobbCsop = csop.length > 1;
   csop.forEach(([cim, boltok]) => {
     const bl = boltok.filter(b => lista.some(z => z.bolt === b)); if (!bl.length) return;
     if (!szuro && tobbCsop) { const li = document.createElement('li'); li.className = 'zt-csoport'; li.textContent = cim; ul.appendChild(li); }
     bl.forEach(bolt => {   // boltonként lenyitható blokk (alapból csukva; ha csak egy bolt látszik, nyitva)
-      const sajat = lista.filter(z => z.bolt === bolt), nyitva = !!szuro || ztNyitott.has(bolt);
+      const sajat = lista.filter(z => z.bolt === bolt), nyitva = !!szuro || !!q || ztNyitott.has(bolt);
       const blokk = document.createElement('li'); blokk.className = 'zt-blokk';
       const fej = document.createElement('button'); fej.type = 'button'; fej.className = 'zt-fej'; fej.setAttribute('aria-expanded', String(nyitva));
       const n = document.createElement('span'); n.textContent = bolt; const c = document.createElement('small'); c.textContent = `${sajat.length} zárás`;
@@ -8596,14 +8652,14 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261211120225';
+const VALTOZAT = '20261211132151';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
 function vanBeirtAdat() { return Object.values(allapot.ertek || {}).some(v => String(v || '').trim()) || (allapot.kiadas || []).length > 0 || !!allapot.alairas; }
 function ujCim(v) { const u = new URL(location.href); u.searchParams.set('v', v); return u.toString(); }
 function nyitottAblak() {
-  return ['valto-ablak', 'sugo-ablak', 'cimlet-ablak', 'alairas-ablak', 'atkerdes', 'belepo-ablak', 'kezelo-ablak', 'kesz-oldal', 'bolt-ablak', 'keplet-ablak', 'boltok-ablak', 'qr-ablak', 'elso-ablak'].some(id => $(id) && !$(id).hidden);
+  return ['valto-ablak', 'sugo-ablak', 'cimlet-ablak', 'alairas-ablak', 'atkerdes', 'belepo-ablak', 'kezelo-ablak', 'kesz-oldal', 'bolt-ablak', 'keplet-ablak', 'boltok-ablak', 'qr-ablak', 'elso-ablak', 'tz-ablak'].some(id => $(id) && !$(id).hidden);
 }
 let ujValtozat = null, ellenorzesFut = false;
 async function valtozatEllenoriz(elso) {
@@ -9001,7 +9057,7 @@ function visszaGomb() {   // a telefon vissza gombja: előbb a nyitott dolgot z�
   const keret = document.getElementById('kep-keret'); if (keret) { keret.remove(); document.body.style.overflow = ''; return; }
   if ($('kep-nagy') && !$('kep-nagy').hidden) { $('kep-nagy-x').click(); return; }
   if (nyitottAblak()) {
-    ['sugo-ablak', 'cimlet-ablak', 'alairas-ablak', 'belepo-ablak', 'kezelo-ablak', 'bolt-ablak', 'keplet-ablak', 'boltok-ablak', 'qr-ablak'].forEach(id => { const a = $(id); if (a && !a.hidden) { const x = a.querySelector('[id$="-x"]'); if (x) x.click(); } });
+    ['sugo-ablak', 'cimlet-ablak', 'alairas-ablak', 'belepo-ablak', 'kezelo-ablak', 'bolt-ablak', 'keplet-ablak', 'boltok-ablak', 'qr-ablak', 'tz-ablak'].forEach(id => { const a = $(id); if (a && !a.hidden) { const x = a.querySelector('[id$="-x"]'); if (x) x.click(); } });
     if (!$('kesz-oldal').hidden) $('kesz-vissza').click();
     return;
   }

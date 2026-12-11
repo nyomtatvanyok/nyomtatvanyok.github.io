@@ -81,6 +81,8 @@ function doPost(e) {
       case 'riportProba':      return ok(riportProba(adminKell(kulcs), p));
       case 'hajnaliMent':      return ok(hajnaliMent(adminKell(kulcs), p));
       case 'hajnaliKuld':      return ok(hajnaliKuld(adminKell(kulcs), p));
+      case 'hianyzoMent':      return ok(hianyzoMent(adminKell(kulcs), p));
+      case 'tegnapiZaras':     return ok(tegnapiZaras(p));
       case 'zarasLista':       return ok(zarasLista(adminKell(kulcs), p));
       case 'zarasTorol':       return ok(zarasTorol(adminKell(kulcs), p));
       default:        return hiba('Ismeretlen kérés.', 'BAD');
@@ -88,7 +90,7 @@ function doPost(e) {
   } catch (err) {
     if (err && err.kod) return hiba(err.message, err.kod);
     console.error(err && err.stack || err);
-    if (/^(hajnali|riport)/.test(action)) return hiba('Hiba történt a szerveren: ' + String(err && err.message || err).slice(0, 300), 'SERVER');   // admin funkcióknál a pontos ok is látszik
+    if (/^(hajnali|hianyzo|riport)/.test(action)) return hiba('Hiba történt a szerveren: ' + String(err && err.message || err).slice(0, 300), 'SERVER');   // admin funkcióknál a pontos ok is látszik
     return hiba('Hiba történt a szerveren. Próbáld újra pár perc múlva.', 'SERVER');
   }
 }
@@ -693,7 +695,8 @@ function lapKell(nev) {
  */
 var LAP_RIPORT = 'Riport címzettek';
 var MINDEN_BOLT = '★ Minden bolt';
-var HAJNALI = '★ Hajnali Excel jelentés';   // a „Riport címzettek” fülön ennek a sornak a címzettjei kapják a hajnali Excelt
+var HAJNALI = '★ Hajnali Excel jelentés';
+var HIANYZO = '★ Hiányzó zárás figyelés';   // ennek a sornak a címzettjei kapnak levelet, ha egy aktív bolt estig nem küldött zárást   // a „Riport címzettek” fülön ennek a sornak a címzettjei kapják a hajnali Excelt
 var RIPORT_DB = 6;                       // ennyi zárás látszik a bolt táblázatában
 var FELADO_NEV = 'Lipóti zárós papír';
 var RIPORT_MAPPA_NEV = 'Zárás riportok';
@@ -734,12 +737,12 @@ function riportBeall(admin) {
   var archId = PropertiesService.getScriptProperties().getProperty('riportArchiv');
   var kuldo = ''; try { kuldo = Session.getEffectiveUser().getEmail(); } catch (e) {}
   var kvota = null; try { kvota = MailApp.getRemainingDailyQuota(); } catch (e) {}
-  return { boltok: boltok, minden: c[MINDEN_BOLT] || [], hajnali: c[HAJNALI] || [], hajnaliBeall: hajnaliBeallOlvas(), tablak: tablak, archiv: archId ? 'https://docs.google.com/spreadsheets/d/' + archId + '/edit' : '', kuldo: kuldo, kvota: kvota };
+  return { boltok: boltok, minden: c[MINDEN_BOLT] || [], hajnali: c[HAJNALI] || [], hajnaliBeall: hajnaliBeallOlvas(), hianyzo: c[HIANYZO] || [], hianyzoBeall: hianyzoBeallOlvas(), tablak: tablak, archiv: archId ? 'https://docs.google.com/spreadsheets/d/' + archId + '/edit' : '', kuldo: kuldo, kvota: kvota };
 }
 
 function riportMent(admin, p) {
   var bolt = String(p.bolt || '').trim();
-  if (bolt !== MINDEN_BOLT && bolt !== HAJNALI && BOLTOK.indexOf(bolt) < 0) dob('Ismeretlen üzlet.', 'BAD');
+  if (bolt !== MINDEN_BOLT && bolt !== HAJNALI && bolt !== HIANYZO && BOLTOK.indexOf(bolt) < 0) dob('Ismeretlen üzlet.', 'BAD');
   var nyers = Array.isArray(p.cimek) ? p.cimek : [];
   var rossz = nyers.map(function (c) { return String(c || '').trim(); }).filter(function (c) { return c && !EMAIL_RE.test(c); });
   if (rossz.length) dob('Ez nem helyes e-mail cím: ' + rossz[0], 'BAD');
@@ -753,7 +756,7 @@ function riportMent(admin, p) {
     if (sor > 0) lap.getRange(sor, 1, 1, 4).setValues(ertek); else lap.appendRow(ertek[0]);
   } finally { zar.releaseLock(); }
   // jogok: a bolt címzettjei a bolt táblázatát, a „Minden bolt” címzettjei a teljes archívumot és az összes bolt táblázatát látják
-  if (bolt === HAJNALI) { var k0 = riportBeall(admin); k0.hibak = []; return k0; }   // táblázat-jog itt nem kell
+  if (bolt === HAJNALI || bolt === HIANYZO) { var k0 = riportBeall(admin); k0.hibak = []; return k0; }   // táblázat-jog itt nem kell
   var hibak = [];
   if (bolt === MINDEN_BOLT) hibak = jogSzinkron(DriveApp.getFileById(archivTabla().getId()), cimek, 'minden');
   else if (cimek.length || PropertiesService.getScriptProperties().getProperty(boltTablaKulcs(bolt))) hibak = jogSzinkron(DriveApp.getFileById(boltTabla(bolt).getId()), cimek.concat(cimekOlvas()[MINDEN_BOLT] || []), 'bolt');
@@ -1130,6 +1133,7 @@ function elozoAllas(p) {
 /** Próba e-mail a bejelentkezett adminnak: a bolt legutolsó zárásából. */
 function riportProba(admin, p) {
   var bolt = String(p.bolt || '').trim();
+  if (bolt === HIANYZO) { var hz = hianyzoFigyeles(admin.email); return { kinek: admin.email, hianyzo: true, hianyzik: hz.hianyzik }; }
   if (bolt === HAJNALI) { var h = hajnaliJelentes(admin.email); if (!h) dob('A tegnapi napról még nincs zárás, ezért most nincs mit elküldeni.', 'BAD'); return { kinek: admin.email, hajnali: true }; }
   if (BOLTOK.indexOf(bolt) < 0) dob('Ismeretlen üzlet.', 'BAD');
   var ss = boltTabla(bolt, true);
@@ -1331,6 +1335,74 @@ function hajnaliJelentes(csakNeki, isoKert) {
     if (!csakNeki) try { naplo(HAJNALI, datum, 'Hajnali jelentés HIBA (' + lepes + '): ' + (e && e.message || e)); } catch (e2) {}
     dob('Hajnali jelentés – hiba itt: ' + lepes + '. ' + String(e && e.message || e).slice(0, 300), 'BAD');
   }
+}
+
+/* ===================== Hiányzó zárás figyelése ===================== */
+/**
+ * Minden nap a beállított órában (alapból 22 óra körül) megnézi, melyik AKTÍV boltból nem érkezett még aznapi zárás
+ * (a zárás képe a bolt archív mappájában: „ÉÉHHNN._<bolt>_zárós papír….png”). Ha van ilyen, levelet küld a
+ * „★ Hiányzó zárás figyelés” címzettjeinek (a szerkesztőben: Riport e-mailek → Hiányzó zárás figyelés).
+ */
+function hianyzoBeallOlvas() {
+  var pr = PropertiesService.getScriptProperties(), o = parseInt(pr.getProperty('hianyzoOra'), 10);
+  var van = false; try { van = ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === 'hianyzoFigyeles'; }); } catch (e) {}
+  return { ora: isNaN(o) ? 22 : o, be: pr.getProperty('hianyzoBe') !== '0', idozitve: van };
+}
+function hianyzoIdozito() {
+  var b = hianyzoBeallOlvas();
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'hianyzoFigyeles') ScriptApp.deleteTrigger(t); });
+  if (b.be) ScriptApp.newTrigger('hianyzoFigyeles').timeBased().atHour(b.ora).everyDays(1).inTimezone('Europe/Budapest').create();
+}
+function hianyzoMent(admin, p) {
+  var ora = Math.floor(Number(p.ora));
+  if (!(ora >= 0 && ora <= 23)) dob('Hibás időpont.', 'BAD');
+  var pr = PropertiesService.getScriptProperties();
+  pr.setProperty('hianyzoOra', String(ora)); pr.setProperty('hianyzoBe', p.be === false ? '0' : '1');
+  var ki = riportMent(admin, { bolt: HIANYZO, cimek: p.cimek });
+  try { hianyzoIdozito(); } catch (e) { dob('A beállítás elmentve, de az időzítőt nem sikerült beállítani. Az Apps Scriptben futtasd egyszer a „hianyzoBeallitas” függvényt (engedélyezés).', 'BAD'); }
+  ki.hianyzoBeall = hianyzoBeallOlvas(); return ki;
+}
+function hianyzoBeallitas() { hianyzoIdozito(); var b = hianyzoBeallOlvas(); Logger.log('Kész: a hiányzó zárás figyelése ' + (b.be ? 'minden nap ' + b.ora + ' óra körül fut.' : 'ki van kapcsolva.')); }
+function napiZarasFajlok(bolt, d) {   // a bolt adott napi (nem törölt) zárásainak képei, a legújabb elöl
+  var elo = Utilities.formatDate(d, 'Europe/Budapest', 'yyMMdd') + '._';
+  var it = archivBoltMappa(bolt).searchFiles("title contains '" + elo + "' and trashed = false"), l = [];
+  while (it.hasNext()) { var f = it.next(); if (f.getName().indexOf(elo) === 0) l.push(f); }
+  return l.sort(function (a, b) { return b.getDateCreated().getTime() - a.getDateCreated().getTime(); });
+}
+function hianyzoFigyeles(csakNeki) {
+  if (typeof csakNeki !== 'string') csakNeki = '';   // időzítőből egy esemény-objektum érkezik
+  var kinek = csakNeki ? [csakNeki] : (cimekOlvas()[HIANYZO] || []);
+  var most = new Date(), datum = Utilities.formatDate(most, 'Europe/Budapest', 'yyyy.MM.dd.');
+  var napNev = ['vasárnap', 'hétfő', 'kedd', 'szerda', 'csütörtök', 'péntek', 'szombat'][Number(Utilities.formatDate(most, 'Europe/Budapest', 'u')) % 7];
+  var hianyzik = aktivBoltok().filter(function (b) { try { return !napiZarasFajlok(b, most).length; } catch (e) { return false; } })
+    .sort(function (x, y) { return x.localeCompare(y, 'hu'); });
+  if (!kinek.length || !hianyzik.length) return { hianyzik: hianyzik };
+  var ido = Utilities.formatDate(most, 'Europe/Budapest', 'HH:mm');
+  var html = '<div style="font-family:Arial,sans-serif;font-size:14px">Szia!<br><br>Ma (' + datum + ', ' + napNev + ') ' + ido + '-ig <b>' + hianyzik.length + ' boltból nem érkezett zárás</b>:<ul>'
+    + hianyzik.map(function (b) { return '<li><b>' + b.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</b></li>'; }).join('') + '</ul>'
+    + 'Érdemes felhívni a boltot: lehet, hogy elfelejtették, vagy a telefonon vár feltöltésre (nincs internet).'
+    + '<p style="font-size:12px;color:#7a6a5a">Ezt a levelet a Lipóti zárós papír rendszer küldte automatikusan.</p></div>';
+  MailApp.sendEmail({ to: kinek.join(','), subject: (csakNeki ? 'PRÓBA – ' : '') + 'Hiányzó zárás – ' + datum + ' (' + hianyzik.length + ' bolt)', htmlBody: html, name: FELADO_NEV });
+  if (!csakNeki) naplo(HIANYZO, datum, 'Hiányzó zárás levél elküldve: ' + hianyzik.join(', '));
+  return { hianyzik: hianyzik };
+}
+
+/* ===================== Tegnapi zárás (a dolgozónak) ===================== */
+/** A bolt legutóbbi, MA ELŐTTI zárása (legfeljebb 7 napra visszamenőleg): a dolgozó megnézheti a tegnapi papírt. */
+function tegnapiZaras(p) {
+  var bolt = String(p.bolt || '').trim();
+  if (BOLTOK.indexOf(bolt) < 0) dob('Ismeretlen üzlet.', 'BAD');
+  var cache = CacheService.getScriptCache(), ck = 'tz_' + Utilities.base64EncodeWebSafe(bolt), db = Number(cache.get(ck) || 0);
+  if (db >= 60) dob('Túl sok kérés rövid idő alatt. Próbáld újra később.', 'LOCKED');
+  cache.put(ck, String(db + 1), 3600);
+  for (var n = 1; n <= 7; n++) {
+    var d = new Date(Date.now() - n * 24 * 3600 * 1000), l = napiZarasFajlok(bolt, d);
+    if (l.length) {
+      var f = l[0];
+      return { datum: Utilities.formatDate(d, 'Europe/Budapest', 'yyyy.MM.dd.'), napja: n, nev: f.getName(), png: Utilities.base64Encode(f.getBlob().getBytes()) };
+    }
+  }
+  return { nincs: true };
 }
 
 /**
