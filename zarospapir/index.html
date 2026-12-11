@@ -306,7 +306,9 @@ details.sugo ol { margin: 4px 0 0; padding-left: 22px; }
 .kiadas-ossz-doboz small { font-size: 14px; font-weight: 400; color: var(--tipp); margin-top: 2px; }
 .mezo small.auto-megj { display: none; }
 input.auto:placeholder-shown { padding-left: 3px; padding-right: 3px; text-align: center; }
-.bemenet input.auto:placeholder-shown + .me { display: none; }   /* üres automata cellában a felirat a teljes szélességet kapja; szám esetén a mértékegység visszajön */
+.bemenet input.auto:placeholder-shown + .me { display: none; }
+/* automata cella számmal: a „NEM TUDSZ BELE ÍRNI, AUTOMATA KISZÁMOLÁS” felirat kicsiben bal oldalt megmarad, hogy senki ne próbáljon beleírni */
+.bemenet:has(> input.auto:not(:placeholder-shown))::before { content: 'NEM TUDSZ BELE ÍRNI,\A AUTOMATA KISZÁMOLÁS'; white-space: pre; position: absolute; left: 14px; top: 50%; transform: translateY(-50%); z-index: 1; font: 700 clamp(9.5px, 2.9vw, 12px)/1.2 var(--szoveg); color: var(--auto-szoveg, #8a6a4e); opacity: .8; pointer-events: none; text-align: left; }   /* üres automata cellában a felirat a teljes szélességet kapja; szám esetén a mértékegység visszajön */
 input.auto::placeholder { font-size: var(--ph, clamp(8.5px, calc((100vw - 96px) / 24.5), 14.5px));   /* a lehető legnagyobb, ami még kifér */ font-weight: 700; letter-spacing: 0; color: var(--auto-szoveg, #8a6a4e); opacity: .8; letter-spacing: 0; }
 .szerk-zaras-jel { display: none; }
 html.szerk-mod .szerk-zaras-jel { display: block; margin: 0; padding: 12px 16px; border-radius: 12px; background: #eef3ff; border: 2px solid #9db4f0; color: #1d3a7a; font-size: 16px; line-height: 1.45; font-weight: 400; }
@@ -8712,7 +8714,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261211162350';
+const VALTOZAT = '20261211171357';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
