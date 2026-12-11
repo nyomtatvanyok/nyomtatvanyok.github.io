@@ -4,15 +4,32 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Lipóti – oldal nem található</title>
+<title>Lipóti Pékség</title>
 <script>
   // Bolthoz rögzített zárós papír link (QR-kód): /zarospapir/<bolt-rövid-neve> → /zarospapir/?bolt=<bolt-rövid-neve>
   (function () {
     var m = /^\/zarospapir\/([a-z0-9-]+)\/?$/.exec(location.pathname);
     if (m && m[1] !== 'ikon') location.replace('/zarospapir/?bolt=' + m[1]);
   })();
+  // Vevői kérdőív (/kerdoiv/…): hibás vagy nem élő link esetén saját, semleges üzenet – zárós papír link NÉLKÜL
+  if (/^\/kerdoiv(\/|$)/.test(location.pathname)) document.documentElement.className = 'kv';
 </script>
-<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#fbf6ec;color:#4a2810;font:20px/1.4 system-ui,sans-serif;text-align:center;padding:24px;box-sizing:border-box}a{color:#7a3a0e;font-weight:700}</style>
+<style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#fbf6ec;color:#4a2810;font:20px/1.4 system-ui,sans-serif;text-align:center;padding:24px;box-sizing:border-box}
+a{color:#7a3a0e;font-weight:700}
+.kvm{display:none;max-width:460px;background:#fff;border:2px solid #C17F24;border-radius:16px;padding:28px 22px}
+.kvm h1{margin:0 0 10px;font-size:22px;color:#5C3A12}
+.kvm p{margin:6px 0;font-size:18px}
+.kv .zp{display:none}
+.kv .kvm{display:block}
+</style>
 </head>
-<body><p>Az oldal nem található.<br><a href="/zarospapir/">Tovább a zárós papírhoz</a></p></body>
+<body>
+<p class="zp">Az oldal nem található.<br><a href="/zarospapir/">Tovább a zárós papírhoz</a></p>
+<div class="kvm">
+  <h1>Ez a link nem érvényes</h1>
+  <p>Kérjük, olvassa be az üzletben kihelyezett QR-kódot.</p>
+  <p style="color:#6E6458;font-size:15px;margin-top:14px">Lipóti Pékség</p>
+</div>
+</body>
 </html>
