@@ -51,7 +51,7 @@ function tabla() { return SpreadsheetApp.getActive() || SpreadsheetApp.openById(
 /* ===================== Belépési pont ===================== */
 
 function doGet() {
-  return valasz({ ok: true, data: { nev: 'Lipóti – Zárós papír súgók', verzio: '2026.12.11. – nincs dupla zárás', ido: new Date().toISOString() } });
+  return valasz({ ok: true, data: { nev: 'Lipóti – Zárós papír súgók', verzio: '2026.12.11. – gyors zárás törlés', ido: new Date().toISOString() } });
 }
 
 function doPost(e) {
@@ -608,7 +608,9 @@ function riportSorFeldolgoz() {
     for (var i = 0; i < sorok.length; i++) {
       if (Date.now() - kezd > 4 * 60000) break;   // a 6 perces korlát előtt megállunk, a maradék a következő körben
       var x = null; try { x = JSON.parse(String(sorok[i][2])); } catch (e) {}
-      if (x) {
+      if (x && x.tipus === 'torles') {   // a „Zárások törlése” ablakból: a táblázatok rendezése (a kép már a kukában van)
+        try { zarasTorolBelso(x.id, x.ki, true); } catch (e) { console.error(e && e.stack || e); naplo(x.bolt || '', '', 'Hiba a törlésnél: ' + (e && e.message || e)); }
+      } else if (x) {
         var dsz = x.ev + '.' + (x.ho < 10 ? '0' : '') + x.ho + '.' + (x.nap < 10 ? '0' : '') + x.nap + '.';
         try {
           var fajl = DriveApp.getFileById(x.fajl);
@@ -1442,8 +1444,24 @@ function zarasLista(admin, p) {
   ki.sort(function (a, b) { return b.feltoltve - a.feltoltve; });
   return { zarasok: ki.slice(0, 300) };
 }
-function zarasTorol(admin, p) { return zarasTorolBelso(String(p && p.id || ''), admin.nev || admin.email); }
-function zarasTorolBelso(id, ki) {
+// Gyors törlés: a kép azonnal a kukába kerül (a listából rögtön eltűnik), a táblázatok rendezése a háttérben fut (várólista),
+// így a szerkesztőnek nem kell perceket várnia.
+function zarasTorol(admin, p) {
+  var id = String(p && p.id || ''), ki = admin.nev || admin.email;
+  if (!/^[A-Za-z0-9_-]{10,}$/.test(id)) dob('Hibás azonosító.', 'BAD');
+  var f; try { f = DriveApp.getFileById(id); } catch (e) { dob('Ez a zárás már nincs meg.', 'NOTFOUND'); }
+  var szulok = f.getParents(), bolt = '', archivban = false;
+  while (szulok.hasNext()) { var sz = szulok.next(), nagy = sz.getParents(); while (nagy.hasNext()) if (nagy.next().getId() === ARCHIV_MAPPA) { archivban = true; bolt = sz.getName(); } }
+  if (!archivban) dob('Ez a fájl nincs a zárások archívumában.', 'BAD');
+  var ered = { nev: f.getName(), bolt: bolt, kep: false, sorban: false };
+  try { f.setTrashed(true); ered.kep = true; } catch (e) { ered.kepHiba = String(e && e.message || e); }
+  var json = JSON.stringify({ tipus: 'torles', id: id, ki: ki, bolt: bolt });
+  try { riportSorLap().appendRow([new Date(), bolt, json]); ered.sorban = true; } catch (e) {}
+  if (ered.sorban) { try { riportIdozitoBiztosit(); } catch (e) { ered.sorban = false; } }
+  if (!ered.sorban) { var r = zarasTorolBelso(id, ki, ered.kep); r.kep = r.kep || ered.kep; return r; }   // várólista nélkül: most rögtön
+  return ered;
+}
+function zarasTorolBelso(id, ki, kepKesz) {
   if (!/^[A-Za-z0-9_-]{10,}$/.test(id)) dob('Hibás azonosító.', 'BAD');
   var f; try { f = DriveApp.getFileById(id); } catch (e) { dob('Ez a zárás már nincs meg.', 'NOTFOUND'); }
   // csak az archívumban lévő zárás törölhető
@@ -1492,7 +1510,8 @@ function zarasTorolBelso(id, ki) {
     }
   } finally { zar.releaseLock(); }
   // 3) a kép a kukába (ha a programnak nincs joga, legalább kikerül az archívum mappájából)
-  try { f.setTrashed(true); ered.kep = true; }
+  if (kepKesz) ered.kep = true;
+  else try { f.setTrashed(true); ered.kep = true; }
   catch (e) { try { var pp = f.getParents(); while (pp.hasNext()) pp.next().removeFile(f); ered.kep = true; ered.csakKivetel = true; } catch (e2) { ered.kepHiba = String(e && e.message || e); } }
   naplo(bolt, iso.replace(/-/g, '.') + '.', 'Zárás törölve: ' + ered.nev + ' (törölte: ' + ki + ')' + (ered.kep ? '' : ' – a képet nem sikerült törölni'));
   return ered;

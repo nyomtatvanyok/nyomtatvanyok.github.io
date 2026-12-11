@@ -6337,7 +6337,7 @@ function gasHivas(action, payload) {
 }
 function gasHivasKuld(action, payload) {
   const ac = typeof AbortController === 'function' ? new AbortController() : null;   // gyenge térerőnél se akadjon be: legfeljebb 25 mp-et vár
-  const ido = ac ? setTimeout(() => ac.abort(), action === 'atvetel' ? 90000 : action === 'qrMentes' ? 45000 : action === 'zarasArchiv' ? 180000 : action === 'tegnapiZaras' ? 45000 : /^(riport|hianyzo)/.test(action) ? 60000 : 15000) : null;
+  const ido = ac ? setTimeout(() => ac.abort(), action === 'atvetel' ? 90000 : action === 'qrMentes' ? 45000 : action === 'zarasArchiv' ? 180000 : action === 'tegnapiZaras' ? 45000 : /^zaras(Torol|Lista)$/.test(action) ? 90000 : /^(riport|hianyzo)/.test(action) ? 60000 : 15000) : null;
   return fetch(SUGO_API, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
     body: JSON.stringify({ action, key: gasToken || '', payload: payload || {} }), signal: ac ? ac.signal : undefined })
     .finally(() => { if (ido) clearTimeout(ido); })
@@ -8236,7 +8236,7 @@ $('tz-ablak').addEventListener('keydown', e => { if (e.key === 'Escape') { e.pre
 $('zt-kereso').addEventListener('input', ztRajz);
 function ztIdo(ms) { const d = new Date(ms); const k = n => String(n).padStart(2, '0'); return `${d.getFullYear()}.${k(d.getMonth() + 1)}.${k(d.getDate())}. ${k(d.getHours())}:${k(d.getMinutes())}`; }
 function ztCsoportok() {   // a zárások boltjai a szokásos csoportokban (új bolt automatikusan bekerül): [[csoport, [bolt…]]…]
-  const boltok = [...new Set(ztAdat.map(z => z.bolt))];
+  const boltok = [...new Set([...ztAdat.map(z => z.bolt), ...KESZ])];   // az aktív boltok akkor is látszanak, ha még nincs zárásuk
   return [['Aktív boltok', b => KESZ.has(b)], ['Hamarosan', b => !KESZ.has(b) && BOLTOK.includes(b) && !REJTETT.has(b) && !TOROLT.has(b)],
     ['Rejtve', b => !KESZ.has(b) && REJTETT.has(b) && !TOROLT.has(b)], ['Egyéb', b => !KESZ.has(b) && (!BOLTOK.includes(b) || TOROLT.has(b))]]
     .map(([cim, f]) => [cim, boltok.filter(f).sort((a, b) => a.localeCompare(b, 'hu'))]).filter(([, l]) => l.length);
@@ -8259,11 +8259,11 @@ function ztRajz() {
   const szuro = $('zt-bolt').value, q = ekezetNelkul(($('zt-kereso').value || '').trim().toLowerCase());
   const talal = z => !q || q.split(/\s+/).every(w => ekezetNelkul(`${z.datum} ${z.kitolto || ''} ${z.bolt}`.toLowerCase()).includes(w));   // több szó: mindegyiknek benne kell lennie
   const lista = ztAdat.filter(z => (!szuro || z.bolt === szuro) && talal(z));
-  if (!lista.length) { const li = document.createElement('li'); li.className = 'nincs'; li.textContent = q ? 'Nincs ilyen zárás. Próbálj más keresést.' : 'Nincs zárás.'; ul.appendChild(li); return; }
+  if (!lista.length && q) { const li = document.createElement('li'); li.className = 'nincs'; li.textContent = 'Nincs ilyen zárás. Próbálj más keresést.'; ul.appendChild(li); return; }
   // boltonként külön blokk, saját fejléccel (a csoportok: Aktív / Hamarosan / Rejtve / Egyéb)
   const csop = ztCsoportok(), tobbCsop = csop.length > 1;
   csop.forEach(([cim, boltok]) => {
-    const bl = boltok.filter(b => lista.some(z => z.bolt === b)); if (!bl.length) return;
+    const bl = boltok.filter(b => (!szuro || b === szuro) && (lista.some(z => z.bolt === b) || (!q && KESZ.has(b)))); if (!bl.length) return;   // aktív bolt zárás nélkül is
     if (!szuro && tobbCsop) { const li = document.createElement('li'); li.className = 'zt-csoport'; li.textContent = cim; ul.appendChild(li); }
     bl.forEach(bolt => {   // boltonként lenyitható blokk (alapból csukva; ha csak egy bolt látszik, nyitva)
       const sajat = lista.filter(z => z.bolt === bolt), nyitva = !!szuro || !!q || ztNyitott.has(bolt);
@@ -8274,6 +8274,7 @@ function ztRajz() {
       const belso = document.createElement('ul'); belso.className = 'zt-sorok'; belso.hidden = !nyitva;
       fej.addEventListener('click', () => { const most = belso.hidden; belso.hidden = !most; fej.setAttribute('aria-expanded', String(most)); most ? ztNyitott.add(bolt) : ztNyitott.delete(bolt); });
       sajat.forEach((z, i) => ztSor(belso, z, i));
+      if (!sajat.length) { const li = document.createElement('li'); li.className = 'nincs'; li.textContent = 'Ebből a boltból még nincs zárás.'; belso.appendChild(li); }
       blokk.append(fej, belso); ul.appendChild(blokk);
     });
   });
@@ -8285,7 +8286,7 @@ function ztSor(ul, z, i) {
     const b = document.createElement('b'); b.textContent = z.datum;   // a bolt neve a blokk fejlécében van
     const v = /_(\d+)\. változat/.exec(z.nev); if (v) { const p = document.createElement('span'); p.className = 'pirula-kicsi'; p.textContent = v[1] + '. változat'; b.appendChild(p); }
     if (/teszt/i.test(z.kitolto)) { const p = document.createElement('span'); p.className = 'pirula-kicsi zt-teszt'; p.textContent = 'Teszt?'; b.appendChild(p); }
-    const e = document.createElement('span'); e.textContent = `Kitöltötte: ${z.kitolto || '–'} · Feltöltve: ${ztIdo(z.feltoltve)}`;
+    const e = document.createElement('span'); e.textContent = `Kitöltötte: ${z.kitolto || '–'}`;
     ki.append(b, e);
     const a = document.createElement('a'); a.className = 'gomb-2 zt-megnez'; a.href = z.url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Megnézem';
     a.addEventListener('click', e => { if (e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1) return; e.preventDefault(); znNyit(z); });   // itt, az oldalon belül nyílik meg
@@ -8299,7 +8300,18 @@ function ztSor(ul, z, i) {
           ztAdat = ztAdat.filter(x => x.id !== z.id); ztValaszto(); ztRajz();
           $('zt-ok').textContent = `✓ Törölve: ${z.bolt}, ${z.datum} (${z.kitolto || '–'}).` + (r.kep ? '' : ' A képet nem sikerült a kukába tenni, töröld kézzel a Drive-on.');
           $('zt-ok').className = 'uzenet ok'; $('zt-ok').hidden = false;
-        } catch (er) { $('zt-ok').className = 'uzenet hiba'; $('zt-ok').textContent = er.message; $('zt-ok').hidden = false; }
+        } catch (er) {
+          if (er && er.code === 'TIMEOUT') {   // lassú szerver: lehet, hogy közben mégis törlődött – megnézzük
+            try {
+              const d2 = await kezeloHivas('zarasLista', {}, 'Ellenőrzés…');
+              if (d2 && Array.isArray(d2.zarasok) && !d2.zarasok.some(x => x.id === z.id)) {
+                ztAdat = d2.zarasok; ztValaszto(); ztRajz();
+                $('zt-ok').textContent = `✓ Törölve: ${z.bolt}, ${z.datum} (${z.kitolto || '–'}).`; $('zt-ok').className = 'uzenet ok'; $('zt-ok').hidden = false; return;
+              }
+            } catch (e2) {}
+          }
+          $('zt-ok').className = 'uzenet hiba'; $('zt-ok').textContent = er.message; $('zt-ok').hidden = false;
+        }
       }));
     li.append(ki, a, k); ul.appendChild(li);
   }
@@ -8719,7 +8731,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261211172514';
+const VALTOZAT = '20261211175521';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
