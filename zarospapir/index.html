@@ -1303,7 +1303,7 @@ html.bill-nyitva .telepito-golyo, html.gorgetve .telepito-golyo, body:has(#nev-p
     </section>
 
     <section class="lepes">
-      <h2><span class="szam">10</span>Lépj ki, és írd be a munkaórákat</h2>
+      <h2><span class="szam">10</span>Zárd le a munkaidődet az R_keeperben, és írd be a munkaórákat</h2>
       <div class="iroda"><div class="mezok" id="g-ora"></div></div>
     </section>
 
@@ -4312,7 +4312,6 @@ function szamOlvas(s) {
   if (s == null) return null;
   const t = String(s).replace(/\s| |ft/gi, '').replace(/−/g, '-');
   if (t === '') return null;
-  if (/^-?\d{1,3}(\.\d{3})+$/.test(t)) return parseFloat(t.replace(/\./g, ''));   // ponttal írt ezres (pl. 39.048 = 39 048), nem tizedes
   if (!/^-?\d+([.,]\d+)?$/.test(t)) return NaN;
   return parseFloat(t.replace(',', '.'));
 }
@@ -4337,9 +4336,15 @@ function tagolSzoveg(v) {
   if (!m) return v;
   let eg = m[2];
   if (eg.length >= 4) eg = eg.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
-  return m[1] + eg + (m[3] || '');   // a pontot nem írjuk át vesszőre: „39.048” ponttal írt ezres is lehet
+  return m[1] + eg + (m[3] ? m[3].replace('.', ',') : '');
 }
+const VESSZOS_MEZO = /munkaora|probaora|szendvicsOra/;   // tizedes vessző csak a munkaóráknál (később az eurónál)
 function tagolva(inp) {
+  {   // pontot sehova nem lehet írni; vesszőt csak a munkaórákhoz
+    if (VESSZOS_MEZO.test(inp.id || '')) { if (inp.value.includes('.')) inp.value = inp.value.replace(/\./g, ','); }   // munkaóra: a pontból vessző lesz
+    else if (/[.,]/.test(inp.value)) { const kurzor = inp.selectionStart == null ? inp.value.length : inp.selectionStart, elotte = inp.value.slice(0, kurzor).replace(/[.,]/g, '').length;
+      inp.value = inp.value.replace(/[.,]/g, ''); try { inp.setSelectionRange(elotte, elotte); } catch (e) {} }
+  }
   const regi = inp.value, uj = tagolSzoveg(regi);
   if (uj === regi) return;
   const kurzor = inp.selectionStart == null ? regi.length : inp.selectionStart;
@@ -8185,10 +8190,10 @@ $('belepo-urlap').addEventListener('submit', async e => {
 if (gasMod) {
   $('lablec').hidden = false;
   const elozo = olvas('zarospapir:sugok');
-  if (elozo && typeof elozo === 'object') { Object.assign(sugok, elozo); infoFrissit(); }
+  if (elozo && typeof elozo === 'object') { Object.assign(sugok, sugoEgysegesit(elozo)); infoFrissit(); }
   window.__sugokKesz = gasHivas('sugok', {}).catch(() => varj(2500 + Math.random() * 2000).then(() => gasHivas('sugok', {}))).then(d => {
     for (const k of Object.keys(sugok)) delete sugok[k];
-    Object.assign(sugok, d || {});
+    Object.assign(sugok, sugoEgysegesit(d || {}));
     tarol('zarospapir:sugok', sugok); infoFrissit();
     kesobb(kepekElore, 1500);
   }).catch(() => {});
@@ -8204,7 +8209,7 @@ if (claudeFelulet) {
     dbRef = db;
     db.collection('sugok').onSnapshot(snap => {
       for (const k of Object.keys(sugok)) delete sugok[k];
-      snap.docs.forEach(d => { const x = d.data() || {}; sugok[d.id] = { szoveg: x.szoveg || '', kepId: x.kepId || null, lathato: typeof x.lathato === 'boolean' ? x.lathato : null }; });
+      snap.docs.forEach(d => { const x = d.data() || {}; sugok[d.id] = { szoveg: sugoSzovegJavit(x.szoveg || ''), kepId: x.kepId || null, lathato: typeof x.lathato === 'boolean' ? x.lathato : null }; });
       infoFrissit();
     }, () => {});
   }).catch(() => {});
@@ -8271,17 +8276,29 @@ function cimletNyit(k) {
   const valtoGomb = k === 'teljesKp' && allapot.bolt && boltValto(allapot.bolt).beallitva;   // a teljes készpénz után: rögtön a váltópénz
   $('cimlet-kesz').textContent = valtoGomb ? (boltValto(allapot.bolt).kasszak.length > 1 ? 'Tovább: mit tegyek vissza a kasszákba?' : 'Tovább: mit tegyek vissza a kasszába?') : 'Kész, beírom';
   $('cimlet-nullaz').hidden = valtoGomb; $('cimlet-kesz').classList.toggle('kozep', valtoGomb);
-  cimletKotelezo = valtoGomb; $('cimlet-x').hidden = valtoGomb;   // teljes készpénz: csak a „Váltópénz megnézése” gombbal lehet továbblépni
+  cimletKotelezo = valtoGomb; $('cimlet-x').hidden = true;   // az ablakot nem lehet bezárni: csak a lenti gombbal lehet továbblépni
   cimletRajz();
   $('cimlet-ablak').hidden = false; cimletMeretez(); requestAnimationFrame(cimletMeretez); if (document.fonts) document.fonts.ready.then(cimletMeretez);
   $('cimlet-lista').scrollTop = 0;
-  if (cimletKotelezo) { const c = $('cimlet-cim'); c.tabIndex = -1; c.focus({ preventScroll: true }); } else $('cimlet-x').focus();   // ne ugorjon mezőbe, a billentyűzet csak koppintásra jöjjön fel
+  { const c = $('cimlet-cim'); c.tabIndex = -1; c.focus({ preventScroll: true }); }   // ne ugorjon mezőbe, a billentyűzet csak koppintásra jöjjön fel
 }
 let cimletKotelezo = false;
+/* A súgók szövege egységes szóhasználattal jelenik meg (a szerkesztőben mentve így is tárolódik):
+   Kattints, R_keeper, SZÉP kártya, Pult munkaóra */
+function sugoSzovegJavit(t) {
+  if (typeof t !== 'string') return t;
+  return t.replace(/([Kk])oppint/g, (m, k) => (k === 'K' ? 'K' : 'k') + 'attint').replace(/KOPPINT/g, 'KATTINT')
+    .replace(/\bR[ -]?keeper/gi, 'R_keeper')
+    .replace(/sz[ée]p ?k[áa]rty/gi, 'SZÉP kárty')
+    .replace(/Értékesítési? munkaór/g, 'Pult munkaór').replace(/értékesítési? munkaór/g, 'pult munkaór');
+}
+function sugoEgysegesit(o) {
+  const ki = {};
+  for (const [k, v] of Object.entries(o || {})) ki[k] = v && typeof v === 'object' && typeof v.szoveg === 'string' ? Object.assign({}, v, { szoveg: sugoSzovegJavit(v.szoveg) }) : v;
+  return ki;
+}
 function cimletZar() { if (cimletKulcs) erintett.add(cimletKulcs); $('cimlet-ablak').hidden = true; if (cimletElozo && cimletElozo.isConnected) cimletElozo.focus(); cimletKulcs = null; }
-$('cimlet-x').addEventListener('click', () => { if (!cimletKotelezo) cimletZar(); });
-$('cimlet-ablak').addEventListener('mousedown', e => { if (e.target === $('cimlet-ablak') && !cimletKotelezo) cimletZar(); });
-$('cimlet-ablak').addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); if (!cimletKotelezo) cimletZar(); } });
+$('cimlet-ablak').addEventListener('keydown', e => { if (e.key === 'Escape') e.preventDefault(); });   // nem zárható be (se X, se háttér, se Esc, se vissza gomb)
 $('cimlet-nullaz').addEventListener('click', () => { cimletDb = {}; cimletRajz(); });
 $('cimlet-kesz').addEventListener('click', () => {
   const k = cimletKulcs; if (!k) return;
@@ -8434,7 +8451,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261211065646';
+const VALTOZAT = '20261211105132';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
