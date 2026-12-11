@@ -4219,7 +4219,7 @@ const MEZOK = {
     ['=kartya', 'E5', 'SZÉP + Bankkártya összesen', 'ft', 'Automata kiszámolás: SZÉP + bankkártya'],
     ['fizeto', 'E12', 'Fizető kártya', 'ft'],   // összekötött pénztárgépnél: „Dolgozói kártya”
     ['fizetoDb', '', 'Fizető kártyás nyugták száma', 'db'],
-    ['cashlink', 'E35', 'Forint CASHLINK', 'ft', 'Az R_keeper jelentésen a „Forint Cashlink” sor: ez a készpénz a CASHLINK gépbe került, nem a kasszába. Ha nem volt, írj be 0-t.'],   // csak CASHLINK-es boltban   // nem kerül a papírra; a Vevőszám összesen R_keeper-ből levonódik
+    ['cashlink', 'E35', 'Forint CASHLINK', 'ft'],   // csak CASHLINK-es boltban   // nem kerül a papírra; a Vevőszám összesen R_keeper-ből levonódik
     ['forgDe', 'E8', 'Forgalom délelőtt R_keeper', 'ft'],   // R_keeper: délelőtt forgalom + vevőszám, utána délután (párban, egy sorban)
     ['vevoDe', 'E6', 'Vevőszám délelőtt R_keeper', 'db'],
     ['forgDu', 'E9', 'Forgalom délután R_keeper', 'ft'],
@@ -8474,7 +8474,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261211110351';
+const VALTOZAT = '20261211110635';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
