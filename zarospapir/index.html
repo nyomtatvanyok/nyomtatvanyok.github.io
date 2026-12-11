@@ -4293,7 +4293,7 @@ const KESZ = new Set(['Bp, Békásmegyeri Piac', ...KODBOL_INDITVA, ...KODBOL_IN
 const ZAROLT = (() => { try { const s = new URL(location.href).searchParams.get('bolt'); if (!s) return null; const sl = boltSlug(s); return BOLTOK.find(b => boltSlug(b) === sl) || null; } catch (e) { return null; } })();
 const QR_ALAP = 'https://nyomtatvanyok.github.io/zarospapir/';
 function boltLink(b) { return QR_ALAP + boltSlug(b); }
-let aktivAdat = { boltok: ['Bp, Békásmegyeri Piac'], qr2: [] };
+let aktivAdat = { boltok: ['Bp, Békásmegyeri Piac'], qr3: [] };
 const REJTETT = new Set();   // a szerkesztő által elrejtett boltok: nem látszanak a listában
 const TOROLT = new Set();   // a szerkesztő által törölt boltok: sehol nem jelennek meg
 
@@ -6455,7 +6455,8 @@ function aktivFrissit() {   // az aktív boltok listája a szerverről (a szerke
     KODBOL_INDITVA3.forEach(b => { if (!ellenorzott3.includes(b) && !boltok.includes(b)) boltok.push(b); });
     const ellenorzott4 = Array.isArray(j.ellenorzott4) ? j.ellenorzott4 : [];
     KODBOL_INDITVA4.forEach(b => { if (!ellenorzott4.includes(b) && !boltok.includes(b)) boltok.push(b); });
-    aktivAdat = { boltok, qr2: Array.isArray(j.qr2) ? j.qr2 : [], qrOsszes: Array.isArray(j.qrOsszes) ? j.qrOsszes : null };
+    aktivAdat = { boltok, qr3: Array.isArray(j.qr3) ? j.qr3 : [],   // qr3: az új formájú (2 kártyás) QR-PDF már elkészült; a régi „qr2” listán lévők is újra elkészülnek
+      qrOsszes: Array.isArray(j.qrOsszes) ? j.qrOsszes : null };
     REJTETT.clear(); (Array.isArray(j.rejtett) ? j.rejtett : []).forEach(b => { if (BOLTOK.includes(b) && !boltok.includes(b)) REJTETT.add(b); });
     TOROLT.clear(); (Array.isArray(j.torolt) ? j.torolt : []).forEach(b => { if (BOLTOK.includes(b) && !boltok.includes(b)) TOROLT.add(b); });
     const regi = [...KESZ].sort().join('|');
@@ -7288,7 +7289,7 @@ async function qrPotolFut() {
   try { j = JSON.parse(t && t.szoveg); } catch (e) {}
   if (!j || !Array.isArray(j.boltok)) return;   // még nincs mentett lista: a „Boltok és QR-kódok” mentése készíti el
   const boltok = aktivAdat.boltok.filter(b => BOLTOK.includes(b) && !TOROLT.has(b));
-  const qr = (aktivAdat.qr2 || []).filter(b => boltok.includes(b));
+  const qr = (aktivAdat.qr3 || []).filter(b => boltok.includes(b));
   const keszul = boltok.filter(b => !qr.includes(b)).sort((a, b) => a.localeCompare(b, 'hu'));
   const osszesKell = JSON.stringify(aktivAdat.qrOsszes) !== JSON.stringify(qrOsszesBoltok(boltok));
   if (!keszul.length && !osszesKell) return;
@@ -7304,11 +7305,11 @@ async function qrPotolFut() {
     try { await gasHivas('qrMentes', { bolt: QR_OSSZES, link: QR_ALAP, pdf: bajtBase64(await qrPdfOsszes(boltok)) }); qrOsszes = qrOsszesBoltok(boltok); } catch (e) { hiba = true; }
     n++; jelez();
   }
-  const szoveg = JSON.stringify(Object.assign({}, j, { boltok, qr2: qr, qrOsszes }));
+  const szoveg = JSON.stringify(Object.assign({}, j, { boltok, qr3: qr, qrOsszes }));
   try {
     await gasHivas('mentes', { kulcs: 'aktiv-boltok', cim: 'Aktív boltok', bolt: '', szoveg, kep: null, kepMarad: false, lathato: false });
     sugok['aktiv-boltok'] = Object.assign({}, t, { szoveg }); tarol('zarospapir:sugok', sugok);
-    aktivAdat.qr2 = qr; aktivAdat.qrOsszes = qrOsszes;
+    aktivAdat.qr3 = qr; aktivAdat.qrOsszes = qrOsszes;
   } catch (e) { hiba = true; }
   sav.textContent = hiba ? '⚠️ Néhány QR-kód nem készült el. A következő belépéskor újra megpróbálja.' : '✅ A hiányzó QR-kódok elkészültek a Drive-on (Zárós papír - QR kódok mappa).';
   sav.classList.toggle('kesz', !hiba);
@@ -7401,7 +7402,7 @@ $('boltok-urlap').addEventListener('submit', async e => {
   const boltok = BOLTOK.filter(b => bkUj.get(b) === 'aktiv'), rejtett = BOLTOK.filter(b => bkUj.get(b) === 'rejtett'), torolt = BOLTOK.filter(b => bkUj.get(b) === 'torolt');
   if (!boltok.length) return hiba('Legalább egy boltnak aktívnak kell lennie.');
   if (qrPotolIgeret) { betoltoMutat('QR-kódok készítése…'); await qrPotolIgeret; await betoltoKesz(); }   // a háttérben futó pótlás előbb befejeződik
-  const qr = (aktivAdat.qr2 || []).filter(b => boltok.includes(b));   // qr2: A/4-es PDF 2 db feliratos A/7-es kártyával (a régi, 8 kártyás „qr4” mind újra elkészül)
+  const qr = (aktivAdat.qr3 || []).filter(b => boltok.includes(b));   // qr2: A/4-es PDF 2 db feliratos A/7-es kártyával (a régi, 8 kártyás „qr4” mind újra elkészül)
   try { await valtozatOr(); } catch (er) { return hiba(er.message); }   // régi változatból nem mentünk
   const keszul = gasMod ? boltok.filter(b => !qr.includes(b)) : [];
   const osszesKell = gasMod && JSON.stringify(aktivAdat.qrOsszes) !== JSON.stringify(qrOsszesBoltok(boltok));
@@ -7427,7 +7428,7 @@ $('boltok-urlap').addEventListener('submit', async e => {
   }
   if (osszesKell) halad();
   const kulcs = 'aktiv-boltok'; sugoCimek[kulcs] = 'Aktív boltok';
-  const szoveg = JSON.stringify({ t: 'aktiv', boltok, rejtett, torolt, qr2: qr, qrOsszes, ellenorzott: BOLTOK.slice(), ellenorzott2: BOLTOK.slice(), ellenorzott3: BOLTOK.slice(), ellenorzott4: BOLTOK.slice() });
+  const szoveg = JSON.stringify({ t: 'aktiv', boltok, rejtett, torolt, qr3: qr, qrOsszes, ellenorzott: BOLTOK.slice(), ellenorzott2: BOLTOK.slice(), ellenorzott3: BOLTOK.slice(), ellenorzott4: BOLTOK.slice() });
   try {
     const adat = await sugoMent(kulcs, szoveg, null, null, false);
     sugok[kulcs] = Object.assign({}, adat, { szoveg });
@@ -8702,7 +8703,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261211151928';
+const VALTOZAT = '20261211155649';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
