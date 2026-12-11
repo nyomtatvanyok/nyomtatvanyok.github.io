@@ -5994,9 +5994,12 @@ function archivAllapot() {
   a.hidden = !gasMod; a.className = 'uzenet ' + (folyik ? 'feltolt' : keszArchivOk ? 'ok' : 'hiba');
   if (folyik) { a.innerHTML = keszArchivSorban || !navigator.onLine
       ? '📤 <b>Nincs internet.</b> A zárás a telefonon vár. Amint lesz internet, nyisd meg újra ezt az oldalt, és várd meg, amíg itt megjelenik: <b>✓ Feltöltve az archívumba</b>.'
-      : '⏳ <b>Feltöltés az archívumba…</b><br>Ne zárd be az alkalmazást, és ne zárd le a telefont, amíg itt meg nem jelenik: <b>✓ Feltöltve az archívumba</b>. Általában fél perc, legfeljebb 1–2 perc. A képet közben nyugodtan elküldheted.';
-  } else a.textContent = keszArchivHatter ? '✓ Feltöltve az archívumba. Most már bezárhatod az alkalmazást.' : keszArchivOk ? '✓ A zárás elmentve az archívumba.' : '⚠ Az archívumba mentés most nem sikerült. Töltsd le a képet, és próbáld újra az alábbi gombbal.';
+      : '⏳ <b>Feltöltés az archívumba…</b><br>Ne zárd be az alkalmazást, és ne zárd le a telefont, amíg itt meg nem jelenik: <b>✓ Feltöltve az archívumba</b>. Általában fél perc, legfeljebb 1–2 perc.<br><b>Utána</b> küldd el a képet a csoportba.';
+  } else a.textContent = keszArchivHatter ? '✓ Feltöltve az archívumba. Most küldd el a képet a csoportba, utána bezárhatod az alkalmazást.' : keszArchivOk ? '✓ A zárás elmentve az archívumba.' : '⚠ Az archívumba mentés most nem sikerült. Töltsd le a képet, és próbáld újra az alábbi gombbal.';
   $('kesz-ujra-archiv').hidden = !gasMod || keszArchivOk;
+  const mg = $('kesz-megoszt');   // a képet csak a feltöltés után lehet elküldeni
+  if (!mg.dataset.felirat) mg.dataset.felirat = mg.textContent;
+  mg.disabled = folyik; mg.textContent = folyik ? '⏳ Küldés a feltöltés után…' : mg.dataset.felirat;
 }
 function keszOldalMutat() {
   $('kesz-kep').src = keszDataUrl;
@@ -8363,7 +8366,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261211060032';
+const VALTOZAT = '20261211060238';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
