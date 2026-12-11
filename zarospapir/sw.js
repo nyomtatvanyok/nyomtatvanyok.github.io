@@ -86,10 +86,12 @@ async function kimenoKuldSW() {
   let hiba = false;
   for (const x of lista) {
     if (!x.api) continue;
+    if (x.hibas && Date.now() - (x.hibasIdo || 0) < 30 * 60000) continue;   // a szerver elutasította: félóránként próbáljuk újra
     try {
       const v = await fetch(x.api, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'zarasArchiv', key: '', payload: x.adat }) });
       const j = await v.json();
-      if ((j && j.ok) || (j && j.code === 'BAD')) await kimenoTx(db, 'readwrite', st => st.delete(x.id));
+      if (j && j.ok) await kimenoTx(db, 'readwrite', st => st.delete(x.id));
+      else if (j && j.code === 'BAD') await kimenoTx(db, 'readwrite', st => st.put(Object.assign({}, x, { hibas: String(j.error || 'A szerver nem fogadta el.'), hibasIdo: Date.now() })));   // nem dobjuk el csendben
       else hiba = true;
     } catch (e) { hiba = true; }
   }

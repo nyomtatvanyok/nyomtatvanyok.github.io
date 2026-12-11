@@ -124,14 +124,25 @@
       if (feltoltVar && !zoldIdo) {   // ✓ elmentve: egy pillanatig zölden látszik
         zoldIdo = Date.now(); document.getElementById('tolto').classList.add('kesz');
         document.getElementById('cim').innerHTML = '✓ A zárás sikeresen<br>elmentve';
-        document.getElementById('sarga').innerHTML = 'Most már <b>elküldheted a zárást</b>.';
+        document.getElementById('sarga').innerHTML = 'Most már <b>elküldheted a zárást</b> a Messenger forgalmas csoportba.';
       }
       if (!zoldIdo || Date.now() - zoldIdo > 1500) { clearInterval(idozito); kepKesz(); }
     }
   }, 50);
+  const sargaEredeti = document.getElementById('sarga').innerHTML;
   window.feltoltAllapot = function (a) {
     if (feltolt === 'kesz') return;
-    feltolt = a;
+    const elozo = feltolt; feltolt = a;
+    if (a === 'folyik' && (elozo === 'nincsnet' || elozo === 'hiba')) {   // újra van internet: vissza a feltöltés nézetre
+      document.getElementById('cim').innerHTML = 'Mentés az archívumba…';
+      document.getElementById('sarga').innerHTML = sargaEredeti;
+      document.getElementById('tovabb').hidden = true;
+    }
+    if (a === 'hiba') {
+      document.getElementById('cim').innerHTML = '⚠ A szerver nem fogadta el';
+      document.getElementById('sarga').innerHTML = 'A zárás nem került az archívumba. <b>A képet küldd el a Messenger forgalmas csoportba</b>, és szólj a vezetődnek.';
+      document.getElementById('tovabb').hidden = false;
+    }
     if (a === 'nincsnet') {
       document.getElementById('cim').innerHTML = '📤 Nincs internet';
       document.getElementById('sarga').innerHTML = 'A zárás a telefonon vár, és <b>magától feltöltődik</b>, amint lesz internet. Utána nyisd meg újra az alkalmazást.';

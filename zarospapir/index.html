@@ -439,6 +439,8 @@ html.szerk-mod #urlap .hiany-uzenet, html.szerk-mod #urlap .figy-narancs, html.s
 #valto-ablak.kimaradt .valto-figy { font-size: 15px; line-height: 1.35; padding: 10px 12px; }
 #valto-ablak.kimaradt .vf-cim { font-size: 19px; margin-bottom: 4px; }
 #valto-ablak.kimaradt .vf-teendo { margin: 0; font-weight: 700; }
+.vf-magyaraz { margin: 8px 0 0; font-size: .92em; color: #5a4636; }
+.lepes-elo { margin: 0 0 12px; padding: 10px 12px; background: #fff8e6; border-left: 4px solid #c8902a; border-radius: 8px; font-size: 1rem; line-height: 1.4; }
 #valto-ablak.kimaradt .valto-ok { min-height: 52px; font-size: 17px; }
 #valto-ablak.kimaradt .valto-megse { min-height: 44px; }
 .vf-szamok b { text-align: right; white-space: nowrap; }
@@ -1080,6 +1082,8 @@ html.napsugar .iroda, html.napsugar .bevezeto { box-shadow: 0 0 0 3px rgba(255,1
 .telepito-x svg { width: 20px; height: 20px; }
 .telepito-utmutato { grid-column: 1 / -1; margin: 0; padding: 10px 12px 10px 32px; background: var(--liszt); border: 2px solid var(--morzsa); border-radius: 12px;
   font-size: 17px; line-height: 1.35; display: grid; gap: 4px; }
+body:has(#telepito-golyo:not([hidden])) { padding-bottom: 96px; }
+html.bill-nyitva .telepito-golyo, html.gorgetve .telepito-golyo, body:has(#nev-panel:not([hidden]), #kereso-panel:not([hidden]), #atkerdes:not([hidden]), .kv-ablak:not([hidden]), .sugo-ablak:not([hidden]), #cimlet-ablak:not([hidden]), #valto-ablak:not([hidden]), #kesz-oldal:not([hidden])) .telepito-golyo { display: none !important; }
 .telepito-golyo { position: fixed; z-index: 50; left: max(16px, env(safe-area-inset-left, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px));
   width: 58px; height: 58px; border-radius: 50%; background: var(--barna); color: var(--feher); border: 3px solid var(--feher);
   box-shadow: 0 8px 22px rgba(74,40,16,.32); display: grid; place-items: center; cursor: pointer; padding: 0; }
@@ -1244,11 +1248,11 @@ html.napsugar .iroda, html.napsugar .bevezeto { box-shadow: 0 0 0 3px rgba(255,1
     </section>
     <section class="lepes">
       <h2><span class="szam">4</span>Írd be a NAV-os (pénztárgépes) adatokat</h2>
-      <div class="iroda"><div class="mezok" id="g-nav"></div></div>
+      <div class="iroda"><p class="lepes-elo">Ehhez a <b>NAV-os pénztárgép napi zárásának blokkja</b> kell. A számokat arról írd be, sorban.</p><div class="mezok" id="g-nav"></div></div>
     </section>
     <section class="lepes">
       <h2><span class="szam">5</span>Írd be a kártyás és az R_keeper adatokat</h2>
-      <div class="iroda"><div class="mezok" id="g-rk"></div></div>
+      <div class="iroda"><p class="lepes-elo">Ehhez a <b>bankkártya-terminál(ok) napi zárása</b> és az <b>R_keeper napi jelentése</b> kell.</p><div class="mezok" id="g-rk"></div></div>
     </section>
     <section class="lepes">
       <h2><span class="szam">6</span>Írd be a törlési indokokat</h2>
@@ -1319,7 +1323,7 @@ html.napsugar .iroda, html.napsugar .bevezeto { box-shadow: 0 0 0 3px rgba(255,1
       <div class="sugo">
         <p class="sugo-cim">Hogyan küldjem be a zárást a forgalmas csoportba?</p>
         <ol>
-          <li>Koppints a <b>„Zárás elkészítése, letöltés”</b> gombra.</li>
+          <li>Kattints a <b>„Zárás elkészítése, letöltés”</b> gombra.</li>
           <li class="ket-sor">A kép letöltődik és új lapon megnyílik. <b>Nyomd hosszan → „Kép letöltése”</b>, vagy fotózd le a képernyőt.</li>
           <li>Küldd el a képet a <b>Lipóti - Forgalom</b> messenger csoportba.</li>
         </ol>
@@ -1352,8 +1356,8 @@ html.napsugar .iroda, html.napsugar .bevezeto { box-shadow: 0 0 0 3px rgba(255,1
     <div id="sugo-nezet">
       <div class="sugo-szoveg" id="sugo-szoveg"></div>
       <div class="kep-tolt" id="sugo-kep-tolt" hidden role="status"><span class="kep-porgo" aria-hidden="true"></span>A kép betöltése…</div>
-      <img class="sugo-kep" id="sugo-kep" alt="" hidden title="Koppints a képre a nagyításhoz">
-      <p class="tipp" id="sugo-kep-tipp" hidden>Koppints a képre, ha nagyobban szeretnéd látni.</p>
+      <img class="sugo-kep" id="sugo-kep" alt="" hidden title="Kattints a képre a nagyításhoz">
+      <p class="tipp" id="sugo-kep-tipp" hidden>Kattints a képre, ha nagyobban szeretnéd látni.</p>
     </div>
     <div id="sugo-szerk" hidden style="display:grid;gap:14px">
       <label class="kapcsolo" for="sugo-lathato">
@@ -1572,7 +1576,7 @@ html.napsugar .iroda, html.napsugar .bevezeto { box-shadow: 0 0 0 3px rgba(255,1
   <div class="atkerdes-kartya uv-kartya">
     <span class="uv-nagy-ikon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.3-4.9M4 4v4.5h4.5M4 13a8 8 0 0 0 14.3 4.9M20 20v-4.5h-4.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
     <h3 id="uv-cim">Frissült az alkalmazás!</h3>
-    <p class="uv-le">Új változat érhető el. Koppints a <b>Frissítés most</b> gombra.</p>
+    <p class="uv-le">Új változat érhető el. Kattints a <b>Frissítés most</b> gombra.</p>
     <p class="uv-megj" id="uv-megj">A beírt adatok nem vesznek el: frissítés után folytathatod a zárást ott, ahol abbahagytad.</p>
     <button type="button" class="uv-most" id="uv-most">Frissítés most</button>
   </div>
@@ -1604,7 +1608,7 @@ html.napsugar .iroda, html.napsugar .bevezeto { box-shadow: 0 0 0 3px rgba(255,1
 <div class="telepito" id="telepito" hidden role="dialog" aria-labelledby="telepito-cim">
   <button type="button" class="telepito-x" id="telepito-x" aria-label="Bezárás"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
   <img class="telepito-ikon" src="ikon/ikon-192.png" alt="">
-  <div><h3 id="telepito-cim">Töltsd le az alkalmazást!</h3><p>Így egy koppintással megnyílik, mint bármelyik app a telefonodon.</p></div>
+  <div><h3 id="telepito-cim">Töltsd le az alkalmazást!</h3><p>Így egy kattintással megnyílik, mint bármelyik app a telefonodon.</p></div>
   <button type="button" class="gomb-fo" id="telepito-gomb">📲 Letöltés az eszközre</button>
   <ol class="telepito-utmutato" id="telepito-utmutato" hidden></ol>
 </div>
@@ -1678,9 +1682,9 @@ html.napsugar .iroda, html.napsugar .bevezeto { box-shadow: 0 0 0 3px rgba(255,1
     <p class="uzenet ok" id="kesz-uzenet" hidden></p>
     <ol class="tipp" id="kesz-lepesek-telefon" hidden>
       <li>A kép <b>már letöltődött</b> a telefonra<span class="kesz-lap-nyitva">, és <b>külön lapon is megnyílt</b></span>.</li>
-      <li id="kesz-lepes-megoszt">Koppints a <b>„📤 Küldés a forgalmas csoportba”</b> gombra, válaszd a <b>Messenger</b>t, majd a <b>forgalmas csoportot</b>, és nyomd meg a <b>Küldés</b> gombot.</li>
+      <li id="kesz-lepes-megoszt">Kattints a <b>„📤 Küldés a forgalmas csoportba”</b> gombra, válaszd a <b>Messenger</b>t, majd a <b>forgalmas csoportot</b>, és nyomd meg a <b>Küldés</b> gombot.</li>
       <li id="kesz-lepes-messenger">Ha fent megjelent: <b>✓ A zárás sikeresen elmentve</b>, nyisd meg a <b>Messengert</b>, és küldd el a képet a <b>forgalmas csoportba</b>.</li>
-      <li>Koppints a <b>„🖼 Kép megnyitása új lapon”</b> gombra, és <b>nyomd hosszan a képet → <span class="kesz-mentes-pont">„Kép letöltése”</span></b>, vagy fotózd le a képernyőt.</li>
+      <li>Kattints a <b>„🖼 Kép megnyitása új lapon”</b> gombra, és <b>nyomd hosszan a képet → <span class="kesz-mentes-pont">„Kép letöltése”</span></b>, vagy fotózd le a képernyőt.</li>
     </ol>
     <ol class="tipp" id="kesz-lepesek-gep" hidden>
       <li>A kép <b>már letöltődött</b> a <b>Letöltések</b> mappába<span class="kesz-lap-nyitva">, és <b>külön lapon is megnyílt</b></span>.</li>
@@ -1824,8 +1828,8 @@ html.napsugar .iroda, html.napsugar .bevezeto { box-shadow: 0 0 0 3px rgba(255,1
 </div>
 <div class="atkerdes kv-ablak" id="elso-ablak" hidden role="alertdialog" aria-modal="true" aria-labelledby="elso-cim" aria-describedby="elso-szoveg">
   <div class="atkerdes-kartya kv-kartya el-kartya">
-    <div class="kv-ikon" aria-hidden="true">1</div>
-    <h3 id="elso-cim"><small>Első lépés</small>Számold le a teljes készpénzt</h3>
+    <div class="kv-ikon" aria-hidden="true">3</div>
+    <h3 id="elso-cim"><small>Kezdd ezzel</small>Számold le a teljes készpénzt</h3>
     <p class="el-szoveg" id="elso-szoveg">Egyben számold le címletenként: <b><u>az összes kasszafiók(ok)</u> teljes tartalmát</b> (váltópénz + napi bevétel), a <b><u>borravalót</u></b> és <b>minden <u>egyéb készpénzt</u></b>.</p>
     <button type="button" class="kv-ok" id="elso-ok">Rendben van, leszámolom a teljes készpénzt</button>
   </div>
@@ -4157,7 +4161,7 @@ var qrcode = function() {
 'use strict';
 
 /* ---------- A Google Sheet "Oroszlány" lapjának pontos rácsa (A1:E39) ---------- */
-const LAYOUT = [[33.75,[["Üzlet neve:",1,"LRTB","l"],["Oroszlány",1,"LRTB","l"],["",0,"","l"],["Dátum:",1,"LRTB","l"],["Nap:",1,"RTB","l"]]],[18.75,[["Forgalom 0% (AM):",0,"LRTB","l"],["",0,"LRTB","l"],["",0,"","l"],["",0,"LRB",""],["",0,"RB",""]]],[33.75,[["Forgalom 5% (04,76%):",0,"LRTB","l"],["",0,"LRTB","l"],["",0,"","l"],["Szépkártya",0,"LRTB","l"],["",0,"LRTB","l"]]],[33.75,[["Forgalom 18% (15,25%):",0,"LRTB","l"],["",0,"LRTB","l"],["",0,"","l"],["Bankkártya",0,"LRTB","l"],["",0,"LRTB","l"]]],[33.75,[["Forgalom 27% (21,26%):",0,"LRTB","l"],["",0,"LRTB","l"],["",0,"","l"],["SZÉP + Bankkártya összesen",0,"LRTB","l"],["",0,"LRTB","l"]]],[33.75,[["Hibás bevitel (NAV)",0,"LRTB","l"],["",0,"LRTB","l"],["",0,"","l"],["Vevőszám délelőtt R_keeper",0,"LRTB","l"],["",0,"LRTB","l"]]],[33.75,[["Általunk kiállított számla (Rkeeper)",0,"LRTB","l"],["",0,"LRTB","l"],["",0,"","l"],["Vevőszám délután R_keeper",0,"LRTB","l"],["",0,"LRTB","l"]]],[33.75,[["MUNCH",0,"LRTB","l"],["",0,"LRTB","l"],["",0,"","l"],["Forgalom délelőtt R_keeper",0,"LRTB","l"],["",0,"LRTB","l"]]],[33.75,[["Forgalom összesen NAV",0,"LRTB","l"],["",0,"LRTB","l"],["",0,"","l"],["Forgalom délután R_keeper",0,"LRTB","l"],["",0,"LRTB","l"]]],[48.75,[["Vevőszám NAV (rontott blokk nyugta szám NÉLKÜL)",0,"LR","l"],["",0,"R","l"],["",0,"","l"],["Vevőszám összesen R_keeper (fizető kártya, munch számla NÉLKÜL)",0,"LR","l"],["",0,"R","l"]]],[48.75,[["Forgalom összesen NAV (számlával, MUNCH-val együtt, hibás bevitel nélkül)",1,"LRTB","l"],["",0,"RTB","l"],["",0,"","l"],["Forgalom összesen R_keeper (fizető kártya NÉLKÜL):",1,"LRTB","l"],["",0,"RTB","l"]]],[33.75,[["Eltérés NAV és Rkeeper\n forgalom között",1,"LR","l"],["",0,"R","l"],["",0,"","l"],["Fizető kártya (saját fogyasztás)",0,"LRB","l"],["",0,"RB","l"]]],[33.75,[["Nyugta megszakítások összege (\"X jelentés\" NAV-os nyugtán)",0,"LRTB","l"],["",0,"LRTB","l"],["",0,"","l"],["Nyugta megszakítások száma (\"X jelentés\" NAV-os nyugtán)",0,"LRTB","l"],["",0,"LRTB","l"]]],[17.25,[["",0,"","l"],["",0,"","l"],["",0,"","l"],["",0,"","l"],["",0,"","l"]]],[18.75,[["Törlési indokok",1,"","c"],["",0,"",""],["",0,"","l"],["Kosárérték (átlagos vásárlás)",1,"LRTB","l"],["",0,"LRTB","l"]]],[33.75,[["Maradék eltétel másnapra",1,"LRTB","l"],["",0,"LRTB","l"],["",0,"","l"],["Értékesítés munkaóra (Próbanapossal együtt)",0,"LRTB","l"],["",0,"LRTB","l"]]],[18.75,[["Selejt - lejárt termék",0,"LR","l"],["",0,"R","l"],["",0,"","l"],["Ebből próbanapos munkaóra",0,"LRTB","l"],["",0,"LRTB","l"]]],[18.75,[["Selejt - hibás termék",0,"LRTB","l"],["",0,"LRTB","l"],["",0,"","l"],["Borravaló",0,"LRTB","l"],["",0,"LRTB","l"]]],[33.75,[["Előző napi maradék",0,"LRTB","l"],["",0,"LRTB","l"],["",0,"","l"],["Egy eladóra jutó árbevétel (értékesítési munkaórával)",1,"LRTB","l"],["",0,"LRTB","l"]]],[18.75,[["Aznapi maradék",0,"LRTB","l"],["",0,"LRTB","l"],["",0,"","l"],["(Forgalom ÷ Értékesítési munkaóra x 8)",0,"T","l"],["",0,"T",""]]],[18.75,[["Átvitel másik üzletbe",0,"LRTB","l"],["",0,"LRTB","l"],["",0,"","l"],["Napi kiadás",1,"","c"],["",0,"",""]]],[18.75,[["Maradék átvitel másik üzletbe",0,"LRTB","l"],["",0,"LRTB","l"],["",0,"","l"],["Készpénz számla/költség neve",1,"LRTB","c"],["Összeg",1,"LRTB","c"]]],[18.75,[["Ajándék",0,"LRTB","l"],["",0,"LRTB","l"],["",0,"","l"],["",0,"LRTB","l"],["",0,"LRTB","l"]]],[18.75,[["Adomány",0,"LRTB","l"],["",0,"LRTB","l"],["",0,"","l"],["",0,"LRTB","l"],["",0,"LRTB","l"]]],[18.75,[["Próbavásárlás",0,"LRTB","l"],["",0,"LRTB","l"],["",0,"","l"],["",0,"LRTB","l"],["",0,"LRTB","l"]]],[18.75,[["Vásárló elállás, tév. bev.",0,"LRTB","l"],["",0,"LRTB","l"],["",0,"","l"],["",0,"LRTB","l"],["",0,"LRTB","l"]]],[18.75,[["Leltár",0,"LRTB","l"],["",0,"LRTB","l"],["",0,"","l"],["",0,"LRTB","l"],["",0,"LRTB","l"]]],[18.75,[["Alapanyag. felh. termékek",0,"LRTB","l"],["",0,"LRTB","l"],["",0,"","l"],["",0,"LRTB","l"],["",0,"LRTB","l"]]],[18.75,[["NAV-os nyugta nem jött ki",0,"LRTB","l"],["",0,"LRTB","l"],["",0,"","l"],["",0,"LRTB","l"],["",0,"LRTB","l"]]],[18.75,[["",0,"","l"],["",0,"","l"],["",0,"","l"],["",0,"LRTB","l"],["",0,"LRTB","l"]]],[18.75,[["Termék eladások",1,"B","c"],["",0,"B",""],["",0,"","l"],["",0,"LRTB","l"],["",0,"LRTB","l"]]],[18.75,[["Kifli eladás (db)",0,"LRTB","l"],["",0,"LRTB","l"],["",0,"","l"],["",0,"LRTB","l"],["",0,"LRTB","l"]]],[18.75,[["Szendvics eladás (db)",0,"LRTB","l"],["",0,"LRTB","l"],["",0,"","l"],["",0,"LRTB","l"],["",0,"LRTB","l"]]],[18.75,[["Matcha eladás (db)",0,"LRTB","l"],["",0,"LRTB","l"],["",0,"","l"],["Kiadás összesen",1,"LRTB","l"],["",0,"LRTB","l"]]],[18.75,[["Kávé eladás (db)",0,"LRTB","l"],["",0,"LRTB","l"],["",0,"","l"],["",0,"",""],["",0,"",""]]],[33.75,[["Kávégép/daráló mérő óraállás",1,"LRTB","l"],["",0,"LRTB","l"],["",0,"","l"],["Ennyi pénzt raktam a borítékba (borravalóval együtt!):",1,"LRTB","l"],["",0,"LRTB","l"]]],[18.75,[["Fagyi eladás (db)",0,"LRT","l"],["",0,"LRT","l"],["",0,"","l"],["Név (olvashatóan):",0,"LRTB","l"],["",0,"LRTB","l"]]],[18.75,[["Fagyigép mérő óraállás",0,"LRTB","l"],["",1,"LRTB","l"],["",0,"","l"],["Aláírás:",0,"LRTB","l"],["",0,"LRTB","l"]]],[18.75,[["",1,"","l"],["",0,"","l"],["",0,"","l"],["online felület",0,"","r"],["",0,"","l"]]]];
+const LAYOUT = [[33.75,[["Üzlet neve:",1,"LRTB","l"],["Oroszlány",1,"LRTB","l"],["",0,"","l"],["Dátum:",1,"LRTB","l"],["Nap:",1,"RTB","l"]]],[18.75,[["Forgalom 0% (AM):",0,"LRTB","l"],["",0,"LRTB","l"],["",0,"","l"],["",0,"LRB",""],["",0,"RB",""]]],[33.75,[["Forgalom 5% (04,76%):",0,"LRTB","l"],["",0,"LRTB","l"],["",0,"","l"],["SZÉP kártya",0,"LRTB","l"],["",0,"LRTB","l"]]],[33.75,[["Forgalom 18% (15,25%):",0,"LRTB","l"],["",0,"LRTB","l"],["",0,"","l"],["Bankkártya",0,"LRTB","l"],["",0,"LRTB","l"]]],[33.75,[["Forgalom 27% (21,26%):",0,"LRTB","l"],["",0,"LRTB","l"],["",0,"","l"],["SZÉP + Bankkártya összesen",0,"LRTB","l"],["",0,"LRTB","l"]]],[33.75,[["Hibás bevitel (NAV)",0,"LRTB","l"],["",0,"LRTB","l"],["",0,"","l"],["Vevőszám délelőtt R_keeper",0,"LRTB","l"],["",0,"LRTB","l"]]],[33.75,[["Általunk kiállított számla (R_keeper)",0,"LRTB","l"],["",0,"LRTB","l"],["",0,"","l"],["Vevőszám délután R_keeper",0,"LRTB","l"],["",0,"LRTB","l"]]],[33.75,[["MUNCH",0,"LRTB","l"],["",0,"LRTB","l"],["",0,"","l"],["Forgalom délelőtt R_keeper",0,"LRTB","l"],["",0,"LRTB","l"]]],[33.75,[["Forgalom összesen NAV",0,"LRTB","l"],["",0,"LRTB","l"],["",0,"","l"],["Forgalom délután R_keeper",0,"LRTB","l"],["",0,"LRTB","l"]]],[48.75,[["Vevőszám NAV (rontott blokk nyugta szám NÉLKÜL)",0,"LR","l"],["",0,"R","l"],["",0,"","l"],["Vevőszám összesen R_keeper (fizető kártya, munch számla NÉLKÜL)",0,"LR","l"],["",0,"R","l"]]],[48.75,[["Forgalom összesen NAV (számlával, MUNCH-val együtt, hibás bevitel nélkül)",1,"LRTB","l"],["",0,"RTB","l"],["",0,"","l"],["Forgalom összesen R_keeper (fizető kártya NÉLKÜL):",1,"LRTB","l"],["",0,"RTB","l"]]],[33.75,[["Eltérés NAV és R_keeper\n forgalom között",1,"LR","l"],["",0,"R","l"],["",0,"","l"],["Fizető kártya (saját fogyasztás)",0,"LRB","l"],["",0,"RB","l"]]],[33.75,[["Nyugta megszakítások összege (\"X jelentés\" NAV-os nyugtán)",0,"LRTB","l"],["",0,"LRTB","l"],["",0,"","l"],["Nyugta megszakítások száma (\"X jelentés\" NAV-os nyugtán)",0,"LRTB","l"],["",0,"LRTB","l"]]],[17.25,[["",0,"","l"],["",0,"","l"],["",0,"","l"],["",0,"","l"],["",0,"","l"]]],[18.75,[["Törlési indokok",1,"","c"],["",0,"",""],["",0,"","l"],["Kosárérték (átlagos vásárlás)",1,"LRTB","l"],["",0,"LRTB","l"]]],[33.75,[["Maradék eltétel másnapra",1,"LRTB","l"],["",0,"LRTB","l"],["",0,"","l"],["Pult munkaóra (Próbanapossal együtt)",0,"LRTB","l"],["",0,"LRTB","l"]]],[18.75,[["Selejt - lejárt termék",0,"LR","l"],["",0,"R","l"],["",0,"","l"],["Ebből próbanapos munkaóra",0,"LRTB","l"],["",0,"LRTB","l"]]],[18.75,[["Selejt - hibás termék",0,"LRTB","l"],["",0,"LRTB","l"],["",0,"","l"],["Borravaló",0,"LRTB","l"],["",0,"LRTB","l"]]],[33.75,[["Előző napi maradék",0,"LRTB","l"],["",0,"LRTB","l"],["",0,"","l"],["Egy eladóra jutó árbevétel (pult munkaórával)",1,"LRTB","l"],["",0,"LRTB","l"]]],[18.75,[["Aznapi maradék",0,"LRTB","l"],["",0,"LRTB","l"],["",0,"","l"],["(Forgalom ÷ Pult munkaóra x 8)",0,"T","l"],["",0,"T",""]]],[18.75,[["Átvitel másik üzletbe",0,"LRTB","l"],["",0,"LRTB","l"],["",0,"","l"],["Napi kiadás",1,"","c"],["",0,"",""]]],[18.75,[["Maradék átvitel másik üzletbe",0,"LRTB","l"],["",0,"LRTB","l"],["",0,"","l"],["Készpénz számla/költség neve",1,"LRTB","c"],["Összeg",1,"LRTB","c"]]],[18.75,[["Ajándék",0,"LRTB","l"],["",0,"LRTB","l"],["",0,"","l"],["",0,"LRTB","l"],["",0,"LRTB","l"]]],[18.75,[["Adomány",0,"LRTB","l"],["",0,"LRTB","l"],["",0,"","l"],["",0,"LRTB","l"],["",0,"LRTB","l"]]],[18.75,[["Próbavásárlás",0,"LRTB","l"],["",0,"LRTB","l"],["",0,"","l"],["",0,"LRTB","l"],["",0,"LRTB","l"]]],[18.75,[["Vásárló elállás, tév. bev.",0,"LRTB","l"],["",0,"LRTB","l"],["",0,"","l"],["",0,"LRTB","l"],["",0,"LRTB","l"]]],[18.75,[["Leltár",0,"LRTB","l"],["",0,"LRTB","l"],["",0,"","l"],["",0,"LRTB","l"],["",0,"LRTB","l"]]],[18.75,[["Alapanyag. felh. termékek",0,"LRTB","l"],["",0,"LRTB","l"],["",0,"","l"],["",0,"LRTB","l"],["",0,"LRTB","l"]]],[18.75,[["NAV-os nyugta nem jött ki",0,"LRTB","l"],["",0,"LRTB","l"],["",0,"","l"],["",0,"LRTB","l"],["",0,"LRTB","l"]]],[18.75,[["",0,"","l"],["",0,"","l"],["",0,"","l"],["",0,"LRTB","l"],["",0,"LRTB","l"]]],[18.75,[["Termék eladások",1,"B","c"],["",0,"B",""],["",0,"","l"],["",0,"LRTB","l"],["",0,"LRTB","l"]]],[18.75,[["Kifli eladás (db)",0,"LRTB","l"],["",0,"LRTB","l"],["",0,"","l"],["",0,"LRTB","l"],["",0,"LRTB","l"]]],[18.75,[["Szendvics eladás (db)",0,"LRTB","l"],["",0,"LRTB","l"],["",0,"","l"],["",0,"LRTB","l"],["",0,"LRTB","l"]]],[18.75,[["Matcha eladás (db)",0,"LRTB","l"],["",0,"LRTB","l"],["",0,"","l"],["Kiadás összesen",1,"LRTB","l"],["",0,"LRTB","l"]]],[18.75,[["Kávé eladás (db)",0,"LRTB","l"],["",0,"LRTB","l"],["",0,"","l"],["",0,"",""],["",0,"",""]]],[33.75,[["Kávégép/daráló mérő óraállás",1,"LRTB","l"],["",0,"LRTB","l"],["",0,"","l"],["Ennyi pénzt raktam a borítékba (borravalóval együtt!):",1,"LRTB","l"],["",0,"LRTB","l"]]],[18.75,[["Fagyi eladás (db)",0,"LRT","l"],["",0,"LRT","l"],["",0,"","l"],["Név (olvashatóan):",0,"LRTB","l"],["",0,"LRTB","l"]]],[18.75,[["Fagyigép mérő óraállás",0,"LRTB","l"],["",1,"LRTB","l"],["",0,"","l"],["Aláírás:",0,"LRTB","l"],["",0,"LRTB","l"]]],[18.75,[["",1,"","l"],["",0,"","l"],["",0,"","l"],["online felület",0,"","r"],["",0,"","l"]]]];
 LAYOUT[36][0] = 28;   // a „Név (olvashatóan)” sor (a hosszú név két sorba törve fér el)
 const OSZLOP = [29.6, 18.78, 1.13, 29.6, 18.78];  // a feliratoknak kicsit több hely, hogy egyforma betűvel kiférjenek
 const OSSZEVONT = [['A15', 2, 1],   // a Dátum és a Nap a saját (első) sorában, függőlegesen középen
@@ -4184,7 +4188,7 @@ const TOROLT = new Set();   // a szerkesztő által törölt boltok: sehol nem j
 /* tipus: ft = forint, db = darab, ora = óra, szam = sima szám, szoveg */
 const MEZOK = {
   'g-kassza': [
-    ['teljesKp', '', 'Teljes leszámolt készpénz', 'ft', 'Koppints ide, és egyben számold le címletenként: <span class="piros-kiemel"><b><u>az összes kasszafiók(ok)</u></b> teljes tartalmát (váltópénz + napi bevétel), a <u>borravalót</u> és minden <u>egyéb készpénzt</u>.</span>']
+    ['teljesKp', '', 'Teljes leszámolt készpénz', 'ft', 'Kattints ide, és egyben számold le címletenként: <span class="piros-kiemel"><b><u>az összes kasszafiók(ok)</u></b> teljes tartalmát (váltópénz + napi bevétel), a <u>borravalót</u> és minden <u>egyéb készpénzt</u>.</span>']
   ],
   'g-nav': [
     ['f5', 'B3', 'A – 04,76%', 'ft'],   // kitöltési sorrend = a NAV-os zárás sorrendje (a papíron a sorrend nem változik)
@@ -4199,13 +4203,13 @@ const MEZOK = {
     ['=navOssz', 'B9', 'Forgalom összesen NAV', 'ft', 'Automata kiszámolás: a négy ÁFA-kulcs összege'],
     ['navVevo', 'B10', 'Vevőszám NAV', 'db'],
     ['=navTeljes', 'B11', 'Forgalom összesen NAV (Korrekciózott)', 'ft', 'Automata kiszámolás: NAV összesen + számla + MUNCH − hibás bevitel'],
-    ['=elteres', 'B12', 'Eltérés NAV és Rkeeper forgalom között', 'ft', 'Automata kiszámolás: NAV teljes − R_keeper összesen'],
+    ['=elteres', 'B12', 'Eltérés NAV és R_keeper forgalom között', 'ft', 'Automata kiszámolás: NAV teljes − R_keeper összesen'],
     ['megszDb', 'E13', 'Nyugta megszakítások száma', 'db'],   // kitöltési sorrend: előbb a szám, utána az összeg (a papíron nem változik)
     ['megszOssz', 'B13', 'Nyugta megszakítások összege', 'ft']
   ],
   'g-rk': [
     ['bank', 'E4', 'Bankkártya', 'ft'],   // a kártyás forgalmat terminálonként írják be (Bankkártya, SZÉP kártya), a gép adja össze
-    ['szep', 'E3', 'Szépkártya', 'ft'],
+    ['szep', 'E3', 'SZÉP kártya', 'ft'],
     ['=kartya', 'E5', 'SZÉP + Bankkártya összesen', 'ft', 'Automata kiszámolás: SZÉP + bankkártya'],
     ['fizeto', 'E12', 'Fizető kártya', 'ft'],   // összekötött pénztárgépnél: „Dolgozói kártya”
     ['fizetoDb', '', 'Fizető kártyás nyugták száma', 'db'],   // nem kerül a papírra; a Vevőszám összesen R_keeper-ből levonódik
@@ -4214,11 +4218,11 @@ const MEZOK = {
     ['forgDu', 'E9', 'Forgalom délután R_keeper', 'ft'],
     ['vevoDu', 'E7', 'Vevőszám délután R_keeper', 'db'],
     ['=forgOssz', 'E11', 'Forgalom összesen R_keeper (Korrekciózott)', 'ft', 'Automata kiszámolás: délelőtt + délután − fizető kártya'],
-    ['=vevoOssz', 'E10', 'Vevőszám összesen R_keeper (Korrekciózott)', 'db', 'Automata kiszámolás: délelőtt + délután'],
+    ['=vevoOssz', 'E10', 'Vevőszám összesen R_keeper (Korrekciózott)', 'db', 'Automata kiszámolás: délelőtt + délután − fizető kártyás nyugták'],
     ['=kosar', 'E15', 'Kosárérték', 'ft', 'Automata kiszámolás: a nagyobb forgalom (NAV teljes vagy R_keeper összesen) ÷ a nagyobb vevőszám (Vevőszám NAV vagy Vevőszám összesen R_keeper)']
   ],
   'g-ora': [
-    ['munkaora', 'E16', 'Értékesítés munkaóra (próbanapossal együtt)', 'ora'],
+    ['munkaora', 'E16', 'Pult munkaóra (próbanapossal együtt)', 'ora'],
     ['szendvicsOra', '', 'Szendvicsüzem munkaóra (próbanapossal együtt)', 'ora', 'Csak a szendvicsüzemben dolgozók órái. Ez nem számít bele az egy eladóra jutó árbevételbe.'],
     ['probaora', 'E17', 'Ebből próbanapos munkaóra', 'ora', 'Ha ma nem volt próbanapos, írj be 0-t.'],
     ['=eladora', 'E19', 'Egy eladóra jutó árbevétel', 'ft', 'Automata kiszámolás: a nagyobb forgalom (NAV teljes vagy R_keeper összesen) ÷ munkaóra × 8']
@@ -4308,6 +4312,7 @@ function szamOlvas(s) {
   if (s == null) return null;
   const t = String(s).replace(/\s| |ft/gi, '').replace(/−/g, '-');
   if (t === '') return null;
+  if (/^-?\d{1,3}(\.\d{3})+$/.test(t)) return parseFloat(t.replace(/\./g, ''));   // ponttal írt ezres (pl. 39.048 = 39 048), nem tizedes
   if (!/^-?\d+([.,]\d+)?$/.test(t)) return NaN;
   return parseFloat(t.replace(',', '.'));
 }
@@ -4332,7 +4337,7 @@ function tagolSzoveg(v) {
   if (!m) return v;
   let eg = m[2];
   if (eg.length >= 4) eg = eg.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
-  return m[1] + eg + (m[3] ? m[3].replace('.', ',') : '');
+  return m[1] + eg + (m[3] || '');   // a pontot nem írjuk át vesszőre: „39.048” ponttal írt ezres is lehet
 }
 function tagolva(inp) {
   const regi = inp.value, uj = tagolSzoveg(regi);
@@ -4756,7 +4761,7 @@ function kevesKp() {   // mennyivel kevesebb a leszámolt pénz a váltópénzn�
 }
 function kevesKpHiba() {
   const h = kevesKp(); if (!h) return '';
-  return `⚠ A váltópénzed ${szamIr(boltValto(allapot.bolt).ossz)} Ft, de csak ${szamIr(szamOlvas(allapot.ertek.teljesKp))} Ft-ot rögzítettél (${szamIr(h)} Ft-tal kevesebb). Koppints a mezőre, és számold át újra a pénzt.`;
+  return `⚠ A váltópénzed ${szamIr(boltValto(allapot.bolt).ossz)} Ft, de csak ${szamIr(szamOlvas(allapot.ertek.teljesKp))} Ft-ot rögzítettél (${szamIr(h)} Ft-tal kevesebb). Kattints a mezőre, és számold át újra a pénzt.`;
 }
 function fizetoNev() { return allapot.bolt && boltBeall().navTipus === 'osszekotott' ? 'Dolgozói kártya' : 'Fizető kártya'; }
 function fizetoKartyas() { return fizetoNev() === 'Dolgozói kártya' ? 'dolgozói kártyás' : 'fizető kártyás'; }   // helyes ragozás: kártyás
@@ -4828,6 +4833,7 @@ function tobbletHibak() {
   const fd = n('fizetoDb'), vd = n('vevoDe'), vu = n('vevoDu');
   if (fd != null && fd > 0 && vd != null && vu != null && fd > vd + vu) ki.fizetoDb = `⚠ A ${fizetoKartyas()} nyugták száma (${szamIr(fd, true)}) nem lehet több, mint az R_keeper összes vevője (${szamIr(vd + vu, true)}).`;
   const mo = n('munkaora'), h = boltHatar();
+  if (mo === 0 && ((e.navTeljes || 0) > 0 || (e.forgOssz || 0) > 0)) ki.munkaora = `⚠ A ${cimMost('munkaora').replace(/ \(.*/, '').toLowerCase()} nem lehet 0, ha volt forgalom. Írd be, hány órát dolgoztatok összesen.`;
   if (mo != null && mo > h.oraTilt) ki.munkaora = `⚠ ${szamIr(mo, true)} munkaóra egy napra nem lehet. Lehet, hogy kimaradt a vessző? (pl. 28,52)`;
   const so = n('szendvicsOra');
   if (szendvicsE() && so != null && so > h.oraTilt) ki.szendvicsOra = `⚠ ${szamIr(so, true)} munkaóra egy napra nem lehet. Lehet, hogy kimaradt a vessző? (pl. 12,5)`;
@@ -4856,7 +4862,12 @@ function szokatlanok() {
     if (most < volt) ki.push({ k, szoveg: `⚠ A ${nev} óraállása (${szamIr(most, true)}) kevesebb, mint az előző zárásnál (${szamIr(volt, true)}, ${elozoAllas.datum}). Ha cserélték a gépet, ez rendben van. Ha nem, nézd meg újra a számot.` });
     else if (most - volt > ORA_UGRAS) ki.push({ k, szoveg: `⚠ A ${nev} óraállása nagyon nagyot ugrott: az előző zárásnál (${elozoAllas.datum}) ${szamIr(volt, true)} volt, most ${szamIr(most, true)}. Biztosan jó a szám?` });
   }
-  if (e.borravalo != null && e.borravalo > h.borravalo)
+  const penzAdatKesz = ['g-nav', 'g-rk', 'g-kassza'].every(cs => MEZOK[cs].every(([kk]) => kk.startsWith('=') || String(allapot.ertek[kk] || '').trim() !== ''))
+    && allapot.kiadas.every(r => String(r.osszeg || '').trim() !== '');   // a pénzes lépések (NAV, R_keeper, kassza, kiadás) mind ki vannak töltve
+  if (penzAdatKesz && e.borravaloHiany > 50)
+    ki.push({ k: 'boritek', kerdes: true, szoveg: `⚠ Pénztárhiány: ${szamIr(e.borravaloHiany)} Ft-tal kevesebb a pénz, mint amennyinek lennie kellene. Számold le újra, és nézd át a kiadásokat és a kártyás forgalmat.`,
+      pont: `<b>Pénztárhiány:</b> <span class="elt-piros"><b>${szamIr(e.borravaloHiany)} Ft</b></span><small>Ennyivel kevesebb a pénz a vártnál. Számold le újra, és nézd át a kiadásokat és a kártyás forgalmat.</small>` });
+  if (penzAdatKesz && e.borravalo != null && e.borravalo > h.borravalo)
     ki.push({ k: 'borravalo', kerdes: true, szoveg: `⚠ A borravaló ${szamIr(e.borravalo)} Ft lett. Ez szokatlanul sok: lehet, hogy kimaradt egy kiadás, vagy rossz a kártyás forgalom? Nézd át az adatokat.`,
       pont: `A <b>borravaló</b> <span class="elt-piros"><b>${szamIr(e.borravalo)} Ft</b></span> lett<small>${szamIr(h.borravalo)} Ft felett rákérdezünk. Lehet, hogy kimaradt egy kiadás, vagy rossz a kártyás forgalom.</small>` });
   return ki;
@@ -4878,6 +4889,8 @@ function ellenoriz() {
     const rossz = n != null && isNaN(n);
     inp.classList.toggle('rossz', rossz);
     if (rossz) hibak.push(`${cimMost(k)}: „${allapot.ertek[k]}” nem szám. Csak számot írj, pl. 12500 vagy 8,5.`);
+    else if (n != null && n < 0) { inp.classList.add('rossz'); hibak.push(`${cimMost(k)}: nem lehet mínusz szám (${szamIr(n, true)}). Írd be mínuszjel nélkül.`); }
+    else if (n != null && info.tipus === 'ft' && n !== Math.round(n)) { inp.classList.add('rossz'); hibak.push(`${cimMost(k)}: „${allapot.ertek[k]}” – forintban nincs tizedes. Írd be pont és vessző nélkül, pl. 39048.`); }
   }
   allapot.kiadas.forEach((r, i) => {
     const n = szamOlvas(r.osszeg);
@@ -4885,6 +4898,8 @@ function ellenoriz() {
     const inp = document.querySelector(`#kiadas-sorok tr:nth-child(${i + 1}) input.szamos`);
     if (inp) inp.classList.toggle('rossz', rossz);
     if (rossz) hibak.push(`Napi kiadás ${i + 1}. sor (${r.nev || 'név nélkül'}): az összeg nem szám.`);
+    else if (n != null && n < 0) { if (inp) inp.classList.add('rossz'); hibak.push(`Napi kiadás ${i + 1}. sor (${r.nev || 'név nélkül'}): az összeg nem lehet mínusz szám.`); }
+    else if (n != null && n !== Math.round(n)) { if (inp) inp.classList.add('rossz'); hibak.push(`Napi kiadás ${i + 1}. sor (${r.nev || 'név nélkül'}): forintban nincs tizedes. Írd be pont és vessző nélkül.`); }
   });
   const tul = probaTul();
   if (tul) { $('m-probaora').classList.add('rossz'); hibak.push(`${cimMost('probaora')}: nem lehet több, mint ${szendvicsE() ? 'a pult és a szendvicsüzem munkaórája együtt' : 'a teljes munkaóra'} (${szamIr(tul.ossz, true)} óra).`); }
@@ -5085,6 +5100,8 @@ function rajzol(canvas) {
     }
     let cimke = cell[0], felk = cell[1], igazit = cell[3];
     if (cimke === 'Forgalom összesen NAV (számlával, MUNCH-val együtt, hibás bevitel nélkül)' && allapot.bolt && boltBeall().navTipus === 'osszekotott') cimke = 'Forgalom összesen NAV (MUNCH-val együtt, hibás bevitel nélkül)';
+    if (cimke === 'Vevőszám összesen R_keeper (fizető kártya, munch számla NÉLKÜL)') cimke = `Vevőszám összesen R_keeper (${fizetoNev().toLowerCase()} NÉLKÜL)`;   // a számolás: délelőtt + délután − fizető kártyás nyugták
+    if (cimke === 'Ebből próbanapos munkaóra' && SZENDV) cimke = 'Próbanapos munkaóra összesen';   // pult + szendvicsüzem
     let vanErtek = false;
     let elotag = '';   // nyomtatott felirat a kitöltött érték előtt (pl. „Dátum: ”)
     if (nev === 'D1' || nev === 'E1') { elotag = cell[0] + ' '; cimke = String(ertek[nev] || '').slice(cell[0].length).trim(); vanErtek = !!cimke; }
@@ -5598,7 +5615,7 @@ function valtoKartyaRajz() {   // az aláírás alatt: a váltópénz visszahely
   if (!kesz) {   // két rövid lépés + az összeg, átláthatóan
     d.querySelector('p').remove();
     const ol = document.createElement('ol'); ol.className = 'vk-lepesek';
-    ol.innerHTML = '<li><span>Számold le fent a <b>teljes készpénzt</b>.</span></li><li><span>Koppints a <b class="nowrap">„Tovább: mit tegyek vissza…?”</b> gombra.</span></li>';
+    ol.innerHTML = '<li><span>Számold le fent a <b>teljes készpénzt</b>.</span></li><li><span>Kattints a <b class="nowrap">„Tovább: mit tegyek vissza…?”</b> gombra.</span></li>';
     const ossz = document.createElement('div'); ossz.className = 'vk-ossz';
     ossz.innerHTML = '<span></span><b></b>'; ossz.firstChild.textContent = n === 1 ? 'Visszakerül a kasszába:' : `Visszakerül a ${n} kasszába:`; ossz.lastChild.textContent = szamIr(v.ossz) + ' Ft';
     d.append(ol, ossz); return;
@@ -5625,13 +5642,14 @@ function valtoAblakNyit() {
   valtoHianyos = hianyos.length > 0;
   // kimaradt a váltópénz? (a pénztárhiány nagyjából akkora, mint a váltópénz)
   const ee = szamol(), hi = ee.borravaloHiany || 0;
-  valtoKimaradt = !valtoKimaradtNem && hi > 0 && hi >= v.ossz * 0.4 && hi <= v.ossz * 1.2;
+  const nagyElteres = ee.elteres != null && Math.abs(ee.elteres) >= Math.max(ELTERES_FT, hi * 0.3);   // nagy NAV–R_keeper eltérés: a hiány inkább elírt adatból jön
+  valtoKimaradt = !valtoKimaradtNem && !nagyElteres && hi > 0 && hi >= v.ossz * 0.4 && hi <= v.ossz * 1.2;
   $('valto-ablak').classList.toggle('kimaradt', valtoKimaradt);
   if (valtoKimaradt) {
     const tk = szamOlvas(allapot.ertek.teljesKp);
     f.hidden = false; valtoHianyos = false;
     f.innerHTML = `<b class="vf-cim">⚠ Kimaradt a váltópénz?</b>
-      <div>A hiány majdnem annyi, mint a váltópénz.</div>
+      <div>A pénztárhiány (${szamIr(hi)} Ft) nagyjából akkora, mint a váltópénz (${szamIr(v.ossz)} Ft). Lehet, hogy a váltópénz kimaradt a leszámolásból.</div>
       <div class="vf-szamok"><span>Leszámoltál</span><b>${szamIr(tk)} Ft</b><span>− váltópénz</span><b>${szamIr(v.ossz)} Ft</b><span class="vf-osszeg">= borítékba</span><b class="vf-osszeg">${szamIr(tk - v.ossz)} Ft</b><span>Várt</span><b>${szamIr(ee.vartKp)} Ft</b><span class="vf-hiany">Hiány</span><b class="vf-hiany">${szamIr(hi)} Ft</b></div>
       <p class="vf-teendo">Tedd vissza a váltópénzt, és számold le újra a kasszafiók teljes tartalmát, a váltópénzzel együtt.</p>`;
     $('valto-cim').textContent = 'Ellenőrizd a leszámolt pénzt';
@@ -5643,11 +5661,11 @@ function valtoAblakNyit() {
   $('valto-cim').textContent = 'Váltópénz visszahelyezése'; $('valto-megse').textContent = 'Nem tudom felváltani, így rakom vissza';
   if (valtoHianyos) {   // nincs elég apró: lépésenként, mit kell tenni
     const nagyok = Object.keys(allapot.cimlet.teljesKp || {}).map(Number).filter(c => c >= 5000 && allapot.cimlet.teljesKp[c] > 0).sort((a, b) => b - a);
-    f.innerHTML = '<b class="vf-cim">⚠ Nincs elég apró a váltóhoz</b><ol class="vf-lepesek"><li></li><li></li><li></li></ol>';
+    f.innerHTML = '<b class="vf-cim">⚠ Nincs elég apró a váltóhoz</b><ol class="vf-lepesek"><li></li><li></li><li></li></ol><p class="vf-magyaraz">A „hiányzik” nem pénzhiány: a pénz megvan, csak nagy címletekben. Ennyi váltópénzt nem lehet kirakni a meglévő aprókból.</p>';
     const li = f.querySelectorAll('li');
     li[0].innerHTML = hianyos.map(k => `<b>${kasszabaNev(k.nev).replace(/[<>&"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' })[c]).replace(/^./, c => c.toUpperCase())}</b> hiányzik <b class="nowrap">${szamIr(k.hiany)} Ft</b>`).join(', ') + '.';
     li[1].innerHTML = 'Váltsd fel ' + (nagyok.length ? `a <b>${nagyok.map(c => '<span class="nowrap">' + szamIr(c) + '</span>').join(', ')} Ft-osokat</b>` : 'a nagy címleteket') + ' apróra (<span class="nowrap">1 000</span>, 500 Ft, érme).';
-    li[2].innerHTML = 'Koppints a lenti gombra, és számold le újra.';
+    li[2].innerHTML = 'Kattints a lenti gombra, és számold le újra.';
   }
   $('valto-ok').textContent = valtoHianyos ? '↻ Felváltottam, újraszámolom' : valtoGombFelirat(v.kasszak.length);
   $('valto-ok').classList.toggle('ujra', valtoHianyos);
@@ -5768,7 +5786,11 @@ $('letoltes').addEventListener('click', async () => {
     hl.hidden = false;
     uzenet(`Még ${hiany.length} adat hiányzik, ezért a papír nem készült el. A hiányzó mezők pirosak. Ha valami nem volt, írj be 0-t.`, false);
     const elso = hiany[0].el;
-    if (elso) { elso.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => elso.focus({ preventScroll: true }), 350); }
+    const mutat = () => { if (elso) { elso.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => elso.focus({ preventScroll: true }), 350); } };
+    const pontok = hiany.slice(0, 5).map(h => h.cim);
+    if (hiany.length > 5) pontok.push(`… és még ${hiany.length - 5}`);
+    kerdez(`Még ${hiany.length} adat hiányzik`, 'A zárós papír még nem készült el. Ezeket töltsd ki:', '', pontok, 'Mutasd az elsőt', mutat,
+      { megse: 'Bezárás', megseFn: mutat, igenOsztaly: 'visszaallit' });
     return;
   }
   const hibak = ellenoriz();
@@ -5859,13 +5881,14 @@ async function zarasKeszites() {
 const RIPORT_CSOPORT = { 'g-kassza': 'Készpénz', 'g-nav': 'NAV pénztárgép', 'g-rk': 'Kártya és R_keeper', 'g-ora': 'Munkaóra',
   'g-torles': 'Törlések', 'g-termek': 'Termékek és óraállások', 'g-zaro': 'Boríték és borravaló' };
 const TORLES_RIPORT_SOR = ['t8', 't10', 't11', 't5', 't1', 't4', 't12', 't6', 't7', 't3', 't2', 't9', 't13', 't14'];   // a riport régi sorrendje (a riport fagyasztva)
+const RIPORT_REGI_CIM = { szep: 'Szépkártya', munkaora: 'Értékesítés munkaóra (próbanapossal együtt)', elteres: 'Eltérés NAV és Rkeeper forgalom között' };   // a Riport változatlan marad
 function riportAdat() {
   const e = szamol(), b = boltBeall();
   const sz = x => { const n = szamOlvas(x); return n == null || isNaN(n) ? null : n; };
   const szamE = x => (typeof x === 'number' && isFinite(x)) ? Math.round(x * 100) / 100 : null;
   const csoportok = Object.entries(MEZOK).map(([cs, lista]) => ({ cim: RIPORT_CSOPORT[cs] || cs, sorok: (cs === 'g-torles' ? TORLES_RIPORT_SOR.map(k => lista.find(m => m[0] === k)) : lista).filter(m => m[3] !== 'szoveg' && (m[1] || (m[0] === 'szendvicsOra' && szendvicsE()))).map(([kulcs, , cim, tipus]) => {   // a szendvicsüzem munkaórája nincs a papíron, de a riportba bekerül
     const auto = kulcs.startsWith('='), k = auto ? kulcs.slice(1) : kulcs;
-    const sor = { k, cim, me: ME[tipus] || '', ertek: szamE(auto ? e[k] : sz(allapot.ertek[k])) };
+    const sor = { k, cim: RIPORT_REGI_CIM[k] || cim, me: ME[tipus] || '', ertek: szamE(auto ? e[k] : sz(allapot.ertek[k])) };
     if (!auto && reszesE(k)) {
       const db = reszDb(k), r = allapot.reszek[k] || [];
       sor.reszek = Array.from({ length: db }, (_, i) => ({ cim: reszCimke(k, i), ertek: szamE(sz(r[i])) }));
@@ -5920,7 +5943,8 @@ async function kepLapAtad() {
 }
 async function kepLapNyit() {   // a kész oldal gombjáról (kattintásra mindig engedi a böngésző)
   try { kepLap = (ONALLO || IOS) ? kepKeretNyit() : window.open('kep.html?v=' + VALTOZAT, '_blank'); } catch (e) { kepLap = null; }
-  if (!(await kepLapAtad())) { const a = document.createElement('a'); a.href = keszObjUrl(); a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); }
+  const ok = await kepLapAtad(); if (ok) kepLapJelez();   // az újranyitott képoldal rögtön a mostani állapotot mutassa (ne „Mentés…”-t, ha már kész)
+  if (!ok) { const a = document.createElement('a'); a.href = keszObjUrl(); a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); }
 }
 async function archivMentes() {
   keszArchivOk = !gasMod || TESZT;
@@ -5931,7 +5955,7 @@ async function archivMentes() {
   try {
     await kimeno.tesz({ adat: Object.assign({ png: keszDataUrl.split(',')[1] }, keszAdat), ido: Date.now(), api: SUGO_API });
     keszArchivOk = true; keszArchivHatter = true; keszArchivSorban = !navigator.onLine; kimenoDb = Math.max(kimenoDb, 1); feltoltKezd = Date.now();   // a kész oldal azonnal a „feltöltés folyamatban” figyelmeztetést mutatja
-    if (!navigator.onLine) hatterSzinkron(); setTimeout(kimenoKuld, 300); kimenoAllapot();
+    hatterSzinkron(); setTimeout(kimenoKuld, 300); kimenoAllapot();   // a háttér-feltöltést mindig bejelentjük: ha a telefon bezárja a lapot, akkor is feltöltődik
     return;
   } catch (e) { /* ha a telefon tárhelye nem elérhető: a régi módon, megvárjuk a szervert */ }
   betoltoMutat('Mentés az archívumba…'); merfold(92);
@@ -5939,7 +5963,7 @@ async function archivMentes() {
   const varakozas = [0, 2000, 4500, 8000];
   for (let i = 0; i < varakozas.length; i++) {
     if (varakozas[i]) await varj(varakozas[i] + Math.random() * 1500);
-    try { await gasHivas('zarasArchiv', Object.assign({ png: keszDataUrl.split(',')[1] }, keszAdat)); keszArchivOk = true; break; }
+    try { await gasHivasKuld('zarasArchiv', Object.assign({ png: keszDataUrl.split(',')[1] }, keszAdat)); keszArchivOk = true; break; }
     catch (e) {
       keszArchivOk = !!(e && e.code === 'BAD' && /Ismeretlen kérés/.test(e.message));
       if (keszArchivOk || (e && (e.code === 'BAD' || e.code === 'LOCKED'))) break;   // ezeken az újrapróbálás nem segít
@@ -5960,15 +5984,20 @@ const kimeno = {
   async tx(mod, fn) { const db = await this.nyit(); return new Promise((ok, hiba) => { const t = db.transaction('z', mod); const res = fn(t.objectStore('z')); t.oncomplete = () => ok(res && res.result); t.onerror = () => hiba(t.error); }); },
   tesz(x) { return this.tx('readwrite', st => st.add(x)); },
   mind() { return this.tx('readonly', st => st.getAll()); },
-  torol(id) { return this.tx('readwrite', st => st.delete(id)); }
+  torol(id) { return this.tx('readwrite', st => st.delete(id)); },
+  frissit(x) { return this.tx('readwrite', st => st.put(x)); }
 };
+const HIBAS_UJRA = 30 * 60000;   // a szerver által elutasított zárást félóránként újrapróbáljuk (pl. ha közben frissítették a szervert)
 let kimenoFut = false;
+let kimenoHibas = 0, kimenoHibaSzoveg = '';
 let kimenoElozo = 0, kimenoDb = 0, feltoltKezd = 0, feltoltIdozito = 0;
 async function kimenoAllapot() {
   const p = $('kimeno-allapot'); if (!p) return;
-  let db = 0; try { db = (await kimeno.mind() || []).length; } catch (e) {}
-  if (kimenoElozo > 0 && db < kimenoElozo && $('kesz-oldal').hidden && typeof kilepesUzenet === 'function') kilepesUzenet(kimenoElozo - db > 1 ? `✓ ${kimenoElozo - db} zárás sikeresen elmentve, most már elküldheted a zárást.` : '✓ A zárás sikeresen elmentve, most már elküldheted a zárást.');
-  kimenoElozo = db; kimenoDb = db;
+  let lista = []; try { lista = (await kimeno.mind()) || []; } catch (e) {}
+  const ossz = lista.length, db = lista.filter(x => !x.hibas).length, hibasak = lista.filter(x => x.hibas);
+  kimenoHibas = hibasak.length; kimenoHibaSzoveg = hibasak.length ? hibasak[hibasak.length - 1].hibas : '';
+  if (kimenoElozo > 0 && ossz < kimenoElozo && $('kesz-oldal').hidden && typeof kilepesUzenet === 'function') kilepesUzenet(kimenoElozo - ossz > 1 ? `✓ ${kimenoElozo - ossz} zárás sikeresen elmentve, most már elküldheted a zárást.` : '✓ A zárás sikeresen elmentve, most már elküldheted a zárást.');
+  kimenoElozo = ossz; kimenoDb = db;
   if (!$('kesz-oldal').hidden || kepLapNyitva()) archivAllapot();   // a kész oldalon / a képoldalon: amíg tart a feltöltés, figyelmeztet; utána „✓ Feltöltve”
   p.hidden = !db || !$('kesz-oldal').hidden;   // a kész oldalon a sárga doboz mutatja (csíkkal), ott nem kell a kék sáv is
   if (db) p.innerHTML = navigator.onLine ? `<b>📤 ${db > 1 ? db + ' zárás' : 'A zárás'} feltöltése a háttérben…</b><br>Ne zárd be az alkalmazást, és ne zárd le a telefont, amíg be nem fejeződik.`
@@ -5982,8 +6011,12 @@ async function kimenoKuld() {
   kimenoFut = true;
   try {
     for (const x of (await kimeno.mind()) || []) {
-      try { await gasHivas('zarasArchiv', x.adat); await kimeno.torol(x.id); }
-      catch (e) { if (e && e.code === 'BAD') { await kimeno.torol(x.id); continue; } break; }   // hibás adat: eldobjuk; hálózati hiba: később újra
+      if (x.hibas && Date.now() - (x.hibasIdo || 0) < HIBAS_UJRA) continue;
+      try { await gasHivasKuld('zarasArchiv', x.adat); await kimeno.torol(x.id); }   // verzióellenőrzés nélkül: egy közben kiadott új változat ne állítsa meg a feltöltést
+      catch (e) {
+        if (e && e.code === 'BAD') { await kimeno.frissit(Object.assign({}, x, { hibas: String(e.message || 'A szerver nem fogadta el.'), hibasIdo: Date.now() })); continue; }   // nem dobjuk el csendben: megjelöljük, és jelezzük
+        if (!navigator.onLine) break;   // nincs internet: később újra
+      }   // más hiba (pl. foglalt szerver): a többi zárás ettől még menjen
     }
   } catch (e) {}
   kimenoFut = false; kimenoAllapot();
@@ -6008,7 +6041,7 @@ function kepLapNyitva() { try { return !!(kepLap && !kepLap.closed && kepLap.fel
 // a képoldal (új lap / beágyazott nézet) a feltöltés alatt a sárga feltöltés-oldalt mutatja, és csak utána a képet
 function kepLapJelez() {
   if (!kepLapNyitva()) return;
-  const a = keszArchivHatter ? (kimenoDb > 0 ? (navigator.onLine ? 'folyik' : 'nincsnet') : 'kesz')
+  const a = keszArchivHatter ? (kimenoDb > 0 ? (navigator.onLine ? 'folyik' : 'nincsnet') : kimenoHibas > 0 ? 'hiba' : 'kesz')
     : keszArchivOk && !keszArchivSorban ? 'kesz' : 'nincsnet';
   try { kepLap.feltoltAllapot(a); } catch (e) {}
 }
@@ -6022,8 +6055,11 @@ function archivAllapot() {
         + '<span class="feltolt-sor"><span class="feltolt-csik"><i></i></span><span class="feltolt-szaz">0%</span></span>';
     feltoltCsik();
     if (!feltoltIdozito) feltoltIdozito = setInterval(feltoltCsik, 400);
+  } else if (keszArchivHatter && kimenoHibas > 0) {
+    a.className = 'uzenet hiba';
+    a.textContent = `⚠ A szerver nem fogadta el a zárást (${kimenoHibaSzoveg}). A képet küldd el a Messenger forgalmas csoportba, és szólj a vezetődnek. A zárás a telefonon marad, és később magától újra próbálkozik.`;
   } else if (keszArchivHatter) {
-    a.innerHTML = '✓ A zárás sikeresen elmentve, most már elküldheted a zárást.'
+    a.innerHTML = '✓ A zárás sikeresen elmentve, most már elküldheted a zárást a Messenger forgalmas csoportba.'
       + '<span class="feltolt-sor"><span class="feltolt-csik kesz"><i style="width:100%"></i></span><span class="feltolt-szaz">100%</span></span>';
   } else a.textContent = keszArchivHatter ? '' : keszArchivOk ? '✓ A zárás elmentve az archívumba.' : '⚠ Az archívumba mentés most nem sikerült. Töltsd le a képet, és próbáld újra az alábbi gombbal.';
   $('kesz-ujra-archiv').hidden = !gasMod || keszArchivOk;
@@ -6033,6 +6069,7 @@ function archivAllapot() {
   mg.disabled = folyik; mg.textContent = folyik ? '⏳ Küldés a feltöltés után…' : mg.dataset.felirat;
 }
 function keszOldalMutat() {
+  tarol('zarospapir:zarasVolt', 1);   // az első zárás után már jöhet a nagy „Töltsd le az alkalmazást!” ablak
   $('kesz-kep').src = keszDataUrl; $('kimeno-allapot').hidden = true;
   $('kesz-uzenet').hidden = true;
   $('kesz-uj-lap').hidden = !!letoltoCap;
@@ -8397,7 +8434,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261211062417';
+const VALTOZAT = '20261211065646';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
@@ -8558,8 +8595,13 @@ function billKijelol(el) {   // a régi mező „elhagyása” (a hiányzó-jelz
   if (billMezo && billMezo !== el) { frissitFlush(); billMezo.classList.remove('bill-aktiv'); billMezo.dispatchEvent(new Event('blur')); }
   billMezo = el; el.classList.add('bill-aktiv');
 }
+let billNemElhagy = null;   // a saját billentyűzet megnyitásakor a koppintott mező nem „elhagyott” (különben rögtön kiírná: „Ez hiányzik”)
+window.addEventListener('blur', e => { if (billNemElhagy && e.target === billNemElhagy) e.stopImmediatePropagation(); }, true);
 function billMutat(el) {
-  if (document.activeElement && document.activeElement !== document.body && document.activeElement.blur) document.activeElement.blur();
+  if (document.activeElement && document.activeElement !== document.body && document.activeElement.blur) {
+    billNemElhagy = document.activeElement === el ? el : null;
+    try { document.activeElement.blur(); } finally { billNemElhagy = null; }
+  }
   billKijelol(el);
   const b = $('billentyuzet');
   $('billentyuzet-cim').textContent = billMezoCim(el);
@@ -8841,13 +8883,15 @@ $('telepito-gomb').addEventListener('click', async () => {
   }
   const u = $('telepito-utmutato');
   u.innerHTML = IOS
-    ? '<li>Koppints lent a <b>Megosztás</b> gombra (négyzet felfelé mutató nyíllal).</li><li>Görgess lejjebb, és válaszd: <b>„Főképernyőhöz adás”</b>.</li><li>Koppints a <b>„Hozzáadás”</b> gombra. Kész!</li>'
-    : '<li>Koppints a böngésző <b>menüjére</b> (⋮ jobb felül).</li><li>Válaszd: <b>„Alkalmazás telepítése”</b> vagy <b>„Hozzáadás a kezdőképernyőhöz”</b>.</li><li>Erősítsd meg. Kész!</li>';
+    ? '<li>Kattints lent a <b>Megosztás</b> gombra (négyzet felfelé mutató nyíllal).</li><li>Görgess lejjebb, és válaszd: <b>„Főképernyőhöz adás”</b>.</li><li>Kattints a <b>„Hozzáadás”</b> gombra. Kész!</li>'
+    : '<li>Kattints a böngésző <b>menüjére</b> (⋮ jobb felül).</li><li>Válaszd: <b>„Alkalmazás telepítése”</b> vagy <b>„Hozzáadás a kezdőképernyőhöz”</b>.</li><li>Erősítsd meg. Kész!</li>';
   u.hidden = false;
 });
 if (WEBES && !ONALLO) {
+  const gorget = () => document.documentElement.classList.toggle('gorgetve', scrollY > 250);   // a letöltés ikon csak az oldal tetején látszik, ne takarjon el semmit
+  addEventListener('scroll', gorget, { passive: true }); gorget();
   const allas = olvas('zarospapir:telepito');
-  if (allas === 'gyurt') $('telepito-golyo').hidden = false;
+  if (allas === 'gyurt' || (allas !== 'telepitve' && !olvas('zarospapir:zarasVolt'))) $('telepito-golyo').hidden = false;   // a nagy ablak csak az első zárás után jön elő
   else if (allas !== 'telepitve') setTimeout(() => {
     const k = $('telepito'); k.hidden = false;
     if (!LASSU) k.animate([{ transform: 'translateY(40px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 380, easing: 'cubic-bezier(.2,.8,.3,1)' });
