@@ -51,7 +51,7 @@ function tabla() { return SpreadsheetApp.getActive() || SpreadsheetApp.openById(
 /* ===================== Belépési pont ===================== */
 
 function doGet() {
-  return valasz({ ok: true, data: { nev: 'Lipóti – Zárós papír súgók', verzio: '2026.12.09. – új Excel forma', ido: new Date().toISOString() } });
+  return valasz({ ok: true, data: { nev: 'Lipóti – Zárós papír súgók', verzio: '2026.12.11. – nincs dupla zárás', ido: new Date().toISOString() } });
 }
 
 function doPost(e) {
@@ -522,6 +522,19 @@ function zarasArchiv(p) {
       if (most) dob('Ez a zárás épp most töltődik fel. Pár másodperc múlva újra próbálja.', 'BUSY');
       cache.put(azon, 'folyamatban', 600);
     }
+    // Tartós ellenőrzés (a gyorsítótár 6 óra után felejt): ha ennek a zárásnak az azonosítója már egy fájl leírásában van,
+    // az csak egy késve megismételt küldés (pl. a telefon nem kapta meg a választ). Nem lesz belőle „2. változat”.
+    if (azon) {
+      for (var k = 1; k <= 30; k++) {
+        var it = mappa.getFilesByName(nevE(k)); if (!it.hasNext()) break;
+        var f0 = it.next();
+        if (String(f0.getDescription() || '').indexOf('Azon: ' + p.azon) >= 0) {
+          var regi = { nev: f0.getName(), url: f0.getUrl() };
+          cache.put(azon, JSON.stringify(regi), 21600);
+          return regi;
+        }
+      }
+    }
     var nk = 'nev_' + Utilities.base64EncodeWebSafe(alap);
     var kov = Math.max(1, Number(cache.get(nk) || 1));
     while (mappa.getFilesByName(nevE(kov)).hasNext()) kov++;
@@ -534,7 +547,7 @@ function zarasArchiv(p) {
   var kitolto = String(p.nev || '').trim().slice(0, 100);
   try {
     fajl.setDescription('Zárós papír · ' + bolt + ' · ' + datumSzoveg + (kitolto ? ' · Kitöltötte: ' + kitolto : '') +
-      ' · Feltöltve: ' + Utilities.formatDate(new Date(), 'Europe/Budapest', 'yyyy.MM.dd. HH:mm'));
+      ' · Feltöltve: ' + Utilities.formatDate(new Date(), 'Europe/Budapest', 'yyyy.MM.dd. HH:mm') + (azon ? ' · Azon: ' + p.azon : ''));
   } catch (e) {}
   var ered = { nev: nev, url: fajl.getUrl() };
   if (azon) cache.put(azon, JSON.stringify(ered), 21600);   // 6 óráig emlékszik rá (a Google gyorsítótár maximuma)
