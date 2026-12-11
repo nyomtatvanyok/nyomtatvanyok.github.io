@@ -1679,7 +1679,7 @@ html.napsugar .iroda, html.napsugar .bevezeto { box-shadow: 0 0 0 3px rgba(255,1
     <ol class="tipp" id="kesz-lepesek-telefon" hidden>
       <li>A kép <b>már letöltődött</b> a telefonra<span class="kesz-lap-nyitva">, és <b>külön lapon is megnyílt</b></span>.</li>
       <li id="kesz-lepes-megoszt">Koppints a <b>„📤 Küldés a forgalmas csoportba”</b> gombra, válaszd a <b>Messenger</b>t, majd a <b>forgalmas csoportot</b>, és nyomd meg a <b>Küldés</b> gombot.</li>
-      <li id="kesz-lepes-messenger">Ha fent megjelent: <b>✓ Feltöltve az archívumba</b>, nyisd meg a <b>Messengert</b>, és küldd el a képet a <b>forgalmas csoportba</b>.</li>
+      <li id="kesz-lepes-messenger">Ha fent megjelent: <b>✓ A zárás sikeresen elmentve</b>, nyisd meg a <b>Messengert</b>, és küldd el a képet a <b>forgalmas csoportba</b>.</li>
       <li>Koppints a <b>„🖼 Kép megnyitása új lapon”</b> gombra, és <b>nyomd hosszan a képet → <span class="kesz-mentes-pont">„Kép letöltése”</span></b>, vagy fotózd le a képernyőt.</li>
     </ol>
     <ol class="tipp" id="kesz-lepesek-gep" hidden>
@@ -5840,6 +5840,7 @@ async function zarasKeszites() {
   keszAutoLetoltve = lapOk || autoLetoltes();
   if (lapOk) { try { kepLap.focus(); } catch (e) {} }
   await archivMentes();
+  archivAllapot();   // a képoldal is megtudja, hol tart a feltöltés
   urlapUrites(); mentoTorol();   // a zárás elkészült és el is mentődött: a mentőmásolatra már nincs szükség
   // Rendes eset: a dolgozó már az új lapon van (letöltve + kép). Ide csak akkor kell a kész oldal, ha az új lap nem nyílt meg, vagy az archiválás nem sikerült.
   const iosE = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
@@ -5912,7 +5913,7 @@ function kepKeretNyit() {
 async function kepLapAtad() {
   for (let i = 0; i < 100; i++) {   // legfeljebb ~10 mp-ig várunk, hogy betöltsön
     if (!kepLap || kepLap.closed) return false;
-    try { if (typeof kepLap.kepMutat === 'function') { kepLap.kepMutat(keszDataUrl, keszFajlNev); return true; } } catch (e) { return false; }
+    try { if (typeof kepLap.kepMutat === 'function') { kepLap.kepMutat(keszDataUrl, keszFajlNev, gasMod && !TESZT); return true; } } catch (e) { return false; }
     await varj(100);
   }
   return false;
@@ -5966,9 +5967,9 @@ let kimenoElozo = 0, kimenoDb = 0, feltoltKezd = 0, feltoltIdozito = 0;
 async function kimenoAllapot() {
   const p = $('kimeno-allapot'); if (!p) return;
   let db = 0; try { db = (await kimeno.mind() || []).length; } catch (e) {}
-  if (kimenoElozo > 0 && db < kimenoElozo && $('kesz-oldal').hidden && typeof kilepesUzenet === 'function') kilepesUzenet(`✓ ${kimenoElozo - db} várakozó zárás feltöltődött az archívumba.`);
+  if (kimenoElozo > 0 && db < kimenoElozo && $('kesz-oldal').hidden && typeof kilepesUzenet === 'function') kilepesUzenet(kimenoElozo - db > 1 ? `✓ ${kimenoElozo - db} zárás sikeresen elmentve, most már elküldheted a zárást.` : '✓ A zárás sikeresen elmentve, most már elküldheted a zárást.');
   kimenoElozo = db; kimenoDb = db;
-  if (!$('kesz-oldal').hidden) archivAllapot();   // a kész oldalon: amíg tart a feltöltés, figyelmeztet; utána „✓ Feltöltve”
+  if (!$('kesz-oldal').hidden || kepLapNyitva()) archivAllapot();   // a kész oldalon / a képoldalon: amíg tart a feltöltés, figyelmeztet; utána „✓ Feltöltve”
   p.hidden = !db || !$('kesz-oldal').hidden;   // a kész oldalon a sárga doboz mutatja (csíkkal), ott nem kell a kék sáv is
   if (db) p.innerHTML = navigator.onLine ? `<b>📤 ${db > 1 ? db + ' zárás' : 'A zárás'} feltöltése a háttérben…</b><br>Ne zárd be az alkalmazást, és ne zárd le a telefont, amíg be nem fejeződik.`
     : `<b>📤 ${db} zárás vár feltöltésre az archívumba.</b><br>Nincs internet: magától feltöltődik, amint lesz internet. Nem vész el.`;
@@ -6003,21 +6004,30 @@ function feltoltCsik() {
   const pct = Math.min(95, Math.round(95 * (1 - Math.exp(-t / 14))));
   cs.style.width = pct + '%'; sz.textContent = pct + '%';
 }
+function kepLapNyitva() { try { return !!(kepLap && !kepLap.closed && kepLap.feltoltAllapot); } catch (e) { return false; } }
+// a képoldal (új lap / beágyazott nézet) a feltöltés alatt a sárga feltöltés-oldalt mutatja, és csak utána a képet
+function kepLapJelez() {
+  if (!kepLapNyitva()) return;
+  const a = keszArchivHatter ? (kimenoDb > 0 ? (navigator.onLine ? 'folyik' : 'nincsnet') : 'kesz')
+    : keszArchivOk && !keszArchivSorban ? 'kesz' : 'nincsnet';
+  try { kepLap.feltoltAllapot(a); } catch (e) {}
+}
 function archivAllapot() {
   const a = $('kesz-archiv');
   const folyik = keszArchivHatter && kimenoDb > 0;   // a zárás még a telefonon vár: ha most bezárják az alkalmazást, nem jut el az archívumba
   a.hidden = !gasMod; a.className = 'uzenet ' + (folyik ? 'feltolt' : keszArchivOk ? 'ok' : 'hiba');
   if (folyik) { a.innerHTML = keszArchivSorban || !navigator.onLine
       ? '📤 <b>Nincs internet.</b> A zárás a telefonon vár. Amint lesz internet, nyisd meg újra ezt az oldalt, és várd meg, amíg itt megjelenik: <b>✓ Feltöltve az archívumba</b>.'
-      : '⏳ <b>Feltöltés az archívumba…</b><br>Ne zárd be az alkalmazást, és ne zárd le a telefont, amíg itt meg nem jelenik: <b>✓ Feltöltve az archívumba</b>. Általában fél perc, legfeljebb 1–2 perc.<br><b>Utána</b> küldd el a képet a csoportba.'
+      : '⏳ <b>Feltöltés az archívumba…</b><br>Ne zárd be az alkalmazást, és ne zárd le a telefont, amíg itt meg nem jelenik: <b>✓ A zárás sikeresen elmentve</b>. Általában fél perc, legfeljebb 1–2 perc.<br><b>Utána</b> küldd el a képet a csoportba.'
         + '<span class="feltolt-sor"><span class="feltolt-csik"><i></i></span><span class="feltolt-szaz">0%</span></span>';
     feltoltCsik();
     if (!feltoltIdozito) feltoltIdozito = setInterval(feltoltCsik, 400);
   } else if (keszArchivHatter) {
-    a.innerHTML = '✓ Feltöltve az archívumba. Most küldd el a képet a csoportba, utána bezárhatod az alkalmazást.'
+    a.innerHTML = '✓ A zárás sikeresen elmentve, most már elküldheted a zárást.'
       + '<span class="feltolt-sor"><span class="feltolt-csik kesz"><i style="width:100%"></i></span><span class="feltolt-szaz">100%</span></span>';
   } else a.textContent = keszArchivHatter ? '' : keszArchivOk ? '✓ A zárás elmentve az archívumba.' : '⚠ Az archívumba mentés most nem sikerült. Töltsd le a képet, és próbáld újra az alábbi gombbal.';
   $('kesz-ujra-archiv').hidden = !gasMod || keszArchivOk;
+  kepLapJelez();
   const mg = $('kesz-megoszt');   // a képet csak a feltöltés után lehet elküldeni
   if (!mg.dataset.felirat) mg.dataset.felirat = mg.textContent;
   mg.disabled = folyik; mg.textContent = folyik ? '⏳ Küldés a feltöltés után…' : mg.dataset.felirat;
@@ -8387,7 +8397,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261211060748';
+const VALTOZAT = '20261211062342';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
