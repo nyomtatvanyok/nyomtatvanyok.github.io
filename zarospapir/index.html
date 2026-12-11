@@ -4283,7 +4283,9 @@ const KODBOL_INDITVA = ['Budakalász'];
 const KODBOL_INDITVA2 = ['Bp, Római tér'];
 // 2026.12.11.: Bp, Csillag Center (CASHLINK-es bolt) – külön jelölővel („ellenorzott3”)
 const KODBOL_INDITVA3 = ['Bp, Csillag Center'];
-const KESZ = new Set(['Bp, Békásmegyeri Piac', ...KODBOL_INDITVA, ...KODBOL_INDITVA2, ...KODBOL_INDITVA3]);   // alapértelmezés; a szerkesztő a „Boltok és QR-kódok” ablakban állítja (a szerveren tárolva)
+// 2026.12.11.: Bp, Rózsakert – külön jelölővel („ellenorzott4”)
+const KODBOL_INDITVA4 = ['Bp, Rózsakert'];
+const KESZ = new Set(['Bp, Békásmegyeri Piac', ...KODBOL_INDITVA, ...KODBOL_INDITVA2, ...KODBOL_INDITVA3, ...KODBOL_INDITVA4]);   // alapértelmezés; a szerkesztő a „Boltok és QR-kódok” ablakban állítja (a szerveren tárolva)
 // Bolthoz rögzített link (QR-kód): …/zarospapir/<bolt-rövid-neve> vagy ?bolt=<rövid név>. Ilyenkor csak ez a bolt választható.
 const ZAROLT = (() => { try { const s = new URL(location.href).searchParams.get('bolt'); if (!s) return null; const sl = boltSlug(s); return BOLTOK.find(b => boltSlug(b) === sl) || null; } catch (e) { return null; } })();
 const QR_ALAP = 'https://nyomtatvanyok.github.io/zarospapir/';
@@ -6419,7 +6421,7 @@ const SUGO_REGI_BOLT = 'Bp, Békásmegyeri Piac';
 function sugoKulcsa(k, bolt) { return 's-' + boltSlug(bolt || allapot.bolt) + '-' + k; }
 // Új bolt mintaboltja: amíg a szerkesztő a saját magyarázatát/képletét/beállítását el nem menti, a mintaboltét használja.
 const BOLT_MAX = 20;   // ennyinél több kassza / terminál / gép a gyakorlatban nincs (csak a felület védelme)
-const BOLT_MINTA = { 'Bp, Római tér': 'Bp, Békásmegyeri Piac', 'Bp, Csillag Center': 'Bp, Békásmegyeri Piac' };
+const BOLT_MINTA = { 'Bp, Római tér': 'Bp, Békásmegyeri Piac', 'Bp, Csillag Center': 'Bp, Békásmegyeri Piac', 'Bp, Rózsakert': 'Bp, Békásmegyeri Piac' };
 function sugoAdat(k, bolt) { const b = bolt || allapot.bolt; return sugok[sugoKulcsa(k, b)] || (b === SUGO_REGI_BOLT ? sugok[k] : undefined) || (BOLT_MINTA[b] ? sugoAdat(k, BOLT_MINTA[b]) : undefined); }
 function sugoMentesKulcs(k) { const sk = sugoKulcsa(k); return sugok[sk] ? sk : (allapot.bolt === SUGO_REGI_BOLT && sugok[k] ? k : sk); }
 const vanTartalom = k => { const a = sugoAdat(k); return !!(a && (!szovegUres(a.szoveg) || a.kepId)); };
@@ -6448,6 +6450,8 @@ function aktivFrissit() {   // az aktív boltok listája a szerverről (a szerke
     KODBOL_INDITVA2.forEach(b => { if (!ellenorzott2.includes(b) && !boltok.includes(b)) boltok.push(b); });
     const ellenorzott3 = Array.isArray(j.ellenorzott3) ? j.ellenorzott3 : [];
     KODBOL_INDITVA3.forEach(b => { if (!ellenorzott3.includes(b) && !boltok.includes(b)) boltok.push(b); });
+    const ellenorzott4 = Array.isArray(j.ellenorzott4) ? j.ellenorzott4 : [];
+    KODBOL_INDITVA4.forEach(b => { if (!ellenorzott4.includes(b) && !boltok.includes(b)) boltok.push(b); });
     aktivAdat = { boltok, qr2: Array.isArray(j.qr2) ? j.qr2 : [], qrOsszes: Array.isArray(j.qrOsszes) ? j.qrOsszes : null };
     REJTETT.clear(); (Array.isArray(j.rejtett) ? j.rejtett : []).forEach(b => { if (BOLTOK.includes(b) && !boltok.includes(b)) REJTETT.add(b); });
     TOROLT.clear(); (Array.isArray(j.torolt) ? j.torolt : []).forEach(b => { if (BOLTOK.includes(b) && !boltok.includes(b)) TOROLT.add(b); });
@@ -6726,7 +6730,8 @@ function holnapiFeladatok(e) {
 function boltBeallKulcs(bolt) { return 'b-' + boltSlug(bolt || allapot.bolt); }
 // A mintabolttól eltérő alapbeállítások (amíg a szerkesztő el nem menti a bolt saját beállítását)
 const BOLT_INDULO = { 'Bp, Római tér': { navKassza: 2, tartalek: 1, navTipus: 'kulon', dolgozok: [], mod: 'atvetel', sablon: 'Bp, Békásmegyeri Piac', valto: [50000, 50000], kasszaNevek: [], szendvics: true },
-  'Bp, Csillag Center': { navKassza: 1, tartalek: 1, dolgozok: [], mod: 'atvetel', sablon: 'Bp, Békásmegyeri Piac', valto: [40000], kasszaNevek: ['Kis kassza'], szendvics: false, cashlink: true } };
+  'Bp, Csillag Center': { navKassza: 1, tartalek: 1, dolgozok: [], mod: 'atvetel', sablon: 'Bp, Békásmegyeri Piac', valto: [40000], kasszaNevek: ['Kis kassza'], szendvics: false, cashlink: true },
+  'Bp, Rózsakert': { navKassza: 1, tartalek: 1, dolgozok: [], mod: 'atvetel', sablon: 'Bp, Békásmegyeri Piac', valto: [60000], kasszaNevek: [] } };
 function boltBeall(bolt) {
   const ki = { navKassza: 1, tartalek: 0, kavegep: 1, fagyigep: 1 };
   let dolgozok = [];
@@ -7378,7 +7383,7 @@ $('boltok-urlap').addEventListener('submit', async e => {
   }
   if (osszesKell) halad();
   const kulcs = 'aktiv-boltok'; sugoCimek[kulcs] = 'Aktív boltok';
-  const szoveg = JSON.stringify({ t: 'aktiv', boltok, rejtett, torolt, qr2: qr, qrOsszes, ellenorzott: BOLTOK.slice(), ellenorzott2: BOLTOK.slice(), ellenorzott3: BOLTOK.slice() });
+  const szoveg = JSON.stringify({ t: 'aktiv', boltok, rejtett, torolt, qr2: qr, qrOsszes, ellenorzott: BOLTOK.slice(), ellenorzott2: BOLTOK.slice(), ellenorzott3: BOLTOK.slice(), ellenorzott4: BOLTOK.slice() });
   try {
     const adat = await sugoMent(kulcs, szoveg, null, null, false);
     sugok[kulcs] = Object.assign({}, adat, { szoveg });
@@ -8652,7 +8657,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261211132151';
+const VALTOZAT = '20261211144655';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
