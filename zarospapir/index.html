@@ -242,6 +242,8 @@ button { font: inherit; cursor: pointer; }
 .uzenet { margin: 0; font-weight: 700; }
 .uzenet.ok { color: var(--ok); }
 .uzenet.hiba { color: var(--hiba); }
+.uzenet.feltolt { color: #7a4b00; background: #fff4d6; border: 2px solid #f2b632; border-radius: 12px; padding: 10px 14px; line-height: 1.35; }
+.uzenet.feltolt b { color: #b3261e; }
 .hibalista { margin: 0; padding-left: 22px; color: var(--hiba); font-weight: 700; }
 
 /* előnézet */
@@ -5921,7 +5923,7 @@ async function archivMentes() {
   keszArchivSorban = false; keszArchivHatter = false;
   try {
     await kimeno.tesz({ adat: Object.assign({ png: keszDataUrl.split(',')[1] }, keszAdat), ido: Date.now(), api: SUGO_API });
-    keszArchivOk = true; keszArchivHatter = true; keszArchivSorban = !navigator.onLine;
+    keszArchivOk = true; keszArchivHatter = true; keszArchivSorban = !navigator.onLine; kimenoDb = Math.max(kimenoDb, 1);   // a kész oldal azonnal a „feltöltés folyamatban” figyelmeztetést mutatja
     if (!navigator.onLine) hatterSzinkron(); setTimeout(kimenoKuld, 300); kimenoAllapot();
     return;
   } catch (e) { /* ha a telefon tárhelye nem elérhető: a régi módon, megvárjuk a szervert */ }
@@ -5954,14 +5956,15 @@ const kimeno = {
   torol(id) { return this.tx('readwrite', st => st.delete(id)); }
 };
 let kimenoFut = false;
-let kimenoElozo = 0;
+let kimenoElozo = 0, kimenoDb = 0;
 async function kimenoAllapot() {
   const p = $('kimeno-allapot'); if (!p) return;
   let db = 0; try { db = (await kimeno.mind() || []).length; } catch (e) {}
   if (kimenoElozo > 0 && db < kimenoElozo && typeof kilepesUzenet === 'function') kilepesUzenet(`✓ ${kimenoElozo - db} várakozó zárás feltöltődött az archívumba.`);
-  kimenoElozo = db;
+  kimenoElozo = db; kimenoDb = db;
+  if (!$('kesz-oldal').hidden) archivAllapot();   // a kész oldalon: amíg tart a feltöltés, figyelmeztet; utána „✓ Feltöltve”
   p.hidden = !db;
-  if (db) p.innerHTML = navigator.onLine ? `<b>📤 ${db > 1 ? db + ' zárás' : 'A zárás'} feltöltése a háttérben…</b><br>Nem kell rá várnod, nyugodtan dolgozhatsz tovább.`
+  if (db) p.innerHTML = navigator.onLine ? `<b>📤 ${db > 1 ? db + ' zárás' : 'A zárás'} feltöltése a háttérben…</b><br>Ne zárd be az alkalmazást, és ne zárd le a telefont, amíg be nem fejeződik.`
     : `<b>📤 ${db} zárás vár feltöltésre az archívumba.</b><br>Nincs internet: magától feltöltődik, amint lesz internet. Nem vész el.`;
 }
 function hatterSzinkron() {   // Androidon az alkalmazás bezárása után is feltöltődik, amint lesz internet
@@ -5987,8 +5990,12 @@ setTimeout(kimenoKuld, 4000);
 setInterval(kimenoKuld, 60000);
 function archivAllapot() {
   const a = $('kesz-archiv');
-  a.hidden = !gasMod; a.className = 'uzenet ' + (keszArchivOk ? 'ok' : 'hiba');
-  a.textContent = keszArchivSorban ? '📤 Nincs internet: a zárás a telefonon vár, és magától feltöltődik az archívumba, amint lesz internet.' : keszArchivHatter ? '✓ A zárás elmentve. Az archívumba a háttérben töltődik fel, nem kell rá várnod.' : keszArchivOk ? '✓ A zárás elmentve az archívumba.' : '⚠ Az archívumba mentés most nem sikerült. Töltsd le a képet, és próbáld újra az alábbi gombbal.';
+  const folyik = keszArchivHatter && kimenoDb > 0;   // a zárás még a telefonon vár: ha most bezárják az alkalmazást, nem jut el az archívumba
+  a.hidden = !gasMod; a.className = 'uzenet ' + (folyik ? 'feltolt' : keszArchivOk ? 'ok' : 'hiba');
+  if (folyik) { a.innerHTML = keszArchivSorban || !navigator.onLine
+      ? '📤 <b>Nincs internet.</b> A zárás a telefonon vár. Amint lesz internet, nyisd meg újra ezt az oldalt, és várd meg, amíg itt megjelenik: <b>✓ Feltöltve az archívumba</b>.'
+      : '⏳ <b>Feltöltés az archívumba…</b><br>Ne zárd be az alkalmazást, és ne zárd le a telefont, amíg itt meg nem jelenik: <b>✓ Feltöltve az archívumba</b>. Általában fél perc, legfeljebb 1–2 perc. A képet közben nyugodtan elküldheted.';
+  } else a.textContent = keszArchivHatter ? '✓ Feltöltve az archívumba. Most már bezárhatod az alkalmazást.' : keszArchivOk ? '✓ A zárás elmentve az archívumba.' : '⚠ Az archívumba mentés most nem sikerült. Töltsd le a képet, és próbáld újra az alábbi gombbal.';
   $('kesz-ujra-archiv').hidden = !gasMod || keszArchivOk;
 }
 function keszOldalMutat() {
@@ -8356,7 +8363,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261211055755';
+const VALTOZAT = '20261211060032';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
