@@ -5966,10 +5966,10 @@ let kimenoElozo = 0, kimenoDb = 0, feltoltKezd = 0, feltoltIdozito = 0;
 async function kimenoAllapot() {
   const p = $('kimeno-allapot'); if (!p) return;
   let db = 0; try { db = (await kimeno.mind() || []).length; } catch (e) {}
-  if (kimenoElozo > 0 && db < kimenoElozo && typeof kilepesUzenet === 'function') kilepesUzenet(`✓ ${kimenoElozo - db} várakozó zárás feltöltődött az archívumba.`);
+  if (kimenoElozo > 0 && db < kimenoElozo && $('kesz-oldal').hidden && typeof kilepesUzenet === 'function') kilepesUzenet(`✓ ${kimenoElozo - db} várakozó zárás feltöltődött az archívumba.`);
   kimenoElozo = db; kimenoDb = db;
   if (!$('kesz-oldal').hidden) archivAllapot();   // a kész oldalon: amíg tart a feltöltés, figyelmeztet; utána „✓ Feltöltve”
-  p.hidden = !db;
+  p.hidden = !db || !$('kesz-oldal').hidden;   // a kész oldalon a sárga doboz mutatja (csíkkal), ott nem kell a kék sáv is
   if (db) p.innerHTML = navigator.onLine ? `<b>📤 ${db > 1 ? db + ' zárás' : 'A zárás'} feltöltése a háttérben…</b><br>Ne zárd be az alkalmazást, és ne zárd le a telefont, amíg be nem fejeződik.`
     : `<b>📤 ${db} zárás vár feltöltésre az archívumba.</b><br>Nincs internet: magától feltöltődik, amint lesz internet. Nem vész el.`;
 }
@@ -6023,7 +6023,7 @@ function archivAllapot() {
   mg.disabled = folyik; mg.textContent = folyik ? '⏳ Küldés a feltöltés után…' : mg.dataset.felirat;
 }
 function keszOldalMutat() {
-  $('kesz-kep').src = keszDataUrl;
+  $('kesz-kep').src = keszDataUrl; $('kimeno-allapot').hidden = true;
   $('kesz-uzenet').hidden = true;
   $('kesz-uj-lap').hidden = !!letoltoCap;
   if (keszAutoLetoltve) keszUzenet('✓ A kép letöltődött: ' + keszFajlNev, true);
@@ -6074,7 +6074,7 @@ $('kesz-megoszt').addEventListener('click', async () => {
 $('kesz-uj-lap').addEventListener('click', kepLapNyit);
 $('kesz-ujra-archiv').addEventListener('click', async () => { await archivMentes(); archivAllapot(); });
 $('kesz-vissza').addEventListener('click', () => {
-  $('kesz-oldal').hidden = true; document.body.style.overflow = '';
+  $('kesz-oldal').hidden = true; document.body.style.overflow = ''; kimenoAllapot();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 });
 
@@ -8387,7 +8387,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261211060447';
+const VALTOZAT = '20261211060748';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
