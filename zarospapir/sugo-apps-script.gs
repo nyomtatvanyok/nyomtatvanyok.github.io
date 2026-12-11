@@ -551,12 +551,75 @@ function zarasArchiv(p) {
   } catch (e) {}
   var ered = { nev: nev, url: fajl.getUrl() };
   if (azon) cache.put(azon, JSON.stringify(ered), 21600);   // 6 óráig emlékszik rá (a Google gyorsítótár maximuma)
-  // Riport: táblázatok + e-mail. Ha itt valami hibázik, a kép akkor is el van mentve (a dolgozónak nem jelez hibát).
+  // Riport: táblázatok + e-mail. Ez a lassú rész (10–30 mp), ezért a dolgozó telefonja NEM várja meg:
+  // várólistára kerül, és pár másodperc múlva a háttérben készül el. Ha a várólista nem érhető el, a régi módon, azonnal.
+  // Ha itt valami hibázik, a kép akkor is el van mentve (a dolgozónak nem jelez hibát).
   if (p.adat && typeof p.adat === 'object') {
-    try { riportFeldolgoz(bolt, ev, ho, nap, p.adat, kitolto, Utilities.newBlob(bajtok, 'image/png', nev), fajl); }
-    catch (e) { console.error(e && e.stack || e); naplo(bolt, datumSzoveg, 'Hiba a riportban: ' + (e && e.message || e)); }
+    var sorban = false;
+    try { sorban = riportSorba({ bolt: bolt, ev: ev, ho: ho, nap: nap, adat: p.adat, kitolto: kitolto, fajl: fajl.getId() }); } catch (e) { console.error(e && e.stack || e); }
+    if (!sorban) {
+      try { riportFeldolgoz(bolt, ev, ho, nap, p.adat, kitolto, Utilities.newBlob(bajtok, 'image/png', nev), fajl); }
+      catch (e) { console.error(e && e.stack || e); naplo(bolt, datumSzoveg, 'Hiba a riportban: ' + (e && e.message || e)); }
+    }
   }
   return ered;
+}
+
+/* ----- Riport várólista: a zárás mentése után a táblázatok és az e-mail a háttérben készülnek ----- */
+var LAP_RIPORT_SOR = 'Riport várólista';
+function riportSorLap() {
+  var ss = tabla(), l = ss.getSheetByName(LAP_RIPORT_SOR);
+  if (!l) {
+    l = ss.insertSheet(LAP_RIPORT_SOR); l.appendRow(['Beérkezett', 'Bolt', 'Adat (ne módosítsd)']);
+    l.getRange('C:C').setNumberFormat('@'); try { l.hideSheet(); } catch (e) {}
+  }
+  return l;
+}
+function riportSorba(x) {   // true: várólistára került, és el is indul a feldolgozás
+  var json = JSON.stringify(x);
+  if (json.length > 45000) return false;   // egy cellába nem férne: azonnal készül
+  riportSorLap().appendRow([new Date(), x.bolt, json]);
+  try { riportIdozitoBiztosit(); }
+  catch (e) { console.error(e && e.stack || e); return riportSorFeldolgoz() || true; }   // időzítő nem hozható létre: most rögtön
+  return true;
+}
+function riportIdozitoBiztosit() {
+  var pr = PropertiesService.getScriptProperties(), t = Number(pr.getProperty('riportIdozito') || 0);
+  if (t && Date.now() - t < 10 * 60000) return;   // már van beütemezett feldolgozás
+  pr.setProperty('riportIdozito', String(Date.now()));
+  ScriptApp.newTrigger('riportSorFeldolgoz').timeBased().after(3000).create();
+}
+function riportSorFeldolgoz() {
+  var pr = PropertiesService.getScriptProperties();
+  var zar = LockService.getScriptLock();
+  if (!zar.tryLock(20000)) return;
+  try {   // egyszerre csak egy feldolgozó fusson
+    var fut = Number(pr.getProperty('riportFut') || 0);
+    if (fut && Date.now() - fut < 6 * 60000) return;
+    pr.setProperty('riportFut', String(Date.now()));
+  } finally { zar.releaseLock(); }
+  var kezd = Date.now(), l = riportSorLap(), kesz = 0;
+  try {
+    var db = l.getLastRow() - 1;
+    var sorok = db > 0 ? l.getRange(2, 1, db, 3).getValues() : [];
+    for (var i = 0; i < sorok.length; i++) {
+      if (Date.now() - kezd > 4 * 60000) break;   // a 6 perces korlát előtt megállunk, a maradék a következő körben
+      var x = null; try { x = JSON.parse(String(sorok[i][2])); } catch (e) {}
+      if (x) {
+        var dsz = x.ev + '.' + (x.ho < 10 ? '0' : '') + x.ho + '.' + (x.nap < 10 ? '0' : '') + x.nap + '.';
+        try {
+          var fajl = DriveApp.getFileById(x.fajl);
+          riportFeldolgoz(x.bolt, x.ev, x.ho, x.nap, x.adat, x.kitolto, fajl.getBlob().setName(fajl.getName()), fajl);
+        } catch (e) { console.error(e && e.stack || e); naplo(x.bolt, dsz, 'Hiba a riportban: ' + (e && e.message || e)); }
+      }
+      kesz++;
+    }
+    if (kesz) l.deleteRows(2, kesz);   // új sorok csak a végére kerülnek, így ez a feldolgozottakat törli
+  } finally {
+    ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'riportSorFeldolgoz') { try { ScriptApp.deleteTrigger(t); } catch (e) {} } });
+    pr.deleteProperty('riportIdozito'); pr.deleteProperty('riportFut');
+    if (l.getLastRow() > 1) { try { riportIdozitoBiztosit(); } catch (e) {} }   // közben újak érkeztek (vagy idő miatt maradt): újabb kör
+  }
 }
 
 

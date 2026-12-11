@@ -114,7 +114,7 @@
     if (!feltoltVar || feltolt === 'kesz') return 100;  // nincs mit várni / elmentve
     const t = (Date.now() - fKezd) / 1000;            // mentés: idővel lassulva 95%-ig
     if (t > 120) document.getElementById('tovabb').hidden = false;   // 2 perc után sincs válasz: ne ragadjon itt (a zárás a telefonon vár)
-    return 40 + 55 * (1 - Math.exp(-t / 14));
+    return 40 + 55 * (1 - Math.exp(-t / 6));
   }
   const idozito = setInterval(() => {
     const max = celMost();

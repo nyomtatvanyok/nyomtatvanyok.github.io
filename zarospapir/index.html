@@ -6072,7 +6072,7 @@ function feltoltCsik() {
   const cs = document.querySelector('#kesz-archiv .feltolt-csik i'), sz = document.querySelector('#kesz-archiv .feltolt-szaz');
   if (!cs || !(keszArchivHatter && kimenoDb > 0)) { clearInterval(feltoltIdozito); feltoltIdozito = 0; return; }
   const t = (Date.now() - (feltoltKezd || Date.now())) / 1000;
-  const pct = Math.min(95, Math.round(95 * (1 - Math.exp(-t / 14))));
+  const pct = Math.min(95, Math.round(95 * (1 - Math.exp(-t / 6))));
   cs.style.width = pct + '%'; sz.textContent = pct + '%';
 }
 function kepLapNyitva() { try { return !!(kepLap && !kepLap.closed && kepLap.feltoltAllapot); } catch (e) { return false; } }
@@ -6089,7 +6089,7 @@ function archivAllapot() {
   a.hidden = !gasMod; a.className = 'uzenet ' + (folyik ? 'feltolt' : keszArchivOk ? 'ok' : 'hiba');
   if (folyik) { a.innerHTML = keszArchivSorban || !navigator.onLine
       ? '📤 <b>Nincs internet.</b> A zárás a telefonon vár. Amint lesz internet, nyisd meg újra ezt az oldalt, és várd meg, amíg itt megjelenik: <b>✓ A zárás sikeresen elmentve</b>.'
-      : '⏳ <b>Feltöltés az archívumba…</b><br>Ne zárd be az alkalmazást, és ne zárd le a telefont, amíg itt meg nem jelenik: <b>✓ A zárás sikeresen elmentve</b>. Általában fél perc, legfeljebb 1–2 perc.<br><b>Utána</b> küldd el a képet a csoportba.'
+      : '⏳ <b>Feltöltés az archívumba…</b><br>Ne zárd be az alkalmazást, és ne zárd le a telefont, amíg itt meg nem jelenik: <b>✓ A zárás sikeresen elmentve</b>. Általában néhány másodperc.<br><b>Utána</b> küldd el a képet a csoportba.'
         + '<span class="feltolt-sor"><span class="feltolt-csik"><i></i></span><span class="feltolt-szaz">0%</span></span>';
     feltoltCsik();
     if (!feltoltIdozito) feltoltIdozito = setInterval(feltoltCsik, 400);
@@ -8493,7 +8493,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261211112058';
+const VALTOZAT = '20261211112434';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
