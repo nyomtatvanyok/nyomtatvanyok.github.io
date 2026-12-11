@@ -8712,7 +8712,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261211160224';
+const VALTOZAT = '20261211162350';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
@@ -8885,11 +8885,18 @@ function kurzorHely() {   // a villogó vonal a beírt szöveg végén (jobbra i
   else {
     const c = kurzorHely.c || (kurzorHely.c = document.createElement('canvas').getContext('2d'));
     c.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
-    x = Math.min(rr.right - pr, rr.left + pl + c.measureText(el.value || '').width - el.scrollLeft + 1);
+    const lathato = el.type === 'password' ? '•'.repeat((el.value || '').length) : (el.value || '');   // jelszónál a pöttyök szélessége
+    x = Math.min(rr.right - pr, rr.left + pl + c.measureText(lathato).width - el.scrollLeft + 1);
   }
   const h = Math.round(fs * 1.2);
   k.style.left = (x + scrollX) + 'px'; k.style.top = (rr.top + (rr.height - h) / 2 + scrollY) + 'px'; k.style.height = h + 'px';
   k.style.background = cs.color; k.hidden = false;
+  // felugró ablakban (pl. Szerkesztői belépés) a vonal az ablak fölött legyen, ne mögötte
+  if (kurzorHely.mezo !== el) {
+    kurzorHely.mezo = el; let z = 5;
+    for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) { const zi = parseInt(getComputedStyle(a).zIndex, 10); if (zi > z) z = zi; }
+    k.style.zIndex = String(z);
+  }
 }
 function kurzorIndit() {   // amíg a billentyűzet nyitva van, követi a mezőt (görgetés, beírás)
   if (kurzorKeret) return;
@@ -8922,7 +8929,12 @@ function billMutat(el) {
   } else if (el.closest('.cimlet-ablak')) {   // címletezés: a lista görgessen, hogy a mező látszódjon
     el.scrollIntoView({ block: 'nearest' });
   } else if (el.closest('.belepo-ablak, .sugo-ablak')) {   // ablakban: az ablak görgessen, hogy a mező a billentyűzet fölött legyen
-    if (r.bottom > also || r.top < 10) el.scrollIntoView({ block: 'center' });
+    if (r.bottom > also || r.top < 10) {
+      const ab = el.closest('.belepo-ablak, .sugo-ablak');
+      el.scrollIntoView({ block: 'center' });
+      const r2 = el.getBoundingClientRect(), cel = Math.max(10, (also - r2.height) / 2);   // a billentyűzet fölötti rész közepére (kis telefonon se takarja el)
+      if (r2.bottom > also || r2.top < 10) { let g = ab; while (g && g !== document.body && !(g.scrollHeight > g.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(g).overflowY))) g = g.parentElement; if (g && g !== document.body) g.scrollTop += r2.top - cel; }
+    }
   } else if (r.bottom > also || r.top < 60) window.scrollBy(0, r.top - Math.max(70, (also - r.height) / 2));
 }
 function billRejt() {
