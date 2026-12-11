@@ -1679,7 +1679,7 @@ html.napsugar .iroda, html.napsugar .bevezeto { box-shadow: 0 0 0 3px rgba(255,1
     <ol class="tipp" id="kesz-lepesek-telefon" hidden>
       <li>A kép <b>már letöltődött</b> a telefonra<span class="kesz-lap-nyitva">, és <b>külön lapon is megnyílt</b></span>.</li>
       <li id="kesz-lepes-megoszt">Koppints a <b>„📤 Küldés a forgalmas csoportba”</b> gombra, válaszd a <b>Messenger</b>t, majd a <b>forgalmas csoportot</b>, és nyomd meg a <b>Küldés</b> gombot.</li>
-      <li id="kesz-lepes-messenger">Nyisd meg a <b>Messengert</b>, és küldd el a képet a <b>forgalmas csoportba</b>.</li>
+      <li id="kesz-lepes-messenger">Ha fent megjelent: <b>✓ Feltöltve az archívumba</b>, nyisd meg a <b>Messengert</b>, és küldd el a képet a <b>forgalmas csoportba</b>.</li>
       <li>Koppints a <b>„🖼 Kép megnyitása új lapon”</b> gombra, és <b>nyomd hosszan a képet → <span class="kesz-mentes-pont">„Kép letöltése”</span></b>, vagy fotózd le a képernyőt.</li>
     </ol>
     <ol class="tipp" id="kesz-lepesek-gep" hidden>
@@ -1687,7 +1687,7 @@ html.napsugar .iroda, html.napsugar .bevezeto { box-shadow: 0 0 0 3px rgba(255,1
       <li>Nyisd meg a Messengert, és a forgalmas csoportba húzd be (vagy csatold) a letöltött képet.</li>
       <li>Vagy: az új lapon <b>jobb klikk a képen → „Kép másolása”</b>, majd a Messengerben Ctrl + V.</li>
     </ol>
-    <img id="kesz-kep" class="kesz-kep" alt="Az elkészült zárós papír">
+    <img id="kesz-kep" class="kesz-kep" alt="" aria-label="Az elkészült zárós papír" style="visibility:hidden" onload="this.style.visibility=''" onerror="this.style.visibility='hidden'">
     <button type="button" class="gomb-2" id="kesz-vissza">← Vissza, új zárás</button>
   </div>
 </section>
@@ -8387,7 +8387,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261211060314';
+const VALTOZAT = '20261211060447';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
