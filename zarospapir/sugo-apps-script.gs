@@ -507,7 +507,7 @@ function zarasArchiv(p) {
 
   // Sok egyidejű mentésnél se akadjon: a zár csak a fájlnév lefoglalásáig tart (pár tized mp),
   // maga a feltöltés (a lassú rész) már zár nélkül, párhuzamosan megy.
-  var mappa = almappa(DriveApp.getFolderById(ARCHIV_MAPPA), bolt);   // minden boltnak saját mappája van az archívumban
+  var mappa = archivBoltMappa(bolt);   // minden boltnak saját mappája van az archívumban
   var datumSzoveg = ev + '.' + (ho < 10 ? '0' : '') + ho + '.' + (nap < 10 ? '0' : '') + nap + '.';
   // rövid név, pl. „261126._Bp, Békásmegyeri Piac_zárós papír.png”, ismétlésnél „…_zárós papír_2. változat.png”
   var alap = String(ev).slice(-2) + (ho < 10 ? '0' : '') + ho + (nap < 10 ? '0' : '') + nap + '._' + bolt + '_zárós papír';
@@ -524,7 +524,8 @@ function zarasArchiv(p) {
     }
     // Tartós ellenőrzés (a gyorsítótár 6 óra után felejt): ha ennek a zárásnak az azonosítója már egy fájl leírásában van,
     // az csak egy késve megismételt küldés (pl. a telefon nem kapta meg a választ). Nem lesz belőle „2. változat”.
-    if (azon) {
+    // Az első küldésnél (elso: 1) ez kimarad: ilyenkor még nem lehet fent (a gyorsítótár a rövid távú ismétlést úgyis kiszűri).
+    if (azon && p.elso !== 1) {
       for (var k = 1; k <= 30; k++) {
         var it = mappa.getFilesByName(nevE(k)); if (!it.hasNext()) break;
         var f0 = it.next();
@@ -662,6 +663,13 @@ function qrFajl(mappa, nev, bajtok, leiras, mime) {   // az azonos nevű régi k
   return f;
 }
 
+function archivBoltMappa(bolt) {   // a bolt archív mappája; az azonosítóját megjegyezzük (1 Drive-hívás 2 helyett)
+  var c = CacheService.getScriptCache(), k = 'am_' + Utilities.base64EncodeWebSafe(bolt), id = c.get(k);
+  if (id) { try { return DriveApp.getFolderById(id); } catch (e) {} }
+  var m = almappa(DriveApp.getFolderById(ARCHIV_MAPPA), bolt);
+  try { c.put(k, m.getId(), 21600); } catch (e) {}
+  return m;
+}
 function almappa(szulo, nev) {
   var it = szulo.getFoldersByName(nev);
   return it.hasNext() ? it.next() : szulo.createFolder(nev);

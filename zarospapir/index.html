@@ -5896,10 +5896,11 @@ async function zarasKeszites() {
   try { keszAdat.adat = riportAdat(); } catch (e) {}   // a riporthoz (e-mail, táblázatok): minden adat számként
   keszDataUrl = 'data:image/png;base64,' + await blobBase64(blob);
   // Biztonsági kettős mentés: 1) automatikus letöltés az eszközre, 2) a kép külön lapon (hosszan nyomva menthető, képernyőfotózható)
+  const archivFolyik = archivMentes();   // a feltöltés AZONNAL indul, nem várja meg, hogy a képoldal betöltsön (gyorsabb)
   const lapOk = await kepLapAtad();   // az új lap tölti le a képet, és mutatja meg
   keszAutoLetoltve = lapOk || autoLetoltes();
   if (lapOk) { try { kepLap.focus(); } catch (e) {} }
-  await archivMentes();
+  await archivFolyik;
   archivAllapot();   // a képoldal is megtudja, hol tart a feltöltés
   urlapUrites(); mentoTorol();   // a zárás elkészült és el is mentődött: a mentőmásolatra már nincs szükség
   // Rendes eset: a dolgozó már az új lapon van (letöltve + kép). Ide csak akkor kell a kész oldal, ha az új lap nem nyílt meg, vagy az archiválás nem sikerült.
@@ -5993,7 +5994,7 @@ async function archivMentes() {
   try {
     await kimeno.tesz({ adat: Object.assign({ png: keszDataUrl.split(',')[1] }, keszAdat), ido: Date.now(), api: SUGO_API });
     keszArchivOk = true; keszArchivHatter = true; keszArchivSorban = !navigator.onLine; kimenoDb = Math.max(kimenoDb, 1); feltoltKezd = Date.now();   // a kész oldal azonnal a „feltöltés folyamatban” figyelmeztetést mutatja
-    hatterSzinkron(); setTimeout(kimenoKuld, 300); kimenoAllapot();   // a háttér-feltöltést mindig bejelentjük: ha a telefon bezárja a lapot, akkor is feltöltődik
+    hatterSzinkron(); kimenoKuld(); kimenoAllapot();   // a háttér-feltöltést mindig bejelentjük: ha a telefon bezárja a lapot, akkor is feltöltődik
     return;
   } catch (e) { /* ha a telefon tárhelye nem elérhető: a régi módon, megvárjuk a szervert */ }
   betoltoMutat('Mentés az archívumba…'); merfold(92);
@@ -6050,7 +6051,9 @@ async function kimenoKuld() {
   try {
     for (const x of (await kimeno.mind()) || []) {
       if (x.hibas && Date.now() - (x.hibasIdo || 0) < HIBAS_UJRA) continue;
-      try { await gasHivasKuld('zarasArchiv', x.adat); await kimeno.torol(x.id); }   // verzióellenőrzés nélkül: egy közben kiadott új változat ne állítsa meg a feltöltést
+      const elso = !x.probalt;   // első küldés: a szerver kihagyhatja a lassú (Drive-os) ismétlés-ellenőrzést
+      if (elso) { try { await kimeno.frissit(Object.assign({}, x, { probalt: 1 })); } catch (e) {} }
+      try { await gasHivasKuld('zarasArchiv', elso ? Object.assign({ elso: 1 }, x.adat) : x.adat); await kimeno.torol(x.id); }   // verzióellenőrzés nélkül: egy közben kiadott új változat ne állítsa meg a feltöltést
       catch (e) {
         if (e && e.code === 'BAD') { await kimeno.frissit(Object.assign({}, x, { hibas: String(e.message || 'A szerver nem fogadta el.'), hibasIdo: Date.now() })); continue; }   // nem dobjuk el csendben: megjelöljük, és jelezzük
         if (!navigator.onLine) break;   // nincs internet: később újra
@@ -8493,7 +8496,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261211112434';
+const VALTOZAT = '20261211114421';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
