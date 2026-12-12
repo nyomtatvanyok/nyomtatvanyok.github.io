@@ -67,7 +67,6 @@
   .doboz p { font-size: 1.05em; margin: 0 0 6px; }
   .doboz li { font-size: 1em; gap: 10px; } .doboz ul { gap: 6px; } .doboz li span.ikon { font-size: 1.3em; }
   .vagy { font-size: .8em; padding-left: 2.3em; }
-  .keretben .tolto { padding-top: max(62px, calc(env(safe-area-inset-top, 0px) + 58px)); }   /* a „✕ Bezárás” gomb alatt kezdődjön */
   .ikon2 { flex: none; display: grid; place-items: center; width: 1.75em; height: 1.75em; border-radius: 50%; background: var(--barna); color: #fff; box-shadow: 0 2px 0 rgba(74,40,16,.25); }
   .ikon2.ikon2-zold { background: #2e7d32; } .ikon2 svg { width: 62%; height: 62%; }
   #doboz-keret .vagy { padding-left: 2.6em; }
@@ -86,7 +85,7 @@
     </div>
     <h1 id="cim">Egy pillanat,<br>készül a zárós papír…</h1>
     <p class="sarga" id="sarga" role="status">⚠ Ne zárd be az alkalmazást, és ne zárd le a telefont, amíg a zárás a felhőbe ment! <b>Utána</b> küldd el a zárást.</p>
-    <button type="button" class="tovabb" id="tovabb" hidden>Tovább a képhez</button>
+    <button type="button" class="tovabb" id="tovabb" hidden>Tovább a képhez</button>   <!-- soha nem jelenik meg: a kép csak a sikeres mentés után jön -->
     <div class="doboz" id="doboz-lap">
       <p>Mindjárt megjelenik a kép.<br>Így mentsd el:</p>
       <ul>
@@ -140,7 +139,6 @@
     if (!kesz) return cel * 0.4;                       // a kép még készül
     if (!feltoltVar || feltolt === 'kesz') return 100;  // nincs mit várni / elmentve
     const t = (Date.now() - fKezd) / 1000;            // mentés: idővel lassulva 95%-ig
-    if (t > 120) document.getElementById('tovabb').hidden = false;   // 2 perc után sincs válasz: ne ragadjon itt (a zárás a telefonon vár)
     return 40 + 55 * (1 - Math.exp(-t / 6));
   }
   const idozito = setInterval(() => {
@@ -167,13 +165,11 @@
     }
     if (a === 'hiba') {
       document.getElementById('cim').innerHTML = '⚠ A szerver nem fogadta el';
-      document.getElementById('sarga').innerHTML = 'A zárás nem került fel a felhőbe. <b>A képet küldd el a Messenger forgalmas csoportba</b>, és szólj a vezetődnek.';
-      document.getElementById('tovabb').hidden = false;
+      document.getElementById('sarga').innerHTML = 'A zárás nem került fel a felhőbe. <b>Szólj a vezetődnek!</b>';
     }
     if (a === 'nincsnet') {
       document.getElementById('cim').innerHTML = '📤 Nincs internet';
-      document.getElementById('sarga').innerHTML = 'A zárás a telefonon vár, és <b>magától feltöltődik</b>, amint lesz internet. Utána nyisd meg újra az alkalmazást.';
-      document.getElementById('tovabb').hidden = false;
+      document.getElementById('sarga').innerHTML = 'Kapcsold be a <b>mobilnetet vagy a wifit</b>. Amint lesz internet, a zárás <b>magától feltöltődik</b>, és utána megjelenik a kép.';
     }
   };
   function kepNezet() {
