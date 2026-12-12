@@ -1758,7 +1758,7 @@ html.bill-nyitva .telepito-golyo, html.gorgetve .telepito-golyo, body:has(#nev-p
       <h1 id="kesz-cim">Elkészült a zárás</h1>
     </header>
     <p class="uzenet" id="kesz-archiv" hidden></p>
-    <button type="button" class="gomb-2" id="kesz-ujra-archiv" hidden>Újrapróbálom az archívumba mentést</button>
+    <button type="button" class="gomb-2" id="kesz-ujra-archiv" hidden>Újrapróbálom a felhőbe mentést</button>
     <div class="kesz-gombok">
       <button type="button" class="gomb-fo" id="kesz-megoszt" hidden>📤 Küldés a forgalmas csoportba (Messenger)</button>
       <button type="button" class="gomb-fo" id="kesz-letolt">
@@ -6126,7 +6126,7 @@ async function archivMentes() {
     hatterSzinkron(); kimenoKuld(); kimenoAllapot();   // a háttér-feltöltést mindig bejelentjük: ha a telefon bezárja a lapot, akkor is feltöltődik
     return;
   } catch (e) { /* ha a telefon tárhelye nem elérhető: a régi módon, megvárjuk a szervert */ }
-  betoltoMutat('Mentés az archívumba…'); merfold(92);
+  betoltoMutat('Mentés a felhőbe…'); merfold(92);
   // Ha sokan mentenek egyszerre és a szerver épp foglalt, magától újrapróbálja (szétszórt várakozással), a dolgozónak nem kell semmit tennie.
   const varakozas = [0, 2000, 4500, 8000];
   for (let i = 0; i < varakozas.length; i++) {
@@ -6169,7 +6169,7 @@ async function kimenoAllapot() {
   if (!$('kesz-oldal').hidden || kepLapNyitva()) archivAllapot();   // a kész oldalon / a képoldalon: amíg tart a feltöltés, figyelmeztet; utána „✓ Feltöltve”
   p.hidden = !db || !$('kesz-oldal').hidden;   // a kész oldalon a sárga doboz mutatja (csíkkal), ott nem kell a kék sáv is
   if (db) p.innerHTML = navigator.onLine ? `<b>📤 ${db > 1 ? db + ' zárás' : 'A zárás'} feltöltése a háttérben…</b><br>Ne zárd be az alkalmazást, és ne zárd le a telefont, amíg be nem fejeződik.`
-    : `<b>📤 ${db} zárás vár feltöltésre az archívumba.</b><br>Nincs internet: magától feltöltődik, amint lesz internet. Nem vész el.`;
+    : `<b>📤 ${db} zárás vár feltöltésre a felhőbe.</b><br>Nincs internet: magától feltöltődik, amint lesz internet. Nem vész el.`;
 }
 function hatterSzinkron() {   // Androidon az alkalmazás bezárása után is feltöltődik, amint lesz internet
   try { if ('serviceWorker' in navigator) navigator.serviceWorker.ready.then(r => r.sync && r.sync.register('kimeno')).catch(() => {}); } catch (e) {}
@@ -6221,7 +6221,7 @@ function archivAllapot() {
   a.hidden = !gasMod; a.className = 'uzenet ' + (folyik ? 'feltolt' : keszArchivOk ? 'ok' : 'hiba');
   if (folyik) { a.innerHTML = keszArchivSorban || !navigator.onLine
       ? '📤 <b>Nincs internet.</b> A zárás a telefonon vár. Amint lesz internet, nyisd meg újra ezt az oldalt, és várd meg, amíg itt megjelenik: <b>✓ A zárás sikeresen elmentve</b>.'
-      : '⏳ <b>Feltöltés az archívumba…</b><br>Ne zárd be az alkalmazást, és ne zárd le a telefont, amíg itt meg nem jelenik: <b>✓ A zárás sikeresen elmentve</b>. Általában néhány másodperc.<br><b>Utána</b> küldd el a képet a csoportba.'
+      : '⏳ <b>Mentés a felhőbe…</b><br>Ne zárd be az alkalmazást, és ne zárd le a telefont, amíg itt meg nem jelenik: <b>✓ A zárás sikeresen elmentve</b>. Általában néhány másodperc.<br><b>Utána</b> küldd el a képet a csoportba.'
         + '<span class="feltolt-sor"><span class="feltolt-csik"><i></i></span><span class="feltolt-szaz">0%</span></span>';
     feltoltCsik();
     if (!feltoltIdozito) feltoltIdozito = setInterval(feltoltCsik, 400);
@@ -6231,7 +6231,7 @@ function archivAllapot() {
   } else if (keszArchivHatter) {
     a.innerHTML = '✓ A zárás sikeresen elmentve, most már elküldheted a zárást a Messenger forgalmas csoportba.'
       + '<span class="feltolt-sor"><span class="feltolt-csik kesz"><i style="width:100%"></i></span><span class="feltolt-szaz">100%</span></span>';
-  } else a.textContent = keszArchivHatter ? '' : keszArchivOk ? '✓ A zárás elmentve az archívumba.' : '⚠ Az archívumba mentés most nem sikerült. Töltsd le a képet, és próbáld újra az alábbi gombbal.';
+  } else a.textContent = keszArchivHatter ? '' : keszArchivOk ? '✓ A zárás elmentve a felhőbe.' : '⚠ A felhőbe mentés most nem sikerült. Töltsd le a képet, és próbáld újra az alábbi gombbal.';
   $('kesz-ujra-archiv').hidden = !gasMod || keszArchivOk;
   kepLapJelez();
   const mg = $('kesz-megoszt');   // a képet csak a feltöltés után lehet elküldeni
@@ -8762,7 +8762,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261212101359';
+const VALTOZAT = '20261212101648';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
