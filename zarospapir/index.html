@@ -6096,6 +6096,7 @@ function kepKeretNyit() {
     try { await navigator.share({ files: [new File([keszBlob], keszFajlNev, { type: 'image/png' })] }); }
     catch (e) { if (e && e.name === 'AbortError') return; zar(); keszUzenet('Nem nyílt meg a megosztás. Töltsd le a képet, és küldd el a Messengerben.', false); return; }
     zar(); document.getElementById('kesz-vissza').click();
+    try { window.scrollTo({ top: 0, behavior: 'instant' }); } catch (e) { window.scrollTo(0, 0); }   // azonnal a lap tetejére (új zárás eleje)
   });
   d.append(fej, f); document.body.appendChild(d); document.body.style.overflow = 'hidden';
   return f.contentWindow;
@@ -8762,7 +8763,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261212102332';
+const VALTOZAT = '20261212103100';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
