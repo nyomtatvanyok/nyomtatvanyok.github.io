@@ -1143,9 +1143,24 @@ html.bill-nyitva .telepito-golyo, html.gorgetve .telepito-golyo, body:has(#nev-p
 .telepito-golyo:hover, .telepito-golyo:focus-visible { background: var(--gomb-hover); }
 
 /* --- alkalmazásban: a kép az alkalmazáson belül nyílik meg --- */
-.kep-keret { position: fixed; inset: 0; z-index: 990; background: #fff; }
-.kep-keret iframe { width: 100%; height: 100%; border: 0; display: block; }
-.kep-keret button { position: absolute; top: calc(10px + env(safe-area-inset-top, 0px)); left: 10px; z-index: 2; min-height: 44px; padding: 6px 14px;
+.kep-keret { position: fixed; inset: 0; z-index: 990; background: #fff; display: flex; flex-direction: column; }
+.kep-keret iframe { width: 100%; flex: 1 1 auto; min-height: 0; border: 0; display: block; }
+/* a kép megjelenése után: felül rövid útmutató (képernyőfotó VAGY „Kattints ide” a megosztáshoz) */
+.kk-fej { display: none; }
+.kep-keret.kesz .kk-x { display: none; }
+.kep-keret.kesz .kk-fej { display: block; flex: none; padding: calc(6px + env(safe-area-inset-top, 0px)) 12px 8px; background: #fff6dc; border-bottom: 3px solid var(--barna); color: var(--kakao); font: 600 clamp(13px, 3.6vw, 15px)/1.3 var(--szoveg); }
+.kk-mod { display: flex; gap: 9px; align-items: center; }
+.kk-ik { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--barna); color: #fff; box-shadow: 0 2px 0 rgba(74,40,16,.25); }
+.kk-ik.zold { background: #2e7d32; }
+.kk-ik svg { width: 18px; height: 18px; }
+.kk-vagy { margin: 2px 0 2px 39px; font-size: .78em; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #8a6a4e; }
+.kk-fej b { color: var(--barna); }
+.kk-tovabb { display: inline; padding: 1px 9px 2px; margin: 0 1px; border-radius: 8px; border: 2px solid #1b4d1e; box-shadow: inset 0 0 0 1px rgba(255,255,255,.55); background: #2e7d32; color: #fff; font: inherit; font-weight: 800;
+  text-decoration: underline; text-underline-offset: 2px; cursor: pointer; animation: kk-pulzal 1.6s ease-in-out infinite; }
+.kk-tovabb:active { background: #1f5e22; }
+@keyframes kk-pulzal { 0%, 100% { box-shadow: inset 0 0 0 1px rgba(255,255,255,.55), 0 0 0 0 rgba(46,125,50,.5); } 50% { box-shadow: inset 0 0 0 1px rgba(255,255,255,.55), 0 0 0 5px rgba(46,125,50,0); } }
+@media (prefers-reduced-motion: reduce) { .kk-tovabb { animation: none; } }
+.kep-keret .kk-x { position: absolute; top: calc(10px + env(safe-area-inset-top, 0px)); left: 10px; z-index: 2; min-height: 44px; padding: 6px 14px;
   border-radius: 12px; border: 2px solid var(--morzsa); background: var(--feher); color: var(--barna); font: 700 17px var(--szoveg); box-shadow: 0 4px 12px rgba(74,40,16,.15); }
 .alairas-gombok { display: flex; flex-wrap: wrap; gap: 12px; max-width: 560px; }
 .alairas-gombok button { flex: 1 1 200px; min-height: 56px; font-size: 19px; }
@@ -5112,7 +5127,7 @@ function rajzol(canvas) {
   const fTord = (szel) => { fSorok = []; ctx.font = `400 ${FB}px ${TOLL_BETU}`; feladatok.forEach((f, i) => sorokra(ctx, `${i + 1}. ${f.t}`.replace(/(\d) (?=\d{3}\b)/g, '$1\u0001').replace(/(\d) (Ft|óra)/g, '$1\u0001$2'), szel).forEach((t, j) => fSorok.push({ t: t.replace(/\u0001/g, ' '), beh: j > 0, uj: j === 0 && i > 0 }))); };   // a számok és a „Ft” nem törnek el
   const margoF = margo * 0.8;   // fent-lent kicsit keskenyebb margó: így nagyobb lehet a táblázat (a keret és a szöveg között marad hely)
   const FBX = margo * 1.25, FBW = W - 2 * FBX;   // a feladatok szövege: a keret mellett is marad levegő
-  const FELSO = 30, ALSO = 0;   // a lap tetején a „ne vágd le” sor (a táblázat egységében)
+  const FELSO = 10, ALSO = 0;   // kis köz a lap tetején (a „ne vágd le” sor kikerült)
   const s0 = Math.min((W - 2 * margo) / lapW, (H - 2 * margoF) / (tablaH + FELSO));   // a táblázat mérete feladatok nélkül
   let fH = 0;
   // A hely dinamikus elosztása: a táblázat és a feladatok betűje is a lehető legnagyobb legyen.
@@ -5371,12 +5386,6 @@ function rajzol(canvas) {
   // Vastag fekete keret a lap szélén körbe: látszik, mi tartozik egybe (a táblázat és a feladatok is benne vannak)
   { ctx.save(); const lw = Math.max(7, W * 0.0105), be = W * 0.007 + lw / 2;
     ctx.strokeStyle = '#000'; ctx.lineWidth = lw; ctx.lineJoin = 'miter'; ctx.strokeRect(be, be, W - 2 * be, H - 2 * be); ctx.restore(); }
-  // A lap teteje: figyelmeztetés, hogy a képet egészben kell elküldeni (rövid, nagy betűvel)
-  { ctx.save(); ctx.fillStyle = '#C00000'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    const t = '⚠ A képet egészben küldd el, ne vágd le!';
-    let m = FELSO * s * 0.72; ctx.font = `700 ${m}px ${BETU_ALAP}`;
-    while (ctx.measureText(t).width > W - 2 * margo && m > 8) { m *= 0.95; ctx.font = `700 ${m}px ${BETU_ALAP}`; }
-    ctx.fillText(t, W / 2, y0 + FELSO * s * 0.42); ctx.restore(); }
 }
 
 /* ---------- előnézet ---------- */
@@ -6067,13 +6076,28 @@ function autoLetoltes() {
   } catch (e) { return false; }
 }
 // letöltött alkalmazásban és iPhone-on (ott a háttérbe tett lap leáll) a képoldal ugyanezen a lapon, teljes képernyőn nyílik meg
+window.kepKeretKesz = () => { const d = document.getElementById('kep-keret'); if (d) d.classList.add('kesz'); };   // a kep.html hívja, amikor a kép megjelent (a sikeres mentés után)
 function kepKeretNyit() {
   const regi = document.getElementById('kep-keret'); if (regi) regi.remove();
   const d = document.createElement('div'); d.className = 'kep-keret'; d.id = 'kep-keret';
   const f = document.createElement('iframe'); f.src = 'kep.html?v=' + VALTOZAT; f.title = 'Zárós papír';
-  const b = document.createElement('button'); b.type = 'button'; b.textContent = '✕ Bezárás';
-  b.addEventListener('click', () => { d.remove(); document.body.style.overflow = ''; });
-  d.append(f, b); document.body.appendChild(d); document.body.style.overflow = 'hidden';
+  const zar = () => { d.remove(); document.body.style.overflow = ''; };
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'kk-x'; b.textContent = '✕ Bezárás';
+  b.addEventListener('click', zar);
+  const fej = document.createElement('div'); fej.className = 'kk-fej'; fej.setAttribute('role', 'note');
+  // két külön lehetőség (nem egymás utáni lépések): elmenti a képet, VAGY rögtön megosztja
+  fej.innerHTML = '<div class="kk-mod"><span class="kk-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.3-2h6.4l1.3 2h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><circle cx="12" cy="12.8" r="3.4" fill="none" stroke="currentColor" stroke-width="1.9"/></svg></span><span>' + (IOS
+    ? 'Készíts <b>képernyőfotót</b>, és <b>vágd körbe a fekete keret mentén</b> (vagy tartsd az ujjad a képen → <b>Kép mentése</b>)'
+    : 'A kép <b>letöltődött</b>. Ha mégsem: készíts <b>képernyőfotót</b>, és <b>vágd körbe a fekete keret mentén</b>') + '</span></div>'
+    + '<div class="kk-vagy">vagy</div>'
+    + '<div class="kk-mod"><span class="kk-ik zold"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v11M8 7.5l4-4 4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8.5 10.5H7A1.5 1.5 0 0 0 5.5 12v7A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5v-7a1.5 1.5 0 0 0-1.5-1.5h-1.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span><button type="button" class="kk-tovabb">Kattints ide</button> a kép megosztásához</span></div>';
+  // „Kattints ide”: bezárja a képnézetet, és megnyitja a telefon megosztás menüjét (Messenger)
+  fej.querySelector('.kk-tovabb').addEventListener('click', () => {
+    zar(); try { window.scrollTo({ top: 0 }); } catch (e) {}
+    const mg = document.getElementById('kesz-megoszt');
+    if (mg && !mg.hidden && !mg.disabled) mg.click();
+  });
+  d.append(fej, f, b); document.body.appendChild(d); document.body.style.overflow = 'hidden';
   return f.contentWindow;
 }
 // a kép átadása az új lapnak (kep.html): az tölti le, és mutatja egyedül, képernyőre igazítva
@@ -8738,7 +8762,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261212095359';
+const VALTOZAT = '20261212100624';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }

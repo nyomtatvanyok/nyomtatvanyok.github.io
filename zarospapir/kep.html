@@ -38,6 +38,9 @@
   .doboz ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
   .doboz li { display: flex; gap: 14px; align-items: flex-start; font-size: 22px; line-height: 1.3; }
   .doboz li span.ikon { flex: none; font-size: 30px; line-height: 1; }
+  .doboz ol { margin: 0; padding: 0 0 0 1.3em; display: grid; gap: 6px; }
+  .doboz ol li { display: list-item; font-size: inherit; }
+  .doboz .zold { display: inline-block; padding: 0 8px 1px; border-radius: 7px; background: #2e7d32; color: #fff; font-weight: 800; text-decoration: underline; text-underline-offset: 2px; }
   .vagy { font-size: 18px; font-weight: 700; color: #8a6a4e; text-transform: uppercase; letter-spacing: .08em; padding-left: 44px; }
 
   /* --- a kép: egyedül, pontosan a képernyőre igazítva --- */
@@ -52,6 +55,22 @@
   .tolto.kesz .telt { stroke: #2e7d32; } .tolto.kesz .szazalek { color: #2e7d32; } .tolto.kesz .csik i { background: #2e7d32; } .tolto.kesz h1 { color: #2e7d32; }
   .tolto.kesz .sarga { background: #e8f5e9; border-color: #2e7d32; color: #1b5e20; } .tolto.kesz .sarga b { color: #1b5e20; }
   .tovabb { font: 800 20px var(--szoveg); color: #fff; background: var(--gomb); border: 0; border-radius: 14px; padding: 14px 22px; cursor: pointer; }
+  /* egy képernyőre férjen (iPhone SE Safari is): kisebb gyűrű, szövegek, közök */
+  .tolto { gap: 12px; padding: max(14px, env(safe-area-inset-top, 0px)) 16px 14px; }
+  .folyamat { gap: 10px; }
+  .gyuru { width: clamp(72px, 13dvh, 112px); height: clamp(72px, 13dvh, 112px); }
+  .szazalek { font-size: clamp(20px, 3.6dvh, 28px); } .szazalek small { font-size: .55em; }
+  .csik { height: 10px; }
+  h1 { font-size: clamp(19px, 3.4dvh, 24px); }
+  .sarga { font-size: clamp(14px, 2.3dvh, 17px); padding: 9px 13px; border-radius: 12px; }
+  .doboz { padding: 12px 14px; border-width: 3px; border-radius: 14px; font-size: clamp(15px, 2.5dvh, 19px); line-height: 1.3; }
+  .doboz p { font-size: 1.05em; margin: 0 0 6px; }
+  .doboz li { font-size: 1em; gap: 10px; } .doboz ul { gap: 6px; } .doboz li span.ikon { font-size: 1.3em; }
+  .vagy { font-size: .8em; padding-left: 2.3em; }
+  .keretben .tolto { padding-top: max(62px, calc(env(safe-area-inset-top, 0px) + 58px)); }   /* a „✕ Bezárás” gomb alatt kezdődjön */
+  .ikon2 { flex: none; display: grid; place-items: center; width: 1.75em; height: 1.75em; border-radius: 50%; background: var(--barna); color: #fff; box-shadow: 0 2px 0 rgba(74,40,16,.25); }
+  .ikon2.ikon2-zold { background: #2e7d32; } .ikon2 svg { width: 62%; height: 62%; }
+  #doboz-keret .vagy { padding-left: 2.6em; }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -68,12 +87,20 @@
     <h1 id="cim">Egy pillanat,<br>készül a zárós papír…</h1>
     <p class="sarga" id="sarga" role="status">⚠ Ne zárd be az alkalmazást, és ne zárd le a telefont, amíg a zárás az archívumba ment! <b>Utána</b> küldd el a zárást.</p>
     <button type="button" class="tovabb" id="tovabb" hidden>Tovább a képhez</button>
-    <div class="doboz">
+    <div class="doboz" id="doboz-lap">
       <p>Mindjárt megjelenik a kép.<br>Így mentsd el:</p>
       <ul>
         <li><span class="ikon">👆</span><span>Tartsd rajta az <b>ujjad</b> a képen, és válaszd a <b id="mentes-pont">„Kép letöltése”</b> pontot.</span></li>
         <li class="vagy">vagy</li>
         <li><span class="ikon">📸</span><span>Készíts róla <b>képernyőfotót</b>.</span></li>
+      </ul>
+    </div>
+    <div class="doboz" id="doboz-keret" hidden>
+      <p>Mindjárt megjelenik a kép. Utána:</p>
+      <ul>
+        <li><span class="ikon2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.3-2h6.4l1.3 2h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><circle cx="12" cy="12.8" r="3.4" fill="none" stroke="currentColor" stroke-width="1.9"/></svg></span><span id="lepes1">Készíts <b>képernyőfotót</b>, és <b>vágd körbe a fekete keret mentén</b> (vagy tartsd az ujjad a képen → <b>Kép mentése</b>)</span></li>
+        <li class="vagy">vagy</li>
+        <li><span class="ikon2 ikon2-zold"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v11M8 7.5l4-4 4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8.5 10.5H7A1.5 1.5 0 0 0 5.5 12v7A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5v-7a1.5 1.5 0 0 0-1.5-1.5h-1.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span>A kép fölött nyomd meg a <b>„Kattints ide”</b> feliratot a megosztáshoz</span></li>
       </ul>
     </div>
   </main>
@@ -153,11 +180,18 @@
     clearInterval(idozito);
     document.getElementById('tolto').hidden = true;
     document.getElementById('kep-nezet').hidden = false;
+    try { if (window.parent !== window && typeof window.parent.kepKeretKesz === 'function') window.parent.kepKeretKesz(); } catch (e) {}   // alkalmazásban: útmutató + „Tovább a beküldéshez” gomb
   }
   document.getElementById('tovabb').addEventListener('click', kepNezet);
   window.kepSzazalek = function (x) { if (!kesz) cel = Math.max(cel, Math.min(95, x)); };
   const IOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
   if (IOS) document.getElementById('mentes-pont').textContent = '„Hozzáadás a Fotókhoz”';
+  let keretben = false; try { keretben = window.parent !== window; } catch (e) {}
+  if (keretben) {   // a zárós papír alkalmazáson belüli képnézete: ugyanaz a 3 lépés, ami a kép fölött lesz
+    document.documentElement.classList.add('keretben');
+    document.getElementById('doboz-lap').hidden = true; document.getElementById('doboz-keret').hidden = false;
+    if (!IOS) document.getElementById('lepes1').innerHTML = 'A kép <b>letöltődik</b>. Ha mégsem: készíts <b>képernyőfotót</b>, és <b>vágd körbe a fekete keret mentén</b>';
+  }
   window.kepMutat = function (dataUrl, fajlNev, varjFeltoltesre) {
     feltoltVar = !!varjFeltoltesre; fKezd = Date.now();
     if (feltoltVar && feltolt !== 'nincsnet') document.getElementById('cim').innerHTML = 'Mentés az archívumba…';
