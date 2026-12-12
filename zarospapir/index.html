@@ -8191,7 +8191,7 @@ let ztAdat = [], ztElozo = null;
 let znElozo = null;
 function znNyit(z) {   // a zárós papír megnézése az oldalon belül (nem dob át új lapra)
   znElozo = document.activeElement;
-  $('zn-cim').textContent = `${z.bolt} · ${z.datum}`;
+  $('zn-cim').textContent = `${z.bolt} · ${ztDatumNap(z)}`;
   $('zn-al').textContent = `Kitöltötte: ${z.kitolto || '–'} · Feltöltve: ${ztIdo(z.feltoltve)}`;
   $('zn-uj').href = z.url;
   $('zn-kep').src = 'https://drive.google.com/file/d/' + encodeURIComponent(z.id) + '/preview';
@@ -8257,7 +8257,7 @@ const ztNyitott = new Set();   // a Zárások törlése ablakban lenyitott bolto
 function ztRajz() {
   const ul = $('zt-lista'); ul.textContent = '';
   const szuro = $('zt-bolt').value, q = ekezetNelkul(($('zt-kereso').value || '').trim().toLowerCase());
-  const talal = z => !q || q.split(/\s+/).every(w => ekezetNelkul(`${z.datum} ${z.kitolto || ''} ${z.bolt}`.toLowerCase()).includes(w));   // több szó: mindegyiknek benne kell lennie
+  const talal = z => !q || q.split(/\s+/).every(w => ekezetNelkul(`${ztDatumNap(z)} ${z.kitolto || ''} ${z.bolt}`.toLowerCase()).includes(w));   // több szó: mindegyiknek benne kell lennie
   const lista = ztAdat.filter(z => (!szuro || z.bolt === szuro) && talal(z));
   if (!lista.length && q) { const li = document.createElement('li'); li.className = 'nincs'; li.textContent = 'Nincs ilyen zárás. Próbálj más keresést.'; ul.appendChild(li); return; }
   // boltonként külön blokk, saját fejléccel (a csoportok: Aktív / Hamarosan / Rejtve / Egyéb)
@@ -8279,11 +8279,18 @@ function ztRajz() {
     });
   });
 }
+// „2026.12.11.” → „2026.12.11. csütörtök” (a zárások listájában a dátum mellett a nap is)
+function ztDatumNap(z) {
+  const m = /^(\d{4})\.(\d{1,2})\.(\d{1,2})\.?/.exec(String(z.datum || '').trim());
+  if (!m) return z.datum || '';
+  const d = new Date(+m[1], +m[2] - 1, +m[3]);
+  return isNaN(d) ? z.datum : `${z.datum} ${NAPOK[d.getDay()]}`;
+}
 function ztSor(ul, z, i) {
   {
     const li = document.createElement('li'); if (i % 2) li.className = 'zt-csik';
     const ki = document.createElement('div'); ki.className = 'ki';
-    const b = document.createElement('b'); b.textContent = z.datum;   // a bolt neve a blokk fejlécében van
+    const b = document.createElement('b'); b.textContent = ztDatumNap(z);   // a bolt neve a blokk fejlécében van
     const v = /_(\d+)\. változat/.exec(z.nev); if (v) { const p = document.createElement('span'); p.className = 'pirula-kicsi'; p.textContent = v[1] + '. változat'; b.appendChild(p); }
     if (/teszt/i.test(z.kitolto)) { const p = document.createElement('span'); p.className = 'pirula-kicsi zt-teszt'; p.textContent = 'Teszt?'; b.appendChild(p); }
     const e = document.createElement('span'); e.textContent = `Kitöltötte: ${z.kitolto || '–'}`;
@@ -8292,13 +8299,13 @@ function ztSor(ul, z, i) {
     a.addEventListener('click', e => { if (e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1) return; e.preventDefault(); znNyit(z); });   // itt, az oldalon belül nyílik meg
     const k = document.createElement('button'); k.type = 'button'; k.className = 'kuka'; k.dataset.tipp = 'Törlés'; k.innerHTML = KUKA;
     k.setAttribute('aria-label', `${z.bolt}, ${z.datum} zárás törlése`);
-    k.addEventListener('click', () => kerdez('Biztosan törölni akarod ezt a zárást?', 'Ezt a zárást törlöd:', `${z.bolt}, ${z.datum} – ${z.kitolto || 'ismeretlen kitöltő'}`,
+    k.addEventListener('click', () => kerdez('Biztosan törölni akarod ezt a zárást?', 'Ezt a zárást törlöd:', `${z.bolt}, ${ztDatumNap(z)} – ${z.kitolto || 'ismeretlen kitöltő'}`,
       ['A zárós papír képe a Google Drive kukájába kerül (30 napig visszaállítható).', 'Kikerül a teljes archívumból és a bolt táblázatából is.',
        'Ha nem akarod törölni, kattints a „Mégse, megtartom” gombra.'], 'Igen, törlöm', async () => {
         try {
           const r = await kezeloHivas('zarasTorol', { id: z.id }, 'Törlés…');
           ztAdat = ztAdat.filter(x => x.id !== z.id); ztValaszto(); ztRajz();
-          $('zt-ok').textContent = `✓ Törölve: ${z.bolt}, ${z.datum} (${z.kitolto || '–'}).` + (r.kep ? '' : ' A képet nem sikerült a kukába tenni, töröld kézzel a Drive-on.');
+          $('zt-ok').textContent = `✓ Törölve: ${z.bolt}, ${ztDatumNap(z)} (${z.kitolto || '–'}).` + (r.kep ? '' : ' A képet nem sikerült a kukába tenni, töröld kézzel a Drive-on.');
           $('zt-ok').className = 'uzenet ok'; $('zt-ok').hidden = false;
         } catch (er) {
           if (er && er.code === 'TIMEOUT') {   // lassú szerver: lehet, hogy közben mégis törlődött – megnézzük
@@ -8306,7 +8313,7 @@ function ztSor(ul, z, i) {
               const d2 = await kezeloHivas('zarasLista', {}, 'Ellenőrzés…');
               if (d2 && Array.isArray(d2.zarasok) && !d2.zarasok.some(x => x.id === z.id)) {
                 ztAdat = d2.zarasok; ztValaszto(); ztRajz();
-                $('zt-ok').textContent = `✓ Törölve: ${z.bolt}, ${z.datum} (${z.kitolto || '–'}).`; $('zt-ok').className = 'uzenet ok'; $('zt-ok').hidden = false; return;
+                $('zt-ok').textContent = `✓ Törölve: ${z.bolt}, ${ztDatumNap(z)} (${z.kitolto || '–'}).`; $('zt-ok').className = 'uzenet ok'; $('zt-ok').hidden = false; return;
               }
             } catch (e2) {}
           }
@@ -8731,7 +8738,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261212092749';
+const VALTOZAT = '20261212095359';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
