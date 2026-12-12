@@ -153,7 +153,6 @@
     clearInterval(idozito);
     document.getElementById('tolto').hidden = true;
     document.getElementById('kep-nezet').hidden = false;
-    try { if (window.parent !== window && typeof window.parent.kepKeretKesz === 'function') window.parent.kepKeretKesz(); } catch (e) {}   // alkalmazásban: útmutató + „Tovább a beküldéshez” gomb
   }
   document.getElementById('tovabb').addEventListener('click', kepNezet);
   window.kepSzazalek = function (x) { if (!kesz) cel = Math.max(cel, Math.min(95, x)); };
