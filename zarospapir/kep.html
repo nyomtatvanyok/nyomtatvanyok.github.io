@@ -85,7 +85,7 @@
       <div class="csik"><i id="csik"></i></div>
     </div>
     <h1 id="cim">Egy pillanat,<br>készül a zárós papír…</h1>
-    <p class="sarga" id="sarga" role="status">⚠ Ne zárd be az alkalmazást, és ne zárd le a telefont, amíg a zárás az archívumba ment! <b>Utána</b> küldd el a zárást.</p>
+    <p class="sarga" id="sarga" role="status">⚠ Ne zárd be az alkalmazást, és ne zárd le a telefont, amíg a zárás a felhőbe ment! <b>Utána</b> küldd el a zárást.</p>
     <button type="button" class="tovabb" id="tovabb" hidden>Tovább a képhez</button>
     <div class="doboz" id="doboz-lap">
       <p>Mindjárt megjelenik a kép.<br>Így mentsd el:</p>
@@ -161,13 +161,13 @@
     if (feltolt === 'kesz') return;
     const elozo = feltolt; feltolt = a;
     if (a === 'folyik' && (elozo === 'nincsnet' || elozo === 'hiba')) {   // újra van internet: vissza a feltöltés nézetre
-      document.getElementById('cim').innerHTML = 'Mentés az archívumba…';
+      document.getElementById('cim').innerHTML = 'Mentés a felhőbe…';
       document.getElementById('sarga').innerHTML = sargaEredeti;
       document.getElementById('tovabb').hidden = true;
     }
     if (a === 'hiba') {
       document.getElementById('cim').innerHTML = '⚠ A szerver nem fogadta el';
-      document.getElementById('sarga').innerHTML = 'A zárás nem került az archívumba. <b>A képet küldd el a Messenger forgalmas csoportba</b>, és szólj a vezetődnek.';
+      document.getElementById('sarga').innerHTML = 'A zárás nem került fel a felhőbe. <b>A képet küldd el a Messenger forgalmas csoportba</b>, és szólj a vezetődnek.';
       document.getElementById('tovabb').hidden = false;
     }
     if (a === 'nincsnet') {
@@ -194,7 +194,7 @@
   }
   window.kepMutat = function (dataUrl, fajlNev, varjFeltoltesre) {
     feltoltVar = !!varjFeltoltesre; fKezd = Date.now();
-    if (feltoltVar && feltolt !== 'nincsnet') document.getElementById('cim').innerHTML = 'Mentés az archívumba…';
+    if (feltoltVar && feltolt !== 'nincsnet') document.getElementById('cim').innerHTML = 'Mentés a felhőbe…';
     window.__kepMegjott = true;
     // a képet ebben a lapban alakítjuk fájllá (blob), így az iPhone Safari is biztosan meg tudja jeleníteni
     let blobUrl = '';
