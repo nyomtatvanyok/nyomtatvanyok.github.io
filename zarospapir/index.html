@@ -5528,7 +5528,8 @@ function valaszt(i) {
   const b = latszo[i]; if (!b) return;
   if (!KESZ.has(b)) return; // ez a bolt még nem készült el
   zar(true);
-  if (b !== allapot.bolt) { boltBeallit(b); elsoLepes(); }
+  if (b !== allapot.bolt) boltBeallit(b);
+  elsoMutatva = ''; elsoLepes();   // ugyanazt a boltot újra kiválasztva is jön a „Kezdd ezzel” (ha még nincs leszámolva a készpénz)
 }
 gomb.addEventListener('click', () => panel.hidden ? nyit() : zar(false));
 kInput.addEventListener('input', listaRajz);
@@ -6292,6 +6293,7 @@ $('kesz-megoszt').addEventListener('click', async () => {
 $('kesz-uj-lap').addEventListener('click', kepLapNyit);
 $('kesz-ujra-archiv').addEventListener('click', async () => { await archivMentes(); archivAllapot(); });
 $('kesz-vissza').addEventListener('click', () => {
+  elsoMutatva = '';   // új zárás: a bolt kiválasztásakor újra jön a „Kezdd ezzel”
   $('kesz-oldal').hidden = true; document.body.style.overflow = ''; kimenoAllapot();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 });
@@ -8763,7 +8765,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261212103100';
+const VALTOZAT = '20261213085546';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
@@ -9285,7 +9287,7 @@ try { frissitesUtan = JSON.parse(sessionStorage.getItem('zarospapir:datum') || '
 if (ZAROLT) boltBeallit(ZAROLT);
 else if (frissitesUtan && frissitesUtan.bolt && Date.now() - frissitesUtan.ido < 120000 && KESZ.has(frissitesUtan.bolt)) boltBeallit(frissitesUtan.bolt);
 zaroltUI();
-if (ZAROLT) elsoLepes(true);   // QR-kódos megnyitás: rögtön az első lépés
+if (ZAROLT || allapot.bolt) elsoLepes(true);   // QR-kódos megnyitás / frissítés után visszaállt bolt: rögtön az első lépés
 if (frissitesUtan && frissitesUtan.datum && Date.now() - frissitesUtan.ido < 120000 && frissitesUtan.bolt === allapot.bolt && datumOlvas(frissitesUtan.datum)) { allapot.datum = frissitesUtan.datum; $('datum').value = frissitesUtan.datum; datumFrissit(); }
 const eredetiBolt = boltBeallit;
 gomb.addEventListener('click', () => {}, { once: true });
