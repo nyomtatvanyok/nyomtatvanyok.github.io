@@ -7223,7 +7223,12 @@ function autoCimkeIgazit() {   // a felirat mindenhol egyforma, jól olvasható 
     const hely = ir.right - parseFloat(cs.paddingRight) - parseFloat(cs.borderRightWidth) - sr.right - 10;
     let f = parseFloat(cs.fontSize);
     c.font = `${cs.fontWeight} ${f}px ${cs.fontFamily}`; const w = c.measureText(i.value).width;
-    if (w > hely && hely > 0) i.style.fontSize = Math.max(13, Math.floor(f * hely / w * 10) / 10) + 'px';
+    sp.style.fontSize = '';
+    if (w > hely && hely > 0) {
+      const uj = Math.max(13, Math.floor(f * hely / w * 10) / 10); i.style.fontSize = uj + 'px';
+      const marad = w * uj / f - hely;   // nagyon nagy szám: ha a kisebb szám mellett sem fér ki, a felirat is kisebb lesz
+      if (marad > 0) { const sf = parseFloat(getComputedStyle(sp).fontSize); sp.style.fontSize = Math.max(9, sf * (sr.width - marad) / sr.width) + 'px'; }
+    }
   });
 }
 // A lépések leírása legfeljebb 2 sor: ha nem fér ki, kisebb betű (legkisebb 13px)
@@ -9058,7 +9063,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261214122554';
+const VALTOZAT = '20261214124950';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
