@@ -83,6 +83,7 @@ function doPost(e) {
       case 'hajnaliKuld':      return ok(hajnaliKuld(adminKell(kulcs), p));
       case 'hianyzoMent':      return ok(hianyzoMent(adminKell(kulcs), p));
       case 'tegnapiZaras':     return ok(tegnapiZaras(p));
+      case 'vanZaras':         return ok(vanZaras(p));
       case 'zarasLista':       return ok(zarasLista(adminKell(kulcs), p));
       case 'zarasTorol':       return ok(zarasTorol(adminKell(kulcs), p));
       default:        return hiba('Ismeretlen kérés.', 'BAD');
@@ -1391,6 +1392,18 @@ function hianyzoFigyeles(csakNeki) {
 
 /* ===================== Tegnapi zárás (a dolgozónak) ===================== */
 /** A bolt egy korábbi zárása: p.nap (1–3) = pontosan az a nap; nap nélkül a legutóbbi, MA ELŐTTI zárás (legfeljebb 7 napra visszamenőleg). */
+/** Van-e már zárás az adott boltból az adott napra? (csak olvasás: a zárás előtt figyelmezteti a dolgozót, hogy ne írja felül véletlenül) */
+function vanZaras(p) {
+  var bolt = String(p.bolt || '').trim();
+  if (BOLTOK.indexOf(bolt) < 0) dob('Ismeretlen üzlet.', 'BAD');
+  var m = /^(\d{4})\.(\d{2})\.(\d{2})\.$/.exec(String(p.datum || '').trim());
+  if (!m) dob('Hibás dátum.', 'BAD');
+  var d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 12, 0, 0);   // dél: időzónától függetlenül ugyanaz a nap
+  var l = napiZarasFajlok(bolt, d);
+  if (!l.length) return { van: false, db: 0 };
+  return { van: true, db: l.length, ido: Utilities.formatDate(l[0].getDateCreated(), 'Europe/Budapest', 'yyyy.MM.dd. HH:mm') };
+}
+
 function tegnapiZaras(p) {
   var bolt = String(p.bolt || '').trim();
   if (BOLTOK.indexOf(bolt) < 0) dob('Ismeretlen üzlet.', 'BAD');

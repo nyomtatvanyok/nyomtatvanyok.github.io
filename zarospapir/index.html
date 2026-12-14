@@ -5145,6 +5145,7 @@ function szokatlanok() {
       pont: `A <b>borravaló</b> <span class="elt-piros"><b>${szamIr(e.borravalo)} Ft</b></span> lett<small>${szamIr(h.borravalo)} Ft felett rákérdezünk. Lehet, hogy kimaradt egy kiadás, vagy rossz a kártyás forgalom.</small>` });
   return ki;
 }
+const KIADAS_SEMMIS = new Set(['bolt', 'kiadas', 'koltseg', 'vasarlas', 'vasarolt', 'aru', 'egyeb', 'valami', 'semmi', 'nincs', 'szamla', 'termek', 'penz', 'kassza', 'teszt', 'asd', 'xxx', 'abc', 'bla', 'stb', 'dolog', 'cucc', 'anyag', 'beszerzes', 'kp', 'keszpenz']);
 function ellenoriz() {
   const hibak = [];
   Object.values(forgVevoHibak()).forEach(h => hibak.push(h.replace(/^⚠ /, '')));
@@ -5165,6 +5166,13 @@ function ellenoriz() {
     else if (n != null && n < 0) { inp.classList.add('rossz'); hibak.push(`${cimMost(k)}: nem lehet mínusz szám (${szamIr(n, true)}). Írd be mínuszjel nélkül.`); }
     else if (n != null && info.tipus === 'ft' && n !== Math.round(n)) { inp.classList.add('rossz'); hibak.push(`${cimMost(k)}: „${allapot.ertek[k]}” – forintban nincs tizedes. Írd be pont és vessző nélkül, pl. 39048.`); }
   }
+  allapot.kiadas.forEach((r, i) => {   // a kiadás neve: ki kell írni, mit vettek (legalább 3 betű, és ne egy semmitmondó szó)
+    const nev = String(r.nev || '').trim(); if (!nev) return;
+    const betuk = (nev.match(/\p{L}/gu) || []).length, kis = nev.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]/g, ' ').trim();
+    const ni = $('k-nev-' + i);
+    if (betuk < 3 || KIADAS_SEMMIS.has(kis)) { if (ni) ni.classList.add('rossz'); hibak.push(`Napi kiadás ${i + 1}. sor: „${nev}” – írd ki, mit vettél és hol, pl. „Tej, Tesco” vagy „Tisztítószer, DM”.`); }
+    else if (ni) ni.classList.remove('rossz');
+  });
   allapot.kiadas.forEach((r, i) => {
     const n = szamOlvas(r.osszeg);
     const rossz = n != null && isNaN(n);
@@ -5177,6 +5185,7 @@ function ellenoriz() {
   const tul = probaTul();
   if (tul) { $('m-probaora').classList.add('rossz'); hibak.push(`${cimMost('probaora')}: nem lehet több, mint ${szendvicsE() ? 'a pult és a szendvicsüzem munkaórája együtt' : 'a teljes munkaóra'} (${szamIr(tul.ossz, true)} óra).`); }
   if (!datumOlvas(allapot.datum)) hibak.push('Dátum: írd be így: ÉÉÉÉ.HH.NN., pl. 2026.11.24.');
+  else if (datumOlvas(allapot.datum).szoveg > maiDatum()) { $('datum').classList.add('rossz'); hibak.push(`Dátum: ${datumOlvas(allapot.datum).szoveg} még nem volt, ez egy jövőbeli nap. Jövőbeli napra nem lehet zárni. Kattints a „Mai nap” gombra.`); }
   return hibak;
 }
 
@@ -5738,7 +5747,7 @@ function boltBeallit(b) {
   frissit();
   if (window.__kepletKesz) { reszekRajz(); kepletekFrissit(); }
   try { infoFrissit(); } catch (e) {}
-  try { elozoAllasKer(); } catch (e) {}
+  try { elozoAllasKer(); vanZarasKer(); } catch (e) {}
   $('tegnapi-gomb').hidden = !gasMod;
 }
 function datumFrissit() {
@@ -5747,8 +5756,9 @@ function datumFrissit() {
   $('datum-hiba').hidden = !!d || !$('datum').value;
   $('datum-hiba').textContent = 'A dátumot így írd be: ÉÉÉÉ.HH.NN., pl. 2026.11.24.';
   $('datum').classList.toggle('rossz', !d && !!$('datum').value);
+  try { vanZarasKer(); } catch (e) {}   // van-e már zárás erre a napra (előre lekérdezve)
 }
-$('datum').addEventListener('input', () => { allapot.datum = $('datum').value; datumFrissit(); frissit(); try { if (datumOlvas(allapot.datum)) elozoAllasKer(); } catch (e) {} });
+$('datum').addEventListener('input', () => { allapot.datum = $('datum').value; datumFrissit(); frissit(); try { if (datumOlvas(allapot.datum)) { elozoAllasKer(); vanZarasKer(); } } catch (e) {} });
 
 /* ---------- naptár a dátumhoz (gépen, weben és telefonon ugyanúgy) ---------- */
 const HONAPOK = ['január', 'február', 'március', 'április', 'május', 'június', 'július', 'augusztus', 'szeptember', 'október', 'november', 'december'];
@@ -6109,7 +6119,19 @@ if (window.claude && typeof window.claude.use === 'function') {
 function uzenet(szoveg, ok) { const u = $('letoltes-uzenet'); u.hidden = !szoveg; u.textContent = szoveg; u.className = 'uzenet ' + (ok ? 'ok' : 'hiba'); }
 
 const ELTERES_FT = 1000, ELTERES_FO = 10;
-let elteresJovahagyva = false, kuldesSzabalyOk = false;   // kuldesSzabalyOk: a „Mielőtt elküldöd” ablakot már jóváhagyta (a kép elkészültéig)
+let elteresJovahagyva = false, kuldesSzabalyOk = false;
+let datumJovahagyva = '', vanZarasJovahagyva = '';   // „bolt|dátum”: erre már igent mondott
+const vanZarasTar = {};   // „bolt|dátum” → { van, db, ido, mikor } a szervertől (csak olvasás)
+function vanZarasKer(friss) {
+  if (!gasMod || !allapot.bolt) return;
+  const d = datumOlvas(allapot.datum); if (!d) return;
+  const kulcs = allapot.bolt + '|' + d.szoveg, t = vanZarasTar[kulcs];
+  if (t && (t.fut || (!friss && Date.now() - t.mikor < 120000))) return;
+  vanZarasTar[kulcs] = Object.assign({}, t || {}, { fut: true });
+  gasHivas('vanZaras', { bolt: allapot.bolt, datum: d.szoveg })
+    .then(v => { vanZarasTar[kulcs] = { van: !!(v && v.van), db: (v && v.db) || 0, ido: (v && v.ido) || '', mikor: Date.now() }; })
+    .catch(() => { vanZarasTar[kulcs] = Object.assign({}, t || {}, { fut: false, mikor: 0 }); });   // régi szerver / nincs net: nem akadályoz
+}   // kuldesSzabalyOk: a „Mielőtt elküldöd” ablakot már jóváhagyta (a kép elkészültéig)
 function elteresPontok() {
   const e = szamol(), ki = [];
   const nav = e.navTeljes, rk = e.forgOssz;
@@ -6146,12 +6168,36 @@ $('letoltes').addEventListener('click', async () => {
     hl.hidden = false; uzenet('Javítsd a pirossal jelölt mezőket, utána töltsd le újra.', false); return;
   }
   hl.hidden = true;
+  vanZarasKer(true);   // friss lekérdezés: mire a következő ablakot jóváhagyja, megvan a válasz
   if (!kuldesSzabalyOk) {   // rövid figyelmeztetés minden zárás előtt: mit ne csináljon a képpel
     kerdez('Elkészülhet a zárós papír?', 'Fontos, mielőtt elküldöd a képet!', '', [
       { html: 'A kész képet <b>egészben küldd el!</b> Az alján található „Területi vezetőnek holnapi feladat” rész is a zárós papírhoz tartozik.' },
       { html: '<b>Biztos minden adat rendben van?</b> Most, a zárás előtt még ellenőrizni és javítani tudod!' }
     ], 'Igen, elkészítem a zárós papírt', () => { kuldesSzabalyOk = true; $('letoltes').click(); }, { megse: 'Beküldés előtt ellenőrzöm az adatokat', kozep: true, igenOsztaly: 'visszaallit' });
     return;
+  }
+  // Nem a mai napra zár? (éjfél után hajnali 5-ig a tegnapi nap is rendben van)
+  { const d = datumOlvas(allapot.datum).szoveg, kulcs = allapot.bolt + '|' + d;
+    const tegnap = (() => { const t = new Date(Date.now() - 864e5); return new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(t).replace(/-/g, '.') + '.'; })();
+    const ora = +new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', hour12: false }).format(new Date());
+    if (d !== maiDatum() && !(d === tegnap && ora < 5) && datumJovahagyva !== kulcs) {
+      kerdez('Biztosan erre a napra zársz?', 'A zárás dátuma nem a mai nap:', `${d} (${datumOlvas(d).nap}) – ma ${maiDatum()} van`, [
+        { html: 'Ha <b>rossz napra</b> zársz, az <b>felülírja annak a napnak a valódi zárását</b>.' },
+        { html: 'Ha a mai zárást csinálod, kattints a <b>„Nem, a mai napra zárok”</b> gombra.' }
+      ], 'Igen, erre a napra zárok', () => { datumJovahagyva = kulcs; $('letoltes').click(); },
+        { megse: 'Nem, a mai napra zárok', megseOsztaly: 'rozsa-gomb', igenOsztaly: 'visszaallit', kozep: true, megseFn: () => { $('ma-gomb').click(); $('datum').scrollIntoView({ block: 'center', behavior: 'smooth' }); } });
+      return;
+    }
+    // Erre a napra már van zárás ebből a boltból (pl. egy másik telefonról)? A szervertől előre lekérdezve (vanZarasKer), ezért itt nem kell várni.
+    const vz = vanZarasTar[kulcs];
+    if (vz && vz.van && vanZarasJovahagyva !== kulcs) {
+      kerdez('Erre a napra már van zárás!', `${allapot.bolt}, ${d}:`, `már elkészült egy zárás${vz.ido ? ' (' + vz.ido + ')' : ''}${vz.db > 1 ? `, összesen ${vz.db} db` : ''}`, [
+        { html: 'Lehet, hogy <b>egy kollégád már lezárta</b> a napot egy másik telefonon.' },
+        { html: 'Ha most is elkészíted, <b>az új zárás lesz az érvényes</b>, a korábbi helyett. Csak akkor csináld, ha a korábbit javítani kell.' }
+      ], 'Igen, javítom, ez lesz az érvényes', () => { vanZarasJovahagyva = kulcs; $('letoltes').click(); },
+        { megse: 'Mégse, nem zárok újra', megseOsztaly: 'rozsa-gomb', igenOsztaly: 'visszaallit', kozep: true });
+      return;
+    }
   }
   if (valtoKellNyitni()) { uzenet('Még egy lépés: tedd vissza a váltópénzt a kasszákba, és hagyd jóvá. Utána töltsd le a zárós papírt.', false); valtoAblakNyit(); return; }
   // Nagy eltérés a NAV és az R_keeper között (forgalom legalább 1000 Ft VAGY nyugtaszám legalább 10 fő): rákérdezünk, mielőtt elkészül
@@ -6211,6 +6257,7 @@ async function zarasKeszites() {
   if (lapOk) { try { kepLap.focus(); } catch (e) {} }
   await archivFolyik;
   archivAllapot();   // a képoldal is megtudja, hol tart a feltöltés
+  try { const d = datumOlvas(allapot.datum); if (d) vanZarasTar[allapot.bolt + '|' + d.szoveg] = { van: true, db: 1, ido: 'ezen a telefonon, most', mikor: Date.now() }; } catch (e) {}
   urlapUrites(); mentoTorol();   // a zárás elkészült és el is mentődött: a mentőmásolatra már nincs szükség
   // Rendes eset: a dolgozó már az új lapon van (letöltve + kép). Ide csak akkor kell a kész oldal, ha az új lap nem nyílt meg, vagy az archiválás nem sikerült.
   const iosE = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
@@ -6538,7 +6585,7 @@ const kepGyorsitotar = {};   // kepId -> megjeleníthető cím
 
 // Régi változatból semmi nem mehet a szerverre: minden mentés előtt megnézzük, van-e újabb változat.
 // Ha van, a kérés nem megy el, és felugrik a „Frissítés most” ablak (a beírt adatok megmaradnak).
-const GAS_OLVAS = new Set(['sugok', 'elozoAllas', 'tegnapiZaras']);
+const GAS_OLVAS = new Set(['sugok', 'elozoAllas', 'tegnapiZaras', 'vanZaras']);
 let valtozatUtolso = 0;
 async function valtozatOr() {
   if (!/^https?:/.test(location.protocol) || claudeFelulet || typeof VALTOZAT === 'undefined') return;
@@ -9169,6 +9216,14 @@ $('alairas-kesz').addEventListener('click', () => {
   let x0 = W, y0 = H, x1 = 0, y1 = 0;
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (px[(y * W + x) * 4 + 3] > 10) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
   if (x1 <= x0 || y1 <= y0) { $('alairas-hiba').textContent = 'Még nem írtál alá. Húzd az ujjad a fehér mezőben.'; $('alairas-hiba').hidden = false; return; }
+  { // pötty vagy egy vonal nem aláírás: legyen elég széles, elég magas, és elég hosszú, kanyargós a vonal
+    const r = av.getBoundingClientRect(), pp = avVonalak.flat();
+    const bx = pp.length ? Math.max(...pp.map(q => q.x)) - Math.min(...pp.map(q => q.x)) : 0, by = pp.length ? Math.max(...pp.map(q => q.y)) - Math.min(...pp.map(q => q.y)) : 0;
+    let hossz = 0; for (const v of avVonalak) for (let i = 1; i < v.length; i++) hossz += Math.hypot(v[i].x - v[i - 1].x, v[i].y - v[i - 1].y);
+    if (bx < r.width * 0.2 || by < r.height * 0.08 || hossz < r.width * 0.4 || hossz < Math.hypot(bx, by) * 1.3) {   // az utolsó: egyetlen egyenes vonal sem aláírás
+      $('alairas-hiba').textContent = 'Ez nem aláírás. Írd alá rendesen, a teljes neveddel, ahogy papíron is szoktad.'; $('alairas-hiba').hidden = false; avMeretez(); return;
+    }
+  }
   const m = 6, c = document.createElement('canvas');
   c.width = x1 - x0 + 2 * m; c.height = y1 - y0 + 2 * m;
   c.getContext('2d').drawImage(av, x0 - m, y0 - m, c.width, c.height, 0, 0, c.width, c.height);
@@ -9198,7 +9253,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261214133750';
+const VALTOZAT = '20261214140732';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
