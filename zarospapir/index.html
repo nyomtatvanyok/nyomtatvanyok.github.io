@@ -5287,10 +5287,9 @@ function rajzol(canvas) {
     ctx.beginPath(); ctx.moveTo(xs[c1 + 1], yy[r] + lw); ctx.lineTo(xs[c1 + 1], yy[r + 1] - lw); ctx.stroke();
     ctx.restore(); };
   if (!ENT) vastagKeret(0, 1, 15, '#000', Math.max(2, 2.6 * s));
-  else {   // Enterprise papír (mint a Sheet-en): az értékesítési munkaóra és a fagyigép vastag kerettel, a kávégép óraállása piros kerettel
+  else {   // Enterprise papír (mint a Sheet-en): az értékesítési munkaóra és a fagyigép vastag kerettel
     vastagKeret(3, 4, 10, '#000', Math.max(2, 2.6 * s));
     vastagKeret(0, 1, 17, '#000', Math.max(2, 2.6 * s));
-    vastagKeret(0, 1, 15, '#E00000', Math.max(3, 3.6 * s));
   }
 
   // Napi kiadás: a fel nem használt sorokat fordított Z-vel húzzuk át (ahogy a könyvelésben szokás)
@@ -5428,7 +5427,7 @@ function rajzol(canvas) {
       if (sorok.length * sorMag <= mag && !tulSzeles) break;
       meret *= 0.93;
     }
-    ctx.fillStyle = nev in kiem ? KIEMELES_SZINTEK[kiem[nev]].betu : vanErtek && !kicsi ? TOLL_SZIN : (ENT && nev === 'A16') ? '#E00000' : '#000';   // Enterprise papír: a kávégép óraállása piros felirat
+    ctx.fillStyle = nev in kiem ? KIEMELES_SZINTEK[kiem[nev]].betu : vanErtek && !kicsi ? TOLL_SZIN : '#000';
     const kozep = (y1 + y2) / 2 + (vanErtek && !kicsi ? meret * 0.06 : 0);   // a kézírásos betű kicsit magasabban ül, ezt igazítjuk
     let kezd = kozep - (sorok.length - 1) * sorMag / 2;
     if (!ENT && nev === 'D21') kezd = y2 - 2 * s - sorMag / 2 - (sorok.length - 1) * sorMag;
@@ -7079,7 +7078,7 @@ function tipusFelulet() {
   cim('g-rk', '', 'Írd be a kártyás és az Enterprise POS adatait');
   cim('g-ora', '', 'Írd be a munkaórákat');
   { const p = lep('g-rk').querySelector('.lepes-elo'); if (p) { if (!('p:g-rk' in TIPUS_EREDETI)) TIPUS_EREDETI['p:g-rk'] = p.innerHTML;
-    const t = ENT ? 'Ehhez a <b>bankkártya-terminál napi zárása</b> és az <b>Enterprise POS napi jelentése</b> kell. A kártyás forgalom a papírra nem kerül rá, de a borravaló kiszámolásához kell.' : TIPUS_EREDETI['p:g-rk'];
+    const t = ENT ? 'Ehhez a <b>bankkártya-terminál napi zárása</b> és az <b>Enterprise POS napi jelentése</b> kell. A kártyás forgalom a papírra is felkerül, és ebből számoljuk a borravalót.' : TIPUS_EREDETI['p:g-rk'];
     if (p.innerHTML !== t) p.innerHTML = t; } }
   // lépések számozása: a rejtett lépések kimaradnak
   let n = 3; document.querySelectorAll('#urlap > section.lepes').forEach(sc => { const sz = sc.querySelector('h2 .szam'); if (!sz) return; if (sc.hidden) return; const t = String(n++); if (sz.textContent !== t) sz.textContent = t; });
@@ -8936,7 +8935,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261214073454';
+const VALTOZAT = '20261214073915';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
