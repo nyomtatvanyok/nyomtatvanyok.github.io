@@ -4702,7 +4702,7 @@ for (const [csoport, lista] of Object.entries(MEZOK)) {
       const kd = document.createElement('div'); kd.className = 'rontott-kerdes'; kd.id = 'rontott-kerdes';
       // kötelező választás (mint a napi kiadásnál): volt-e ma rontott nyugta / félreütés
       kd.innerHTML = '<p class="rk-kerdes">Volt ma rontott nyugtád, félreütésed a NAV-os pénztárgépen?</p>'
-        + '<p class="rk-tipp">Pl. rossz összeget vagy kártya helyett forintot ütöttél. Ezt <b>itt</b> írd be, ne máshová!</p>'
+        + '<p class="rk-tipp">Pl. rossz összeg, kártya helyett forint, vagy elállt a vevő. Ezt <b>itt</b> írd be, ne máshová!</p>'
         + '<span class="kiadas-gombok rontott-gombok"><button type="button" class="gomb-2 kiadas-valaszt" id="rontott-igen">'
         + '<svg class="nincs-ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
         + '<svg class="pipa-ikon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="currentColor"/><path d="M7.5 12.3l3 3 6-6.3" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
@@ -9419,7 +9419,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261214211055';
+const VALTOZAT = '20261214215510';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
