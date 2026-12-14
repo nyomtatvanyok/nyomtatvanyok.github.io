@@ -929,6 +929,19 @@ input.cimletes { cursor: pointer; background: var(--feher); }
 .rontott-kerdes { display: grid; gap: 4px; padding: 10px 12px; border: 2px dashed var(--morzsa); border-radius: 10px; background: var(--liszt); }
 .rontott-kerdes > span { font-size: 16px; font-weight: 700; }
 .rontott-kerdes .bemenet { max-width: 160px; }
+.rontott-kerdes { gap: 10px; border: 0; padding: 0; background: none; }
+.rk-kerdes { margin: 0; font-size: 18px; font-weight: 800; color: var(--kakao); }
+.rk-tipp { margin: -4px 0 0; font-size: 15px; line-height: 1.35; color: var(--masodlagos); }
+.rontott-gombok { display: flex; }
+.rk-db { display: grid; gap: 4px; padding: 10px 12px; border: 2px dashed var(--morzsa); border-radius: 10px; background: var(--liszt); }
+.rk-db[hidden], .mezo .bemenet[hidden], .rontott-kerdes [hidden] { display: none !important; }
+.rk-db > span { font-size: 16px; font-weight: 700; }
+#rontott-igen .pipa-ikon, #rontott-igen.kesz .nincs-ikon, #rontott-nem .pipa-ikon, #rontott-nem.kesz .nincs-ikon { display: none; }
+#rontott-igen.kesz .pipa-ikon, #rontott-nem.kesz .pipa-ikon { display: block; }
+#rontott-igen.kesz { background: var(--barna); color: #fff; }
+#rontott-nem.kesz { background: #e3f1e0; border-color: #2f7a3a; color: #1f5a29; }
+#rontott-nem:not(.kesz) { color: #8a2a1e; border-color: #8a2a1e; }
+.rontott-gombok .kiadas-valaszt.hianyzik { border-color: var(--hiba); background: #fdf0f0; }
 .dolgozo-szerk { display: grid; gap: 8px; padding: 12px 14px; border: 2px solid var(--morzsa); border-radius: 12px; background: var(--liszt); }
 .dolgozo-szerk .cim { font-size: 18px; font-weight: 700; }
 .dolgozo-szerk .cim small { display: block; font-size: 14px; font-weight: 400; color: var(--tipp); }
@@ -4686,13 +4699,29 @@ for (const [csoport, lista] of Object.entries(MEZOK)) {
     be.appendChild(inp);
     if (ME[tipus]) { const me = document.createElement('span'); me.className = 'me'; me.textContent = ME[tipus]; be.appendChild(me); }
     if (k === 'hibas') {
-      const kd = document.createElement('div'); kd.className = 'rontott-kerdes';
-      const kl = document.createElement('span'); kl.textContent = 'Mennyi rontott blokkod volt?';
+      const kd = document.createElement('div'); kd.className = 'rontott-kerdes'; kd.id = 'rontott-kerdes';
+      // kötelező választás (mint a napi kiadásnál): volt-e ma rontott nyugta / félreütés
+      kd.innerHTML = '<p class="rk-kerdes">Volt ma rontott nyugtád, félreütésed a NAV-os pénztárgépen?</p>'
+        + '<p class="rk-tipp">Pl. rossz összeget vagy kártya helyett forintot ütöttél. Ezt <b>itt</b> írd be, ne máshová!</p>'
+        + '<span class="kiadas-gombok rontott-gombok"><button type="button" class="gomb-2 kiadas-valaszt" id="rontott-igen">'
+        + '<svg class="nincs-ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+        + '<svg class="pipa-ikon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="currentColor"/><path d="M7.5 12.3l3 3 6-6.3" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+        + '<span>Igen, volt rontott nyugtám</span></button>'
+        + '<span class="kiadas-vagy" aria-hidden="true">vagy</span>'
+        + '<button type="button" class="gomb-2 kiadas-valaszt" id="rontott-nem">'
+        + '<svg class="nincs-ikon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M5.5 18.5l13-13" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>'
+        + '<svg class="pipa-ikon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="currentColor"/><path d="M7.5 12.3l3 3 6-6.3" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+        + '<span>Nem volt rontott nyugtám, félreütésem</span></button></span>'
+        + '<p class="hiany-uzenet" id="rontott-hiany" role="alert" hidden>⚠ Válaszd ki az egyiket: volt-e ma rontott nyugtád.</p>';
+      const kdb = document.createElement('div'); kdb.className = 'rk-db'; kdb.id = 'rontott-db-sor'; kdb.hidden = true;
+      const kl = document.createElement('span'); kl.textContent = 'Hány rontott nyugtád volt? Utána mindegyiknek írd be az összegét.';
       const kb = document.createElement('div'); kb.className = 'bemenet';
       const ki = document.createElement('input'); ki.type = 'text'; ki.id = 'm-rontottDb'; ki.inputMode = 'numeric'; ki.autocomplete = 'off'; ki.className = 'szamos vanme';
       ki.setAttribute('aria-label', 'Rontott blokkok száma');
       const km = document.createElement('span'); km.className = 'me'; km.textContent = 'db';
-      kb.append(ki, km); kd.append(kl, kb); wrap.appendChild(kd);
+      kb.append(ki, km); kdb.append(kl, kb); kd.appendChild(kdb); wrap.appendChild(kd);
+      kd.querySelector('#rontott-igen').addEventListener('click', e => { e.preventDefault(); rontottValaszt('igen'); });
+      kd.querySelector('#rontott-nem').addEventListener('click', e => { e.preventDefault(); rontottValaszt('nem'); });
       ki.addEventListener('input', () => { ki.value = ki.value.replace(/\D/g, '').slice(0, 2); allapot.ertek.rontottDb = ki.value; reszekRajz(); frissit(); });
       ki.addEventListener('blur', () => { if (alkalmazasValtas()) return; erintett.add('rontottDb'); frissit(); });
     }
@@ -5003,10 +5032,13 @@ function hianyok() {
       const db = reszDb(k), r = allapot.reszek[k] || [];
       let vanLathato = false;
       if (k === 'hibas') {
-        const ri = $('m-rontottDb'), ures = !String(allapot.ertek.rontottDb || '').trim();
+        const v = rontottValasz(), nincsV = !v, latV = nincsV && (mindetJelol || erintett.has('rontottValasz') || erintett.has('hibas#v'));
+        $('rontott-igen').classList.toggle('hianyzik', latV); $('rontott-nem').classList.toggle('hianyzik', latV); $('rontott-hiany').hidden = !latV;
+        if (nincsV) lista.push({ cim: 'Rontott nyugta: válaszd ki, volt-e ma félreütésed, rontott nyugtád', el: $('rontott-igen') });
+        const ri = $('m-rontottDb'), ures = v === 'igen' && !(rontottDb() > 0);
         const lat = ures && (mindetJelol || erintett.has('rontottDb'));
         ri.classList.toggle('hianyzik', lat); if (lat) vanLathato = true;
-        if (ures) lista.push({ cim: 'Rontott blokk – mennyi rontott blokkod volt? (ha nem volt, 0)', el: ri });
+        if (ures) lista.push({ cim: 'Rontott nyugta – hány rontott nyugtád volt? (ha nem volt, nyomd meg a „Nem volt” gombot)', el: ri });
       }
       for (let i = 0; i < db; i++) {
         const el = $(`m-${k}-${i}`), ures = !String(r[i] || '').trim();
@@ -5193,6 +5225,11 @@ function ellenoriz() {
   Object.values(forgVevoHibak()).forEach(h => hibak.push(h.replace(/^⚠ /, '')));
   for (const fh of [fizetoDbHiba(), ...DB_PAROK.map(darabHiba)]) if (fh) hibak.push(fh.replace(/^⚠ /, ''));
   { const tb = tobbletHibak(); for (const k of Object.keys(tb)) if (!(k === 'megszDb' && darabHiba(DB_PAROK[2])) && !(k === 'fizetoDb' && fizetoDbHiba())) hibak.push(tb[k].replace(/^⚠ /, '')); }
+  if (allapot.bolt && mezoAktiv('hibas') && rontottValasz() === 'igen') {   // „Igen, volt rontott nyugtám”: egyik összeg sem lehet 0
+    const r = allapot.reszek.hibas || [];
+    for (let i = 0; i < rontottDb(); i++) { const n = szamOlvas(r[i]); const el = $(`m-hibas-${i}`);
+      if (n === 0) { if (el) el.classList.add('rossz'); hibak.push(`${i + 1}. rontott nyugta: az összege nem lehet 0 Ft. Írd be a rontott nyugtán lévő összeget. Ha mégsem volt rontott nyugtád, nyomd meg a „Nem volt rontott nyugtám” gombot.`); } }
+  }
   if (allapot.bolt) {   // váltópénz: kötelező, és a leszámolt pénz nem lehet kevesebb nála
     const v = boltValto(allapot.bolt), tk = szamOlvas(allapot.ertek.teljesKp);
     if (!v.beallitva) hibak.push(`A(z) „${allapot.bolt}” bolt váltópénze még nincs beállítva. Kérd meg a vezetődet, hogy állítsa be az Üzlet beállításaiban (Váltópénz kasszánként).`);
@@ -5895,7 +5932,7 @@ function kiadasRajz(fokuszSor) {
   $('kiadas-uj').disabled = allapot.kiadas.length >= MAX_KIADAS;
   if (allapot.kiadas.length) allapot.nincsKiadas = false;
   $('kiadas-nincs').hidden = allapot.kiadas.length > 0;
-  document.querySelector('.kiadas-vagy').hidden = allapot.kiadas.length > 0;   // ha van kiadás, a „vagy” sem kell
+  document.querySelector('#kiadas-gombok .kiadas-vagy').hidden = allapot.kiadas.length > 0;   // ha van kiadás, a „vagy” sem kell
   $('kiadas-nincs').classList.toggle('kesz', !!allapot.nincsKiadas);
   if (fokuszSor != null) { const f = $('k-nev-' + fokuszSor); if (f) f.focus(); }
 }
@@ -7241,8 +7278,33 @@ function boltValto(bolt) {
   const ossz = kasszak.reduce((a, k) => a + k.ossz, 0);
   return { kasszak, ossz, beallitva: kasszak.length > 0 && kasszak.every(k => k.ossz > 0) };
 }
+// Rontott nyugta: „Igen, volt” / „Nem volt” – kötelező választani (a régi mentésből: 0 = nem, több = igen)
+function rontottValasz() {
+  const v = allapot.ertek.rontottValasz; if (v === 'igen' || v === 'nem') return v;
+  const n = String(allapot.ertek.rontottDb || '').trim(); return n === '' ? '' : (n === '0' ? 'nem' : 'igen');
+}
+function rontottValaszt(v) {
+  allapot.ertek.rontottValasz = v; erintett.add('rontottValasz');
+  if (v === 'nem') { allapot.ertek.rontottDb = '0'; $('m-rontottDb').value = '0'; }
+  else if (String(allapot.ertek.rontottDb || '') === '0') { allapot.ertek.rontottDb = ''; $('m-rontottDb').value = ''; }
+  reszekRajz(); frissit();
+  const kov = v === 'igen' ? $('m-rontottDb') : $('m-szamla');   // tovább: igennél a darabszám, nemnél a következő mező
+  setTimeout(() => { if (!kov || !kov.offsetParent) return;
+    if (SAJAT_BILL && kov.id === 'm-rontottDb' || (SAJAT_BILL && !String(kov.value || '').trim())) billMutat(kov);
+    else { kov.scrollIntoView({ block: 'center', behavior: 'smooth' }); if (!SAJAT_BILL && kov.id === 'm-rontottDb') kov.focus({ preventScroll: true }); } }, 60);
+}
+function rontottRajz() {   // a gombok állapota, a darabszám sora, a rublikák és az összesen csak „igen”-nél
+  const v = rontottValasz(), igen = v === 'igen', db = rontottDb();
+  $('rontott-igen').classList.toggle('kesz', igen); $('rontott-nem').classList.toggle('kesz', v === 'nem');
+  $('rontott-igen').setAttribute('aria-pressed', String(igen)); $('rontott-nem').setAttribute('aria-pressed', String(v === 'nem'));
+  $('rontott-db-sor').hidden = !igen;
+  const wrap = $('m-hibas').closest('.mezo'), lat = igen && db > 0;
+  $('reszek-hibas').hidden = !lat; $('osszcim-hibas').hidden = !lat; $('m-hibas').closest('.bemenet').hidden = !lat;
+  wrap.htmlFor = igen ? (db > 0 ? 'm-hibas-0' : 'm-rontottDb') : '';
+  if (!wrap.htmlFor) wrap.removeAttribute('for');
+}
 function reszDb(k) {
-  if (k === 'hibas') return rontottDb();
+  if (k === 'hibas') return rontottValasz() === 'igen' ? rontottDb() : 0;
   if (!KASSZAS[k] || !allapot.bolt) return 1;
   const b = boltBeall();
   return KASSZAS[k] === 'kartya' ? b.navKassza + b.tartalek : b[KASSZAS[k]];
@@ -7260,7 +7322,7 @@ function reszOssz(k) {
       for (const d of ['szamlaDb', 'munchDb']) { const n = szamOlvas(allapot.ertek[d]); if (n != null && !isNaN(n)) ossz += n; }
     }
     ertek = tagolSzoveg(String(Math.round(ossz * 100) / 100));
-  } else if (k === 'hibas' && allapot.ertek.rontottDb !== undefined && String(allapot.ertek.rontottDb).trim() !== '' && db === 0) ertek = '0';
+  } else if (k === 'hibas' && rontottValasz() === 'nem') ertek = '0';
   allapot.ertek[k] = ertek;
   $('m-' + k).value = MEROORA.has(KASSZAS[k]) && ertek && !szamok.some(x => x != null && isNaN(x)) ? meroSzoveg(k) : ertek;
   for (let i = 0; i < db; i++) { const el = $(`m-${k}-${i}`); if (el) el.classList.toggle('rossz', szamok[i] != null && isNaN(szamok[i])); }
@@ -7327,7 +7389,7 @@ function reszekRajz() {
       if (!allapot.reszek[k]) allapot.reszek[k] = [];
       for (let i = 0; i < db && KASSZAS[k] !== 'kartya'; i++) {
         const d = document.createElement('div'); d.className = 'resz';
-        const sm = document.createElement('small'); sm.textContent = reszCimke(k, i);
+        const sm = document.createElement('small'); sm.textContent = k === 'hibas' ? `${i + 1}. rontott nyugta összege` : reszCimke(k, i);
         const be = document.createElement('div'); be.className = 'bemenet';
         const inp = document.createElement('input'); inp.type = 'text'; inp.id = `m-${k}-${i}`; inp.autocomplete = 'off'; inp.inputMode = 'decimal';
         inp.className = 'szamos' + (ME[info.tipus] ? ' vanme' : ''); inp.value = tagolSzoveg(allapot.reszek[k][i] || '');
@@ -7355,6 +7417,7 @@ function reszekRajz() {
     }
   }
   terminalRajz();
+  try { rontottRajz(); } catch (e) {}
   autoFeliratIgazit();
 }
 // A „NEM TUDSZ BELE ÍRNI…” felirat a cellában a lehető legnagyobb betűvel, ami még kifér (cellánként kiszámolva)
@@ -8322,6 +8385,7 @@ if (TESZT) {
       szep: '43344', bank: '549424', vevoDe: '373', vevoDu: '301', forgDe: '511160', forgDu: '431668', fizeto: '0', fizetoDb: '0', szamlaDb: '1', munchDb: '2', megszDb: '4',
       munkaora: '46,87', probaora: '0', szendvicsOra: '12,5', t1: '65985', t2: '9857', t3: '0', t4: '23975', t5: '0', t6: '22350', t7: '0', t8: '0', t9: '0', t10: '0',
       t11: '3960', t12: '4119462', t13: '20466', t14: '4935', kifli: '803', szendvics: '38', matcha: '1', kave: '68', kavegep: '47161', fagyi: '0', fagyigep: '0' };
+    try { rontottValaszt('igen'); } catch (e) {}
     ir('#m-rontottDb', '1');
     setTimeout(() => {
       const tobb = (k, ertek) => {   // kasszánként bontott mezőnél az első rublikába kerül az összeg, a többibe 0
@@ -9355,7 +9419,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261214202211';
+const VALTOZAT = '20261214211055';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
@@ -9617,6 +9681,10 @@ function billLeptet(irany) {
     if (ben(billMezo, '#g-termek') && !ben(kov, '#g-termek')) return kiadashozVisz();
     if (ben(billMezo, '#kiadas-sorok') && !ben(kov, '#kiadas-sorok')) return nevhezVisz();
     if (billMezo.id === 'm-nev') { billRejt(); return alairashozVisz(); }
+    { const rk = $('rontott-kerdes');   // a rontott nyugta kérdésnél meg kell állni: az egyik gombot kötelező megnyomni
+      if (rk && rk.offsetParent && !rontottValasz() && kov && (billMezo.compareDocumentPosition(rk) & 4) && (rk.compareDocumentPosition(kov) & 4)) {
+        billRejt(); const g = rk.querySelector('.rontott-gombok'); rk.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        g.classList.add('ide-jelzes'); setTimeout(() => g.classList.remove('ide-jelzes'), 1800); return; } }
     if (ben(billMezo, '#g-ora') && !ben(kov, '#g-ora')) { billRejt(); return zarashozVisz(); }   // próbanapos óra után: zárás elkészítése
   }
   while (i >= 0 && i < mind.length && !szamMezoE(mind[i])) {   // szöveges mező: odagörgetünk, a billentyűzet elrejtőzik, rá kell koppintani
