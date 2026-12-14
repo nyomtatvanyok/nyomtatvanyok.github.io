@@ -4314,9 +4314,9 @@ const OSZLOP = [29.6, 18.78, 1.13, 29.6, 18.78];  // a feliratoknak kicsit több
 const OSSZEVONT = [['A15', 2, 1],   // a Dátum és a Nap a saját (első) sorában, függőlegesen középen
   ['A31', 2, 1], ['D20', 2, 1], ['D21', 2, 1]]; // cella, oszlop, sor
 /* Enterprise POS-os bolt (pl. Tatabánya): külön, egyszerűbb zárós papír – a Google Sheet „Tatabánya” lapja (A21:E39).
-   Nincs NAV / R_keeper rész, nincs napi kiadás; a kártyás forgalmat (bank, SZÉP) bekérjük a borravalóhoz; a papíron: OTP (E6), SZÉP (E7), Bankkártya összesen (E8). */
-const LAYOUT_ENT = [[33.75, [["Üzlet neve:", 1, "LRTB", "l"], ["Tatabánya", 1, "LRTB", "l"], ["", 0, "", "l"], ["Dátum:", 1, "LRTB", "l"], ["Nap:", 1, "LRTB", "l"]]], [33.75, [["Forgalom délelőtt", 0, "LRTB", "l"], ["", 0, "LRTB", "l"], ["", 0, "", "l"], ["Vevőszám délelőtt", 0, "LRTB", "l"], ["", 0, "LRTB", "l"]]], [33.75, [["Forgalom délután", 0, "LRTB", "l"], ["", 0, "LRTB", "l"], ["", 0, "", "l"], ["Vevőszám délután", 0, "LRTB", "l"], ["", 0, "LRTB", "l"]]], [33.75, [["Forgalom összesen", 0, "LRTB", "l"], ["", 0, "LRTB", "l"], ["", 0, "", "l"], ["Vevőszám összesen", 0, "LRTB", "l"], ["", 0, "LRTB", "l"]]], [33.75, [["MUNCH", 0, "LRTB", "l"], ["", 0, "LRTB", "l"], ["", 0, "", "l"], ["", 0, "", "l"], ["", 0, "", "l"]]], [33.75, [["", 0, "", "l"], ["", 0, "", "l"], ["", 0, "", "l"], ["OTP", 0, "LRTB", "l"], ["", 0, "LRTB", "l"]]], [33.75, [["Törlési indokok", 1, "", "c"], ["", 0, "", "l"], ["", 0, "", "l"], ["SZÉP", 0, "LRTB", "l"], ["", 0, "LRTB", "l"]]], [33.75, [["Selejt:", 0, "LRTB", "l"], ["", 0, "LRTB", "l"], ["", 0, "", "l"], ["Bankkártya összesen", 0, "LRTB", "l"], ["", 0, "LRTB", "l"]]], [33.75, [["Maradék:", 1, "LRTB", "l"], ["", 0, "LRTB", "l"], ["", 0, "", "l"], ["", 0, "", "l"], ["", 0, "", "l"]]], [33.75, [["", 0, "", "l"], ["", 0, "", "l"], ["", 0, "", "l"], ["Kosárérték (átlagos vásárlás)", 1, "LRTB", "l"], ["", 0, "LRTB", "l"]]], [33.75, [["Termék eladások", 1, "B", "c"], ["", 0, "B", "l"], ["", 0, "", "l"], ["Értékesítés munkaóra (Próbanapossal együtt)", 0, "LRTB", "l"], ["", 0, "LRTB", "l"]]], [33.75, [["Kifli eladás (db)", 0, "LRTB", "l"], ["", 0, "LRTB", "l"], ["", 0, "", "l"], ["Ebből próbanapos munkaóra", 0, "LRTB", "l"], ["", 0, "LRTB", "l"]]], [33.75, [["Szendvics eladás (db)", 0, "LRTB", "l"], ["", 0, "LRTB", "l"], ["", 0, "", "l"], ["Borravaló", 0, "LRTB", "l"], ["", 0, "LRTB", "l"]]], [33.75, [["Matcha eladás (db)", 0, "LRTB", "l"], ["", 0, "LRTB", "l"], ["", 0, "", "l"], ["Egy eladóra jutó árbevétel (értékesítési munkaórával)", 1, "LRTB", "l"], ["", 0, "LRTB", "l"]]], [33.75, [["Kávé eladás (db)", 0, "LRTB", "l"], ["", 0, "LRTB", "l"], ["", 0, "", "l"], ["(Forgalom ÷ Értékesítési munkaóra x 8)", 0, "T", "l"], ["", 0, "T", "l"]]], [33.75, [["Kávégép/daráló mérő óraállás", 1, "LRTB", "l"], ["", 0, "LRTB", "l"], ["", 0, "", "l"], ["Ennyi pénzt raktam a borítékba (borravalóval együtt!):", 1, "LRTB", "l"], ["", 0, "LRTB", "l"]]], [33.75, [["Fagyi eladás (db)", 0, "LRT", "l"], ["", 0, "LRT", "l"], ["", 0, "", "l"], ["Név (olvashatóan):", 0, "LRTB", "l"], ["", 0, "LRTB", "l"]]], [33.75, [["Fagyigép mérő óraállás", 0, "LRTB", "l"], ["", 0, "LRTB", "l"], ["", 0, "", "l"], ["Aláírás:", 0, "LRTB", "l"], ["", 0, "LRTB", "l"]]], [15.75, [["", 0, "", "l"], ["", 0, "", "l"], ["", 0, "", "l"], ["", 0, "", "l"], ["", 0, "", "l"]]]];
-const OSSZEVONT_ENT = [['A7', 2, 1], ['A11', 2, 1], ['D15', 2, 1]];
+   Nincs NAV / R_keeper rész; a napi kiadás alul, két oszlopban (A22:B27, D22:E26, összesen E27); a kártyás forgalmat (bank, SZÉP) bekérjük a borravalóhoz; a papíron: OTP (E6), SZÉP (E7), Bankkártya összesen (E8). */
+const LAYOUT_ENT = [[33.75, [["Üzlet neve:", 1, "LRTB", "l"], ["Tatabánya", 1, "LRTB", "l"], ["", 0, "", "l"], ["Dátum:", 1, "LRTB", "l"], ["Nap:", 1, "LRTB", "l"]]], [33.75, [["Forgalom délelőtt", 0, "LRTB", "l"], ["", 0, "LRTB", "l"], ["", 0, "", "l"], ["Vevőszám délelőtt", 0, "LRTB", "l"], ["", 0, "LRTB", "l"]]], [33.75, [["Forgalom délután", 0, "LRTB", "l"], ["", 0, "LRTB", "l"], ["", 0, "", "l"], ["Vevőszám délután", 0, "LRTB", "l"], ["", 0, "LRTB", "l"]]], [33.75, [["Forgalom összesen", 0, "LRTB", "l"], ["", 0, "LRTB", "l"], ["", 0, "", "l"], ["Vevőszám összesen", 0, "LRTB", "l"], ["", 0, "LRTB", "l"]]], [33.75, [["MUNCH", 0, "LRTB", "l"], ["", 0, "LRTB", "l"], ["", 0, "", "l"], ["", 0, "", "l"], ["", 0, "", "l"]]], [33.75, [["", 0, "", "l"], ["", 0, "", "l"], ["", 0, "", "l"], ["OTP", 0, "LRTB", "l"], ["", 0, "LRTB", "l"]]], [33.75, [["Törlési indokok", 1, "", "c"], ["", 0, "", "l"], ["", 0, "", "l"], ["SZÉP", 0, "LRTB", "l"], ["", 0, "LRTB", "l"]]], [33.75, [["Selejt:", 0, "LRTB", "l"], ["", 0, "LRTB", "l"], ["", 0, "", "l"], ["Bankkártya összesen", 0, "LRTB", "l"], ["", 0, "LRTB", "l"]]], [33.75, [["Maradék:", 1, "LRTB", "l"], ["", 0, "LRTB", "l"], ["", 0, "", "l"], ["", 0, "", "l"], ["", 0, "", "l"]]], [33.75, [["", 0, "", "l"], ["", 0, "", "l"], ["", 0, "", "l"], ["Kosárérték (átlagos vásárlás)", 1, "LRTB", "l"], ["", 0, "LRTB", "l"]]], [33.75, [["Termék eladások", 1, "B", "c"], ["", 0, "B", "l"], ["", 0, "", "l"], ["Értékesítés munkaóra (Próbanapossal együtt)", 0, "LRTB", "l"], ["", 0, "LRTB", "l"]]], [33.75, [["Kifli eladás (db)", 0, "LRTB", "l"], ["", 0, "LRTB", "l"], ["", 0, "", "l"], ["Ebből próbanapos munkaóra", 0, "LRTB", "l"], ["", 0, "LRTB", "l"]]], [33.75, [["Szendvics eladás (db)", 0, "LRTB", "l"], ["", 0, "LRTB", "l"], ["", 0, "", "l"], ["Borravaló", 0, "LRTB", "l"], ["", 0, "LRTB", "l"]]], [33.75, [["Matcha eladás (db)", 0, "LRTB", "l"], ["", 0, "LRTB", "l"], ["", 0, "", "l"], ["Egy eladóra jutó árbevétel (értékesítési munkaórával)", 1, "LRTB", "l"], ["", 0, "LRTB", "l"]]], [33.75, [["Kávé eladás (db)", 0, "LRTB", "l"], ["", 0, "LRTB", "l"], ["", 0, "", "l"], ["(Forgalom ÷ Értékesítési munkaóra x 8)", 0, "T", "l"], ["", 0, "T", "l"]]], [33.75, [["Kávégép/daráló mérő óraállás", 1, "LRTB", "l"], ["", 0, "LRTB", "l"], ["", 0, "", "l"], ["Ennyi pénzt raktam a borítékba (borravalóval együtt!):", 1, "LRTB", "l"], ["", 0, "LRTB", "l"]]], [33.75, [["Fagyi eladás (db)", 0, "LRT", "l"], ["", 0, "LRT", "l"], ["", 0, "", "l"], ["Név (olvashatóan):", 0, "LRTB", "l"], ["", 0, "LRTB", "l"]]], [33.75, [["Fagyigép mérő óraállás", 0, "LRTB", "l"], ["", 0, "LRTB", "l"], ["", 0, "", "l"], ["Aláírás:", 0, "LRTB", "l"], ["", 0, "LRTB", "l"]]], [15.75, [["", 0, "", "l"], ["", 0, "", "l"], ["", 0, "", "l"], ["", 0, "", "l"], ["", 0, "", "l"]]], [18.75, [["Napi kiadás", 1, "", "l"], ["", 0, "", "l"], ["", 0, "", "l"], ["", 0, "", "l"], ["", 0, "", "l"]]], [18.75, [["Készpénz számla/költség neve", 1, "LRTB", "l"], ["Összeg", 1, "LRTB", "l"], ["", 0, "", "l"], ["Készpénz számla/költség neve", 1, "LRTB", "l"], ["Összeg", 1, "LRTB", "l"]]], [18.75, [["", 0, "LRTB", "l"], ["", 0, "LRTB", "l"], ["", 0, "", "l"], ["", 0, "LRTB", "l"], ["", 0, "LRTB", "l"]]], [18.75, [["", 0, "LRTB", "l"], ["", 0, "LRTB", "l"], ["", 0, "", "l"], ["", 0, "LRTB", "l"], ["", 0, "LRTB", "l"]]], [18.75, [["", 0, "LRTB", "l"], ["", 0, "LRTB", "l"], ["", 0, "", "l"], ["", 0, "LRTB", "l"], ["", 0, "LRTB", "l"]]], [18.75, [["", 0, "LRTB", "l"], ["", 0, "LRTB", "l"], ["", 0, "", "l"], ["", 0, "LRTB", "l"], ["", 0, "LRTB", "l"]]], [18.75, [["", 0, "LRTB", "l"], ["", 0, "LRTB", "l"], ["", 0, "", "l"], ["", 0, "LRTB", "l"], ["", 0, "LRTB", "l"]]], [18.75, [["", 0, "LRTB", "l"], ["", 0, "LRTB", "l"], ["", 0, "", "l"], ["Kiadás összesen", 1, "LRTB", "l"], ["", 0, "LRTB", "l"]]], [15.75, [["", 0, "", "l"], ["", 0, "", "l"], ["", 0, "", "l"], ["", 0, "", "l"], ["", 0, "", "l"]]]];
+const OSSZEVONT_ENT = [['A7', 2, 1], ['A11', 2, 1], ['D15', 2, 1], ['A20', 5, 1]];
 const ENT_CELLA = { forgDe: 'B2', vevoDe: 'E2', forgDu: 'B3', vevoDu: 'E3', forgOssz: 'B4', vevoOssz: 'E4', munch: 'B5', bank: 'E6', szep: 'E7', kartya: 'E8', kosar: 'E10',
   munkaora: 'E11', eSelejt: 'B8', probaora: 'E12', eMaradek: 'B9', borravalo: 'E13', eladora: 'E14',
   kifli: 'B12', szendvics: 'B13', matcha: 'B14', kave: 'B15', kavegep: 'B16', boritek: 'E16', fagyi: 'B17', nev: 'E17', fagyigep: 'B18' };
@@ -4327,13 +4327,13 @@ const ENT_CIM = { forgDe: 'Forgalom délelőtt', vevoDe: 'Vevőszám délelőtt'
   forgOssz: 'Forgalom összesen', vevoOssz: 'Vevőszám összesen', munkaora: 'Értékesítés munkaóra (próbanapossal együtt)' };
 const ENT_MEGJ = { forgOssz: 'Automata kiszámolás: délelőtt + délután', vevoOssz: 'Automata kiszámolás: délelőtt + délután',
   kosar: 'Automata kiszámolás: forgalom összesen ÷ vevőszám összesen', eladora: 'Automata kiszámolás: forgalom összesen ÷ munkaóra × 8',
-  vartKp: 'Automata kiszámolás: forgalom összesen − SZÉP + bankkártya − MUNCH. Csak tájékoztató, a papírra nem kerül.',
+  vartKp: 'Automata kiszámolás: forgalom összesen − bankkártya összesen − MUNCH − kiadás. Csak tájékoztató, a papírra nem kerül.',
   borravalo: 'Automata kiszámolás: a borítékba tett pénz − a várt készpénz, 5 Ft-ra kerekítve' };
 const ENT_KEPLETEK = {
   forgOssz: { keplet: '{forgDe} + {forgDu}', leiras: 'délelőtt + délután' },
   vevoOssz: { keplet: '{vevoDe} + {vevoDu}', leiras: 'délelőtt + délután' },
   kosar: { keplet: '{forgOssz} ÷ {vevoOssz}', leiras: 'forgalom összesen ÷ vevőszám összesen' },
-  borravalo: { keplet: '{boritek} − KEREK5({forgOssz} − {kartya} − {munch})', leiras: 'a borítékba tett pénz − a várt készpénz (forgalom összesen − SZÉP + bankkártya − MUNCH), 5 Ft-ra kerekítve' },
+  borravalo: { keplet: '{boritek} − KEREK5({forgOssz} − {kartya} − {munch} − {kiadasOssz})', leiras: 'a borítékba tett pénz − a várt készpénz (forgalom összesen − bankkártya összesen − MUNCH − kiadás), 5 Ft-ra kerekítve' },
   eladora: { keplet: '{forgOssz} ÷ {munkaora} × 8', leiras: 'forgalom összesen ÷ munkaóra × 8' }
 };
 const ENT_KIEM_SOR = { maradek: ['eMaradek'], maradekLe: ['eMaradek'], selejt: ['eSelejt'] };   // a határérték-figyelés sorai az Enterprise papíron
@@ -5135,7 +5135,16 @@ function kitoltottCellak() {
     else if (MEROORA.has(KASSZAS[k]) && reszDb(k) > 1) out[info.cella] = meroSzoveg(k);   // több gép óraállása: egymás mellé
     else { const n = szamOlvas(allapot.ertek[k]); out[info.cella] = (n == null || isNaN(n)) ? '' : papirIr(n, info.tipus); }
   }
-  if (ENT) { out.E19 = d ? d.szoveg : ''; return out; }   // az Enterprise papíron nincs napi kiadás
+  if (ENT) {   // Enterprise papír: a napi kiadás alul, két oszlopban (balra 1–6., jobbra 7–11.), a jobb alsó sorban az összesen
+    allapot.kiadas.slice(0, MAX_KIADAS).forEach((r, i) => {
+      const n = szamOlvas(r.osszeg), sor = 22 + (i % 6), bal = i < 6;
+      out[(bal ? 'A' : 'D') + sor] = (r.nev || '').trim();
+      out[(bal ? 'B' : 'E') + sor] = (n == null || isNaN(n)) ? '' : papirIr(n, 'ft');
+    });
+    out.E27 = papirIr(e.kiadasOssz == null ? 0 : e.kiadasOssz, 'ft');
+    out.E28 = d ? d.szoveg : '';
+    return out;
+  }
   allapot.kiadas.slice(0, MAX_KIADAS).forEach((r, i) => {
     const n = szamOlvas(r.osszeg);
     out['D' + (23 + i)] = (r.nev || '').trim();
@@ -5167,7 +5176,7 @@ function rajzol(canvas) {
   // oszlopszélesség ≈ karakter × 7 + 5 px, sormagasság pt × 4/3 px.
   const oszlopPx = OSZLOP.map(w => w * 7 + 5);
   const ENT = entE();   // Enterprise POS-os bolt: saját, egyszerűbb papír (LAYOUT_ENT)
-  const AL_R = ENT ? 17 : 37, NEV_C = ENT ? 'E17' : 'E37', KICSI_R = ENT ? 18 : 38, ONLINE_C = ENT ? 'D19' : 'D39';   // aláírás sora, név cellája, a lap alsó (kis betűs) sora
+  const AL_R = ENT ? 17 : 37, NEV_C = ENT ? 'E17' : 'E37', KICSI_R = ENT ? 27 : 38, ONLINE_C = ENT ? 'D28' : 'D39';   // aláírás sora, név cellája, a lap alsó (kis betűs) sora
   const OSV = ENT ? OSSZEVONT_ENT : OSSZEVONT;
   const SZENDV = !ENT && szendvicsE();   // szendvicsüzemes boltnál a munkaóra cellája két félre oszlik (szendvicsüzem, értékesítés)
   const CASHL = !ENT && cashlinkE();   // CASHLINK-es bolt: a „Kiadás összesen” alatti üres sorban „Forint CASHLINK” (mint a bolt nyomtatott papírján)
@@ -5301,6 +5310,14 @@ function rajzol(canvas) {
     ctx.beginPath(); ctx.moveTo(zx2, zy1); ctx.lineTo(zx1, zy1); ctx.lineTo(zx2, zy2); ctx.lineTo(zx1, zy2); ctx.stroke();
     ctx.restore();
   }
+  if (ENT && kiadasDb < MAX_KIADAS) {   // Enterprise papír: a két kiadás-oszlop üres sorai is fordított Z-vel
+    const zz = (c, r1, r2) => { if (r2 <= r1) return;
+      const zx1 = xs[c] + 14 * s, zx2 = xs[c + 2] - 14 * s, zy1 = ys[r1] + 6 * s, zy2 = ys[r2] - 6 * s;
+      ctx.save(); ctx.lineWidth = Math.max(2, 3 * s); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#000';
+      ctx.beginPath(); ctx.moveTo(zx2, zy1); ctx.lineTo(zx1, zy1); ctx.lineTo(zx2, zy2); ctx.lineTo(zx1, zy2); ctx.stroke(); ctx.restore(); };
+    zz(0, 21 + Math.min(kiadasDb, 6), 27);
+    zz(3, 21 + Math.max(kiadasDb - 6, 0), 26);
+  }
 
   // szövegek
   ctx.textBaseline = 'middle';
@@ -5345,11 +5362,12 @@ function rajzol(canvas) {
       return;
     }
     if (vanErtek && !kicsi) {   // kék tollas érték: a cellán belül marad (a kézírásos betű magasabb, ezért a valódi méretével számolunk)
-      const szovegE = nev === 'B1' || nev === NEV_C || c === 3;   // nevek balra, számok jobbra
+      const szovegE = nev === 'B1' || nev === NEV_C || c === 3 || (ENT && c === 0 && r >= 21 && r <= 26);   // nevek balra, számok jobbra
       ctx.textBaseline = 'alphabetic';   // a méréshez és a rajzoláshoz ugyanaz az alapvonal kell, különben a szöveg feljebb csúszik
       const jobbBeljebb = szovegE ? 0 : 7 * s;   // a számok egy kicsit beljebb a jobb szegélytől
       const belsoW = (x2 - x1) - 2 * pad - 2 * s - jobbBeljebb;
-      const belsoH = szovegE ? Math.min((y2 - y1) * 0.58, (y2 - y1) - 10 * s) : Math.min((y2 - y1) * 0.68, (y2 - y1) - 7 * s);   // fent-lent marad levegő a vonalig
+      const kiadNev = ENT && szovegE && r >= 21 && r <= 26;   // Enterprise papír: a kiadás neve (egyforma, jól olvasható méret)
+      const belsoH = kiadNev ? (y2 - y1) * 0.74 : szovegE ? Math.min((y2 - y1) * 0.58, (y2 - y1) - 10 * s) : Math.min((y2 - y1) * 0.68, (y2 - y1) - 7 * s);   // fent-lent marad levegő a vonalig
       // egységes méret: amekkora egy alacsony (18,75 pt-os) sorba még szépen befér (a számok nagyobbak lehetnek)
       let m = szovegE ? Math.min(alapBetu * 1.3, (18.75 * 4 / 3) * s * 0.58 / 0.76) : Math.min(alapBetu * 1.6, (18.75 * 4 / 3) * s * 0.68 / 0.76), sk, asc, desc, sorH;
       for (let i = 0; i < 20; i++) {
@@ -5358,6 +5376,7 @@ function rajzol(canvas) {
         // a valódi szöveg magassága számít (a számoknak nincs lelógó szára, így nagyobbak maradhatnak)
         asc = 0; desc = 0;
         for (const t of sk) { const mm = ctx.measureText(szovegE ? t : t.replace(/,/g, '')); asc = Math.max(asc, mm.actualBoundingBoxAscent || m * 0.75); desc = Math.max(desc, mm.actualBoundingBoxDescent || 0); }   // a tizedesvessző lelógó szára nem kicsinyíti a számot (pl. munkaórák)
+        if (kiadNev) { const mm = ctx.measureText('Tgj'); asc = Math.max(asc, mm.actualBoundingBoxAscent || m * 0.8); desc = Math.max(desc, mm.actualBoundingBoxDescent || m * 0.2); }   // Enterprise kiadás-sorok: minden név egyforma betűmérettel
         sorH = (asc + desc) * (sk.length > 1 ? 1.15 : 1);
         if (sk.length * sorH <= belsoH && sk.every(t => ctx.measureText(t).width <= belsoW)) break;
         m *= 0.94;
@@ -5500,7 +5519,7 @@ function frissitMost() {
   const hi = hianyok();
   const bf = $('figy-borravalo');
   if (bf) { const neg = e.borravaloHiany > 0; bf.hidden = !neg;
-    if (neg) bf.textContent = `⚠ Pénztárhiány: a borítékban ${szamIr(e.borravaloHiany)} Ft-tal kevesebb pénz van, mint a várt készpénz. Kérjük, számold meg újra a borítékban lévő pénzt, és ellenőrizd a beírt adatokat (${entE() ? 'forgalom, kártyás forgalom, MUNCH' : 'NAV- és R_keeper-forgalom, kártyás forgalom, kiadások'}), mert egy elírás is okozhat eltérést.`; }
+    if (neg) bf.textContent = `⚠ Pénztárhiány: a borítékban ${szamIr(e.borravaloHiany)} Ft-tal kevesebb pénz van, mint a várt készpénz. Kérjük, számold meg újra a borítékban lévő pénzt, és ellenőrizd a beírt adatokat (${entE() ? 'forgalom, kártyás forgalom, MUNCH, kiadások' : 'NAV- és R_keeper-forgalom, kártyás forgalom, kiadások'}), mert egy elírás is okozhat eltérést.`; }
   napsugarTema(); kataTema(); juliaTema(); valtoKartyaRajz();
   {   // fizető / dolgozói kártya: a név a pénztárgép típusához igazodik; 0 nyugta összeg mellett hibaüzenet
     const nev = fizetoNev(), k2 = fizetoKartyas(), cimek = { fizeto: nev, fizetoDb: k2.charAt(0).toUpperCase() + k2.slice(1) + ' nyugták száma' };
@@ -7072,7 +7091,7 @@ function tipusFelulet() {
   if (ENT && mw.parentNode !== $('g-rk')) $('g-rk').insertBefore(mw, $('m-kosar').closest('.mezo'));
   if (!ENT && mw.parentNode !== $('g-nav')) $('g-nav').insertBefore(mw, $('m-munchDb').closest('.mezo'));
   const lep = id => $(id).closest('section');
-  lep('g-nav').hidden = ENT; $('kiadas-sorok').closest('section').hidden = ENT;
+  lep('g-nav').hidden = ENT; $('kiadas-sorok').closest('section').hidden = false;
   const cim = (id, eredeti, ent) => { const h2 = lep(id).querySelector('h2'), n = [...h2.childNodes].find(x => x.nodeType === 3 && x.nodeValue.trim());
     if (!n) return; if (!(('h:' + id) in TIPUS_EREDETI)) TIPUS_EREDETI['h:' + id] = n.nodeValue; const t = ENT ? ent : TIPUS_EREDETI['h:' + id]; if (n.nodeValue !== t) n.nodeValue = t; };
   cim('g-rk', '', 'Írd be a kártyás és az Enterprise POS adatait');
@@ -8935,7 +8954,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261214074103';
+const VALTOZAT = '20261214075120';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
