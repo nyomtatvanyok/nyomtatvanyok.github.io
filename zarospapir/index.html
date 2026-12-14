@@ -5439,7 +5439,7 @@ function rajzol(canvas) {
       if (vanErtek && (c === 1 || c === 4)) { ctx.textAlign = 'right'; x = x2 - pad; }
       if (igazit === 'c' || (!ENT && (nev === 'D21' || nev === 'A15' || nev === 'A31')) || (ENT && (nev === 'A7' || nev === 'A11'))) { ctx.textAlign = 'center'; x = (x1 + x2) / 2; }
       if (nev === ONLINE_C) { ctx.textAlign = 'right'; x = x2 - pad; }
-      ctx.fillStyle = (ENT && nev === 'D16' && /^\(borraval/.test(s)) ? '#E00000' : alapSzin;   // „(borravalóval együtt!)” pirossal, mint a Sheet-en
+      ctx.fillStyle = alapSzin;
       ctx.fillText(s, x, kezd + i * sorMag);
     });
   };
@@ -8935,7 +8935,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261214073915';
+const VALTOZAT = '20261214074103';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
