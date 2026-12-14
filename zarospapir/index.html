@@ -4702,7 +4702,7 @@ for (const [csoport, lista] of Object.entries(MEZOK)) {
       const kd = document.createElement('div'); kd.className = 'rontott-kerdes'; kd.id = 'rontott-kerdes';
       // kötelező választás (mint a napi kiadásnál): volt-e ma rontott nyugta / félreütés
       kd.innerHTML = '<p class="rk-kerdes">Volt ma rontott nyugtád, félreütésed a NAV-os pénztárgépen?</p>'
-        + '<p class="rk-tipp">Pl. rossz összeg, kártya helyett forint, vagy elállt a vevő. Ezt <b>itt</b> írd be, ne máshová!</p>'
+        + '<p class="rk-tipp">Pl. rossz összeg, kártya helyett forint, vásárló elállás. Ezt <b>itt</b> írd be, ne máshová!</p>'
         + '<span class="kiadas-gombok rontott-gombok"><button type="button" class="gomb-2 kiadas-valaszt" id="rontott-igen">'
         + '<svg class="nincs-ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
         + '<svg class="pipa-ikon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="currentColor"/><path d="M7.5 12.3l3 3 6-6.3" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
@@ -5030,14 +5030,14 @@ function hianyok() {
     if (!mezoAktiv(k)) continue;   // pl. szendvicsüzem, CASHLINK, Enterprise POS: csak ahol kell
     if ((KASSZAS[k] || k === 'hibas') && reszesE(k)) {   // rublikánként: mindegyiket ki kell tölteni
       const db = reszDb(k), r = allapot.reszek[k] || [];
-      let vanLathato = false;
+      let vanLathato = false, dbHiany = false;
       if (k === 'hibas') {
         const v = rontottValasz(), nincsV = !v, latV = nincsV && (mindetJelol || erintett.has('rontottValasz') || erintett.has('hibas#v'));
         $('rontott-igen').classList.toggle('hianyzik', latV); $('rontott-nem').classList.toggle('hianyzik', latV); $('rontott-hiany').hidden = !latV;
         if (nincsV) lista.push({ cim: 'Rontott nyugta: válaszd ki, volt-e ma félreütésed, rontott nyugtád', el: $('rontott-igen') });
         const ri = $('m-rontottDb'), ures = v === 'igen' && !(rontottDb() > 0);
         const lat = ures && (mindetJelol || erintett.has('rontottDb'));
-        ri.classList.toggle('hianyzik', lat); if (lat) vanLathato = true;
+        ri.classList.toggle('hianyzik', lat); if (lat) { vanLathato = true; dbHiany = true; }
         if (ures) lista.push({ cim: 'Rontott nyugta – hány rontott nyugtád volt? (ha nem volt, nyomd meg a „Nem volt” gombot)', el: ri });
       }
       for (let i = 0; i < db; i++) {
@@ -5045,10 +5045,12 @@ function hianyok() {
         const lat = ures && (mindetJelol || erintett.has(k + '#' + i));
         if (el) el.classList.toggle('hianyzik', lat);
         if (lat) { if (KASSZAS[k] === 'kartya' && el) terminalHiany.add(el.closest('.terminal')); else vanLathato = true; }
-        if (ures) lista.push({ cim: `${info.cim} – ${reszCimke(k, i)}`, el });
+        if (ures) lista.push({ cim: k === 'hibas' ? `Rontott nyugta – ${i + 1}. rontott nyugta összege` : `${info.cim} – ${reszCimke(k, i)}`, el });
       }
       $('m-' + k).classList.remove('hianyzik');
-      uresUzenet($('m-' + k).closest('.mezo'), vanLathato, URES_SZOVEG);
+      uresUzenet($('m-' + k).closest('.mezo'), vanLathato, k !== 'hibas' ? URES_SZOVEG
+        : dbHiany ? '⚠ Írd be, hány rontott nyugtád volt. Ha egy sem, nyomd meg a „Nem volt…” gombot.'
+        : '⚠ Írd be a rontott nyugta összegét.');
       continue;
     }
     const ures = !String(allapot.ertek[k] || '').trim();
@@ -9419,7 +9421,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261214215510';
+const VALTOZAT = '20261214215651';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
