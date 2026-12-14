@@ -777,6 +777,12 @@ input.cimletes { cursor: pointer; background: var(--feher); }
 .tz-tolto .zn-tolt { position: static; padding: 0; margin: 0; }
 .tz-folyamat { width: min(240px, 80%); display: grid; justify-items: center; gap: 12px; }
 .tz-folyamat[hidden] { display: none; }
+.zn-fedo { z-index: 1; background: #f4f1ec; }   /* a Drive-os előnézet fölött, amíg be nem töltődik */
+#sugo-kep-tolt { flex-direction: column; gap: 12px; padding: 18px 12px; }
+#sugo-kep-tolt .tz-folyamat { width: min(240px, 80%); gap: 12px; }
+#sugo-kep-tolt .betolto-gyuru { width: 110px; height: 110px; }
+#sugo-kep-tolt .betolto-szazalek { font-size: 28px; }
+#sugo-kep-tolt .zn-tolt { position: static; margin: 0; }
 .tz-folyamat { width: min(280px, 85%); gap: 16px; }
 .tz-folyamat .betolto-gyuru { width: min(180px, 50vw); height: min(180px, 50vw); }
 .tz-folyamat .betolto-gyuru circle { stroke-width: 9; }
@@ -1445,7 +1451,7 @@ html.bill-nyitva .telepito-golyo, html.gorgetve .telepito-golyo, body:has(#nev-p
     <h3 id="sugo-cim"></h3>
     <div id="sugo-nezet">
       <div class="sugo-szoveg" id="sugo-szoveg"></div>
-      <div class="kep-tolt" id="sugo-kep-tolt" hidden role="status"><span class="kep-porgo" aria-hidden="true"></span>A kép betöltése…</div>
+      <div class="kep-tolt" id="sugo-kep-tolt" hidden role="status"></div>
       <img class="sugo-kep" id="sugo-kep" alt="" hidden title="Kattints a képre a nagyításhoz">
       <p class="tipp" id="sugo-kep-tipp" hidden>Kattints a képre, ha nagyobban szeretnéd látni.</p>
     </div>
@@ -1580,7 +1586,7 @@ html.bill-nyitva .telepito-golyo, html.gorgetve .telepito-golyo, body:has(#nev-p
     </button>
     <div class="belepo-fej"><h3 id="zn-cim"></h3></div>
     <p class="zn-al" id="zn-al"></p>
-    <div class="zn-keret"><p class="zn-tolt">A zárós papír betöltése…</p><iframe id="zn-kep" title="Zárós papír" allow="fullscreen"></iframe></div>
+    <div class="zn-keret"><div class="tz-tolto zn-fedo" id="zn-tolto"></div><iframe id="zn-kep" title="Zárós papír" allow="fullscreen"></iframe></div>
     <div class="parban"><a class="gomb-2" id="zn-uj" target="_blank" rel="noopener">Megnyitás a Drive-on</a><button type="button" class="gomb-fo" id="zn-vissza">Vissza a listához</button></div>
   </div>
 </div>
@@ -5192,6 +5198,10 @@ function rajzol(canvas) {
     let kul = 0; for (let r = 15; r <= 29; r++) kul += sorR[r] - (r === 29 ? 0 : sorL[r]);
     sorL[29] = kul;
   }
+  // CASHLINK-es bolt: a „Kiadás összesen” és a „Forint CASHLINK” között szünet (ne folyjon össze). A jobb oldalon a CASHLINK sora
+  // ennyivel magasabb (a cella a sor alján van), a bal oldalon a különbséget a „Termék eladások” körüli sorok nyelik el.
+  const CASH_KOZ = CASHL ? 10 * 4 / 3 : 0;
+  if (CASHL) { sorR[34] += CASH_KOZ; for (let r = 29; r <= 33; r++) sorL[r] += CASH_KOZ / 5; }
   const lapW = oszlopPx.reduce((a, b) => a + b, 0), tablaH = sorR.reduce((a, b) => a + b, 0);
   // Egyforma nagyítás vízszintesen és függőlegesen (mint a „Laphoz igazítás” nyomtatásnál), keskeny margóval.
   const margo = 0.3 / 8.27 * W;
@@ -5233,6 +5243,7 @@ function rajzol(canvas) {
   const ys = [y0 + FELSO * s]; sorR.forEach(h => ys.push(ys[ys.length - 1] + h * sy));   // jobb oldal (és a lap alja)
   const ysL = [y0 + FELSO * s]; sorL.forEach(h => ysL.push(ysL[ysL.length - 1] + h * sy));   // bal oldal
   const Y = (c) => c < 3 ? ysL : ys;
+  const cellaFent = (r, c) => Y(c)[r] + (CASHL && r === 34 && c >= 3 ? CASH_KOZ * sy : 0);   // a cella teteje (CASHLINK: a szünet alatt)
   const alapBetu = 16 * s;              // 12 pt-os betű = 16 px a táblázatban
   const pad = 4 * s;
 
@@ -5241,7 +5252,7 @@ function rajzol(canvas) {
   const kiem = kiemeltCellak(szamol());   // határérték-figyelés: kitöltés a felirat és a szám cellája mögé
   for (const [cn, sz] of Object.entries(kiem)) {
     const c = 'ABCDE'.indexOf(cn[0]), r = +cn.slice(1) - 1;
-    const yy = Y(c), yf = SZENDV && r === 15 && c >= 3 ? (yy[r] + yy[r + 1]) / 2 : yy[r];   // szendvicsüzemes boltnál a munkaóra kiemelése csak az alsó (értékesítés) sorban
+    const yy = Y(c), yf = SZENDV && r === 15 && c >= 3 ? (yy[r] + yy[r + 1]) / 2 : cellaFent(r, c);   // szendvicsüzemes boltnál a munkaóra kiemelése csak az alsó (értékesítés) sorban
     ctx.fillStyle = KIEMELES_SZINTEK[sz].hatter; ctx.fillRect(xs[c], yf, xs[c + 1] - xs[c], yy[r + 1] - yf);
   }
 
@@ -5257,7 +5268,7 @@ function rajzol(canvas) {
   const vonal = (x1, y1, x2, y2) => { ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); };
   LAY.forEach((sor, r) => sor[1].forEach((cell, c) => {
     const b = cell[2]; if (!b) return;
-    const x1 = xs[c], x2 = xs[c + 1], y1 = Y(c)[r], y2 = Y(c)[r + 1];
+    const x1 = xs[c], x2 = xs[c + 1], y1 = cellaFent(r, c), y2 = Y(c)[r + 1];
     if (b.includes('L')) vonal(x1, y1, x1, y2);
     if (b.includes('R')) vonal(x2, y1, x2, y2);
     if (b.includes('T')) vonal(x1, y1, x2, y1);
@@ -5325,7 +5336,7 @@ function rajzol(canvas) {
     const nev = fel ? fel.nev : cellaNev(r, c);
     if (takart.has(nev)) return;
     const [cs, rs] = osszevonas[nev] || [1, 1];
-    const x1 = xs[c], x2 = xs[c + cs], y1 = fel ? fel.y1 : Y(c)[r], y2 = fel ? fel.y2 : Y(c)[r + rs];
+    const x1 = xs[c], x2 = xs[c + cs], y1 = fel ? fel.y1 : cellaFent(r, c), y2 = fel ? fel.y2 : Y(c)[r + rs];
     if (!fel && SZENDV && (nev === 'D16' || nev === 'E16')) {   // szendvicsüzemes bolt: felül a szendvicsüzem, alatta az értékesítés munkaórája
       const yk = (y1 + y2) / 2;
       cellaSzoveg(nev === 'D16' ? ['Szendvicsüzem munkaóra (Próbanapossal együtt)', 0, '', 'l'] : ['', 0, '', ''], r, c,
@@ -6517,10 +6528,9 @@ async function kepBetolt(img, id, alt) {
   img.hidden = true; img.removeAttribute('src'); $('sugo-kep-tipp').hidden = true;
   const t = $('sugo-kep-tolt');
   if (!id) { t.hidden = true; return; }
-  t.hidden = !!kepGyorsitotar[id] || !gasMod;
-  try { const u = await kepForras(id); if (szerkKulcsNezet === id) { img.src = u; img.alt = alt; img.hidden = false; } }
-  catch (e) { /* a kép nélkül is használható a magyarázat */ }
-  t.hidden = true;
+  const tolt = !kepGyorsitotar[id] && gasMod, sor = tolt ? sugoKepToltoK().indit('A kép betöltése…') : (sugoKepToltoK().leall(), 0);
+  try { const u = await kepForras(id); if (szerkKulcsNezet === id) { img.src = u; img.alt = alt; if (tolt && sugoKepToltoK().sor() === sor) sugoKepToltoK().kesz(() => { img.hidden = false; }); else img.hidden = false; } else if (tolt && sugoKepToltoK().sor() === sor) sugoKepToltoK().leall(); }
+  catch (e) { if (tolt && sugoKepToltoK().sor() === sor) sugoKepToltoK().leall(); /* a kép nélkül is használható a magyarázat */ }
 }
 let szerkKulcsNezet = null;
 const kesobb = (fn, ms) => setTimeout(() => (window.requestIdleCallback ? window.requestIdleCallback(() => fn()) : fn()), ms);
@@ -8363,15 +8373,18 @@ $('szerk-riport').addEventListener('click', async () => {
 /* --- zárások törlése (admin): pl. a teszt zárások --- */
 let ztAdat = [], ztElozo = null;
 let znElozo = null;
+const znTolto = szazalekTolto($('zn-tolto'));
 function znNyit(z) {   // a zárós papír megnézése az oldalon belül (nem dob át új lapra)
   znElozo = document.activeElement;
   $('zn-cim').textContent = `${z.bolt} · ${ztDatumNap(z)}`;
   $('zn-al').textContent = `Kitöltötte: ${z.kitolto || '–'} · Feltöltve: ${ztIdo(z.feltoltve)}`;
   $('zn-uj').href = z.url;
+  const sor = znTolto.indit('A zárós papír betöltése…');
+  $('zn-kep').onload = () => { if (znTolto.sor() === sor) znTolto.kesz(); };   // a Drive-os előnézet betöltődött: 100%, utána látszik a papír
   $('zn-kep').src = 'https://drive.google.com/file/d/' + encodeURIComponent(z.id) + '/preview';
   $('zn-ablak').hidden = false; $('zn-vissza').focus();
 }
-function znZar() { $('zn-ablak').hidden = true; $('zn-kep').src = 'about:blank'; if (znElozo && znElozo.isConnected) znElozo.focus(); }
+function znZar() { znTolto.leall(); $('zn-kep').onload = null; $('zn-ablak').hidden = true; $('zn-kep').src = 'about:blank'; if (znElozo && znElozo.isConnected) znElozo.focus(); }
 $('zn-x').addEventListener('click', znZar); $('zn-vissza').addEventListener('click', znZar);
 $('zn-ablak').addEventListener('mousedown', e => { if (e.target === $('zn-ablak')) znZar(); });
 $('zn-ablak').addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); znZar(); } });
@@ -8400,6 +8413,27 @@ function tzListaRajz() {
 // Előtöltés: a lista lenyitásakor mindhárom nap zárós papírja egyszerre, a háttérben elindul, így rányomásra azonnal látszik.
 // A kész képek a lap bezárásáig megmaradnak (ugyanazt a napot másodszor már nem kell letölteni).
 const tzTar = new Map(), tzKezd = new Map();   // kérések és az indulásuk ideje (a százalékhoz)
+/* Százalékos töltő (gyűrű + csík + szöveg), mint minden betöltő felületen: a szerver nem jelzi, hol tart,
+   ezért az eltelt időből becsüljük (lassulva 95%-ig), a végén 100%, utána eltűnik. */
+function szazalekTolto(hely) {
+  hely.innerHTML = '<div class="tz-folyamat" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="betolto-gyuru"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="sav" cx="50" cy="50" r="42"/><circle class="telt" cx="50" cy="50" r="42" stroke-dasharray="263.9" stroke-dashoffset="263.9"/></svg><span class="betolto-szazalek"><span>0</span><small>%</small></span></div><div class="betolto-csik"><i></i></div></div><p class="zn-tolt"></p>';
+  hely.hidden = true;
+  const f = hely.querySelector('.tz-folyamat'), g = hely.querySelector('.telt'), sz = hely.querySelector('.betolto-szazalek > span'), cs = hely.querySelector('.betolto-csik i'), t = hely.querySelector('.zn-tolt');
+  let p = 0, idoz = 0, kezd = 0, sor = 0;
+  const allit = x => { p = x; sz.textContent = Math.round(x); cs.style.width = x + '%'; g.setAttribute('stroke-dashoffset', (263.9 * (1 - x / 100)).toFixed(1)); f.setAttribute('aria-valuenow', String(Math.round(x))); };
+  const megall = () => { clearInterval(idoz); idoz = 0; };
+  return {
+    sor: () => sor,
+    indit(szoveg) {
+      megall(); kezd = Date.now(); allit(0); f.hidden = false; t.textContent = szoveg || 'Betöltés…'; hely.hidden = false;
+      idoz = setInterval(() => { const cel = 95 * (1 - Math.exp(-(Date.now() - kezd) / 1000 / 2.2)); if (p < cel) allit(Math.min(cel, p + Math.max(0.4, (cel - p) * 0.25))); }, 60);
+      return ++sor;
+    },
+    kesz(utana) { megall(); allit(100); const s0 = sor; setTimeout(() => { if (s0 !== sor) return; hely.hidden = true; if (utana) utana(); }, 300); },
+    leall() { megall(); sor++; hely.hidden = true; }
+  };
+}
+function sugoKepToltoK() { return sugoKepToltoK.t || (sugoKepToltoK.t = szazalekTolto($('sugo-kep-tolt'))); }   // első használatkor készül el
 let tzIdozito = 0, tzP = 0, tzSor = 0;
 function tzFolyamat(p) {
   tzP = p; $('tz-szazalek').textContent = Math.round(p); $('tz-csik').style.width = p + '%';
@@ -8958,7 +8992,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261214075528';
+const VALTOZAT = '20261214083340';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
