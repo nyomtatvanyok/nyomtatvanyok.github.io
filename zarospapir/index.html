@@ -465,6 +465,10 @@ details.bb-csoport > summary:focus-visible { outline: 3px solid var(--gomb); out
 .kat-leiras .kat-szoveg b { font-weight: 800; }
 .kat-leiras[hidden] { display: none; }
 .kat-lista { display: grid; gap: 14px; }
+.belepo-kartya.kat-kartya { padding-top: 0; padding-bottom: 0; }
+.kat-fej { position: sticky; top: 0; z-index: 3; background: var(--feher); margin: 0 -24px; padding: 22px 24px 12px; display: grid; gap: 10px; border-bottom: 2px solid var(--morzsa); }
+.kat-fej .bezar-x { top: 14px; right: 14px; }
+.kat-lab { position: sticky; bottom: 0; z-index: 3; background: var(--feher); margin: 0 -24px; padding: 12px 24px calc(16px + env(safe-area-inset-bottom, 0px)); border-top: 2px solid var(--morzsa); }
 .kat-sor { display: grid; gap: 6px; }
 .kat-sor > b { font-size: 16px; color: var(--barna); }
 .kat-sor .kat-eszkoz { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
@@ -1868,15 +1872,17 @@ html.bill-nyitva .telepito-golyo, html.gorgetve .telepito-golyo, body:has(#nev-p
   </form>
 </div>
 <div class="belepo-ablak" id="kat-ablak" hidden role="dialog" aria-modal="true" aria-labelledby="kat-ablak-cim">
-  <form class="belepo-kartya kezelo-kartya kezelo-urlap" id="kat-urlap" novalidate>
-    <button type="button" class="bezar-x" id="kat-x" aria-label="Ablak bezárása">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
-    </button>
-    <div class="belepo-fej"><h3 id="kat-ablak-cim">Kategória leírások</h3></div>
-    <p class="tipp">Ez a rövid magyarázat a lépés címe alatt látszik, <b>minden boltban</b>. Telefonon legfeljebb 2 sor fér ki: írj röviden (kb. 70 betű). Jelöld ki a szöveget, és a <b>B</b> gombbal vastagíthatod.</p>
+  <form class="belepo-kartya kezelo-kartya kezelo-urlap kat-kartya" id="kat-urlap" novalidate>
+    <div class="kat-fej">   <!-- görgetéskor is fent marad -->
+      <button type="button" class="bezar-x" id="kat-x" aria-label="Ablak bezárása">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+      </button>
+      <div class="belepo-fej"><h3 id="kat-ablak-cim">Kategória leírások</h3></div>
+      <p class="tipp">Ez a rövid magyarázat a lépés címe alatt látszik, <b>minden boltban</b>. Telefonon legfeljebb 2 sor fér ki: írj röviden (kb. 70 betű). Jelöld ki a szöveget, és a <b>B</b> gombbal vastagíthatod.</p>
+    </div>
     <div class="kat-lista" id="kat-lista"></div>
     <p class="uzenet hiba" id="kat-hiba" role="alert" hidden></p>
-    <div class="parban"><button type="button" class="gomb-2" id="kat-megse">Mégse</button><button type="submit" class="gomb-fo" id="kat-ment">Mentés</button></div>
+    <div class="parban kat-lab"><button type="button" class="gomb-2" id="kat-megse">Mégse</button><button type="submit" class="gomb-fo" id="kat-ment">Mentés</button></div>
   </form>
 </div>
 <div class="belepo-ablak" id="qr-ablak" hidden role="dialog" aria-modal="true" aria-labelledby="qr-ablak-cim">
@@ -7762,11 +7768,12 @@ $('kat-urlap').addEventListener('submit', async e => {
   $('kat-lista').querySelectorAll('.kat-mezo').forEach(m => { const h = tisztit(m.innerHTML).replace(/<br>$/,'').replace(/<\/?(div|p)>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').replace(/\s+(<\/b>)/g, '$1 ').trim(); if (h !== KAT_ALAP[m.dataset.k]) j[m.dataset.k] = szovegUres(h) ? '' : h; });
   const szoveg = JSON.stringify(j);
   g.disabled = true; const regi = g.textContent; g.textContent = 'Mentés…'; $('kat-hiba').hidden = true;
+  betoltoMutat('A kategória leírások mentése…'); merfold(85);
   try {
     sugoCimek[KAT_KULCS] = 'Kategória leírások';
     sugok[KAT_KULCS] = Object.assign({}, await sugoMent(KAT_KULCS, szoveg, null, null, false), { szoveg }); tarol('zarospapir:sugok', sugok);
-    katRajz(); katZar();
-  } catch (er) { $('kat-hiba').textContent = 'Nem sikerült menteni. Ellenőrizd az internetet, és próbáld újra.'; $('kat-hiba').hidden = false; }
+    await betoltoKesz(); katRajz(); katZar();
+  } catch (er) { await betoltoKesz(); $('kat-hiba').textContent = 'Nem sikerült menteni. Ellenőrizd az internetet, és próbáld újra.'; $('kat-hiba').hidden = false; }
   finally { g.disabled = false; g.textContent = regi; }
 });
 $('szerk-boltok').addEventListener('click', () => {
@@ -9184,7 +9191,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261214131651';
+const VALTOZAT = '20261214132941';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
