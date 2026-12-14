@@ -7793,7 +7793,7 @@ const KAT_ALAP = {
   'kiadas': 'Fizettél ma ki valamit a kasszából? <b>Az egyik gombot kötelező megnyomni.</b>',
   'g-zaro': 'Tedd a borítékba a kiírt összeget, válaszd ki a neved, és írd alá.',
   'g-zaro-tata': 'Írd be, <b>mennyi pénz került a borítékba</b>, és a <b>borravalót</b>. Utána válaszd ki a neved, és írd alá.',
-  'g-ora': 'Írd be a mai munkaórákat. A fél órát így írd: <b>7,5</b>',
+  'g-ora': 'Írd be a mai munkaórákat.',
   'zaras': 'Ha mindent kitöltöttél, nyomd meg a gombot. Ha valami hiányzik, a gép szól.'
 };
 const KAT_CIM = { 'g-rk-ent': 'Kártyás és Enterprise POS adatok (csak az Enterprise POS-os boltban, pl. Tatabánya)', 'g-zaro-tata': 'Boríték és borravaló (csak Tatabánya: ott nincs pénzszámolás)' };
@@ -9278,7 +9278,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261214144907';
+const VALTOZAT = '20261214154958';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
