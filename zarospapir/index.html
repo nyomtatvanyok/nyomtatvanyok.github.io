@@ -1020,6 +1020,7 @@ input.bill-jelzes, .ide-jelzes { box-shadow: 0 0 0 4px rgba(122,58,14,.35) !impo
 .kiadas-gombok { flex-direction: column; align-items: stretch; gap: 6px; }
 .kiadas-gombok .kiadas-valaszt { flex: none; }
 .kiadas-vagy { display: flex; align-items: center; gap: 12px; color: var(--masodlagos); font-weight: 800; font-size: 15px; text-transform: uppercase; letter-spacing: .08em; margin: 4px 0; }
+.kiadas-vagy[hidden] { display: none; }
 .kiadas-vagy::before, .kiadas-vagy::after { content: ''; flex: 1; border-top: 2px dashed var(--morzsa); }
 .kiadas-gombok.ide-jelzes { border-radius: 16px; }
 .billentyuzet-betu { display: grid; gap: 6px; max-width: 560px; margin: 0 auto; }
@@ -1406,13 +1407,14 @@ html.bill-nyitva .telepito-golyo, html.gorgetve .telepito-golyo, body:has(#nev-p
             <tbody id="kiadas-sorok"></tbody>
           </table>
         </div>
+        <p class="hiany-uzenet" id="kiadas-hiany" role="alert" hidden>⚠ Válassz: „Új kiadás” vagy „Nem volt kifizetés a kasszából”.</p>
+        <p class="hiany-uzenet" id="kiadas-sor-hiany" role="alert" hidden></p>
         <div class="kiadas-lab">
           <span class="kiadas-gombok" id="kiadas-gombok"><button type="button" class="gomb-2 kiadas-valaszt" id="kiadas-uj"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 7.5v9M7.5 12h9" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg><span>Új kiadás</span></button>
           <span class="kiadas-vagy" aria-hidden="true">vagy</span>
           <button type="button" class="gomb-2 kiadas-valaszt" id="kiadas-nincs"><svg class="nincs-ikon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M5.5 18.5l13-13" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><svg class="pipa-ikon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="currentColor"/><path d="M7.5 12.3l3 3 6-6.3" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Nem volt kifizetés a kasszából</span></button></span>
           <span class="kiadas-ossz-doboz"><strong id="kiadas-ossz">Kiadás összesen: 0 Ft</strong><small class="kiadas-kulon">Minden kiadást külön sorba vezess fel!</small></span>
         </div>
-        <p class="hiany-uzenet" id="kiadas-hiany" role="alert" hidden>⚠ Válassz: „Új kiadás” vagy „Nem volt kifizetés a kasszából”.</p>
       </div>
     </section>
     <section class="lepes">
@@ -4984,15 +4986,19 @@ function hianyok() {
     if (ures) lista.push({ cim: cimMost(k), el: k === 'nev' && !nevKezi ? $('nev-gomb') : $('m-' + k) });
   }
   document.querySelectorAll('#terminal-blokk .terminal').forEach(t => uresUzenet(t, terminalHiany.has(t), URES_SZOVEG));
+  const sorHiany = {};
   allapot.kiadas.forEach((r, i) => {
     const n = $('k-nev-' + i), o = $('k-ossz-' + i);
     const nUres = !String(r.nev || '').trim(), oUres = !String(r.osszeg || '').trim();
     const nLat = nUres && (mindetJelol || erintett.has('kn' + i)), oLat = oUres && (mindetJelol || erintett.has('ko' + i));
-    if (n) { n.classList.toggle('hianyzik', nLat); uresUzenet(n.parentNode, nLat, '⚠ Ez hiányzik. Írd be, mit vettél.'); }
-    if (o) { o.classList.toggle('hianyzik', oLat); uresUzenet(o.parentNode, oLat, '⚠ Ez hiányzik. Írd be az összeget.'); }
+    if (n) { n.classList.toggle('hianyzik', nLat); uresUzenet(n.parentNode, false, ''); }   // a figyelmeztetés egyben, a gombok fölött (kiadasSorHiany)
+    if (o) { o.classList.toggle('hianyzik', oLat); uresUzenet(o.parentNode, false, ''); }
+    if (nLat) sorHiany.nev = true; if (oLat) sorHiany.osszeg = true;
     if (nUres) lista.push({ cim: `Napi kiadás ${i + 1}. sor: mit vettél`, el: n });
     if (oUres) lista.push({ cim: `Napi kiadás ${i + 1}. sor: összeg`, el: o });
   });
+  { const sh = $('kiadas-sor-hiany'); sh.hidden = !(sorHiany.nev || sorHiany.osszeg);
+    sh.textContent = '⚠ Töltsd ki a piros mezőket. Ha nem volt kiadás, töröld a sort.'; }
   { const nincs = !allapot.kiadas.length && !allapot.nincsKiadas, lat = nincs && (mindetJelol || erintett.has('kiadasValaszt'));
     $('kiadas-uj').classList.toggle('hianyzik', lat); $('kiadas-nincs').classList.toggle('hianyzik', lat); $('kiadas-hiany').hidden = !lat;
     if (nincs) lista.push({ cim: 'Napi kiadás: válaszd ki, volt-e kifizetés a kasszából', el: $('kiadas-nincs') }); }
@@ -5837,6 +5843,7 @@ function kiadasRajz(fokuszSor) {
   $('kiadas-uj').disabled = allapot.kiadas.length >= MAX_KIADAS;
   if (allapot.kiadas.length) allapot.nincsKiadas = false;
   $('kiadas-nincs').hidden = allapot.kiadas.length > 0;
+  document.querySelector('.kiadas-vagy').hidden = allapot.kiadas.length > 0;   // ha van kiadás, a „vagy” sem kell
   $('kiadas-nincs').classList.toggle('kesz', !!allapot.nincsKiadas);
   if (fokuszSor != null) { const f = $('k-nev-' + fokuszSor); if (f) f.focus(); }
 }
@@ -7281,7 +7288,7 @@ function autoCimkeIgazit() {   // a felirat mindenhol egyforma, jól olvasható 
 }
 // A lépések leírása legfeljebb 2 sor: ha nem fér ki, kisebb betű (legkisebb 13px)
 function leirasIgazit() {
-  document.querySelectorAll('.kat-leiras .kat-szoveg').forEach(p => {
+  document.querySelectorAll('.kat-leiras .kat-szoveg, #kiadas-sor-hiany').forEach(p => {   // a kiadás figyelmeztetése is legfeljebb 2 sor
     if (!p.offsetParent) return;
     p.style.fontSize = ''; let f = parseFloat(getComputedStyle(p).fontSize);
     const lh = () => parseFloat(getComputedStyle(p).lineHeight) || f * 1.35;
@@ -9191,7 +9198,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261214132941';
+const VALTOZAT = '20261214133750';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
