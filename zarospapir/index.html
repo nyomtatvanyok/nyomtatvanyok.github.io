@@ -303,13 +303,14 @@ details.sugo ol { margin: 4px 0 0; padding-left: 22px; }
 .qr-nyomtat svg { width: 24px; height: 24px; flex: none; }
 .siker-ablak { z-index: 95; }
 .kiadas-ossz-doboz { display: inline-flex; flex-direction: column; align-items: flex-end; text-align: right; line-height: 1.2; }
-.kiadas-ossz-doboz small { font-size: 12px; font-weight: 700; color: var(--auto-szoveg, #8a6a4e); color: var(--tipp); margin-top: 2px; }
+.kiadas-ossz-doboz small { font-size: 14px; font-weight: 700; color: var(--auto-szoveg, #8a6a4e); color: var(--tipp); margin-top: 2px; }
 .mezo small.auto-megj { display: none; }
+input.auto { pointer-events: none; caret-color: transparent; user-select: none; -webkit-user-select: none; }   /* automata mező: nem lehet belekattintani */
 input.auto:placeholder-shown { padding-left: 3px; padding-right: 3px; text-align: center; }
 .bemenet input.auto:placeholder-shown + .me { display: none; }
 /* automata cella számmal: a „NEM TUDSZ BELE ÍRNI, AUTOMATA KISZÁMOLÁS” felirat kicsiben bal oldalt megmarad, hogy senki ne próbáljon beleírni */
 .auto-cimke { display: none; }
-.bemenet > input.auto:not(:placeholder-shown) ~ .auto-cimke { white-space: pre; position: absolute; left: 14px; top: 50%; transform: translateY(-50%); z-index: 1; display: block; font: 700 clamp(9.5px, 2.9vw, 12px)/1.2 var(--szoveg); color: var(--auto-szoveg, #8a6a4e); opacity: .8; pointer-events: none; text-align: left; }   /* üres automata cellában a felirat a teljes szélességet kapja; szám esetén a mértékegység visszajön */
+.bemenet > input.auto:not(:placeholder-shown) ~ .auto-cimke { white-space: pre; position: absolute; left: 14px; top: 50%; transform: translateY(-50%); z-index: 1; display: block; font: 700 clamp(12.5px, 3.6vw, 15px)/1.2 var(--szoveg); color: var(--auto-szoveg, #8a6a4e); opacity: .85; pointer-events: none; text-align: left; }   /* üres automata cellában a felirat a teljes szélességet kapja; szám esetén a mértékegység visszajön */
 input.auto::placeholder { font-size: var(--ph, clamp(8.5px, calc((100vw - 96px) / 24.5), 14.5px));   /* a lehető legnagyobb, ami még kifér */ font-weight: 700; letter-spacing: 0; color: var(--auto-szoveg, #8a6a4e); opacity: .8; letter-spacing: 0; }
 .szerk-zaras-jel { display: none; }
 html.szerk-mod .szerk-zaras-jel { display: block; margin: 0; padding: 12px 16px; border-radius: 12px; background: #eef3ff; border: 2px solid #9db4f0; color: #1d3a7a; font-size: 16px; line-height: 1.45; font-weight: 400; }
@@ -458,7 +459,8 @@ details.bb-csoport > summary:focus-visible { outline: 3px solid var(--gomb); out
 #valto-ablak.kimaradt .vf-cim { font-size: 19px; margin-bottom: 4px; }
 #valto-ablak.kimaradt .vf-teendo { margin: 0; font-weight: 700; }
 .vf-magyaraz { margin: 8px 0 0; font-size: .92em; color: #5a4636; }
-.lepes-elo { margin: 0 0 12px; padding: 10px 12px; background: #fff8e6; border-left: 4px solid #c8902a; border-radius: 8px; font-size: 1rem; line-height: 1.4; }
+.lepes-elo { margin: 0 0 14px; padding: 0; font-size: 17px; line-height: 1.35; color: var(--kakao); }   /* a lépés leírása: keret nélkül, legfeljebb 2 sor (ha kell, kisebb betű: leirasIgazit) */
+.elonezet-fej > .lepes-elo { flex: 1 1 100%; margin: -4px 0 0; }
 #valto-ablak.kimaradt .valto-ok { min-height: 52px; font-size: 17px; }
 #valto-ablak.kimaradt .valto-megse { min-height: 44px; }
 .vf-szamok b { text-align: right; white-space: nowrap; }
@@ -987,7 +989,12 @@ input.bill-aktiv { border-color: var(--barna) !important; box-shadow: 0 0 0 3px 
 #bill-kurzor { position: absolute; z-index: 5; width: 2px; pointer-events: none; border-radius: 1px; animation: kurzor-villog 1s steps(1) infinite; }
 @keyframes kurzor-villog { 50% { opacity: 0; } }
 input.bill-jelzes, .ide-jelzes { box-shadow: 0 0 0 4px rgba(122,58,14,.35) !important; }
-#kiadas-nincs.kesz { background: var(--zold-hatter, #e3f1e0); }
+.kiadas-gombok { width: 100%; }
+.kiadas-gombok .kiadas-valaszt { flex: 1 1 220px; min-height: 64px; font-size: 19px; font-weight: 800; border: 3px solid var(--barna); color: var(--barna); background: var(--feher); border-radius: 14px; }
+.kiadas-gombok .kiadas-valaszt.hianyzik { border-color: var(--hiba); background: #fdf0f0; }
+#kiadas-nincs.kesz { background: #e3f1e0; border-color: #2f7a3a; color: #1f5a29; }
+#kiadas-nincs.kesz::before { content: '✓ '; }
+.kiadas-gombok.ide-jelzes { border-radius: 16px; }
 .billentyuzet-betu { display: grid; gap: 6px; max-width: 560px; margin: 0 auto; }
 .billentyuzet-betu .sor { display: grid; grid-template-columns: repeat(20, 1fr); gap: 6px 5px; }
 .billentyuzet-betu .sor > button { grid-column: span 2; }
@@ -1339,27 +1346,27 @@ html.bill-nyitva .telepito-golyo, html.gorgetve .telepito-golyo, body:has(#nev-p
     </div>
     <section class="lepes">
       <h2><span class="szam">3</span>Számolj le minden készpénzt</h2>
-      <div class="iroda"><div class="mezok" id="g-kassza"></div></div>
+      <div class="iroda"><p class="lepes-elo">Kattints a mezőre, és számold le <b>címletenként</b> az összes készpénzt.</p><div class="mezok" id="g-kassza"></div></div>
     </section>
     <section class="lepes">
       <h2><span class="szam">4</span>Írd be a NAV-os (pénztárgépes) adatokat</h2>
-      <div class="iroda"><p class="lepes-elo">Ehhez a <b>NAV-os pénztárgép napi zárásának blokkja</b> kell. A számokat arról írd be, sorban.</p><div class="mezok" id="g-nav"></div></div>
+      <div class="iroda"><p class="lepes-elo">Vedd elő a <b>NAV-os pénztárgép napi zárás blokkját</b>, és arról írd be.</p><div class="mezok" id="g-nav"></div></div>
     </section>
     <section class="lepes">
       <h2><span class="szam">5</span>Írd be a kártyás és az R_keeper adatokat</h2>
-      <div class="iroda"><p class="lepes-elo">Ehhez a <b>bankkártya-terminál(ok) napi zárása</b> és az <b>R_keeper napi jelentése</b> kell.</p><div class="mezok" id="g-rk"></div></div>
+      <div class="iroda"><p class="lepes-elo">Vedd elő a <b>kártyaterminál zárását</b> és az <b>R_keeper napi jelentését</b>.</p><div class="mezok" id="g-rk"></div></div>
     </section>
     <section class="lepes">
       <h2><span class="szam">6</span>Írd be a törlési indokokat</h2>
-      <div class="iroda"><div class="mezok" id="g-torles"></div></div>
+      <div class="iroda"><p class="lepes-elo">Minden sorba írd be az összeget. Ha valami nem volt, írj be <b>0-t</b>.</p><div class="mezok" id="g-torles"></div></div>
     </section>
     <section class="lepes">
       <h2><span class="szam">7</span>Írd be a termék eladásokat</h2>
-      <div class="iroda"><div class="mezok" id="g-termek"></div></div>
+      <div class="iroda"><p class="lepes-elo">Írd be, miből hány darabot adtál el, és a gépek óraállását.</p><div class="mezok" id="g-termek"></div></div>
     </section>
     <section class="lepes">
       <h2><span class="szam">8</span>Írd be a napi készpénzes kiadásokat<span data-info="kiadas" data-cim="Napi kiadás"></span></h2>
-      <div class="iroda">
+      <div class="iroda"><p class="lepes-elo">Fizettél ma ki valamit a kasszából? <b>Az egyik gombot kötelező megnyomni.</b></p>
         <div class="attabla-hely">
           <table class="attabla">
             <thead><tr><th>Készpénz számla / költség neve</th><th class="osszeg-oszlop">Összeg (Ft)</th><th class="torles-oszlop">Törlés</th></tr></thead>
@@ -1367,20 +1374,16 @@ html.bill-nyitva .telepito-golyo, html.gorgetve .telepito-golyo, body:has(#nev-p
           </table>
         </div>
         <div class="kiadas-lab">
-          <span class="kiadas-gombok"><button type="button" class="gomb-2" id="kiadas-uj">+ Új kiadás</button>
-          <button type="button" class="gomb-2" id="kiadas-nincs">Nem volt kiadásom</button></span>
+          <span class="kiadas-gombok" id="kiadas-gombok"><button type="button" class="gomb-2 kiadas-valaszt" id="kiadas-uj">+ Új kiadás</button>
+          <button type="button" class="gomb-2 kiadas-valaszt" id="kiadas-nincs">Nem volt kifizetés a kasszából</button></span>
           <span class="kiadas-ossz-doboz"><strong id="kiadas-ossz">Kiadás összesen: 0 Ft</strong><small>NEM TUDSZ BELE ÍRNI, AUTOMATA KISZÁMOLÁS</small></span>
         </div>
-        <ul class="tipp">
-          <li><b>Ha ma nem volt kiadás:</b> kattints a „Nem volt kiadásom” gombra.</li>
-          <li><b>Ha volt kiadás:</b> kattints az „+ Új kiadás” gombra. Írd be, mit vettél, és mennyibe került.</li>
-          <li>Minden kiadás külön sorba kerül. Legfeljebb 11 kiadást írhatsz be.</li>
-        </ul>
+        <p class="hiany-uzenet" id="kiadas-hiany" role="alert" hidden>⚠ Válassz: „+ Új kiadás” vagy „Nem volt kifizetés a kasszából”.</p>
       </div>
     </section>
     <section class="lepes">
       <h2><span class="szam">9</span>Ellenőrizd a borítékot, és válaszd ki a neved</h2>
-      <div class="iroda"><div class="mezok" id="g-zaro"></div>
+      <div class="iroda"><p class="lepes-elo">Tedd a borítékba a kiírt összeget, válaszd ki a neved, és írd alá.</p><div class="mezok" id="g-zaro"></div>
         <div class="mezo">
           <div class="mezo-fej"><span>Aláírás rögzítése</span><span data-info="alairas" data-cim="Aláírás"></span></div>
           <button type="button" class="alairas-doboz" id="alairas-doboz" aria-haspopup="dialog">
@@ -1400,12 +1403,13 @@ html.bill-nyitva .telepito-golyo, html.gorgetve .telepito-golyo, body:has(#nev-p
 
     <section class="lepes">
       <h2><span class="szam">10</span>Zárd le a munkaidődet az R_keeperben, és írd be a munkaórákat</h2>
-      <div class="iroda"><div class="mezok" id="g-ora"></div></div>
+      <div class="iroda"><p class="lepes-elo">Írd be a mai munkaórákat. A fél órát így írd: <b>7,5</b></p><div class="mezok" id="g-ora"></div></div>
     </section>
 
     <section class="lepes">
       <div class="elonezet-fej">
         <h2><span class="szam">11</span>Készítsd el a zárós papírt<span data-info="letoltes" data-cim="Letöltés és beküldés"></span></h2>
+        <p class="lepes-elo">Ha mindent kitöltöttél, nyomd meg a gombot. Ha valami hiányzik, a gép szól.</p>
         <div class="elonezet-gombok">
           <button type="button" class="gomb-fo" id="letoltes">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 19h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -4939,12 +4943,16 @@ function hianyok() {
     if (nUres) lista.push({ cim: `Napi kiadás ${i + 1}. sor: mit vettél`, el: n });
     if (oUres) lista.push({ cim: `Napi kiadás ${i + 1}. sor: összeg`, el: o });
   });
+  { const nincs = !allapot.kiadas.length && !allapot.nincsKiadas, lat = nincs && (mindetJelol || erintett.has('kiadasValaszt'));
+    $('kiadas-uj').classList.toggle('hianyzik', lat); $('kiadas-nincs').classList.toggle('hianyzik', lat); $('kiadas-hiany').hidden = !lat;
+    if (nincs) lista.push({ cim: 'Napi kiadás: válaszd ki, volt-e kifizetés a kasszából', el: $('kiadas-nincs') }); }
   const nincsAlairas = !allapot.alairas;
   $('alairas-doboz').classList.toggle('hianyzik', nincsAlairas && mindetJelol);
   $('alairas-hiany').hidden = !(nincsAlairas && mindetJelol);
   if (nincsAlairas) lista.push({ cim: 'Aláírás', el: $('alairas-doboz') });
   if (!datumOlvas(allapot.datum)) lista.push({ cim: 'Dátum', el: $('datum') });
-  return lista;
+  const hely = x => (x.el && x.el.isConnected) ? x.el : null;   // a lista az oldal sorrendjében (fentről lefelé)
+  return lista.map((x, i) => [x, i]).sort(([a, i], [b, j]) => { const ea = hely(a), eb = hely(b); if (!ea || !eb || ea === eb) return i - j; return (ea.compareDocumentPosition(eb) & 4) ? -1 : 1; }).map(([x]) => x);
 }
 function probaTul() {   // a próbanapos óra több, mint a teljes munkaóra?
   let o = szamOlvas(allapot.ertek.munkaora); const pr = szamOlvas(allapot.ertek.probaora);
@@ -5514,13 +5522,13 @@ let mentesIdozito = 0;
 function mentesUtemez() { clearTimeout(mentesIdozito); mentesIdozito = setTimeout(mentesMost, 600); }
 function mentesMost() {
   clearTimeout(mentesIdozito); mentesIdozito = 0;
-  if (allapot.bolt) tarol(mentesKulcs(), { datum: allapot.datum, ertek: allapot.ertek, kiadas: allapot.kiadas, cimlet: allapot.cimlet, alairas: allapot.alairas, alairasVonal: allapot.alairasVonal, reszek: allapot.reszek });
+  if (allapot.bolt) tarol(mentesKulcs(), { datum: allapot.datum, ertek: allapot.ertek, kiadas: allapot.kiadas, cimlet: allapot.cimlet, alairas: allapot.alairas, alairasVonal: allapot.alairasVonal, reszek: allapot.reszek, nincsKiadas: !!allapot.nincsKiadas });
   if (allapot.bolt && !TESZT && !szerkMod && vanBeirtAdat()) mentoIr();   // a be nem küldött adatok megmaradnak, ha a lapot bezárják / újranyitják (pl. QR-kóddal)
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden && mentesIdozito) mentesMost(); });
 window.addEventListener('pagehide', () => { if (mentesIdozito) mentesMost(); });
 function frissitMost() {
-  cancelAnimationFrame(szamokIgazit.r); szamokIgazit.r = requestAnimationFrame(() => szamokIgazit());   // a kiszámolt (automata) értékek is férjenek ki
+  cancelAnimationFrame(szamokIgazit.r); szamokIgazit.r = requestAnimationFrame(() => { szamokIgazit(); autoCimkeIgazit(); leirasIgazit(); });   // a kiszámolt (automata) értékek is férjenek ki
   try { if (allapot.bolt && reszesE('navVevo')) reszOssz('navVevo'); } catch (er) {}   // a számla / MUNCH nyugtaszám változása a Vevőszám NAV-ba
   const e = szamol();
   for (const [k, info] of Object.entries(mezoInfo)) if (info.auto) {
@@ -5658,9 +5666,9 @@ function boltBeallit(b) {
   $('kereso-felirat').textContent = b;
   gomb.classList.remove('ures-valasztas');
   const mentett = olvas(mentesKulcs());
-  allapot.ertek = {}; allapot.kiadas = []; allapot.cimlet = {}; allapot.alairas = null; allapot.alairasVonal = null; allapot.reszek = {};
+  allapot.ertek = {}; allapot.kiadas = []; allapot.cimlet = {}; allapot.alairas = null; allapot.alairasVonal = null; allapot.reszek = {}; allapot.nincsKiadas = false;
   allapot.datum = maiDatum();
-  if (mentett && mentett.datum === allapot.datum) { allapot.ertek = mentett.ertek || {}; allapot.kiadas = mentett.kiadas || []; allapot.cimlet = mentett.cimlet || {}; allapot.alairas = mentett.alairas || null; allapot.alairasVonal = mentett.alairasVonal || null; allapot.reszek = mentett.reszek || {}; }
+  if (mentett && mentett.datum === allapot.datum) { allapot.ertek = mentett.ertek || {}; allapot.kiadas = mentett.kiadas || []; allapot.cimlet = mentett.cimlet || {}; allapot.alairas = mentett.alairas || null; allapot.alairasVonal = mentett.alairasVonal || null; allapot.reszek = mentett.reszek || {}; allapot.nincsKiadas = !!mentett.nincsKiadas; }
   alairasMutat();
   for (const [k, info] of Object.entries(mezoInfo)) if (!info.auto) $('m-' + k).value = info.tipus === 'szoveg' ? (allapot.ertek[k] || '') : tagolSzoveg(allapot.ertek[k] || '');
   $('m-rontottDb').value = allapot.ertek.rontottDb || '';
@@ -5744,7 +5752,7 @@ function kiadasRajz(fokuszSor) {
   if (!allapot.kiadas.length) {
     const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 3;
     td.style.cssText = 'padding:18px;color:var(--masodlagos);font-size:18px';
-    td.textContent = 'Nincs még kiadás. Kattints az „+ Új kiadás” gombra, ha volt.';
+    td.textContent = allapot.nincsKiadas ? 'Ma nem volt kifizetés a kasszából.' : 'Ha volt kifizetés: „+ Új kiadás”. Ha nem volt: „Nem volt kifizetés a kasszából”.';
     tr.appendChild(td); tb.appendChild(tr);
   }
   allapot.kiadas.forEach((r, i) => {
@@ -5777,7 +5785,9 @@ function kiadasRajz(fokuszSor) {
     tr.append(td1, td2, td3); tb.appendChild(tr);
   });
   $('kiadas-uj').disabled = allapot.kiadas.length >= MAX_KIADAS;
+  if (allapot.kiadas.length) allapot.nincsKiadas = false;
   $('kiadas-nincs').hidden = allapot.kiadas.length > 0;
+  $('kiadas-nincs').classList.toggle('kesz', !!allapot.nincsKiadas);
   if (fokuszSor != null) { const f = $('k-nev-' + fokuszSor); if (f) f.focus(); }
 }
 // a kitöltő végigvezetése: kávégép → kiadás → kitöltő neve → aláírás
@@ -5787,10 +5797,26 @@ function ideVisz(el, jelol) {
   el.scrollIntoView({ block: 'center', behavior: LASSU2 ? 'auto' : 'smooth' });
   const j = jelol || el; j.classList.add('ide-jelzes'); setTimeout(() => j.classList.remove('ide-jelzes'), 1800);
 }
-function kiadashozVisz() { ideVisz($('kiadas-uj').closest('.lepes').querySelector('.kiadas-lab'), allapot.kiadas.length ? null : $('kiadas-nincs')); }
+function lepeshezVisz(sec, jelol) {   // a lépés eleje (fejléc + leírás) a képernyő tetejére kerül
+  if (!sec) return;
+  if (typeof billRejt === 'function' && billMezo) billRejt();
+  const y = sec.getBoundingClientRect().top + scrollY - 10;
+  scrollTo({ top: Math.max(0, y), behavior: LASSU2 ? 'auto' : 'smooth' });
+  if (jelol) { jelol.classList.add('ide-jelzes'); setTimeout(() => jelol.classList.remove('ide-jelzes'), 1800); }
+}
+function kiadashozVisz() { lepeshezVisz($('kiadas-uj').closest('.lepes'), allapot.kiadas.length ? null : $('kiadas-gombok')); }
+let oraVar = false;
+function orahozVisz() {   // aláírás után: munkaórák (ha közben ablak nyílt, pl. a váltópénz visszahelyezése, akkor annak bezárása után)
+  if (nyitottAblak()) { oraVar = true; return; }
+  oraVar = false;
+  const m = $('m-munkaora');
+  lepeshezVisz($('g-ora').closest('.lepes'));
+  if (m && !String(allapot.ertek.munkaora || '').trim() && !m.closest('.mezo').hidden) setTimeout(() => { if (SAJAT_BILL) billMutat(m); else m.focus({ preventScroll: true }); }, LASSU2 ? 50 : 450);
+}
+function zarashozVisz() { ideVisz($('letoltes')); }
 function nevhezVisz() { ideVisz($('nev-gomb')); }
 function alairashozVisz() { if ($('alairas-kep').hidden) ideVisz($('alairas-doboz')); }
-$('kiadas-nincs').addEventListener('click', () => nevhezVisz());
+$('kiadas-nincs').addEventListener('click', () => { allapot.nincsKiadas = true; erintett.add('kiadasValaszt'); kiadasRajz(); frissit(); setTimeout(nevhezVisz, 150); });
 $('kiadas-uj').addEventListener('click', () => {
   if (allapot.kiadas.length >= MAX_KIADAS) return;
   allapot.kiadas.push({ nev: '', osszeg: '' }); kiadasRajz(allapot.kiadas.length - 1); frissit();
@@ -5945,12 +5971,14 @@ $('valto-ok').addEventListener('click', () => {
     cimletNyit('teljesKp'); return;
   }
   allapot.ertek.valtoVissza = '1'; $('valto-ablak').hidden = true; frissit();
-  if (valtoElozo && valtoElozo.isConnected) valtoElozo.focus();
+  if (valtoElozo && valtoElozo.isConnected) valtoElozo.focus({ preventScroll: true });
+  if (oraVar) setTimeout(orahozVisz, 80);
 });
 $('valto-megse').addEventListener('click', () => {   // nem tudja felváltani: így marad (a hiányzó váltót máshonnan pótolják)
   if (valtoKimaradt) { valtoKimaradtNem = true; valtoAblakNyit(); return; }   // jól számolt: jöhet a szokásos váltópénz-lista
   allapot.ertek.valtoVissza = '1'; $('valto-ablak').hidden = true; frissit();
-  if (valtoElozo && valtoElozo.isConnected) valtoElozo.focus();
+  if (valtoElozo && valtoElozo.isConnected) valtoElozo.focus({ preventScroll: true });
+  if (oraVar) setTimeout(orahozVisz, 80);
 });
 $('valto-ablak').addEventListener('keydown', e => { if (e.key === 'Escape') e.preventDefault(); });   // csak az alsó gombbal zárható be
 function valtoKellNyitni() {
@@ -5988,7 +6016,7 @@ $('urites').addEventListener('click', () => kerdez(
 function urlapUrites() {
   mentoTorol();
   allapot.reszek = {};
-  allapot.ertek = {}; allapot.kiadas = []; allapot.cimlet = {}; allapot.alairas = null; allapot.alairasVonal = null; alairasMutat(); erintett.clear(); mindetJelol = false;
+  allapot.ertek = {}; allapot.kiadas = []; allapot.cimlet = {}; allapot.alairas = null; allapot.alairasVonal = null; allapot.nincsKiadas = false; alairasMutat(); erintett.clear(); mindetJelol = false;
   for (const [k, info] of Object.entries(mezoInfo)) if (!info.auto) { const i = $('m-' + k); i.value = ''; i.classList.remove('hianyzik'); }
   $('m-rontottDb').value = ''; $('m-rontottDb').classList.remove('hianyzik');
   nevKezi = false; nevValasztoFrissit(); $('nev-gomb').classList.remove('hianyzik');
@@ -6099,7 +6127,7 @@ $('letoltes').addEventListener('click', async () => {
 });
 const MENTO = 'zarospapir:mento';
 function mentoIr() {
-  try { localStorage.setItem(MENTO, JSON.stringify({ bolt: allapot.bolt, ido: Date.now(), adat: { datum: allapot.datum, ertek: allapot.ertek, kiadas: allapot.kiadas, cimlet: allapot.cimlet, alairas: allapot.alairas, alairasVonal: allapot.alairasVonal, reszek: allapot.reszek } })); } catch (e) {}
+  try { localStorage.setItem(MENTO, JSON.stringify({ bolt: allapot.bolt, ido: Date.now(), adat: { datum: allapot.datum, ertek: allapot.ertek, kiadas: allapot.kiadas, cimlet: allapot.cimlet, alairas: allapot.alairas, alairasVonal: allapot.alairasVonal, reszek: allapot.reszek, nincsKiadas: !!allapot.nincsKiadas } })); } catch (e) {}
 }
 function mentoTorol() { try { localStorage.removeItem(MENTO); } catch (e) {} }
 async function zarasKeszites() {
@@ -7120,7 +7148,7 @@ function tipusFelulet() {
   cim('g-rk', '', 'Írd be a kártyás és az Enterprise POS adatait');
   cim('g-ora', '', 'Írd be a munkaórákat');
   { const p = lep('g-rk').querySelector('.lepes-elo'); if (p) { if (!('p:g-rk' in TIPUS_EREDETI)) TIPUS_EREDETI['p:g-rk'] = p.innerHTML;
-    const t = ENT ? 'Ehhez a <b>bankkártya-terminál napi zárása</b> és az <b>Enterprise POS napi jelentése</b> kell. A kártyás forgalom a papírra is felkerül, és ebből számoljuk a borravalót.' : TIPUS_EREDETI['p:g-rk'];
+    const t = ENT ? 'Vedd elő a <b>kártyaterminál zárását</b> és az <b>Enterprise POS napi jelentését</b>.' : TIPUS_EREDETI['p:g-rk'];
     if (p.innerHTML !== t) p.innerHTML = t; } }
   // lépések számozása: a rejtett lépések kimaradnak
   let n = 3; document.querySelectorAll('#urlap > section.lepes').forEach(sc => { const sz = sc.querySelector('h2 .szam'); if (!sz) return; if (sc.hidden) return; const t = String(n++); if (sz.textContent !== t) sz.textContent = t; });
@@ -7185,6 +7213,35 @@ function autoFeliratIgazit() {
     i.style.setProperty('--ph', Math.max(8, Math.min(24, 100 * hely / w)).toFixed(2) + 'px');
   });
 }
+// A két soros „NEM TUDSZ BELE ÍRNI, AUTOMATA KISZÁMOLÁS” felirat (szám mellett) a lehető legnagyobb, ami a szám mellett még kifér
+function autoCimkeIgazit() {   // a felirat mindenhol egyforma, jól olvasható méretű; ha a szám nem fér ki mellette, a szám lesz kisebb
+  const c = autoCimkeIgazit.c || (autoCimkeIgazit.c = document.createElement('canvas').getContext('2d'));
+  document.querySelectorAll('.bemenet > input.auto').forEach(i => {
+    const sp = i.parentElement.querySelector(':scope > .auto-cimke');
+    if (!sp || !i.value || !i.offsetParent) return;
+    const cs = getComputedStyle(i), ir = i.getBoundingClientRect(), sr = sp.getBoundingClientRect();
+    const hely = ir.right - parseFloat(cs.paddingRight) - parseFloat(cs.borderRightWidth) - sr.right - 10;
+    let f = parseFloat(cs.fontSize);
+    c.font = `${cs.fontWeight} ${f}px ${cs.fontFamily}`; const w = c.measureText(i.value).width;
+    if (w > hely && hely > 0) i.style.fontSize = Math.max(13, Math.floor(f * hely / w * 10) / 10) + 'px';
+  });
+}
+// A lépések leírása legfeljebb 2 sor: ha nem fér ki, kisebb betű (legkisebb 13px)
+function leirasIgazit() {
+  document.querySelectorAll('.lepes-elo').forEach(p => {
+    if (!p.offsetParent) return;
+    p.style.fontSize = ''; let f = parseFloat(getComputedStyle(p).fontSize);
+    const lh = () => parseFloat(getComputedStyle(p).lineHeight) || f * 1.35;
+    while (p.getBoundingClientRect().height > lh() * 2 + 2 && f > 13) { f -= .5; p.style.fontSize = f + 'px'; }
+  });
+}
+addEventListener('resize', () => { leirasIgazit(); autoCimkeIgazit(); });
+// automata mezőbe nem lehet belekattintani: ha mégis fókuszt kapna (pl. a feliratára koppintva), elengedjük
+document.addEventListener('focusin', e => { const t = e.target; if (t && t.matches && t.matches('input.auto')) t.blur(); }, true);
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('.bemenet');
+  if (b && b.querySelector(':scope > input.auto') && !e.target.closest('button, a')) e.preventDefault();   // a felirat (label) se tegye át a fókuszt máshová
+}, true);
 // Számmezők: ha a beírt szám nem fér ki (keskeny cella, kis telefon), kisebb betűvel jelenik meg, hogy ne vágódjon le
 function szamIgazit(i) {
   if (!i || !i.classList || !i.classList.contains('szamos')) return;
@@ -8983,7 +9040,7 @@ $('alairas-kesz').addEventListener('click', () => {
     const w = Math.max(1, Math.max(...pts.map(p => p.x)) - mx), h = Math.max(1, Math.max(...pts.map(p => p.y)) - my);
     allapot.alairasVonal = { arany: w / h, v: avVonalak.map(v => v.map(p => [+((p.x - mx) / w).toFixed(4), +((p.y - my) / h).toFixed(4)])) };
   } else allapot.alairasVonal = null;
-  alairasMutat(); frissit(); alairasZar();
+  alairasMutat(); frissit(); alairasZar(); setTimeout(orahozVisz, 120);
   if (valtoKellNyitni()) setTimeout(valtoAblakNyit, 250);   // aláírás után: a váltópénz visszahelyezése
 });
 $('alairas-ujrair').addEventListener('click', alairasNyit);
@@ -9001,7 +9058,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261214105508';
+const VALTOZAT = '20261214122554';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
@@ -9263,6 +9320,7 @@ function billLeptet(irany) {
     if (ben(billMezo, '#g-termek') && !ben(kov, '#g-termek')) return kiadashozVisz();
     if (ben(billMezo, '#kiadas-sorok') && !ben(kov, '#kiadas-sorok')) return nevhezVisz();
     if (billMezo.id === 'm-nev') { billRejt(); return alairashozVisz(); }
+    if (ben(billMezo, '#g-ora') && !ben(kov, '#g-ora')) { billRejt(); return zarashozVisz(); }   // próbanapos óra után: zárás elkészítése
   }
   while (i >= 0 && i < mind.length && !szamMezoE(mind[i])) {   // szöveges mező: odagörgetünk, a billentyűzet elrejtőzik, rá kell koppintani
     if (irany > 0) { const t = mind[i]; billRejt(); t.scrollIntoView({ block: 'center' }); t.classList.add('bill-jelzes'); setTimeout(() => t.classList.remove('bill-jelzes'), 1600); return; }
