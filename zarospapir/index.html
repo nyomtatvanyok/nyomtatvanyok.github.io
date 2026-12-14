@@ -769,8 +769,9 @@ input.cimletes { cursor: pointer; background: var(--feher); }
 .tz-lista button:hover, .tz-lista button:focus-visible { background: var(--krem); outline: none; }
 .tz-lista button b { font-variant-numeric: tabular-nums; }
 .tz-lista button small { font-weight: 600; color: #8a6a4e; font-size: 16px; }
-.tz-keret { overflow: auto; -webkit-overflow-scrolling: touch; background: #fff; }
-.tz-keret #tz-kep { display: block; width: 100%; height: auto; }
+.tz-keret { overflow: hidden; }
+.tz-keret #tz-kep { position: absolute; inset: 8px; width: calc(100% - 16px); height: calc(100% - 16px); object-fit: contain; object-position: center; }
+.tz-keret #tz-kep[hidden] { display: none; }
 .tz-keret .zn-tolt { position: absolute; inset: 0; text-align: center; padding: 16px; }
 .zn-kartya { width: min(900px, 100%); height: calc(100dvh - 32px); display: flex; flex-direction: column; }
 .zn-kartya > .belepo-fej h3 { font-size: 20px; }
@@ -8262,10 +8263,23 @@ function tzListaRajz() {
     li.appendChild(g); ul.appendChild(li);
   }
 }
+// Előtöltés: a lista lenyitásakor mindhárom nap zárós papírja egyszerre, a háttérben elindul, így rányomásra azonnal látszik.
+// A kész képek a lap bezárásáig megmaradnak (ugyanazt a napot másodszor már nem kell letölteni).
+const tzTar = new Map();
+function tzLeker(bolt, nap) {
+  const k = bolt + '|' + tzDatumSzoveg(tzNapDatum(nap));
+  if (!tzTar.has(k)) {
+    const ig = gasHivas('tegnapiZaras', { bolt, nap });
+    ig.catch(() => tzTar.delete(k));   // hiba esetén legközelebb újra próbálja
+    tzTar.set(k, ig);
+  }
+  return tzTar.get(k);
+}
+function tzElotolt() { if (!allapot.bolt || !gasMod) return; for (let n = 1; n <= TZ_NAPOK; n++) tzLeker(allapot.bolt, n).catch(() => {}); }
 function tzListaZar() { $('tz-lista').hidden = true; $('tz-lista-gomb').setAttribute('aria-expanded', 'false'); }
 $('tz-lista-gomb').addEventListener('click', () => {
   const nyit = $('tz-lista').hidden;
-  if (nyit) tzListaRajz();
+  if (nyit) { tzListaRajz(); tzElotolt(); }
   $('tz-lista').hidden = !nyit; $('tz-lista-gomb').setAttribute('aria-expanded', String(nyit));
 });
 document.addEventListener('click', e => { if (!$('tz-lista').hidden && !e.target.closest('#tegnapi-gomb')) tzListaZar(); });
@@ -8279,7 +8293,7 @@ async function tzNyit(nap) {
   $('tz-ablak').hidden = false; $('tz-x').focus();
   const bolt = allapot.bolt;
   try {
-    const d = await gasHivas('tegnapiZaras', { bolt, nap });
+    const d = await tzLeker(bolt, nap);
     if ($('tz-ablak').hidden || bolt !== allapot.bolt) return;
     if (d.nincs || !d.png) { t.textContent = `${kertDatum} ${napNev}: ezen a napon nem volt zárás ebből a boltból.`; return; }
     if (d.datum && d.datum !== kertDatum) { t.textContent = 'Ez a funkció még nem érhető el (a szervert frissíteni kell).'; return; }   // régi szerver: nem a kért napot adta
@@ -8798,7 +8812,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261214061945';
+const VALTOZAT = '20261214063135';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
