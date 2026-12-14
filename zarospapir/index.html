@@ -5049,7 +5049,8 @@ function hianyok() {
       }
       $('m-' + k).classList.remove('hianyzik');
       uresUzenet($('m-' + k).closest('.mezo'), vanLathato, k !== 'hibas' ? URES_SZOVEG
-        : dbHiany ? '⚠ Írd be, hány rontott nyugtád volt. Ha egy sem, nyomd meg a „Nem volt…” gombot.'
+        : dbHiany ? (String(allapot.ertek.rontottDb || '').trim() === '' ? '⚠ Írd be, hány rontott nyugtád volt.'
+          : '⚠ Nem lehet 0. Ha nem volt rontott nyugtád, válaszd a „Nem volt…” gombot.')
         : '⚠ Írd be a rontott nyugta összegét.');
       continue;
     }
@@ -9421,7 +9422,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261214215955';
+const VALTOZAT = '20261214220358';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
