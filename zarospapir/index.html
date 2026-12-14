@@ -760,6 +760,15 @@ input.cimletes { cursor: pointer; background: var(--feher); }
 .zn-ablak { z-index: 90; }
 .tegnapi-gomb { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; }
 .tegnapi-gomb svg { width: 22px; height: 22px; flex: none; color: var(--barna); }
+.tegnapi-gomb .tz-nyil { width: 20px; height: 20px; margin-left: auto; transition: transform .15s; }
+.tegnapi-gomb[aria-expanded="true"] .tz-nyil { transform: rotate(180deg); }
+.tegnapi-gomb span { flex: 1; text-align: center; }
+.tz-lista { list-style: none; margin: 6px 0 0; padding: 0; background: #fff; border: 2px solid var(--morzsa); border-radius: 14px; overflow: hidden; }
+.tz-lista li + li { border-top: 1px solid var(--morzsa); }
+.tz-lista button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 10px 16px; border: 0; background: none; color: var(--kakao); font: 700 18px var(--szoveg); text-align: left; cursor: pointer; }
+.tz-lista button:hover, .tz-lista button:focus-visible { background: var(--krem); outline: none; }
+.tz-lista button b { font-variant-numeric: tabular-nums; }
+.tz-lista button small { font-weight: 600; color: #8a6a4e; font-size: 16px; }
 .tz-keret { overflow: auto; -webkit-overflow-scrolling: touch; background: #fff; }
 .tz-keret #tz-kep { display: block; width: 100%; height: auto; }
 .tz-keret .zn-tolt { position: absolute; inset: 0; text-align: center; padding: 16px; }
@@ -1258,7 +1267,10 @@ html.bill-nyitva .telepito-golyo, html.gorgetve .telepito-golyo, body:has(#nev-p
       </div>
     </div>
     <p class="uzenet" id="zarolt-jel" hidden></p>
-    <button type="button" class="gomb-2 tegnapi-gomb" id="tegnapi-gomb" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Tegnapi zárás megnézése</button>
+    <div class="tz-lenyilo" id="tegnapi-gomb" hidden>
+      <button type="button" class="gomb-2 tegnapi-gomb" id="tz-lista-gomb" aria-expanded="false" aria-controls="tz-lista"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Előző zárások megtekintése</span><svg class="tz-nyil" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <ul class="tz-lista" id="tz-lista" role="menu" hidden></ul>
+    </div>
     <ul class="tipp">
       <li>Kattints a fehér mezőre. Kinyílik a boltok listája.</li>
       <li>Kattints a saját boltod nevére.</li>
@@ -8234,21 +8246,43 @@ $('zt-x').addEventListener('click', ztZar);
 $('zt-ablak').addEventListener('mousedown', e => { if (e.target === $('zt-ablak')) ztZar(); });
 $('zt-ablak').addEventListener('keydown', e => { if (e.key === 'Escape' && $('atkerdes').hidden && $('zn-ablak').hidden) { e.preventDefault(); ztZar(); } });
 $('zt-bolt').addEventListener('change', ztRajz);
-/* --- Tegnapi zárás: a dolgozó megnézheti a bolt előző (ma előtti) zárós papírját --- */
+/* --- Előző zárások: a dolgozó megnézheti a bolt elmúlt 3 napjának zárós papírját (lenyíló lista, dátum + nap) --- */
 let tzElozo = null, tzUrl = '';
-async function tzNyit() {
+const TZ_NAPOK = 3;
+function tzNapDatum(n) { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - n); return d; }
+function tzDatumSzoveg(d) { return `${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}.`; }
+function tzListaRajz() {
+  const ul = $('tz-lista'); ul.textContent = '';
+  for (let n = 1; n <= TZ_NAPOK; n++) {
+    const d = tzNapDatum(n), li = document.createElement('li'), g = document.createElement('button');
+    li.setAttribute('role', 'none'); g.type = 'button'; g.setAttribute('role', 'menuitem');
+    const b = document.createElement('b'); b.textContent = tzDatumSzoveg(d);
+    const sm = document.createElement('small'); sm.textContent = '– ' + NAPOK[d.getDay()] + (n === 1 ? ' (tegnap)' : '');
+    g.append(b, sm); g.addEventListener('click', () => { tzListaZar(); tzNyit(n); });
+    li.appendChild(g); ul.appendChild(li);
+  }
+}
+function tzListaZar() { $('tz-lista').hidden = true; $('tz-lista-gomb').setAttribute('aria-expanded', 'false'); }
+$('tz-lista-gomb').addEventListener('click', () => {
+  const nyit = $('tz-lista').hidden;
+  if (nyit) tzListaRajz();
+  $('tz-lista').hidden = !nyit; $('tz-lista-gomb').setAttribute('aria-expanded', String(nyit));
+});
+document.addEventListener('click', e => { if (!$('tz-lista').hidden && !e.target.closest('#tegnapi-gomb')) tzListaZar(); });
+async function tzNyit(nap) {
   if (!allapot.bolt) return;
-  tzElozo = document.activeElement; $('tz-cim').textContent = 'Tegnapi zárás'; $('tz-al').textContent = allapot.bolt;
+  nap = Number(nap) || 1;
+  const kertD = tzNapDatum(nap), kertDatum = `${kertD.getFullYear()}.${tzDatumSzoveg(kertD)}`, napNev = NAPOK[kertD.getDay()];
+  tzElozo = $('tz-lista-gomb'); $('tz-cim').textContent = 'Előző zárás'; $('tz-al').textContent = `${allapot.bolt} · ${kertDatum} ${napNev}`;
   const kep = $('tz-kep'), t = $('tz-tolt'); kep.hidden = true; kep.removeAttribute('src'); t.hidden = false; t.textContent = 'A zárós papír betöltése…';
   if (tzUrl) { URL.revokeObjectURL(tzUrl); tzUrl = ''; }
   $('tz-ablak').hidden = false; $('tz-x').focus();
   const bolt = allapot.bolt;
   try {
-    const d = await gasHivas('tegnapiZaras', { bolt });
+    const d = await gasHivas('tegnapiZaras', { bolt, nap });
     if ($('tz-ablak').hidden || bolt !== allapot.bolt) return;
-    if (d.nincs || !d.png) { t.textContent = 'Az elmúlt 7 napban nem volt zárás ebből a boltból.'; return; }
-    $('tz-cim').textContent = d.napja === 1 ? 'Tegnapi zárás' : 'Legutóbbi zárás';
-    $('tz-al').textContent = `${bolt} · ${d.datum}` + (d.napja > 1 ? ` (${d.napja} napja)` : '');
+    if (d.nincs || !d.png) { t.textContent = `${kertDatum} ${napNev}: ezen a napon nem volt zárás ebből a boltból.`; return; }
+    if (d.datum && d.datum !== kertDatum) { t.textContent = 'Ez a funkció még nem érhető el (a szervert frissíteni kell).'; return; }   // régi szerver: nem a kért napot adta
     const bin = atob(d.png), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
     tzUrl = URL.createObjectURL(new Blob([u], { type: 'image/png' }));
     kep.onload = () => { t.hidden = true; kep.hidden = false; };
@@ -8256,7 +8290,6 @@ async function tzNyit() {
   } catch (er) { t.textContent = er && er.code === 'BAD' && /Ismeretlen kérés/.test(er.message) ? 'Ez a funkció még nem érhető el (a szervert frissíteni kell).' : '⚠ Nem sikerült betölteni. Ellenőrizd az internetet, és próbáld újra.'; }
 }
 function tzZar() { $('tz-ablak').hidden = true; if (tzElozo && tzElozo.isConnected) tzElozo.focus(); }
-$('tegnapi-gomb').addEventListener('click', tzNyit);
 $('tz-x').addEventListener('click', tzZar); $('tz-vissza').addEventListener('click', tzZar);
 $('tz-ablak').addEventListener('mousedown', e => { if (e.target === $('tz-ablak')) tzZar(); });
 $('tz-ablak').addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); tzZar(); } });
@@ -8765,7 +8798,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261213085852';
+const VALTOZAT = '20261214061945';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }

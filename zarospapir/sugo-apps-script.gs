@@ -51,7 +51,7 @@ function tabla() { return SpreadsheetApp.getActive() || SpreadsheetApp.openById(
 /* ===================== Belépési pont ===================== */
 
 function doGet() {
-  return valasz({ ok: true, data: { nev: 'Lipóti – Zárós papír súgók', verzio: '2026.12.11. – gyors zárás törlés', ido: new Date().toISOString() } });
+  return valasz({ ok: true, data: { nev: 'Lipóti – Zárós papír súgók', verzio: '2026.12.14. – előző zárások (3 nap)', ido: new Date().toISOString() } });
 }
 
 function doPost(e) {
@@ -1390,13 +1390,19 @@ function hianyzoFigyeles(csakNeki) {
 }
 
 /* ===================== Tegnapi zárás (a dolgozónak) ===================== */
-/** A bolt legutóbbi, MA ELŐTTI zárása (legfeljebb 7 napra visszamenőleg): a dolgozó megnézheti a tegnapi papírt. */
+/** A bolt egy korábbi zárása: p.nap (1–3) = pontosan az a nap; nap nélkül a legutóbbi, MA ELŐTTI zárás (legfeljebb 7 napra visszamenőleg). */
 function tegnapiZaras(p) {
   var bolt = String(p.bolt || '').trim();
   if (BOLTOK.indexOf(bolt) < 0) dob('Ismeretlen üzlet.', 'BAD');
   var cache = CacheService.getScriptCache(), ck = 'tz_' + Utilities.base64EncodeWebSafe(bolt), db = Number(cache.get(ck) || 0);
   if (db >= 60) dob('Túl sok kérés rövid idő alatt. Próbáld újra később.', 'LOCKED');
   cache.put(ck, String(db + 1), 3600);
+  var nap = Number(p.nap);
+  if (nap >= 1 && nap <= 3) {   // „Előző zárások” lenyíló lista: pontosan a kért nap (1 = tegnap … 3 = 3 napja)
+    var dk = new Date(Date.now() - nap * 24 * 3600 * 1000), lk = napiZarasFajlok(bolt, dk), dks = Utilities.formatDate(dk, 'Europe/Budapest', 'yyyy.MM.dd.');
+    if (!lk.length) return { nincs: true, datum: dks, napja: nap };
+    return { datum: dks, napja: nap, nev: lk[0].getName(), png: Utilities.base64Encode(lk[0].getBlob().getBytes()) };
+  }
   for (var n = 1; n <= 7; n++) {
     var d = new Date(Date.now() - n * 24 * 3600 * 1000), l = napiZarasFajlok(bolt, d);
     if (l.length) {
