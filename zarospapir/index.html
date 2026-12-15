@@ -5009,6 +5009,34 @@ function szamol() {
 }
 
 const erintett = new Set();   // amit a dolgozó már elhagyott
+// Ha a dolgozó egy mezőbe / választó gombra lép, minden FELETTE lévő üres mező azonnal pirosan jelez (ne ugorja át).
+function kulcsElembol(e) {
+  const id = e.id || '';
+  if (id === 'rontott-igen' || id === 'rontott-nem') return 'rontottValasz';
+  if (id === 'kiadas-uj' || id === 'kiadas-nincs') return 'kiadasValaszt';
+  if (id === 'nev-gomb') return 'nev';
+  if (id === 'm-rontottDb') return 'rontottDb';
+  let m = id.match(/^k-nev-(\d+)$/); if (m) return 'kn' + m[1];
+  m = id.match(/^k-ossz-(\d+)$/); if (m) return 'ko' + m[1];
+  m = id.match(/^m-(\w+)-(\d+)$/); if (m) return m[1] + '#' + m[2];
+  m = id.match(/^m-(\w+)$/); if (m) return m[1];
+  return null;
+}
+function felettJelol(cel) {
+  try {
+    if (!cel || !cel.closest || !cel.closest('#urlap') || $('urlap').classList.contains('letiltva')) return;
+    let uj = false;
+    document.querySelectorAll('#urlap input[id], #urlap button[id]').forEach(e => {
+      if (e === cel || !(e.compareDocumentPosition(cel) & Node.DOCUMENT_POSITION_FOLLOWING)) return;
+      if (!e.offsetParent) return;
+      const k = kulcsElembol(e);
+      if (k && !erintett.has(k)) { erintett.add(k); uj = true; }
+    });
+    if (uj) frissit();
+  } catch (e) {}
+}
+document.addEventListener('focusin', e => felettJelol(e.target));
+document.addEventListener('click', e => { const g = e.target.closest && e.target.closest('#rontott-igen, #rontott-nem, #kiadas-uj, #kiadas-nincs, #nev-gomb, #alairas-doboz'); if (g) felettJelol(g); }, true);
 let mindetJelol = false;      // letöltési kísérlet után minden hiányt jelzünk
 const URES_SZOVEG = '⚠ Ez hiányzik. Ha nem volt ilyen, írj be 0-t.';
 // saját „hiányzik” üzenet (külön a többi figyelmeztetéstől, hogy ne írják felül egymást)
@@ -9422,7 +9450,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261214220358';
+const VALTOZAT = '20261215000428';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
@@ -9620,7 +9648,7 @@ function billMutat(el) {
     billNemElhagy = document.activeElement === el ? el : null;
     try { document.activeElement.blur(); } finally { billNemElhagy = null; }
   }
-  billKijelol(el);
+  billKijelol(el); felettJelol(el);
   const b = $('billentyuzet');
   $('billentyuzet-cim').textContent = billMezoCim(el);
   const ib = billSugoGomb(el); $('billentyuzet-cim').disabled = !ib;   // csak ha a szerkesztőben be van kapcsolva (látszik a „Honnan tudod leírni?”)
