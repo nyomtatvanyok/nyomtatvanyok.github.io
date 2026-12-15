@@ -538,7 +538,7 @@ input[type=password] { max-width: none; }
 <script>
 /* Frissítés-ellenőrzés: a GitHub Pages és a böngésző 10 percig tárolhatja az oldalt.
    Betöltéskor gyorsítótár nélkül lekérjük a friss változatot; ha újabb, azonnal azt nyitjuk meg. */
-var OLDAL_VERZIO = '20261209171329';
+var OLDAL_VERZIO = '20261215165832';
 (function () {
   if (!/^https:/.test(location.protocol)) return;
   try {
@@ -1002,7 +1002,7 @@ var OLDAL_VERZIO = '20261209171329';
       return;
     }
     if (szerkeszto() && !S.boot) {
-      call('szerkesztoIndulas', {}, 'Betöltés…').then(function (d) { S.boot = d.boot; S.myId = d.boot.me.id; S.admin = d.admin; S.listaCache = d.requests; S.teendok = d.teendok || null; render(); }).catch(function () {});
+      call('szerkesztoIndulas', {}, 'Betöltés…').then(function (d) { S.boot = d.boot; S.myId = d.boot.me.id; S.admin = d.admin; S.listaCache = d.requests; S.teendok = d.teendok || null; render(); nyitas(); }).catch(function () {});
       return;
     }
     var oldal = h('div', { class: 'oldal' });
@@ -1820,9 +1820,23 @@ var OLDAL_VERZIO = '20261209171329';
     });
   }
 
+  /* ---------- Napi összesítő linkje: ?nyit=<ID> → az igénylés kisablaka (belépés után) ---------- */
+  var NYIT = new URLSearchParams(location.search).get('nyit');
+  function nyitas() {
+    if (!NYIT) return;
+    var id = NYIT; NYIT = null;
+    try { var u = new URL(location.href); u.searchParams.delete('nyit'); history.replaceState(null, '', u.pathname + u.search); } catch (e) {}
+    var talal = function (l) { return (l || []).filter(function (x) { return x.id === id; })[0]; };
+    var r = talal(S.teendok);
+    if (r) { if (S.view !== 'todo') { S.view = 'todo'; render(); } return teendoAblak(r); }
+    var k = talal(S.listaCache);
+    jelzes(k ? k.empName + ' kártyája már elkészült.' : 'Ez az igénylés (' + id + ') már nem található.', !k);
+  }
+
   /* ---------- Indulás ---------- */
   S.keyChecked = true;
   render();
+  if (NYIT && !szerkeszto()) setTimeout(function () { if (!szerkeszto()) belepesAblak(); }, 600);
 })();
 </script>
 </body>
