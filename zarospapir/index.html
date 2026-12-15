@@ -5035,7 +5035,16 @@ function kulcsElembol(e) {
   m = id.match(/^m-(\w+)$/); if (m) return m[1];
   return null;
 }
-function felettJelol(cel) {
+// Érintés/kattintás közben nem rajzolunk át semmit a gomb fölött: ha a figyelmeztetések az ujj alatt jelennének meg,
+// a lap elcsúszna, és a bökés egy másik gombra (pl. „Honnan tudod leírni?”) esne. Ezért a jelölés a bökés UTÁN történik.
+let mutatoLent = false, mutatoFuggo = null, mutatoIdo = 0;
+function mutatoVege() { mutatoLent = false; clearTimeout(mutatoIdo); const c = mutatoFuggo; mutatoFuggo = null; if (c) felettJelolMost(c); }
+document.addEventListener('pointerdown', () => { mutatoLent = true; clearTimeout(mutatoIdo); mutatoIdo = setTimeout(mutatoVege, 1500); }, true);
+document.addEventListener('pointerup', () => { clearTimeout(mutatoIdo); mutatoIdo = setTimeout(mutatoVege, 600); }, true);
+document.addEventListener('pointercancel', () => { clearTimeout(mutatoIdo); mutatoIdo = setTimeout(mutatoVege, 600); }, true);
+document.addEventListener('click', () => { if (mutatoLent) setTimeout(mutatoVege, 0); });   // a kattintás lefutott: most már jelölhetünk
+function felettJelol(cel) { if (mutatoLent) { mutatoFuggo = cel; return; } felettJelolMost(cel); }
+function felettJelolMost(cel) {
   try {
     if (!cel || !cel.closest || !cel.closest('#urlap') || $('urlap').classList.contains('letiltva')) return;
     let uj = false;
@@ -5049,7 +5058,7 @@ function felettJelol(cel) {
   } catch (e) {}
 }
 document.addEventListener('focusin', e => felettJelol(e.target));
-document.addEventListener('click', e => { const g = e.target.closest && e.target.closest('#rontott-igen, #rontott-nem, #kiadas-uj, #kiadas-nincs, #nev-gomb, #alairas-doboz'); if (g) felettJelol(g); }, true);
+document.addEventListener('click', e => { const g = e.target.closest && e.target.closest('#rontott-igen, #rontott-nem, #kiadas-uj, #kiadas-nincs, #nev-gomb, #alairas-doboz'); if (g) felettJelol(g); }, true);   // bökésnél ez is csak a kattintás után fut le
 let mindetJelol = false;      // letöltési kísérlet után minden hiányt jelzünk
 const URES_SZOVEG = '⚠ Ez hiányzik. Ha nem volt ilyen, írj be 0-t.';
 // saját „hiányzik” üzenet (külön a többi figyelmeztetéstől, hogy ne írják felül egymást)
@@ -9498,7 +9507,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261215145235';
+const VALTOZAT = '20261215193435';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
