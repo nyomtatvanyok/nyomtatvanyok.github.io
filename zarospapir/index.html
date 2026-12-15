@@ -7166,7 +7166,7 @@ const BOLT_INDULO = { 'Bp, Római tér': { navKassza: 2, tartalek: 1, navTipus: 
   'Bp, Nyugati tér': { navKassza: 4, tartalek: 4, dolgozok: ['Ádám Kitti Erika', 'Csengődi Sándor Péter', 'Csizmadia Károly', 'Dull Gábor', 'Fakan Soma', 'Fakanné Pozderka Bernadett', 'Juhász Kinga', 'Kazsik Dalma', 'Kiss Sándor', 'Kocsis Ivett', 'Lakatos Szandi'], mod: 'atvetel', sablon: 'Szentendre', valto: [40000, 40000, 40000, 40000],
     kasszaNevek: ['Kicsi üzlet – Jobb oldali', 'Kicsi üzlet – Bal oldali', 'Nagy üzlet – Jobb oldali', 'Nagy üzlet – Bal oldali'],
     kavegep: 2, kavegepNevek: ['Kicsi bolt Kávégép/daráló mérő óraállás', 'Nagy bolt Kávégép/daráló mérő óraállás'] },
-  'Bp, Thököly út': { navKassza: 1, tartalek: 1, kavegep: 1, kavegepNevek: [], dolgozok: [], mod: 'atvetel', sablon: 'Szentendre', valto: [40000], kasszaNevek: [] },
+  'Bp, Thököly út': { navKassza: 1, tartalek: 1, kavegep: 1, kavegepNevek: [], dolgozok: ['Zachár-Svedics Kinga'], mod: 'atvetel', sablon: 'Szentendre', valto: [40000], kasszaNevek: [] },
   'Tatabánya': { navKassza: 1, tartalek: 0, mod: 'onallo', sablon: '', valto: [100000], kasszaNevek: [], szendvics: false, cashlink: false, tipus: 'enterprise',
     dolgozok: ['Csánó Zsoltné', 'Csizsek Nóra', 'Farkas-Járomi Zsuzsanna', 'Hegedüs Bernadett', 'Kovács Veronika', 'Merhaut-Hanzli Krisztina', 'Nagy Noémi', 'Simon Franciska'] } };
 function boltBeall(bolt) {
@@ -9498,7 +9498,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261215134903';
+const VALTOZAT = '20261215145235';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
