@@ -7152,7 +7152,7 @@ const BOLT_INDULO = { 'Bp, Római tér': { navKassza: 2, tartalek: 1, navTipus: 
   'Bp, Kőris utca': { navKassza: 1, tartalek: 1, dolgozok: ['Turcsány Dorottya', 'Fábián Sándor', 'Herbert Milán', 'Baranyi Sándorné Zsuzsanna'], mod: 'atvetel', sablon: 'Bp, Bécsi út', valto: [50000] },
   'Tahitótfalu': { navKassza: 1, tartalek: 1, dolgozok: ['Czapárné Simándi Erika', 'Berecz Dominik János', 'Német Dzsenifer', 'Maulik Patrícia', 'Lipták Luca Panna', 'Máté Erzsébet Mária'], mod: 'atvetel', sablon: 'Bp, Bécsi út', valto: [50000] },
   'Balatonfüred': { navKassza: 2, tartalek: 1, navTipus: 'kulon', dolgozok: [], mod: 'atvetel', sablon: 'Bp, Békásmegyeri Piac', valto: [50000, 50000], kasszaNevek: ['Jobb oldali kassza', 'Bal oldali kassza'] },
-  'Bp, Nyugati tér': { navKassza: 4, tartalek: 4, dolgozok: [], mod: 'atvetel', sablon: 'Szentendre', valto: [40000, 40000, 40000, 40000],
+  'Bp, Nyugati tér': { navKassza: 4, tartalek: 4, dolgozok: ['Ádám Kitti Erika', 'Csengődi Sándor Péter', 'Csizmadia Károly', 'Dull Gábor', 'Fakan Soma', 'Fakanné Pozderka Bernadett', 'Juhász Kinga', 'Kazsik Dalma', 'Kiss Sándor', 'Kocsis Ivett', 'Lakatos Szandi'], mod: 'atvetel', sablon: 'Szentendre', valto: [40000, 40000, 40000, 40000],
     kasszaNevek: ['Kicsi üzlet – Jobb oldali', 'Kicsi üzlet – Bal oldali', 'Nagy üzlet – Jobb oldali', 'Nagy üzlet – Bal oldali'] },
   'Tatabánya': { navKassza: 1, tartalek: 0, mod: 'onallo', sablon: '', valto: [100000], kasszaNevek: [], szendvics: false, cashlink: false, tipus: 'enterprise',
     dolgozok: ['Csánó Zsoltné', 'Csizsek Nóra', 'Farkas-Járomi Zsuzsanna', 'Hegedüs Bernadett', 'Kovács Veronika', 'Merhaut-Hanzli Krisztina', 'Nagy Noémi', 'Simon Franciska'] } };
@@ -9469,7 +9469,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261215091344';
+const VALTOZAT = '20261215103715';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
