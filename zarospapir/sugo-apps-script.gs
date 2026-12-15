@@ -1169,14 +1169,14 @@ function hajnaliBeallitas() {
  * tipusok: a 2. oszloptól kezdve oszloponként 'ft' vagy 'ora' (számformátum).
  */
 function xlsxFajlok(lapNev, cim, fejlec, sorok, ossz, tipusok) {
-  // Kinézet: rövid fejléc, a tartalomhoz igazított oszlopszélesség, a fejléc és a boltok sorai vastag keretben, alatta az Összesen sor.
+  // Kinézet: rövid fejléc, a tartalomhoz igazított oszlopszélesség, a táblázat minden cellája vékony szegéllyel (az Összesen sor is).
   var esc = function (v) { return String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
   var oszlop = function (i) { return String.fromCharCode(65 + i); };
   // stílusok nyilvántartása: [számformátum, betű, kitöltés, keret, jobbra igazítás] → sorszám
   var keretek = ['<border><left/><right/><top/><bottom/><diagonal/></border>'], keretIdx = { '': 0 };
-  var keret = function (k) {   // k: a vastag oldalak betűi (L, R, T, B)
+  var keret = function (k) {   // k: a szegélyes oldalak betűi (L, R, T, B) – mind vékony
     if (!(k in keretIdx)) {
-      var o = function (b, n) { return k.indexOf(b) >= 0 ? '<' + n + ' style="medium"><color auto="1"/></' + n + '>' : '<' + n + '/>'; };
+      var o = function (b, n) { return k.indexOf(b) >= 0 ? '<' + n + ' style="thin"><color auto="1"/></' + n + '>' : '<' + n + '/>'; };
       keretIdx[k] = keretek.length; keretek.push('<border>' + o('L', 'left') + o('R', 'right') + o('T', 'top') + o('B', 'bottom') + '<diagonal/></border>');
     }
     return keretIdx[k];
@@ -1192,8 +1192,8 @@ function xlsxFajlok(lapNev, cim, fejlec, sorok, ossz, tipusok) {
     return xfIdx[kulcs];
   };
   var fmt = function (i) { var t = tipusok[i - 1]; return t === 'ft' ? 164 : t === 'ora' ? 2 : 0; };
-  var n = fejlec.length, utolso = 3 + sorok.length;   // a keret a 3. sortól (fejléc) az utolsó bolt soráig tart
-  var kk = function (r, i) { return (i === 0 ? 'L' : '') + (i === n - 1 ? 'R' : '') + (r === 3 ? 'T' : '') + (r === utolso ? 'B' : ''); };
+  var n = fejlec.length, utolso = 3 + sorok.length;   // a táblázat a 3. sortól (fejléc) az Összesen soráig tart
+  var kk = function () { return 'LRTB'; };   // minden cella körül vékony szegély, vastag keret nincs
   var cella = function (r, i, v, s) {
     var ref = oszlop(i) + r, a = ' s="' + s + '"';
     if (typeof v === 'number' && isFinite(v)) return '<c r="' + ref + '"' + a + '><v>' + v + '</v></c>';
@@ -1208,7 +1208,7 @@ function xlsxFajlok(lapNev, cim, fejlec, sorok, ossz, tipusok) {
     x.push('<row r="' + r + '">' + sor.map(function (v, i) { return cella(r, i, v, i ? st(fmt(i), 0, 0, kk(r, i), true) : st(0, 0, 0, kk(r, i), false)); }).join('') + '</row>');
   });
   var rO = utolso + 1;
-  x.push('<row r="' + rO + '">' + ossz.map(function (v, i) { return cella(rO, i, v, i ? st(fmt(i), 3, 0, '', true) : st(0, 3, 0, '', false)); }).join('') + '</row>');
+  x.push('<row r="' + rO + '">' + ossz.map(function (v, i) { return cella(rO, i, v, i ? st(fmt(i), 3, 0, kk(rO, i), true) : st(0, 3, 0, kk(rO, i), false)); }).join('') + '</row>');
   // oszlopszélesség a leghosszabb tartalomhoz (a számok a kiírt formájukban: ezres tagolással, „ Ft”-tal)
   var hossz = function (v, i) {
     if (typeof v !== 'number') return String(v == null ? '' : v).length;
