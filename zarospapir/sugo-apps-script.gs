@@ -65,14 +65,16 @@ function doPost(e) {
       case 'sugok':   sugokepekRendezeseEgyszer(); return ok(sugokOlvas());
       case 'kep':     return ok(kepOlvas(p.id));
       case 'belepes': return ok(belepes(p.email, p.jelszo));
-      case 'en':      var t = szerkesztoKell(kulcs); return ok({ email: t.email, nev: t.nev, admin: t.admin });
+      case 'en':      var t = belepettKell(kulcs); return ok({ email: t.email, nev: t.nev, admin: t.admin, szerep: t.szerep, boltok: t.boltok });
       case 'kilepes': tokenTorol(kulcs); return ok({});
       case 'mentes':  return ok(mentes(szerkesztoKell(kulcs), p));
       case 'atvetel': return ok(atvetel(szerkesztoKell(kulcs), p));
       case 'szerkesztok':      return ok(szerkesztokLista(adminKell(kulcs)));
       case 'szerkesztoMent':   return ok(szerkesztoMent(adminKell(kulcs), p));
       case 'szerkesztoTorol':  return ok(szerkesztoTorol(adminKell(kulcs), p));
-      case 'sajatJelszo':      return ok(sajatJelszo(szerkesztoKell(kulcs), p));
+      case 'sajatJelszo':      return ok(sajatJelszo(belepettKell(kulcs), p));
+      case 'vezetoZarasok':    return ok(vezetoZarasok(belepettKell(kulcs), p));
+      case 'vezetoKep':        return ok(vezetoKep(belepettKell(kulcs), p));
       case 'zarasArchiv':      return ok(zarasArchiv(p));
       case 'elozoAllas':       return ok(elozoAllas(p));
       case 'qrMentes':         return ok(qrMentes(szerkesztoKell(kulcs), p));
@@ -253,7 +255,8 @@ function belepes(email, jelszo) {
       var token = Utilities.getUuid() + Utilities.getUuid().replace(/-/g, '');
       PropertiesService.getScriptProperties().setProperty('t_' + token,
         JSON.stringify({ email: email, nev: String(adat[i][1] || ''), lejar: Date.now() + TOKEN_NAP * 864e5 }));
-      return { token: token, email: email, nev: String(adat[i][1] || ''), admin: szerepOlvas(adat[i][3]) === 'admin' };
+      var szr = szerepOlvas(adat[i][3]);
+      return { token: token, email: email, nev: String(adat[i][1] || ''), admin: szr === 'admin', szerep: szr, boltok: szr === 'vezető' ? boltokOlvas(adat[i][4]) : BOLTOK.slice() };
     }
     break;
   }
@@ -261,7 +264,8 @@ function belepes(email, jelszo) {
   dob('Hibás e-mail-cím vagy jelszó. Ellenőrizd, és próbáld újra.', 'AUTH');
 }
 
-function szerkesztoKell(token) {
+/** Bárki, aki be van lépve (admin, szerkesztő vagy vezető). A vezető csak a saját boltjait látja, és nem szerkeszthet. */
+function belepettKell(token) {
   if (!token) dob('Ehhez be kell lépned.', 'AUTH');
   var p = PropertiesService.getScriptProperties();
   var adat = p.getProperty('t_' + token);
@@ -274,7 +278,15 @@ function szerkesztoKell(token) {
   for (var i = 0; i < sorok.length; i++) if (String(sorok[i][0] || '').trim().toLowerCase() === t.email) { sor = sorok[i]; break; }
   if (!sor) { p.deleteProperty('t_' + token); dob('Már nincs szerkesztői jogod.', 'AUTH'); }
   t.nev = String(sor[1] || t.nev || '');
-  t.admin = szerepOlvas(sor[3]) === 'admin';
+  t.szerep = szerepOlvas(sor[3]);
+  t.admin = t.szerep === 'admin';
+  t.boltok = t.szerep === 'vezető' ? boltokOlvas(sor[4]) : BOLTOK.slice();
+  return t;
+}
+/** Szerkesztő vagy admin (a vezető nem módosíthat semmit). */
+function szerkesztoKell(token) {
+  var t = belepettKell(token);
+  if (t.szerep === 'vezető') dob('Vezetőként ezt nem módosíthatod.', 'FORBIDDEN');
   return t;
 }
 
@@ -284,7 +296,13 @@ function adminKell(token) {
   return t;
 }
 
-function szerepOlvas(v) { return String(v || '').trim().toLowerCase() === 'admin' ? 'admin' : 'szerkesztő'; }
+function szerepOlvas(v) { var s = String(v || '').trim().toLowerCase(); return s === 'admin' ? 'admin' : (s === 'vezető' || s === 'vezeto') ? 'vezető' : 'szerkesztő'; }
+/** A Szerkesztők fül E oszlopa: a vezető boltjai, soronként vagy vesszővel (pontosvesszővel) elválasztva. */
+function boltokOlvas(v) {
+  var l = String(v || '').split(/[\n;]+/).map(function (x) { return x.trim(); }).filter(Boolean);
+  var ki = []; l.forEach(function (b) { if (BOLTOK.indexOf(b) >= 0 && ki.indexOf(b) < 0) ki.push(b); });
+  return ki;
+}
 
 /* ===================== Szerkesztők kezelése (csak admin) ===================== */
 
@@ -294,7 +312,8 @@ function szerkesztokLista(admin) {
   for (var i = 1; i < adat.length; i++) {
     var email = String(adat[i][0] || '').trim();
     if (!email) continue;
-    ki.push({ email: email, nev: String(adat[i][1] || ''), szerep: szerepOlvas(adat[i][3]), vanJelszo: !!String(adat[i][2] || ''), en: email.toLowerCase() === admin.email });
+    var szr = szerepOlvas(adat[i][3]);
+    ki.push({ email: email, nev: String(adat[i][1] || ''), szerep: szr, boltok: szr === 'vezető' ? boltokOlvas(adat[i][4]) : [], vanJelszo: !!String(adat[i][2] || ''), en: email.toLowerCase() === admin.email });
   }
   ki.sort(function (a, b) { return a.nev.localeCompare(b.nev, 'hu') || a.email.localeCompare(b.email); });
   return ki;
@@ -312,21 +331,26 @@ function szerkesztoMent(admin, p) {
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) dob('Hibás e-mail-cím.', 'BAD');
   var nev = String(p.nev || '').trim().slice(0, 100);
   if (!nev) dob('Add meg a nevet.', 'BAD');
-  var szerep = p.szerep === 'admin' ? 'admin' : 'szerkesztő';
+  var szerep = p.szerep === 'admin' ? 'admin' : p.szerep === 'vezető' ? 'vezető' : 'szerkesztő';
+  var boltok = szerep === 'vezető' ? boltokOlvas((Array.isArray(p.boltok) ? p.boltok : []).join('\n')) : [];
+  if (szerep === 'vezető' && !boltok.length) dob('Jelölj be legalább egy boltot, amit a vezető láthat.', 'BAD');
   var zar = LockService.getScriptLock(); zar.waitLock(20000);
   try {
     var lap = lapKell(LAP_SZERK);
     if (!lap.getRange(1, 4).getValue()) lap.getRange(1, 4).setValue('Szerep');
+    if (!lap.getRange(1, 5).getValue()) lap.getRange(1, 5).setValue('Boltok (vezető)');
     var adat = lap.getDataRange().getValues(), sor = -1;
     for (var i = 1; i < adat.length; i++) if (String(adat[i][0] || '').trim().toLowerCase() === email) { sor = i + 1; break; }
     if (sor < 0) {
       var j = jelszoEllenoriz(p.jelszo);
-      lap.appendRow([email, nev, jelszoHash(j), szerep]);
+      lap.appendRow([email, nev, jelszoHash(j), szerep, boltok.join('\n')]);
       formaz(lap);
     } else {
       if (email === admin.email && szerep !== 'admin') dob('Saját magadtól nem veheted el az admin jogot.', 'BAD');
       lap.getRange(sor, 2).setValue(nev);
       lap.getRange(sor, 4).setValue(szerep);
+      lap.getRange(sor, 5).setValue(boltok.join('\n'));
+      if (email !== admin.email) tokenekTorlese(email);   // a jogosultság változása azonnal érvényes: újra be kell lépnie
       if (p.jelszo) { lap.getRange(sor, 3).setValue(jelszoHash(jelszoEllenoriz(p.jelszo))); tokenekTorlese(email); }
     }
     return szerkesztokLista(admin);
@@ -356,7 +380,7 @@ function sajatJelszo(t, p) {
     lap.getRange(i + 1, 3).setValue(jelszoHash(uj));
     return {};
   }
-  dob('Már nincs szerkesztői jogod.', 'AUTH');
+  dob('Már nincs belépési jogod.', 'AUTH');
 }
 
 /** Jelszócsere vagy törlés után az illető minden eszközön kijelentkezik. */
@@ -1453,6 +1477,45 @@ function riportBeallitas() {
  *   3. a bolt táblázatából is kikerül (ha volt korábbi változat, az kerül a helyére).
  */
 var ARCH_KEP_OSZLOP = ARCH_FEJ.indexOf('Kép') + 1, ARCH_ADAT_OSZLOP = ARCH_FEJ.indexOf('Minden adat (gépi)') + 1;
+/* ===================== Vezetői visszanézés: a zárások adatai a teljes archívumból (csak a látható boltok) ===================== */
+var VEZETO_MAX_NAP = 62;   // egyszerre legfeljebb ennyi nap kérhető le
+function vezetoZarasok(t, p) {
+  var tol = String(p && p.tol || ''), ig = String(p && p.ig || ''), re = /^\d{4}-\d{2}-\d{2}$/;
+  if (!re.test(tol) || !re.test(ig) || tol > ig) dob('Hibás időszak.', 'BAD');
+  if ((new Date(ig + 'T12:00:00Z') - new Date(tol + 'T12:00:00Z')) / 864e5 > VEZETO_MAX_NAP) dob('Egyszerre legfeljebb ' + VEZETO_MAX_NAP + ' napot kérhetsz le.', 'BAD');
+  var kert = Array.isArray(p.boltok) ? p.boltok.map(String) : [];
+  var boltok = t.boltok.filter(function (b) { return !kert.length || kert.indexOf(b) >= 0; });
+  if (!boltok.length) dob('Ehhez a bolthoz nincs jogod.', 'FORBIDDEN');
+  var arch = archivTabla(), z = arch.getSheetByName('Zárások'), tz = arch.getSpreadsheetTimeZone(), utolso = z.getLastRow(), ki = [];
+  if (utolso < 2) return { zarasok: [] };
+  // előbb csak az első 6 oszlop (gyors), utána a kép és a gépi adat csak a talált sorok tartományából
+  var fej = z.getRange(2, 1, utolso - 1, 6).getValues(), talalt = [];
+  for (var i = 0; i < fej.length; i++) {
+    var r = fej[i], iso = r[1] instanceof Date ? Utilities.formatDate(r[1], tz, 'yyyy-MM-dd') : String(r[1]);
+    if (iso < tol || iso > ig || Number(r[4]) !== 1 || boltok.indexOf(String(r[2])) < 0) continue;
+    talalt.push({ i: i, iso: iso, r: r });
+  }
+  if (!talalt.length) return { zarasok: [] };
+  var elso = talalt[0].i, blokk = z.getRange(2 + elso, ARCH_KEP_OSZLOP, talalt[talalt.length - 1].i - elso + 1, ARCH_ADAT_OSZLOP - ARCH_KEP_OSZLOP + 1).getValues();
+  talalt.forEach(function (x) {
+    var b = blokk[x.i - elso], a = null; try { a = adatTisztit(JSON.parse(String(b[b.length - 1]))); } catch (e) {}
+    if (!a) return;
+    var r = x.r, mk = /[-\w]{25,}/.exec(String(b[0]));
+    ki.push({ iso: x.iso, bolt: String(r[2]), v: Number(r[3]) || 1, kitolto: String(r[5] || ''), beerk: r[0] instanceof Date ? r[0].getTime() : 0, kep: mk ? mk[0] : '', a: a });
+  });
+  ki.sort(function (x, y) { return y.iso.localeCompare(x.iso) || x.bolt.localeCompare(y.bolt); });
+  return { zarasok: ki };
+}
+function vezetoKep(t, p) {
+  var id = String(p && p.id || '');
+  if (!/^[A-Za-z0-9_-]{25,}$/.test(id)) dob('Hibás azonosító.', 'BAD');
+  var f; try { f = DriveApp.getFileById(id); } catch (e) { dob('Ez a kép már nincs meg.', 'NOTFOUND'); }
+  if (f.isTrashed()) dob('Ezt a zárást törölték.', 'NOTFOUND');
+  var szulok = f.getParents(), bolt = '';
+  while (szulok.hasNext()) { var sz = szulok.next(), nagy = sz.getParents(); while (nagy.hasNext()) if (nagy.next().getId() === ARCHIV_MAPPA) bolt = sz.getName(); }
+  if (!bolt || t.boltok.indexOf(bolt) < 0) dob('Ehhez a bolthoz nincs jogod.', 'FORBIDDEN');
+  return { nev: f.getName(), png: Utilities.base64Encode(f.getBlob().getBytes()) };
+}
 function zarasLista(admin, p) {
   var gyoker = DriveApp.getFolderById(ARCHIV_MAPPA), ki = [];
   var szuro = String(p && p.bolt || '').trim();

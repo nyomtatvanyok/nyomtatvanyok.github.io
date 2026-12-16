@@ -773,7 +773,54 @@ input.cimletes { cursor: pointer; background: var(--feher); }
 .bk-sugo ul { margin: 8px 0 0; }
 .bk-osszes { display: flex; align-items: center; justify-content: center; gap: 8px; text-align: center; }
 .bk-osszes svg { width: 22px; height: 22px; flex: none; }
-#zt-ablak { overflow: hidden; }
+#zt-ablak, #vn-ablak { overflow: hidden; }
+#vn-ablak .belepo-kartya { max-height: calc(100dvh - 32px - var(--billentyu-h, 0px)); grid-template-rows: auto minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); overflow: hidden; width: min(900px, 100%); }
+#vn-ablak .zt-teteje { grid-template-columns: minmax(0, 1fr); }
+#vn-ablak .zt-teteje > *, .vn-szurok > * { min-width: 0; }
+.vn-szurok select { width: 100%; min-width: 0; }
+.vn-szurok { display: grid; gap: 10px; min-width: 0; }
+#vn-ablak .belepo-kartya { grid-template-rows: none; overflow-y: auto; overscroll-behavior: contain; }
+#vn-gorget { overflow: visible; margin: 0; padding: 0; }
+.vn-idoszak input { font-size: 16px; padding-left: 10px; padding-right: 8px; }
+#vn-ablak .belepo-kartya > *, .vn-test, .vn-test > *, .vn-zaras, .vn-lista, #vn-gorget { min-width: 0; }
+.vn-test > .gomb-2 { justify-self: start; }
+.vn-idoszak { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+.vn-idoszak > label { min-width: 0; }
+.vn-idoszak input { min-height: 52px; width: 100%; min-width: 0; }
+.vn-gyors { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }
+.vn-gyors .gomb-2 { min-height: 44px; padding: 6px 12px; font-size: 15px; flex: 1 1 auto; }
+.vn-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.vn-zaras { border: 2px solid var(--barna); border-radius: 12px; overflow: hidden; background: var(--feher); }
+.vn-fej { display: flex; width: 100%; align-items: center; gap: 10px; padding: 12px 14px; border: 0; border-radius: 0; background: var(--krem); color: var(--kakao); font: 800 17px var(--szoveg); text-align: left; cursor: pointer; min-height: 0; box-shadow: none; }
+.vn-fej > span { flex: 1 1 auto; display: grid; gap: 2px; overflow-wrap: anywhere; }
+.vn-fej small { font-size: 14px; font-weight: 700; color: var(--masodlagos); }
+.vn-fej::after { content: ''; flex: none; width: 10px; height: 10px; margin: 0 4px 0 6px; border-right: 3px solid currentColor; border-bottom: 3px solid currentColor; transform: translateY(-3px) rotate(45deg); transition: transform .15s; }
+.vn-fej[aria-expanded="true"] { background: var(--barna); color: #fff; }
+.vn-fej[aria-expanded="true"] small { color: #fff; opacity: .9; }
+.vn-fej[aria-expanded="true"]::after { transform: translateY(3px) rotate(-135deg); }
+.vn-test { display: grid; gap: 14px; padding: 14px; }
+.vn-test h4 { margin: 0; font-size: 17px; color: var(--barna); }
+.vn-tabla-hely { overflow-x: auto; }
+.vn-tabla { width: 100%; border-collapse: collapse; font-size: 15px; }
+.vn-tabla th, .vn-tabla td { border: 1px solid var(--morzsa); padding: 6px 8px; text-align: left; vertical-align: top; }
+.vn-tabla td.sz { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.vn-tabla th.sz { text-align: right; min-width: 90px; }
+.vn-tabla tr.cs th { background: var(--krem); color: var(--kakao); font-weight: 800; }
+.vn-tabla tr.al td:first-child { padding-left: 22px; color: var(--masodlagos); }
+.vn-tabla tr.ossz td { font-weight: 800; background: #fbf6ec; }
+.vn-tabla thead th { background: var(--barna); color: #fff; }
+.vk-kartya { width: min(760px, 100%); }
+.vn-penz { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; align-items: start; }
+.vn-penz-hely { display: grid; gap: 6px; min-width: 0; }
+.vn-penz-hely > b { font-size: 15px; color: var(--kakao); }
+#vk-kep { width: 100%; height: auto; display: block; border: 2px solid var(--morzsa); border-radius: 8px; background: #fff; min-height: 200px; }
+.ku-boltok { border: 2px solid var(--morzsa); border-radius: 12px; padding: 10px 12px 12px; margin: 0; display: grid; gap: 10px; }
+.ku-boltok legend { font-size: 17px; font-weight: 700; padding: 0 6px; }
+.ku-boltok-gombok { display: flex; gap: 8px; }
+.ku-boltok-gombok .gomb-2 { min-height: 40px; padding: 4px 14px; }
+.ku-boltok-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 6px; }
+.ku-boltok-lista label { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 600; padding: 8px 10px; border: 1px solid var(--morzsa); border-radius: 10px; cursor: pointer; min-height: 44px; }
+.belepo-kartya .ku-boltok-lista input { width: 22px; height: 22px; min-height: 0; flex: none; margin: 0; padding: 0; }
 #zt-ablak .belepo-kartya { max-height: calc(100dvh - 32px - var(--billentyu-h, 0px)); grid-template-rows: auto minmax(0, 1fr); overflow: hidden; }
 .frissit-x { right: 70px; }
 .frissit-x.forog svg { animation: frissitForog .8s linear infinite; }
@@ -1350,7 +1397,7 @@ html.bill-nyitva .telepito-golyo, html.gorgetve .telepito-golyo, body:has(#nev-p
   <div class="szerk-sav" id="szerk-sav" hidden>
     <div class="monogram" aria-hidden="true">SZ</div>
     <div><div class="nev" id="szerk-nev">Vezetői felület</div><span class="szerep">Vezetői felület</span></div>
-    <p>Kattints bármelyik sárga „Honnan tudod leírni?” gombra, és írd be, hol találja a dolgozó az adatot. Képet is csatolhatsz. A szaggatott szélű még üres, a szürkét a dolgozók nem látják.</p>
+    <p id="szerk-sav-leiras">Kattints bármelyik sárga „Honnan tudod leírni?” gombra, és írd be, hol találja a dolgozó az adatot. Képet is csatolhatsz. A szaggatott szélű még üres, a szürkét a dolgozók nem látják.</p>
     <p class="szerk-qr" id="szerk-qr" role="status" hidden></p>
     <div class="gombsor">
       <button type="button" class="gomb-2 menu-kartya" id="szerk-bolt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0M14 4v4M8 10v4M16 16v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Üzlet beállításai</span></button>
@@ -1359,6 +1406,7 @@ html.bill-nyitva .telepito-golyo, html.gorgetve .telepito-golyo, body:has(#nev-p
       <button type="button" class="gomb-2 menu-kartya" id="szerk-kategoria"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5M9 8h7M9 12h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Kitöltési útmutató</span></button>
       <button type="button" class="gomb-2 menu-kartya" id="szerk-kezeles" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6zM12 11a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM7.5 16.5a5 5 0 0 1 9 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Felhasználók és jogosultságok</span></button>
       <button type="button" class="gomb-2 menu-kartya" id="szerk-riport" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Riportok és értesítések</span></button>
+      <button type="button" class="gomb-2 menu-kartya" id="szerk-visszanez"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM3 10h18M9 10v9M15 10v9" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Zárások visszanézése</span></button>
       <button type="button" class="gomb-2 menu-kartya" id="szerk-zarasok" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6v3H9zM9 5H6v16h12V5h-3M9 14l2 2 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Zárások áttekintése</span></button>
       <button type="button" class="gomb-2 menu-kartya" id="szerk-jelszo" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 7a4 4 0 1 1-3.5 6L4 20.5V17h3v-3h3l1.5-1.5A4 4 0 0 1 15 7zM16 10h0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Jelszócsere</span></button>
       <button type="button" class="gomb-2 menu-kartya menu-ki" id="szerk-ki"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v8M6.3 6.3a8 8 0 1 0 11.4 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Kijelentkezés</span></button>
@@ -1538,7 +1586,7 @@ html.bill-nyitva .telepito-golyo, html.gorgetve .telepito-golyo, body:has(#nev-p
   <footer class="lablec" id="lablec" hidden>
     <button type="button" class="belepes" id="belepes">
       <span class="kor" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>
-      <span><b>Szerkesztői belépés</b><small>Csak vezetőknek</small></span>
+      <span><b>Vezetői belépés</b><small>Csak vezetőknek</small></span>
     </button>
   </footer>
   <p class="uzenet hiba" id="belepes-hiba" hidden style="text-align:right"></p>
@@ -1646,7 +1694,7 @@ html.bill-nyitva .telepito-golyo, html.gorgetve .telepito-golyo, body:has(#nev-p
     </button>
     <div class="belepo-fej">
       <span class="kor" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>
-      <h3 id="belepo-cim">Szerkesztői belépés</h3>
+      <h3 id="belepo-cim">Vezetői belépés</h3>
     </div>
     <label for="belepo-email">E-mail-cím</label>
     <input type="email" id="belepo-email" autocomplete="username" inputmode="email" placeholder="pl. nev@lipotipekseg.hu">
@@ -1664,6 +1712,39 @@ html.bill-nyitva .telepito-golyo, html.gorgetve .telepito-golyo, body:has(#nev-p
   </form>
 </div>
 
+<div class="belepo-ablak" id="vn-ablak" hidden role="dialog" aria-modal="true" aria-labelledby="vn-cim">
+  <div class="belepo-kartya kezelo-kartya vn-kartya">
+    <button type="button" class="bezar-x" id="vn-x" aria-label="Ablak bezárása">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+    </button>
+    <div class="zt-teteje">
+      <div class="belepo-fej"><h3 id="vn-cim">Zárások visszanézése</h3></div>
+      <div class="vn-szurok">
+        <label class="zt-szuro"><span>Üzlet</span><select id="vn-bolt"></select></label>
+        <div class="vn-idoszak">
+          <label class="zt-szuro"><span>Dátumtól</span><input type="date" id="vn-tol"></label>
+          <label class="zt-szuro"><span>Dátumig</span><input type="date" id="vn-ig"></label>
+        </div>
+        <div class="vn-gyors" role="group" aria-label="Gyors időszak"><button type="button" class="gomb-2" data-gy="tegnap">Tegnap</button><button type="button" class="gomb-2" data-gy="7">Elmúlt 7 nap</button><button type="button" class="gomb-2" data-gy="ho">Ez a hónap</button><button type="button" class="gomb-2" data-gy="elozo">Előző hónap</button></div>
+        <p class="uzenet hiba" id="vn-hiba" role="alert" hidden></p>
+        <div class="parban"><button type="button" class="gomb-fo" id="vn-mutat">Megjelenítés</button><button type="button" class="gomb-2" id="vn-excel" disabled>Excel letöltése</button></div>
+      </div>
+    </div>
+    <div class="zt-gorget" id="vn-gorget">
+      <p class="tipp" id="vn-osszeg" role="status"></p>
+      <ul class="vn-lista" id="vn-lista"></ul>
+    </div>
+  </div>
+</div>
+<div class="belepo-ablak" id="vk-ablak" hidden role="dialog" aria-modal="true" aria-labelledby="vk-cim">
+  <div class="belepo-kartya kezelo-kartya vk-kartya">
+    <button type="button" class="bezar-x" id="vk-x" aria-label="Ablak bezárása">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+    </button>
+    <div class="belepo-fej"><h3 id="vk-cim">Zárós papír</h3></div>
+    <img id="vk-kep" alt="A zárós papír képe">
+  </div>
+</div>
 <div class="belepo-ablak" id="zt-ablak" hidden role="dialog" aria-modal="true" aria-labelledby="zt-cim">
   <div class="belepo-kartya kezelo-kartya">
     <button type="button" class="bezar-x frissit-x" id="zt-frissit" aria-label="Frissítés" data-tipp="Frissítés"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.5-4.5L4 8M4 4v4h4M4 13a8 8 0 0 0 14.5 4.5L20 16M20 20v-4h-4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -1766,9 +1847,9 @@ html.bill-nyitva .telepito-golyo, html.gorgetve .telepito-golyo, body:has(#nev-p
     </button>
     <div class="belepo-fej"><h3 id="kezelo-cim">Felhasználók és jogosultságok</h3></div>
     <div id="kezelo-lista-nezet" style="display:grid;gap:14px">
-      <p class="tipp">Itt veheted fel, módosíthatod és törölheted azokat, akik a „Honnan tudod leírni?” magyarázatokat szerkeszthetik. Az „Admin” a többi szerkesztőt is kezelheti.</p>
+      <p class="tipp">Itt veheted fel a vezetőket és a szerkesztőket. A <b>vezető</b> csak a neki kiosztott boltok zárásait látja, módosítani nem tud.</p>
       <ul class="kezelo-lista" id="kezelo-lista"></ul>
-      <button type="button" class="gomb-fo" id="kezelo-uj">+ Új szerkesztő felvétele</button>
+      <button type="button" class="gomb-fo" id="kezelo-uj">+ Új felhasználó felvétele</button>
     </div>
     <form id="kezelo-urlap" class="kezelo-urlap" novalidate hidden>
       <label for="ku-email">E-mail-cím</label>
@@ -1776,7 +1857,11 @@ html.bill-nyitva .telepito-golyo, html.gorgetve .telepito-golyo, body:has(#nev-p
       <label for="ku-nev">Név</label>
       <input type="text" id="ku-nev" autocomplete="off" placeholder="pl. Kiss Anna">
       <label for="ku-szerep">Jogosultság</label>
-      <select id="ku-szerep"><option value="szerkesztő">Szerkesztő – csak magyarázatokat ír</option><option value="admin">Admin – magyarázatok + szerkesztők kezelése</option></select>
+      <select id="ku-szerep"><option value="vezető">Vezető – a kiválasztott boltok zárásait nézi meg</option><option value="szerkesztő">Szerkesztő – magyarázatokat és beállításokat ír</option><option value="admin">Admin – mindenhez hozzáfér</option></select>
+      <fieldset class="ku-boltok" id="ku-boltok" hidden><legend>Melyik boltokat láthatja?</legend>
+        <div class="ku-boltok-gombok"><button type="button" class="gomb-2" id="ku-mind">Mind</button><button type="button" class="gomb-2" id="ku-semmi">Egyik sem</button></div>
+        <div class="ku-boltok-lista" id="ku-boltok-lista"></div>
+      </fieldset>
       <label for="ku-jelszo" id="ku-jelszo-cim">Jelszó</label>
       <div class="jelszo-sor"><input type="password" id="ku-jelszo" autocomplete="new-password"><button type="button" class="gomb-2" id="ku-mutat" aria-label="Jelszó megjelenítése">Mutasd</button></div>
       <p class="tipp" id="ku-jelszo-tipp">Legalább 6 karakter. Ezt a jelszót add át neki személyesen.</p>
@@ -6795,7 +6880,7 @@ const kepGyorsitotar = {};   // kepId -> megjeleníthető cím
 
 // Régi változatból semmi nem mehet a szerverre: minden mentés előtt megnézzük, van-e újabb változat.
 // Ha van, a kérés nem megy el, és felugrik a „Frissítés most” ablak (a beírt adatok megmaradnak).
-const GAS_OLVAS = new Set(['sugok', 'elozoAllas', 'tegnapiZaras', 'vanZaras']);
+const GAS_OLVAS = new Set(['sugok', 'elozoAllas', 'tegnapiZaras', 'vanZaras', 'vezetoZarasok', 'vezetoKep']);
 let valtozatUtolso = 0;
 async function valtozatOr() {
   if (!/^https?:/.test(location.protocol) || claudeFelulet || typeof VALTOZAT === 'undefined') return;
@@ -6820,7 +6905,7 @@ function gasHivas(action, payload) {
 }
 function gasHivasKuld(action, payload) {
   const ac = typeof AbortController === 'function' ? new AbortController() : null;   // gyenge térerőnél se akadjon be: legfeljebb 25 mp-et vár
-  const ido = ac ? setTimeout(() => ac.abort(), action === 'atvetel' ? 90000 : action === 'qrMentes' ? 45000 : action === 'zarasArchiv' ? 180000 : action === 'tegnapiZaras' ? 45000 : /^zaras(Torol|Lista)$/.test(action) ? 90000 : /^(riport|hianyzo)/.test(action) ? 60000 : 15000) : null;
+  const ido = ac ? setTimeout(() => ac.abort(), action === 'atvetel' ? 90000 : action === 'qrMentes' ? 45000 : action === 'zarasArchiv' ? 180000 : action === 'tegnapiZaras' ? 45000 : /^zaras(Torol|Lista)$/.test(action) ? 90000 : /^vezeto/.test(action) ? 90000 : /^(riport|hianyzo)/.test(action) ? 60000 : 15000) : null;
   return fetch(SUGO_API, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
     body: JSON.stringify({ action, key: gasToken || '', payload: payload || {} }), signal: ac ? ac.signal : undefined })
     .finally(() => { if (ido) clearTimeout(ido); })
@@ -8121,7 +8206,7 @@ async function qrnPdf() {   // a lapon szereplő boltok képei egyszer, a helyek
 $('qrn-pdf').addEventListener('click', async () => {
   if (!qrnHelyek.some(Boolean)) return;
   const url = URL.createObjectURL(new Blob([await qrnPdf()], { type: 'application/pdf' }));
-  const a = document.createElement('a'); a.href = url; a.download = 'QR-kódok.pdf'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 120000);
+  const a = document.createElement('a'); a.href = url; a.download = 'QR-kodok.pdf'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 120000);
 });
 $('qrn-nyomtat').addEventListener('click', async () => {
   if (!qrnHelyek.some(Boolean)) return;
@@ -8821,12 +8906,34 @@ function szerkZarasTiltas(be) {
   frissit();
 }
 document.addEventListener('beforeinput', e => { if (szerkMod && e.target.closest && e.target.closest('#urlap, #l-datum')) e.preventDefault(); }, true);
+let szerkSzerep = '', vezetoBoltok = [];   // a belépett felhasználó szerepe (admin / szerkesztő / vezető) és a látható boltjai
+function belepettBe(d) {   // a szerver válasza alapján: a vezető csak nézhet, a többiek szerkeszthetnek is
+  szerkSzerep = d.szerep || (d.admin ? 'admin' : 'szerkesztő');
+  vezetoBoltok = Array.isArray(d.boltok) ? d.boltok.filter(b => BOLTOK.includes(b)) : BOLTOK.slice();
+  if (szerkSzerep === 'vezető') vezetoBe(d.nev || d.email); else szerkesztoBe(d.nev || d.email, d.admin);
+}
+function savGombok(vezeto) {
+  ['szerk-bolt', 'szerk-boltok', 'szerk-kategoria'].forEach(i => { $(i).hidden = vezeto; });
+  $('szerk-sav-leiras').hidden = vezeto;
+  document.querySelector('#szerk-sav .monogram').textContent = vezeto ? 'V' : 'SZ';
+  document.querySelector('#szerk-sav .szerep').textContent = vezeto ? 'Vezető' : 'Vezetői felület';
+}
+function vezetoBe(nev) {   // vezető: nincs szerkesztés, a zárás mezői sem tiltottak; a menüben a visszanézés, QR-nyomtatás, jelszócsere
+  szerkAdmin = false; szerkMod = false; savGombok(true);
+  ['szerk-kezeles', 'szerk-riport', 'szerk-zarasok'].forEach(i => { $(i).hidden = true; });
+  $('szerk-jelszo').hidden = !gasMod; $('szerk-visszanez').hidden = !gasMod;
+  $('szerk-nev').textContent = nev || 'Vezető';
+  $('szerk-sav').hidden = false; $('lablec').hidden = true; infoFrissit();
+  try { clearTimeout(elsoIdozito); $('elso-ablak').hidden = true; } catch (e) {}
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
 function szerkesztoBe(nev, admin) {
-  szerkAdmin = !!admin;
+  szerkAdmin = !!admin; savGombok(false);
+  if (!szerkSzerep) { szerkSzerep = szerkAdmin ? 'admin' : 'szerkesztő'; vezetoBoltok = BOLTOK.slice(); }
   $('szerk-kezeles').hidden = !(gasMod && szerkAdmin);
   $('szerk-riport').hidden = !(gasMod && szerkAdmin);
   $('szerk-zarasok').hidden = !(gasMod && szerkAdmin);
-  $('szerk-jelszo').hidden = !gasMod;
+  $('szerk-jelszo').hidden = !gasMod; $('szerk-visszanez').hidden = !gasMod;
   szerkMod = true; $('szerk-nev').textContent = nev || 'Vezetői felület';
   if (window.__kepletKesz) setTimeout(kepletekFrissit, 0);
   $('szerk-sav').hidden = false; $('lablec').hidden = true; infoFrissit();
@@ -8836,6 +8943,7 @@ function szerkesztoBe(nev, admin) {
   if (gasMod) setTimeout(qrPotol, 800);   // a hiányzó QR-kódok a háttérben elkészülnek
 }
 function szerkesztoKi() {
+  szerkSzerep = ''; vezetoBoltok = []; try { vnZar(); vkZar(); qrnZar(); } catch (e) {}
   szerkMod = false; $('szerk-sav').hidden = true; $('lablec').hidden = false; infoFrissit();
   szerkZarasTiltas(false);
   elsoMutatva = ''; elsoLepes(true);   // kilépés után, ha zárni akar, jön a „Kezdd ezzel”
@@ -8846,7 +8954,7 @@ $('belepes').addEventListener('click', async () => {
   if (gasMod) {
     if (gasToken) {
       betoltoMutat('Belépés…'); merfold(90);
-      try { const d = await gasHivas('en', {}); await betoltoKesz(); szerkesztoBe(d.nev || d.email, d.admin); return; }
+      try { const d = await gasHivas('en', {}); await betoltoKesz(); belepettBe(d); return; }
       catch (e) { await betoltoKesz(); gasToken = ''; tarol('zarospapir:token', ''); }
     }
     belepoNyit(); return;
@@ -8854,7 +8962,7 @@ $('belepes').addEventListener('click', async () => {
   let lehet = false;
   try { lehet = !!(userRef && await userRef.canEdit()); } catch (e) {}
   if (!lehet || !dbRef) { belepesHiba('Ehhez szerkesztői jog kell. Kérd meg a felület gazdáját, hogy adjon neked „Szerkesztő” hozzáférést a Megosztás menüben.'); return; }
-  szerkesztoBe('Vezetői felület');
+  szerkSzerep = 'admin'; vezetoBoltok = BOLTOK.slice(); szerkesztoBe('Vezetői felület');
 });
 $('szerk-ki').addEventListener('click', () => {
   if (gasMod && gasToken) gasHivas('kilepes', {}).catch(() => {});
@@ -9311,7 +9419,7 @@ $('kezelo-ablak').addEventListener('keydown', e => { if (e.key === 'Escape' && $
 async function kezeloHivas(action, payload, szoveg) {
   betoltoMutat(szoveg); merfold(90);
   try { const d = await gasHivas(action, payload); await betoltoKesz(); return d; }
-  catch (e) { await betoltoKesz(); if (e.code === 'AUTH') { kezeloZar(); riportZar(); ztZar(); szerkesztoKi(); belepesHiba('Lejárt a belépésed. Lépj be újra.'); } throw e; }
+  catch (e) { await betoltoKesz(); if (e.code === 'AUTH') { kezeloZar(); riportZar(); ztZar(); vnZar(); vkZar(); szerkesztoKi(); belepesHiba('Lejárt a belépésed. Lépj be újra.'); } throw e; }
 }
 function kezeloRajz() {
   const ul = $('kezelo-lista'); ul.textContent = '';
@@ -9319,10 +9427,11 @@ function kezeloRajz() {
     const li = document.createElement('li');
     const ki = document.createElement('div'); ki.className = 'ki';
     const b = document.createElement('b'); b.textContent = sz.nev || sz.email;
-    const p = document.createElement('span'); p.className = 'pirula-kicsi'; p.textContent = sz.szerep === 'admin' ? 'Admin' : 'Szerkesztő'; b.appendChild(p);
+    const p = document.createElement('span'); p.className = 'pirula-kicsi'; p.textContent = sz.szerep === 'admin' ? 'Admin' : sz.szerep === 'vezető' ? 'Vezető' : 'Szerkesztő'; b.appendChild(p);
     if (sz.en) { const en = document.createElement('span'); en.className = 'pirula-kicsi'; en.textContent = 'Te'; b.appendChild(en); }
     const e = document.createElement('span'); e.textContent = sz.email;
     ki.append(b, e);
+    if (sz.szerep === 'vezető') { const bl = document.createElement('span'); bl.className = 'ku-latja'; const l = sz.boltok || []; bl.textContent = 'Látja: ' + (l.length ? l.join(' · ') : 'még nincs bolt'); ki.appendChild(bl); }
     const m = document.createElement('button'); m.type = 'button'; m.className = 'gomb-2'; m.textContent = 'Módosítás / új jelszó';
     m.setAttribute('aria-label', `${sz.nev || sz.email} módosítása`);
     m.addEventListener('click', () => urlapNyit(sz));
@@ -9345,11 +9454,12 @@ function urlapNyit(sz) {
   kezeloSzerk = sz || null;
   $('ku-email').value = sz ? sz.email : ''; $('ku-email').readOnly = !!sz; $('ku-email').classList.toggle('auto', !!sz);
   $('ku-nev').value = sz ? sz.nev : '';
-  $('ku-szerep').value = sz ? sz.szerep : 'szerkesztő';
+  $('ku-szerep').value = sz ? sz.szerep : 'vezető';
+  kuBoltokRajz(sz && sz.szerep === 'vezető' ? (sz.boltok || []) : []);
   $('ku-jelszo').value = '';
   $('ku-jelszo-cim').textContent = sz ? 'Új jelszó (ha üresen hagyod, marad a régi)' : 'Jelszó';
   $('ku-hiba').hidden = true;
-  $('kezelo-cim').textContent = sz ? `${sz.nev || sz.email} módosítása` : 'Új szerkesztő felvétele';
+  $('kezelo-cim').textContent = sz ? `${sz.nev || sz.email} módosítása` : 'Új felhasználó felvétele';
   kezeloNezet('urlap');
   (sz ? $('ku-nev') : $('ku-email')).focus();
 }
@@ -9364,14 +9474,28 @@ $('kezelo-urlap').addEventListener('submit', async e => {
   if (!nev) return h('Írd be a nevét.');
   if (!kezeloSzerk && jelszo.length < 6) return h('A jelszó legalább 6 karakter legyen.');
   if (kezeloSzerk && jelszo && jelszo.length < 6) return h('Az új jelszó legalább 6 karakter legyen.');
+  const szerep = $('ku-szerep').value, boltok = [...document.querySelectorAll('#ku-boltok-lista input:checked')].map(i => i.value);
+  if (szerep === 'vezető' && !boltok.length) return h('Jelölj be legalább egy boltot, amit a vezető láthat.');
   try {
-    kezeloLista = await kezeloHivas('szerkesztoMent', { email, nev, szerep: $('ku-szerep').value, jelszo }, 'Mentés…');
+    kezeloLista = await kezeloHivas('szerkesztoMent', { email, nev, szerep, boltok, jelszo }, 'Mentés…');
+    if (szerep === 'vezető' && !kezeloLista.some(x => x.email.toLowerCase() === email.toLowerCase() && x.szerep === 'vezető')) return h('A szerver még a régi kódot futtatja, ezért vezetőt nem tud menteni. Frissítsd a szerverkódot (Apps Script).');
     kezeloRajz(); $('kezelo-cim').textContent = 'Felhasználók és jogosultságok'; kezeloNezet('lista');
   } catch (er) { h(er.message); }
 });
 $('kezelo-uj').addEventListener('click', () => urlapNyit(null));
+function kuBoltokRajz(jelolt) {
+  const l = $('ku-boltok-lista'); l.textContent = '';
+  BOLTOK.filter(b => KESZ.has(b) || jelolt.includes(b)).sort((a, b) => a.localeCompare(b, 'hu')).forEach(b => {
+    const lb = document.createElement('label'), cb = document.createElement('input'); cb.type = 'checkbox'; cb.value = b; cb.checked = jelolt.includes(b);
+    const t = document.createElement('span'); t.textContent = b; lb.append(cb, t); l.appendChild(lb);
+  });
+  $('ku-boltok').hidden = $('ku-szerep').value !== 'vezető';
+}
+$('ku-szerep').addEventListener('change', () => { $('ku-boltok').hidden = $('ku-szerep').value !== 'vezető'; });
+$('ku-mind').addEventListener('click', () => document.querySelectorAll('#ku-boltok-lista input').forEach(i => { i.checked = true; }));
+$('ku-semmi').addEventListener('click', () => document.querySelectorAll('#ku-boltok-lista input').forEach(i => { i.checked = false; }));
 $('szerk-kezeles').addEventListener('click', async () => {
-  try { kezeloLista = await kezeloHivas('szerkesztok', {}, 'A szerkesztők betöltése…'); } catch (er) { belepesHiba(er.message); return; }
+  try { kezeloLista = await kezeloHivas('szerkesztok', {}, 'A felhasználók betöltése…'); } catch (er) { belepesHiba(er.message); return; }
   kezeloRajz(); kezeloNezet('lista'); kezeloNyit('Felhasználók és jogosultságok');
 });
 $('szerk-jelszo').addEventListener('click', () => {
@@ -9388,6 +9512,223 @@ $('jelszo-urlap').addEventListener('submit', async e => {
   if (uj !== $('jsz-uj2').value) return h('A két új jelszó nem egyezik.');
   try { await kezeloHivas('sajatJelszo', { regi, uj }, 'Jelszó mentése…'); kezeloZar(); belepesHiba(''); }
   catch (er) { h(er.message); }
+});
+
+/* --- Zárások visszanézése (vezető, szerkesztő, admin): a beírt adatok táblázatban, a pénz címletenként, kép, Excel --- */
+let vnAdat = [], vnElozo = null, vnIdoszak = '';
+const vnIso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const vnPont = iso => iso.replace(/-/g, '.') + '.';
+function vnNap(iso) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso); return m ? NAPOK[new Date(+m[1], +m[2] - 1, +m[3]).getDay()] : ''; }
+function vnGyors(gy) {
+  const ma = new Date(); let tol = new Date(ma), ig = new Date(ma);
+  if (gy === 'tegnap') { tol.setDate(ma.getDate() - 1); ig = new Date(tol); }
+  else if (gy === '7') tol.setDate(ma.getDate() - 6);
+  else if (gy === 'ho') tol = new Date(ma.getFullYear(), ma.getMonth(), 1);
+  else if (gy === 'elozo') { tol = new Date(ma.getFullYear(), ma.getMonth() - 1, 1); ig = new Date(ma.getFullYear(), ma.getMonth(), 0); }
+  $('vn-tol').value = vnIso(tol); $('vn-ig').value = vnIso(ig);
+}
+function vnHiba(t) { $('vn-hiba').textContent = t; $('vn-hiba').hidden = !t; }
+$('szerk-visszanez').addEventListener('click', () => {
+  vnElozo = document.activeElement;
+  const sel = $('vn-bolt'), regi = sel.value; sel.textContent = '';
+  const boltok = (vezetoBoltok.length ? vezetoBoltok : BOLTOK).slice().sort((a, b) => a.localeCompare(b, 'hu'));
+  if (boltok.length > 1) sel.add(new Option(szerkSzerep === 'vezető' ? 'Minden üzletem' : 'Minden üzlet', ''));
+  boltok.forEach(b => sel.add(new Option(b, b)));
+  if ([...sel.options].some(o => o.value === regi)) sel.value = regi; else if (boltok.length > 1 && allapot.bolt && boltok.includes(allapot.bolt)) sel.value = allapot.bolt;
+  if (!$('vn-tol').value || !$('vn-ig').value) vnGyors('7');
+  vnHiba(''); if (!vnAdat.length) { $('vn-osszeg').textContent = 'Válaszd ki az üzletet és az időszakot, majd nyomd meg a „Megjelenítés” gombot.'; $('vn-lista').textContent = ''; }
+  $('vn-ablak').hidden = false; $('vn-x').focus();
+});
+function vnZar() { $('vn-ablak').hidden = true; if (vnElozo && vnElozo.isConnected) vnElozo.focus(); }
+$('vn-x').addEventListener('click', vnZar);
+$('vn-ablak').addEventListener('keydown', e => { if (e.key === 'Escape' && $('vk-ablak').hidden) { e.preventDefault(); vnZar(); } });
+document.querySelectorAll('.vn-gyors [data-gy]').forEach(g => g.addEventListener('click', () => { vnGyors(g.dataset.gy); vnHiba(''); }));
+$('vn-mutat').addEventListener('click', async () => {
+  vnHiba('');
+  const tol = $('vn-tol').value, ig = $('vn-ig').value, bolt = $('vn-bolt').value;
+  if (!tol || !ig) return vnHiba('Add meg mindkét dátumot.');
+  if (tol > ig) return vnHiba('A „Dátumtól” nem lehet később, mint a „Dátumig”.');
+  if ((new Date(ig) - new Date(tol)) / 864e5 > 62) return vnHiba('Egyszerre legfeljebb 2 hónapot nézhetsz meg.');
+  let d;
+  try { d = await kezeloHivas('vezetoZarasok', { tol, ig, boltok: bolt ? [bolt] : [] }, 'A zárások betöltése…'); }
+  catch (er) { return vnHiba(er && er.code === 'BAD' && /Ismeretlen kérés/.test(er.message) ? 'A szerver még a régi kódot futtatja. Frissítsd a szerverkódot (Apps Script), utána működik.' : er.message); }
+  vnAdat = (d && d.zarasok) || []; vnIdoszak = `${vnPont(tol)} – ${vnPont(ig)}`;
+  vnRajz();
+});
+function vnErtek(v, me) { if (v == null) return '–'; const t = me === 'Ft' ? szamIr(Math.round(v)) : szamIr(v, true); return me ? `${t} ${me}` : t; }
+function vnTabla(fej, sorok) {   // sorok: { cellak: [...], osztaly, th }
+  const hely = document.createElement('div'); hely.className = 'vn-tabla-hely';
+  const t = document.createElement('table'); t.className = 'vn-tabla';
+  if (fej) { const th = t.createTHead().insertRow(); fej.forEach((f, i) => { const c = document.createElement('th'); c.textContent = f; if (i) c.className = 'sz'; th.appendChild(c); }); }
+  const tb = t.createTBody();
+  sorok.forEach(s => {
+    const r = tb.insertRow(); if (s.osztaly) r.className = s.osztaly;
+    if (s.th) { const c = document.createElement('th'); c.colSpan = s.th[1]; c.textContent = s.th[0]; r.appendChild(c); return; }
+    s.cellak.forEach((v, i) => { const c = r.insertCell(); c.textContent = v; if (i) c.className = 'sz'; });
+  });
+  hely.appendChild(t); return hely;
+}
+function vnPenzSorok(a) {   // címletenként: este leszámolt, kasszánként visszarakott, borítékba tett
+  const oszl = [['Este leszámolt készpénz (összes)', a.teljesKp || {}]].concat((a.valto || []).map(v => [`Visszarakva a kasszába: ${v.nev}`, v.db || {}])).concat([['Borítékba került', (a.boritek && a.boritek.db) || {}]]);
+  const cimletek = CIMLETEK.map(c => c[0]).filter(c => oszl.some(([, db]) => +db[c] > 0));
+  const sorok = cimletek.map(c => [`${szamIr(c)} Ft`].concat(oszl.map(([, db]) => +db[c] > 0 ? `${db[c]} db` : '')));
+  const ossz = oszl.map(([, db]) => Object.keys(db).reduce((s, c) => s + c * (+db[c] || 0), 0));
+  return { fej: ['Címlet'].concat(oszl.map(o => o[0])), sorok, ossz, oszl };
+}
+function vnTest(z) {
+  const t = document.createElement('div'); t.className = 'vn-test';
+  if (z.kep) {
+    const g = document.createElement('button'); g.type = 'button'; g.className = 'gomb-2'; g.textContent = 'Zárós papír képe';
+    g.addEventListener('click', () => vkNyit(z)); t.appendChild(g);
+  }
+  const a = z.a, h = cim => { const x = document.createElement('h4'); x.textContent = cim; t.appendChild(x); };
+  h('Beírt adatok');
+  const sorok = [];
+  (a.csoportok || []).forEach(cs => {
+    if (!cs.sorok.length) return;
+    sorok.push({ th: [cs.cim, 2], osztaly: 'cs' });
+    cs.sorok.forEach(r => {
+      const me = r.me || '';
+      sorok.push({ cellak: [r.cim, r.reszek && r.reszek.length > 1 && r.ertek == null ? '' : vnErtek(r.ertek, me)] });
+      if (r.reszek && r.reszek.length > 1) r.reszek.forEach(q => sorok.push({ cellak: [q.cim, vnErtek(q.ertek, me)], osztaly: 'al' }));
+    });
+  });
+  t.appendChild(vnTabla(null, sorok));
+  const ki = (a.kiadas || []).filter(k => k.nev || k.osszeg != null);
+  if (ki.length) { h('Kiadások'); t.appendChild(vnTabla(['Megnevezés', 'Összeg'], ki.map(k => ({ cellak: [k.nev || '–', vnErtek(k.osszeg, 'Ft')] })).concat([{ cellak: ['Összesen', vnErtek(ki.reduce((s, k) => s + (k.osszeg || 0), 0), 'Ft')], osztaly: 'ossz' }]))); }
+  const p = vnPenzSorok(a);
+  h('Készpénz: hová került (címletenként)');
+  if (!p.sorok.length) { const x = document.createElement('p'); x.className = 'tipp'; x.textContent = 'Ennél a zárásnál nincs címletenkénti adat.'; t.appendChild(x); }
+  else {   // helyenként külön kis táblázat: gépen egymás mellett, telefonon egymás alatt
+    const racs = document.createElement('div'); racs.className = 'vn-penz';
+    p.oszl.forEach(([hova, db], i) => {
+      const cimletek = CIMLETEK.map(c => c[0]).filter(c => +db[c] > 0); if (!cimletek.length && !p.ossz[i]) return;
+      const k = document.createElement('div'); k.className = 'vn-penz-hely';
+      const c = document.createElement('b'); c.textContent = hova; k.appendChild(c);
+      k.appendChild(vnTabla(['Címlet', 'Darab'], cimletek.map(x => ({ cellak: [`${szamIr(x)} Ft`, `${db[x]} db`] })).concat([{ cellak: ['Összesen', `${szamIr(p.ossz[i])} Ft`], osztaly: 'ossz' }])));
+      racs.appendChild(k);
+    });
+    t.appendChild(racs);
+  }
+  return t;
+}
+function vnRajz() {
+  const ul = $('vn-lista'); ul.textContent = '';
+  $('vn-excel').disabled = !vnAdat.length;
+  const boltDb = new Set(vnAdat.map(z => z.bolt)).size;
+  $('vn-osszeg').textContent = vnAdat.length ? `${vnAdat.length} zárás · ${vnIdoszak}${boltDb > 1 ? ` · ${boltDb} üzlet` : ''} – nyomj egy zárásra a részletekért.` : `Ebben az időszakban (${vnIdoszak}) nincs zárás.`;
+  vnAdat.forEach(z => {
+    const li = document.createElement('li'); li.className = 'vn-zaras';
+    const f = document.createElement('button'); f.type = 'button'; f.className = 'vn-fej'; f.setAttribute('aria-expanded', 'false');
+    const sp = document.createElement('span'), b = document.createElement('b'), s = document.createElement('small');
+    b.textContent = `${vnPont(z.iso)} ${vnNap(z.iso)} – ${z.bolt}`;
+    s.textContent = `Kitöltötte: ${z.kitolto || '–'}${z.v > 1 ? ` · javított, ${z.v}. változat` : ''}`;
+    sp.append(b, s); f.appendChild(sp);
+    let test = null;
+    f.addEventListener('click', () => {
+      const nyit = f.getAttribute('aria-expanded') !== 'true'; f.setAttribute('aria-expanded', String(nyit));
+      if (nyit && !test) { test = vnTest(z); li.appendChild(test); } else if (test) test.hidden = !nyit;
+    });
+    li.appendChild(f); ul.appendChild(li);
+  });
+  if (vnAdat.length) $('vn-osszeg').scrollIntoView({ block: 'start', behavior: 'smooth' });   // az eredmény rögtön látszik (telefonon a szűrők alatt)
+}
+/* --- a zárós papír képe (a szerverről, csak a látható boltokból) --- */
+let vkElozo = null; const vkTar = new Map();
+async function vkNyit(z) {
+  vkElozo = document.activeElement;
+  let src = vkTar.get(z.kep);
+  if (!src) {
+    try { const d = await kezeloHivas('vezetoKep', { id: z.kep }, 'A kép betöltése…'); src = 'data:image/png;base64,' + d.png; vkTar.set(z.kep, src); }
+    catch (er) { vnHiba(er.message); return; }
+  }
+  $('vk-cim').textContent = `${z.bolt}, ${vnPont(z.iso)}`;
+  $('vk-kep').src = src; $('vk-ablak').hidden = false; $('vk-x').focus();
+}
+function vkZar() { $('vk-ablak').hidden = true; if (vkElozo && vkElozo.isConnected) vkElozo.focus(); }
+$('vk-x').addEventListener('click', vkZar);
+$('vk-ablak').addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); vkZar(); } });
+$('vk-ablak').addEventListener('mousedown', e => { if (e.target === $('vk-ablak')) vkZar(); });
+/* --- Excel (xlsx) a betöltött zárásokból: Zárások, Készpénz, Kiadások fül --- */
+const CRC_TABLA = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(u) { let c = 0xFFFFFFFF; for (let i = 0; i < u.length; i++) c = CRC_TABLA[(c ^ u[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function zipKeszit(fajlok) {   // tömörítés nélküli zip (az xlsx-hez elég)
+  const enc = new TextEncoder(), reszek = [], kozp = []; let hely = 0;
+  const u16 = v => [v & 255, (v >>> 8) & 255], u32 = v => [v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255];
+  fajlok.forEach(([nev, tart]) => {
+    const n = enc.encode(nev), d = typeof tart === 'string' ? enc.encode(tart) : tart, c = crc32(d);
+    const fej = new Uint8Array([0x50, 0x4b, 3, 4, ...u16(20), ...u16(0x0800), ...u16(0), ...u16(0), ...u16(0x21), ...u32(c), ...u32(d.length), ...u32(d.length), ...u16(n.length), ...u16(0)]);
+    kozp.push(new Uint8Array([0x50, 0x4b, 1, 2, ...u16(20), ...u16(20), ...u16(0x0800), ...u16(0), ...u16(0), ...u16(0x21), ...u32(c), ...u32(d.length), ...u32(d.length), ...u16(n.length), ...u16(0), ...u16(0), ...u16(0), ...u16(0), ...u32(0), ...u32(hely)]), n);
+    reszek.push(fej, n, d); hely += fej.length + n.length + d.length;
+  });
+  const kh = kozp.reduce((s, x) => s + x.length, 0);
+  const veg = new Uint8Array([0x50, 0x4b, 5, 6, ...u16(0), ...u16(0), ...u16(fajlok.length), ...u16(fajlok.length), ...u32(kh), ...u32(hely), ...u16(0)]);
+  return new Blob([...reszek, ...kozp, veg], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+}
+function xlsxBlob(lapok) {   // lapok: [{ nev, fej: [...], sorok: [[...]], tip: ['t'|'ft'|'db'|'ora'] }]
+  const esc = v => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, ' ');
+  const oszlop = i => { let s = ''; i++; while (i) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; };
+  const ST = { fej: 1, t: 2, ft: 3, db: 4, ora: 5 };
+  const lapXml = l => {
+    const sorok = [l.fej].concat(l.sorok), sz = l.fej.map((f, i) => Math.min(60, Math.max(8, ...sorok.map(r => String(r[i] == null ? '' : r[i]).length + (l.tip[i] === 'ft' ? 4 : 1)))));
+    const x = sorok.map((r, ri) => `<row r="${ri + 1}">` + r.map((v, i) => {
+      const ref = oszlop(i) + (ri + 1), s = ri ? ST[l.tip[i]] || 2 : ST.fej;
+      if (ri && typeof v === 'number' && isFinite(v)) return `<c r="${ref}" s="${s}"><v>${v}</v></c>`;
+      if (v == null || v === '') return `<c r="${ref}" s="${s}"/>`;
+      return `<c r="${ref}" s="${s}" t="inlineStr"><is><t xml:space="preserve">${esc(v)}</t></is></c>`;
+    }).join('') + '</row>').join('');
+    return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${sz.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w + 2}" customWidth="1"/>`).join('')}</cols><sheetData>${x}</sheetData></worksheet>`;
+  };
+  const k = '<border><left style="thin"><color auto="1"/></left><right style="thin"><color auto="1"/></right><top style="thin"><color auto="1"/></top><bottom style="thin"><color auto="1"/></bottom><diagonal/></border>';
+  const stilus = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="2"><numFmt numFmtId="164" formatCode="#,##0&quot; Ft&quot;"/><numFmt numFmtId="165" formatCode="0.00"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF823D02"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border>${k}</borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="6"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1"/><xf numFmtId="3" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1"/><xf numFmtId="165" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+  const fej = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+  const fajlok = [
+    ['[Content_Types].xml', fej + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' + lapok.map((l, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('') + '</Types>'],
+    ['_rels/.rels', fej + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+    ['xl/workbook.xml', fej + '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>' + lapok.map((l, i) => `<sheet name="${esc(l.nev)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('') + '</sheets></workbook>'],
+    ['xl/_rels/workbook.xml.rels', fej + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' + lapok.map((l, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('') + `<Relationship Id="rId${lapok.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
+    ['xl/styles.xml', stilus]
+  ].concat(lapok.map((l, i) => [`xl/worksheets/sheet${i + 1}.xml`, lapXml(l)]));
+  return zipKeszit(fajlok);
+}
+function vnExcelLapok(lista) {
+  const ME_TIP = { Ft: 'ft', db: 'db', 'óra': 'ora' };
+  // 1) Zárások: egy sor egy zárás, minden beírt mező külön oszlopban (a kasszánkénti részek is)
+  const oszl = [], kulcsIdx = new Map();
+  const oszlopKell = (kulcs, cim, tip) => { if (!kulcsIdx.has(kulcs)) { kulcsIdx.set(kulcs, oszl.length); oszl.push([cim, tip]); } return kulcsIdx.get(kulcs); };
+  lista.forEach(z => (z.a.csoportok || []).forEach(cs => cs.sorok.forEach(r => {
+    const tip = ME_TIP[r.me] || 'db';
+    oszlopKell(cs.cim + '|' + r.cim, r.cim + (r.me ? ` (${r.me})` : ''), tip);
+    if (r.reszek && r.reszek.length > 1) r.reszek.forEach(q => oszlopKell(cs.cim + '|' + r.cim + '|' + q.cim, `${r.cim} – ${q.cim}`, tip));
+  })));
+  const kiadIdx = oszlopKell('_kiadas', 'Kiadás összesen (Ft)', 'ft');
+  const zSorok = lista.map(z => {
+    const s = Array(oszl.length).fill('');
+    (z.a.csoportok || []).forEach(cs => cs.sorok.forEach(r => {
+      if (r.ertek != null) s[kulcsIdx.get(cs.cim + '|' + r.cim)] = r.ertek;
+      if (r.reszek && r.reszek.length > 1) r.reszek.forEach(q => { if (q.ertek != null) s[kulcsIdx.get(cs.cim + '|' + r.cim + '|' + q.cim)] = q.ertek; });
+    }));
+    s[kiadIdx] = (z.a.kiadas || []).reduce((t, k) => t + (k.osszeg || 0), 0);
+    return [vnPont(z.iso), vnNap(z.iso), z.bolt, z.kitolto || '', z.v].concat(s);
+  });
+  const zarasok = { nev: 'Zárások', fej: ['Dátum', 'Nap', 'Üzlet', 'Kitöltő', 'Változat'].concat(oszl.map(o => o[0])), sorok: zSorok, tip: ['t', 't', 't', 't', 'db'].concat(oszl.map(o => o[1])) };
+  // 2) Készpénz: soronként egy hely (este leszámolt / kasszába vissza / boríték), címletenként darab
+  const cimletek = CIMLETEK.map(c => c[0]);
+  const kSorok = [];
+  lista.forEach(z => { const p = vnPenzSorok(z.a); p.oszl.forEach(([hova, db], i) => { if (!Object.keys(db).some(c => +db[c] > 0)) return; kSorok.push([vnPont(z.iso), z.bolt, hova].concat(cimletek.map(c => +db[c] > 0 ? +db[c] : '')).concat([p.ossz[i]])); }); });
+  const keszpenz = { nev: 'Készpénz', fej: ['Dátum', 'Üzlet', 'Hová'].concat(cimletek.map(c => `${szamIr(c)} Ft (db)`)).concat(['Összesen']), sorok: kSorok, tip: ['t', 't', 't'].concat(cimletek.map(() => 'db')).concat(['ft']) };
+  // 3) Kiadások
+  const kiSorok = [];
+  lista.forEach(z => (z.a.kiadas || []).forEach(k => { if (k.nev || k.osszeg != null) kiSorok.push([vnPont(z.iso), z.bolt, k.nev || '', k.osszeg == null ? '' : k.osszeg]); }));
+  const kiadasok = { nev: 'Kiadások', fej: ['Dátum', 'Üzlet', 'Megnevezés', 'Összeg'], sorok: kiSorok, tip: ['t', 't', 't', 'ft'] };
+  return [zarasok, keszpenz, kiadasok];
+}
+$('vn-excel').addEventListener('click', async () => {
+  if (!vnAdat.length) return;
+  betoltoMutat('Az Excel készül…'); merfold(90);
+  let blob; try { blob = xlsxBlob(vnExcelLapok(vnAdat.slice().reverse())); } finally { await betoltoKesz(); }   // az Excelben időrendben (a legrégebbi felül)
+  const bolt = $('vn-bolt').value, nev = `Zarasok_${bolt ? boltSlug(bolt) : 'minden-uzlet'}_${$('vn-tol').value}_${$('vn-ig').value}.xlsx`;   // ékezet nélkül: így minden böngésző a jó névvel menti
+  const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = nev; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 120000);
 });
 
 /* --- belépő ablak (GitHubos oldal) --- */
@@ -9422,7 +9763,7 @@ $('belepo-urlap').addEventListener('submit', async e => {
     const d = await gasHivas('belepes', { email, jelszo });
     await betoltoKesz();
     gasToken = d.token; tarol('zarospapir:token', d.token); tarol('zarospapir:email', email);
-    belepoZar(); szerkesztoBe(d.nev || email, d.admin);
+    belepoZar(); belepettBe(Object.assign({ email }, d));
   } catch (err) {
     await betoltoKesz();
     belepoHiba(err.message); $('belepo-jelszo').select();
@@ -9704,7 +10045,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261216093107';
+const VALTOZAT = '20261216094445';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
@@ -9883,7 +10224,7 @@ function kurzorHely() {   // a villogó vonal a beírt szöveg végén (jobbra i
   const h = Math.round(fs * 1.2);
   k.style.left = (x + scrollX) + 'px'; k.style.top = (rr.top + (rr.height - h) / 2 + scrollY) + 'px'; k.style.height = h + 'px';
   k.style.background = cs.color; k.hidden = false;
-  // felugró ablakban (pl. Szerkesztői belépés) a vonal az ablak fölött legyen, ne mögötte
+  // felugró ablakban (pl. Vezetői belépés) a vonal az ablak fölött legyen, ne mögötte
   if (kurzorHely.mezo !== el) {
     kurzorHely.mezo = el; let z = 5;
     for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) { const zi = parseInt(getComputedStyle(a).zIndex, 10); if (zi > z) z = zi; }
