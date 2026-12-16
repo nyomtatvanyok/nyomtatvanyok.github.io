@@ -501,7 +501,7 @@ function sugokepekRendezeseEgyszer() {
 /**
  * Minden letöltött zárós papír a bolt saját mappájába kerül (ha nincs, a program létrehozza):
  *   Zárási papírok archívuma / Oroszlány / 261125._Oroszlány_zárós papír.png
- * Ha ugyanarra a napra többször töltik le, a név végére „_2. változat”, „_3. változat” kerül.
+ * Ha ugyanarra a napra többször töltik le (javítás), a név végére „_javítás”, majd „_2. javítás”, „_3. javítás” kerül.
  */
 function zarasArchiv(p) {
   var bolt = String(p.bolt || '').trim();
@@ -536,9 +536,9 @@ function zarasArchiv(p) {
   // maga a feltöltés (a lassú rész) már zár nélkül, párhuzamosan megy.
   var mappa = archivBoltMappa(bolt);   // minden boltnak saját mappája van az archívumban
   var datumSzoveg = ev + '.' + (ho < 10 ? '0' : '') + ho + '.' + (nap < 10 ? '0' : '') + nap + '.';
-  // rövid név, pl. „261126._Bp, Békásmegyeri Piac_zárós papír.png”, ismétlésnél „…_zárós papír_2. változat.png”
+  // rövid név, pl. „261126._Bp, Békásmegyeri Piac_zárós papír.png”, javításnál „…_zárós papír_javítás.png”, „…_2. javítás.png”
   var alap = String(ev).slice(-2) + (ho < 10 ? '0' : '') + ho + (nap < 10 ? '0' : '') + nap + '._' + bolt + '_zárós papír';
-  var nevE = function (k) { return k <= 1 ? alap + '.png' : alap + '_' + k + '. változat.png'; };
+  var nevE = function (k) { return k <= 1 ? alap + '.png' : k === 2 ? alap + '_javítás.png' : alap + '_' + (k - 1) + '. javítás.png'; };
   var zar = LockService.getScriptLock();
   if (!zar.tryLock(30000)) dob('Most sokan mentenek egyszerre. Próbáld újra pár másodperc múlva.', 'BUSY');
   var nev;

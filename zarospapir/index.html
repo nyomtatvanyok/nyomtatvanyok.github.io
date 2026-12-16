@@ -1366,7 +1366,7 @@ html.bill-nyitva .telepito-golyo, html.gorgetve .telepito-golyo, body:has(#nev-p
   .lap-hely { padding: 10px; }
   .kereso-gomb { font-size: 22px; }
   .datumsor input { flex: 1 1 160px; width: 100%; }
-  .datumsor { flex-wrap: nowrap; gap: 10px; } .datumsor .datum-hely { flex: 1 1 auto; min-width: 0; } #ma-gomb { flex: none; padding-left: 14px; padding-right: 14px; }   /* a „Mai nap” a dátum mellett maradjon */
+  .datumsor { flex-wrap: nowrap; gap: 10px; } .datumsor .datum-hely { flex: 1 1 auto; min-width: 0; } #ma-gomb { flex: none; padding-left: 14px; padding-right: 14px; } .datumsor { flex-wrap: wrap; } .datumsor .datum-hely { flex: 1 1 0; } #tegnap-javit-gomb { flex: 1 1 100%; }   /* a „Mai nap” a dátum mellett maradjon */
   .datum-hely { flex: 1 1 180px; min-width: 0; }
   .lablec, .alul { justify-content: stretch; }
   .belepes, #urites { width: 100%; }
@@ -1470,10 +1470,12 @@ html.bill-nyitva .telepito-golyo, html.gorgetve .telepito-golyo, body:has(#nev-p
       </div>
       <span class="pirula" id="nap-jel" hidden>–</span>
       <button type="button" class="gomb-2" id="ma-gomb">Mai nap</button>
+      <button type="button" class="gomb-2" id="tegnap-javit-gomb">Tegnapi zárás javítása</button>
     </div>
     <ul class="tipp">
       <li><b>Ha egy másik nap forgalmát csinálod:</b> kattints a dátumra. Naptárban válaszd ki a napot.</li>
       <li>Elrontottad? Kattints a <b>„Mai nap”</b> gombra.</li>
+      <li>A tegnapi zárás hibás? Kattints a <b>„Tegnapi zárás javítása”</b> gombra, és csináld meg újra.</li>
     </ul>
     <p class="uzenet hiba" id="datum-hiba" hidden></p>
   </section>
@@ -6104,6 +6106,12 @@ $('naptar').addEventListener('keydown', e => {
 document.addEventListener('click', e => { if (!$('naptar').hidden && !e.target.closest('.datum-hely')) naptarZar(false); });
 $('datum').addEventListener('blur', () => { const d = datumOlvas($('datum').value); if (d) { $('datum').value = allapot.datum = d.szoveg; frissit(); } });
 $('ma-gomb').addEventListener('click', () => { $('datum').value = allapot.datum = maiDatum(); datumFrissit(); frissit(); });
+// Tegnapi zárás javítása: csak a dátumot állítja a tegnapi napra; a mentéskor a szerver „…_javítás” néven teszi a felhőbe, és ez lesz az érvényes
+$('tegnap-javit-gomb').addEventListener('click', () => {
+  const t = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(Date.now() - 864e5)).replace(/-/g, '.') + '.';
+  $('datum').value = allapot.datum = t; datumFrissit(); frissit();
+  if (allapot.bolt) datumJovahagyva = allapot.bolt + '|' + t;   // ezért nem kérdez rá, hogy biztosan erre a napra zár-e
+});
 
 /* ---------- kiadások ---------- */
 const CERUZA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4zM13.5 6.5l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -6683,7 +6691,7 @@ async function archivMentes() {
   const varakozas = [0, 2000, 4500, 8000];
   for (let i = 0; i < varakozas.length; i++) {
     if (varakozas[i]) await varj(varakozas[i] + Math.random() * 1500);
-    try { await gasHivasKuld('zarasArchiv', Object.assign({ png: keszDataUrl.split(',')[1] }, keszAdat)); keszArchivOk = true; break; }
+    try { await gasHivasKuld('zarasArchiv', Object.assign({ png: keszDataUrl.split(',')[1] }, keszAdat)); keszArchivOk = true; try { tzTar.clear(); } catch (e) {} break; }
     catch (e) {
       keszArchivOk = !!(e && e.code === 'BAD' && /Ismeretlen kérés/.test(e.message));
       if (keszArchivOk || (e && (e.code === 'BAD' || e.code === 'LOCKED'))) break;   // ezeken az újrapróbálás nem segít
@@ -6734,7 +6742,7 @@ async function kimenoKuld() {
       if (x.hibas && Date.now() - (x.hibasIdo || 0) < HIBAS_UJRA) continue;
       const elso = !x.probalt;   // első küldés: a szerver kihagyhatja a lassú (Drive-os) ismétlés-ellenőrzést
       if (elso) { try { await kimeno.frissit(Object.assign({}, x, { probalt: 1 })); } catch (e) {} }
-      try { await gasHivasKuld('zarasArchiv', elso ? Object.assign({ elso: 1 }, x.adat) : x.adat); await kimeno.torol(x.id); }   // verzióellenőrzés nélkül: egy közben kiadott új változat ne állítsa meg a feltöltést
+      try { await gasHivasKuld('zarasArchiv', elso ? Object.assign({ elso: 1 }, x.adat) : x.adat); await kimeno.torol(x.id); try { tzTar.clear(); } catch (e) {} }   // verzióellenőrzés nélkül: egy közben kiadott új változat ne állítsa meg a feltöltést
       catch (e) {
         if (e && e.code === 'BAD') { await kimeno.frissit(Object.assign({}, x, { hibas: String(e.message || 'A szerver nem fogadta el.'), hibasIdo: Date.now() })); continue; }   // nem dobjuk el csendben: megjelöljük, és jelezzük
         if (!navigator.onLine) break;   // nincs internet: később újra
@@ -10060,7 +10068,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261216110515';
+const VALTOZAT = '20261216111004';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
