@@ -99,6 +99,10 @@ input.rossz, input.hianyzik { border-color: var(--hiba); background: #fdf0f0; }
 .hiany-uzenet { margin: 0; font-size: 16px; font-weight: 700; color: var(--hiba); line-height: 1.3; }
 .figy-narancs { margin: 0; font-size: 16px; font-weight: 700; color: #b35400; line-height: 1.3; background: #fff4e5; border: 2px solid #f0b46a; border-radius: 10px; padding: 8px 10px; }
 .figy-narancs.piros { color: var(--hiba); background: none; border: 0; padding: 0; }
+.figy-narancs.villog { color: #fff; background: var(--hiba); border-color: var(--hiba); animation: elt-villog 1s steps(1) infinite; }
+@keyframes elt-villog { 50% { background: #fde8e8; color: var(--hiba); } }
+input.elt-villog { border-color: var(--hiba) !important; color: var(--hiba) !important; animation: elt-villog-k 1s steps(1) infinite; }
+@keyframes elt-villog-k { 50% { background: #fde8e8; } }
 .terminal .figy-narancs { grid-column: 1 / -1; margin-top: 6px; font-size: 15px; }
 #bb-hatar-blokk .hatar-sor { display: grid; grid-template-columns: 1fr minmax(110px, 150px); gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--morzsa); }
 #bb-hatar-blokk .hatar-sor:first-of-type { border-top: 0; }
@@ -5265,8 +5269,8 @@ function szokatlanok() {
   const nv = n('navVevo'), rv = e.vevoOssz;
   if (nv != null && rv != null && nv > 0 && rv > 0) {
     const elt = Math.abs(nv - rv);
-    if (elt >= ELTERES_FO && elt * 100 > VEVO_ELTERES_SZAZALEK * Math.min(nv, rv))
-      ki.push({ k: 'navVevo', szoveg: `⚠ A NAV vevőszám (${szamIr(nv, true)}) és az R_keeper vevőszám (${szamIr(rv, true)}) nagyon eltér. Nézd meg, jó mezőbe írtál-e minden számot.` });
+    if (elt >= ELTERES_FO)   // 10 fő eltérés felett már piros, villogó jelzés
+      ki.push({ k: 'navVevo', villog: true, szoveg: `⚠ Vevőszám eltérés: ${szamIr(elt, true)} fő (NAV ${szamIr(nv, true)} · R_keeper ${szamIr(rv, true)}). Nézd át újra a számokat!` });
   }
   if (e.kosar != null && e.kosar > 0 && (e.kosar < KOSAR_MIN || e.kosar > KOSAR_MAX))
     ki.push({ k: 'kosar', kerdes: true, szoveg: `⚠ A kosárérték ${szamIr(Math.round(e.kosar))} Ft lett, ez nagyon szokatlan (általában ${szamIr(KOSAR_MIN)}–${szamIr(KOSAR_MAX)} Ft). Nézd meg a forgalmat és a vevőszámot: lehet, hogy egy szám rossz mezőbe került.`,
@@ -5790,12 +5794,13 @@ function frissitMost() {
     if (ff) { ff.hidden = !fh; ff.textContent = fh; }
     const fi = $('m-fizetoDb'); if (fi) fi.classList.toggle('rossz', !!fh);
     // szokatlan adatok (narancs) és a lehetetlen esetek a kártyánál / munkaóránál (piros)
-    const sz = {}; szokatlanok().forEach(x => { sz[x.k] = x.szoveg; });
+    const sz = {}, szv = {}; szokatlanok().forEach(x => { sz[x.k] = x.szoveg; if (x.villog) szv[x.k] = true; });
     for (const k of SZOKATLAN_MEZOK) {
       const f = $('narancs-' + k); if (!f) continue;
-      const piros = tb[k] || '', h = piros || sz[k] || '';
-      f.hidden = !h; f.textContent = h; f.classList.toggle('piros', !!piros);
+      const piros = tb[k] || '', h = piros || sz[k] || '', villog = !piros && !!szv[k];
+      f.hidden = !h; f.textContent = h; f.classList.toggle('piros', !!piros); f.classList.toggle('villog', villog);
       const i = $('m-' + k); if (i && !i.readOnly) i.classList.toggle('rossz', !!piros);
+      document.querySelectorAll(`#m-${k}, [id^="m-${k}-"]`).forEach(x => x.classList.toggle('elt-villog', villog));
     }
   }
   const fv = $('figy-valto');
@@ -7149,7 +7154,15 @@ function kiemeltCellak(e) {
       jelolt.forEach(mk => jelol(mk, sz));
     });
   });
+  const ve = vevoElteres(e);   // NAV és R_keeper vevőszám: 10 fő eltéréstől mindig piros (minden boltban, nem állítható)
+  if (ve != null) { jelol('navVevo', 1); jelol('vevoOssz', 1); }
   return ki;
+}
+function vevoElteres(e) {
+  if (entE()) return null;
+  const nv = szamOlvas(allapot.ertek.navVevo), rv = e.vevoOssz;
+  if (nv == null || isNaN(nv) || rv == null || isNaN(rv)) return null;
+  const elt = Math.abs(nv - rv); return elt >= ELTERES_FO ? elt : null;
 }
 /* „Területi vezetőnek holnapi feladat”: a zárós papír aljára, kék kézírással – csak ha van hiba (kiemelt érték vagy pénztárhiány) */
 // Melyik napra szól a feladat: H→kedd, K→szerda, Sze→csütörtök, Cs→péntek; P, Szo, V → hétfő (a zárás napja szerint)
@@ -7188,6 +7201,8 @@ function holnapiFeladatok(e) {
       }
     });
   }
+  const ve = vevoElteres(e);
+  if (ve != null) ki.push({ sz: 1, t: `NAV és R_keeper vevőszám eltérés: ${szamIr(ve, true)} fő. Derítsd ki az okát (rontott blokk, kézi nyugta, számla, MUNCH, fizető kártya).` });
   return ki.sort((a, b2) => b2.sz - a.sz);
 }
 function boltBeallKulcs(bolt) { return 'b-' + boltSlug(bolt || allapot.bolt); }
@@ -9549,7 +9564,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261216081828';
+const VALTOZAT = '20261216092316';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
