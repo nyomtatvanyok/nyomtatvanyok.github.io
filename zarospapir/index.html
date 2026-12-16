@@ -6751,10 +6751,25 @@ async function kimenoKuld() {
   } catch (e) {}
   kimenoFut = false; kimenoAllapot();
 }
-window.addEventListener('online', () => { kimenoAllapot(); setTimeout(kimenoKuld, 1500); });
+window.addEventListener('online', () => { const t = Date.now(); kimenoAllapot(); setTimeout(() => { if ([...archivFutok].some(c => (c.__indult || 0) < t)) window.feltoltesUjra(); else kimenoKuld(); }, 1500); });   // visszajött az internet: a közben beragadt küldést elölről kezdi
+// „Feltöltés újraindítása” (a képoldal jobb felső gombja): ha a kapcsolat közben megszakadt, és a feltöltés beragadt,
+// a félbemaradt küldést megszakítjuk, és elölről kezdjük. A szerver a zárás azonosítójáról felismeri, ha már megkapta (nem lesz belőle dupla).
+window.feltoltesUjra = async function () {
+  archivFutok.forEach(c => { try { c.abort(); } catch (e) {} });
+  for (let i = 0; i < 40 && kimenoFut; i++) await varj(100);
+  kimenoFut = false; feltoltKezd = Date.now();
+  kimenoAllapot(); kimenoKuld();
+};
 if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.kimeno) kimenoAllapot(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { kimenoAllapot(); kimenoKuld(); } else if (kimenoElozo > 0) hatterSzinkron(); });   // ha elhagyja a lapot, Androidon a háttérben fejeződik be
-window.addEventListener('offline', kimenoAllapot);
+window.addEventListener('offline', () => { archivFutok.forEach(c => { try { c.abort(); } catch (e) {} }); kimenoAllapot(); });   // elment az internet: a félbemaradt küldést leállítjuk, és „Nincs internet” jelenik meg
+// Őrszem (a telefon nem mindig jelzi, ha elmegy vagy visszajön az internet): 10 mp-enként ránéz.
+// Ha vár zárás feltöltésre, újra megpróbálja; ha egy küldés 2 percnél tovább lóg (megszakadt kapcsolat), elölről kezdi.
+setInterval(() => {
+  const most = Date.now();
+  if ([...archivFutok].some(c => most - (c.__indult || most) > 120000)) { window.feltoltesUjra(); return; }
+  if (kimenoDb > 0 && !kimenoFut) kimenoKuld();
+}, 10000);
 $('kimeno-allapot').addEventListener('click', () => kimenoKuld());
 setTimeout(kimenoKuld, 4000);
 setInterval(kimenoKuld, 60000);
@@ -6920,12 +6935,14 @@ function gasHivas(action, payload) {
   if (!GAS_OLVAS.has(action)) return valtozatOr().then(() => gasHivasKuld(action, payload));
   return gasHivasKuld(action, payload);
 }
+const archivFutok = new Set();   // a folyamatban lévő zárás-feltöltések (a „Feltöltés újraindítása” gomb ezeket szakítja meg)
 function gasHivasKuld(action, payload) {
-  const ac = typeof AbortController === 'function' ? new AbortController() : null;   // gyenge térerőnél se akadjon be: legfeljebb 25 mp-et vár
+  const ac = typeof AbortController === 'function' ? new AbortController() : null;
+  if (ac && action === 'zarasArchiv') { ac.__indult = Date.now(); archivFutok.add(ac); }   // gyenge térerőnél se akadjon be: legfeljebb 25 mp-et vár
   const ido = ac ? setTimeout(() => ac.abort(), action === 'atvetel' ? 90000 : action === 'qrMentes' ? 45000 : action === 'zarasArchiv' ? 180000 : action === 'tegnapiZaras' ? 45000 : /^zaras(Torol|Lista)$/.test(action) ? 90000 : /^vezeto/.test(action) ? 90000 : /^(riport|hianyzo)/.test(action) ? 60000 : 15000) : null;
   return fetch(SUGO_API, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
     body: JSON.stringify({ action, key: gasToken || '', payload: payload || {} }), signal: ac ? ac.signal : undefined })
-    .finally(() => { if (ido) clearTimeout(ido); })
+    .finally(() => { if (ido) clearTimeout(ido); if (ac) archivFutok.delete(ac); })
     .then(r => { if (!r.ok) throw new Error('A szerver most nem érhető el. Próbáld újra pár perc múlva.'); return r.json(); })
     .then(r => {
       if (r && r.ok) return r.data;
@@ -10070,7 +10087,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261216111300';
+const VALTOZAT = '20261216113347';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
