@@ -840,7 +840,8 @@ input.cimletes { cursor: pointer; background: var(--feher); }
 .nyt-sor { display: grid; gap: 6px; padding: 10px 12px; border: 1px solid var(--morzsa); border-radius: 12px; background: var(--liszt); min-width: 0; }
 .nyt-sor b { font-size: 16px; }
 .nyt-napok { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
-.nyt-nap { min-height: 40px; padding: 4px 0; border: 2px solid #cfc6ba; border-radius: 10px; background: #eee9e2; color: #8a7c6c; font: 700 14px var(--szoveg); cursor: pointer; text-decoration: line-through; }
+.nyt-nap { min-height: 48px; padding: 3px 0; border: 2px solid #cfc6ba; border-radius: 10px; background: #eee9e2; color: #8a7c6c; font: 700 14px/1.1 var(--szoveg); cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; }
+.nyt-nap[aria-pressed="false"]::after { content: 'zárva'; font-size: 11px; font-weight: 800; color: #c62828; }   /* kikapcsolt nap: kis piros „zárva” felirat */
 .nyt-nap[aria-pressed="true"], .nyt-minta.nyitva { border-color: #5aa05a; background: #e3f4e1; color: #1b5e20; text-decoration: none; }
 .nyt-minta { padding: 0 6px; border-radius: 6px; background: #eee9e2; color: #8a7c6c; }
 .nyt-uj { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-items: end; }
@@ -10223,7 +10224,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261216115411';
+const VALTOZAT = '20261216144126';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
