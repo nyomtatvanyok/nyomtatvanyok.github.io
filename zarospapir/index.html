@@ -827,6 +827,34 @@ input.cimletes { cursor: pointer; background: var(--feher); }
 .frissit-x.forog svg { animation: frissitForog .8s linear infinite; }
 @keyframes frissitForog { to { transform: rotate(360deg); } }
 .zt-fejlec { padding-right: 120px; }
+.zt-nyt { border: 2px solid var(--morzsa); border-radius: 14px; overflow: hidden; background: #fff; }
+.zt-nyt-fej { display: flex; width: 100%; align-items: center; gap: 10px; padding: 13px 14px; border: 0; border-radius: 0; background: var(--liszt); color: var(--kakao); font: 800 18px var(--szoveg); text-align: left; cursor: pointer; min-height: 0; }
+.zt-nyt-fej > span { flex: 1 1 auto; }
+.zt-nyt-fej small { font-size: 15px; font-weight: 800; white-space: nowrap; color: var(--masodlagos); }
+.zt-nyt-fej::after { content: ''; flex: none; width: 10px; height: 10px; margin: 0 4px 0 6px; border-right: 3px solid currentColor; border-bottom: 3px solid currentColor; transform: translateY(-3px) rotate(45deg); transition: transform .15s; }
+.zt-nyt-fej[aria-expanded="true"]::after { transform: translateY(3px) rotate(-135deg); }
+.zt-nyt-test { display: grid; gap: 10px; padding: 12px 14px 14px; min-width: 0; }
+.zt-nyt-test h4 { margin: 6px 0 0; font-size: 17px; color: var(--barna); }
+.zt-nyt-test .tipp { margin: 0; }
+.nyt-het { display: grid; gap: 8px; }
+.nyt-sor { display: grid; gap: 6px; padding: 10px 12px; border: 1px solid var(--morzsa); border-radius: 12px; background: var(--liszt); min-width: 0; }
+.nyt-sor b { font-size: 16px; }
+.nyt-napok { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+.nyt-nap { min-height: 40px; padding: 4px 0; border: 2px solid #cfc6ba; border-radius: 10px; background: #eee9e2; color: #8a7c6c; font: 700 14px var(--szoveg); cursor: pointer; text-decoration: line-through; }
+.nyt-nap[aria-pressed="true"], .nyt-minta.nyitva { border-color: #5aa05a; background: #e3f4e1; color: #1b5e20; text-decoration: none; }
+.nyt-minta { padding: 0 6px; border-radius: 6px; background: #eee9e2; color: #8a7c6c; }
+.nyt-uj { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-items: end; }
+.nyt-uj #nyt-hozzaad { grid-column: 1 / -1; min-height: 48px; }
+.zt-nyt input[type=date], .zt-nyt input[type=text], .zt-nyt select { width: 100%; box-sizing: border-box; min-height: 48px; padding: 8px 12px; border: 2px solid var(--morzsa); border-radius: 12px; background: var(--feher); color: var(--kakao); font: 400 17px var(--szoveg); min-width: 0; }
+.nyt-esetek { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.nyt-esetek li { display: flex; align-items: center; gap: 10px; padding: 8px 10px 8px 12px; border-radius: 10px; border: 1px solid #f3c4c4; background: #fff7f7; }
+.nyt-esetek li.nyitva { border-color: #b9dcb9; background: #eef7ee; }
+.nyt-esetek li.mult { opacity: .6; }
+.nyt-esetek li > span { flex: 1 1 auto; min-width: 0; display: grid; gap: 1px; }
+.nyt-esetek li small { font-size: 14px; color: var(--masodlagos); }
+.nyt-esetek li button { flex: none; width: 40px; height: 40px; min-height: 0; padding: 0; border-radius: 10px; }
+.nyt-esetek li.ures { border-style: dashed; border-color: var(--morzsa); background: var(--feher); color: var(--masodlagos); }
+.zt-hiany-lista li.zarva { background: #f4f1ec; border-color: #ddd3c5; }
 .zt-hiany { border: 2px solid #c62828; border-radius: 14px; overflow: hidden; background: #fff; }
 .zt-hiany-fej { display: flex; width: 100%; align-items: center; gap: 10px; padding: 13px 14px; border: 0; border-radius: 0; background: #fff1f1; color: #b71c1c; font: 800 18px var(--szoveg); text-align: left; cursor: pointer; min-height: 0; }
 .zt-hiany-fej > span { flex: 1 1 auto; }
@@ -1766,6 +1794,26 @@ html.bill-nyitva .telepito-golyo, html.gorgetve .telepito-golyo, body:has(#nev-p
     </div>
     <div class="zt-gorget" id="zt-gorget">
       <label class="zt-szuro"><span>Üzlet</span><select id="zt-bolt"></select></label>
+      <div class="zt-nyt" id="zt-nyt">
+        <button type="button" class="zt-nyt-fej" id="zt-nyt-fej" aria-expanded="false" aria-controls="zt-nyt-test"><span>Nyitvatartás</span><small id="zt-nyt-db"></small></button>
+        <div class="zt-nyt-test" id="zt-nyt-test" hidden>
+          <h4>Heti nyitvatartás</h4>
+          <p class="tipp">Nyomj a napra: <b class="nyt-minta nyitva">zöld</b> = nyitva, <b class="nyt-minta">szürke</b> = zárva.</p>
+          <div class="nyt-het" id="nyt-het"></div>
+          <h4>Eseti nyitvatartás (ünnepek)</h4>
+          <p class="tipp">Az adott napon ez érvényes, a heti nyitvatartás helyett.</p>
+          <div class="nyt-uj">
+            <label class="zt-szuro"><span>Nap</span><input type="date" id="nyt-datum"></label>
+            <label class="zt-szuro"><span>Üzlet</span><select id="nyt-bolt"></select></label>
+            <label class="zt-szuro"><span>Állapot</span><select id="nyt-allapot"><option value="1">Zárva</option><option value="0">Nyitva</option></select></label>
+            <label class="zt-szuro"><span>Megjegyzés</span><input type="text" id="nyt-megj" maxlength="40" placeholder="pl. Karácsony" autocomplete="off"></label>
+            <button type="button" class="gomb-2" id="nyt-hozzaad">+ Hozzáadás</button>
+          </div>
+          <ul class="nyt-esetek" id="nyt-esetek"></ul>
+          <p class="uzenet" id="nyt-uzenet" role="status" hidden></p>
+          <button type="button" class="gomb-fo" id="nyt-ment">Nyitvatartás mentése</button>
+        </div>
+      </div>
       <label class="zt-szuro"><span>Keresés</span><input type="search" id="zt-kereso" placeholder="Dátum vagy név, pl. 12.10 vagy Anna" autocomplete="off" enterkeyhint="search"></label>
       <div class="zt-hiany" id="zt-hiany">
         <button type="button" class="zt-hiany-fej" id="zt-hiany-fej" aria-expanded="false" aria-controls="zt-hiany-test"><span>Hiányzó zárások</span><small id="zt-hiany-db"></small></button>
@@ -9199,8 +9247,14 @@ $('zn-x').addEventListener('click', znZar); $('zn-vissza').addEventListener('cli
 $('zn-ablak').addEventListener('mousedown', e => { if (e.target === $('zn-ablak')) znZar(); });
 $('zn-ablak').addEventListener('keydown', e => { if (e.key === 'Escape' && $('atkerdes').hidden) { e.preventDefault(); e.stopPropagation(); znZar(); } });
 function ztNyit() { ztElozo = document.activeElement; $('zt-ablak').hidden = false; $('zt-x').focus(); }
-function ztZar() { $('zt-ablak').hidden = true; if (ztElozo && ztElozo.isConnected) ztElozo.focus(); }
-$('zt-x').addEventListener('click', ztZar);
+function ztZar(mentesNelkul) {
+  if (nytValtozott && !mentesNelkul) {   // nem mentett nyitvatartás: ne vesszen el szó nélkül
+    kerdez('Nincs mentve a nyitvatartás!', 'A módosításaid elvesznek, ha most bezárod.', '', [{ html: 'Kattints a <b>„Nyitvatartás mentése”</b> gombra, ha meg akarod tartani.' }],
+      'Bezárom mentés nélkül', () => { nytValtozott = false; ztZar(true); }, { megse: 'Vissza, elmentem', kozep: true, igenOsztaly: 'visszaallit' });
+    return;
+  }
+  $('zt-ablak').hidden = true; if (ztElozo && ztElozo.isConnected) ztElozo.focus(); }
+$('zt-x').addEventListener('click', () => ztZar());
 $('zt-ablak').addEventListener('mousedown', e => { if (e.target === $('zt-ablak')) ztZar(); });
 $('zt-ablak').addEventListener('keydown', e => { if (e.key === 'Escape' && $('atkerdes').hidden && $('zn-ablak').hidden) { e.preventDefault(); ztZar(); } });
 $('zt-bolt').addEventListener('change', ztRajz);
@@ -9374,6 +9428,84 @@ function ztTorolKerdez(z, utana) {   // a zárás törlése (a listából és a 
         }
       });
 }
+/* --- Nyitvatartás: boltonként a hét napjai (nyitva / zárva) + eseti nyitvatartás (ünnepek), ami az adott napon felülírja.
+   A „Hiányzó zárások” (és a szerver hiányzó-figyelése, hajnali jelentése) a zárva tartó boltot nem számolja hiányzónak – visszamenőleg is.
+   Tárolás: a súgók között, „nyitvatartas” kulcson: { h: { bolt: "1111110" (hétfő…vasárnap, 1 = nyitva) }, e: [{ d: "2026-12-24", b: bolt | "*", z: 1 | 0, m: megjegyzés }] } --- */
+const NYT_KULCS = 'nyitvatartas', NYT_NAPOK = ['H', 'K', 'Sze', 'Cs', 'P', 'Szo', 'V'], NYT_NAP_NEV = ['hétfő', 'kedd', 'szerda', 'csütörtök', 'péntek', 'szombat', 'vasárnap'];
+function nytOlvas() {
+  try { const j = JSON.parse((sugok[NYT_KULCS] || {}).szoveg || '{}'); return { h: j.h && typeof j.h === 'object' ? j.h : {}, e: Array.isArray(j.e) ? j.e : [] }; }
+  catch (e) { return { h: {}, e: [] }; }
+}
+function nytIso(datum) { return String(datum).replace(/\.$/, '').replace(/\./g, '-'); }
+function nyitvaE(bolt, datum, ny) {   // datum: „2026.12.24.” vagy „2026-12-24”
+  ny = ny || nytOlvas(); const iso = nytIso(datum);
+  const sajat = ny.e.find(x => x.d === iso && x.b === bolt) || ny.e.find(x => x.d === iso && x.b === '*');
+  if (sajat) return !sajat.z;
+  const het = String(ny.h[bolt] || ''), n = (new Date(iso + 'T12:00:00Z').getUTCDay() + 6) % 7;
+  return het[n] !== '0';
+}
+let nytUj = { h: {}, e: [] }, nytValtozott = false;
+function nytAktiv() { return [...KESZ].filter(b => !REJTETT.has(b) && !TOROLT.has(b)).sort((a, b) => a.localeCompare(b, 'hu')); }
+function nytBetolt() { nytUj = JSON.parse(JSON.stringify(nytOlvas())); nytValtozott = false; $('nyt-uzenet').hidden = true; nytRajz(); }
+function nytUzen(sz, ok) { const u = $('nyt-uzenet'); u.hidden = !sz; u.textContent = sz; u.className = 'uzenet ' + (ok ? 'ok' : 'hiba'); }
+function nytJelol() { nytValtozott = true; nytUzen('Nincs mentve: nyomd meg a „Nyitvatartás mentése” gombot.', false); nytFej(); }
+function nytFej() {
+  const ma = ztNapDatum(0), zarva = nytAktiv().filter(b => !nyitvaE(b, ma, nytUj));
+  $('zt-nyt-db').textContent = zarva.length ? `Ma zárva: ${zarva.length} üzlet` : 'Ma minden üzlet nyitva';
+}
+function nytRajz() {
+  const boltok = nytAktiv(), het = $('nyt-het'); het.textContent = '';
+  boltok.forEach(b => {
+    const sor = document.createElement('div'); sor.className = 'nyt-sor';
+    const n = document.createElement('b'); n.textContent = b;
+    const napok = document.createElement('div'); napok.className = 'nyt-napok'; napok.setAttribute('role', 'group'); napok.setAttribute('aria-label', b + ' nyitvatartása');
+    NYT_NAPOK.forEach((nap, i) => {
+      const g = document.createElement('button'); g.type = 'button'; g.className = 'nyt-nap'; g.textContent = nap;
+      const nyitva = () => String(nytUj.h[b] || '1111111')[i] !== '0';
+      const all = () => { g.setAttribute('aria-pressed', String(nyitva())); g.setAttribute('aria-label', `${NYT_NAP_NEV[i]}: ${nyitva() ? 'nyitva' : 'zárva'}`); };
+      g.addEventListener('click', () => { const t = String(nytUj.h[b] || '1111111').split(''); t[i] = nyitva() ? '0' : '1'; nytUj.h[b] = t.join(''); if (nytUj.h[b] === '1111111') delete nytUj.h[b]; all(); nytJelol(); });
+      all(); napok.appendChild(g);
+    });
+    sor.append(n, napok); het.appendChild(sor);
+  });
+  const sel = $('nyt-bolt'), regi = sel.value; sel.textContent = '';
+  [['*', 'Minden üzlet']].concat(boltok.map(b => [b, b])).forEach(([v, t]) => { const o = document.createElement('option'); o.value = v; o.textContent = t; sel.appendChild(o); });
+  sel.value = [...sel.options].some(o => o.value === regi) ? regi : '*';
+  const ul = $('nyt-esetek'); ul.textContent = '';
+  const ma = nytIso(ztNapDatum(0)), lista = nytUj.e.slice().sort((x, y) => x.d < y.d ? -1 : x.d > y.d ? 1 : 0);
+  if (!lista.length) { const li = document.createElement('li'); li.className = 'ures'; li.textContent = 'Még nincs eseti nyitvatartás.'; ul.appendChild(li); }
+  lista.forEach(x => {
+    const li = document.createElement('li'); li.className = (x.z ? '' : 'nyitva') + (x.d < ma ? ' mult' : '');
+    const sz = document.createElement('span'), f = document.createElement('b'), al = document.createElement('small');
+    const nap = NYT_NAP_NEV[(new Date(x.d + 'T12:00:00Z').getUTCDay() + 6) % 7];
+    f.textContent = `${x.d.replace(/-/g, '.')}. ${nap} – ${x.z ? 'ZÁRVA' : 'NYITVA'}`;
+    al.textContent = (x.b === '*' ? 'Minden üzlet' : x.b) + (x.m ? ' · ' + x.m : '');
+    sz.append(f, al);
+    const t = document.createElement('button'); t.type = 'button'; t.className = 'gomb-2'; t.textContent = '✕'; t.setAttribute('aria-label', 'Törlés: ' + f.textContent);
+    t.addEventListener('click', () => { nytUj.e = nytUj.e.filter(y => y !== x); nytRajz(); nytJelol(); });
+    li.append(sz, t); ul.appendChild(li);
+  });
+  nytFej();
+}
+$('zt-nyt-fej').addEventListener('click', () => { const t = $('zt-nyt-test'), most = t.hidden; t.hidden = !most; $('zt-nyt-fej').setAttribute('aria-expanded', String(most)); });
+$('nyt-hozzaad').addEventListener('click', () => {
+  const d = $('nyt-datum').value, b = $('nyt-bolt').value, z = $('nyt-allapot').value === '1' ? 1 : 0, m = $('nyt-megj').value.trim().slice(0, 40);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) { nytUzen('Válaszd ki a napot.', false); $('nyt-datum').focus(); return; }
+  nytUj.e = nytUj.e.filter(x => !(x.d === d && x.b === b));   // ugyanarra a napra és boltra csak egy lehet: az új felülírja
+  const uj = { d, b, z }; if (m) uj.m = m; nytUj.e.push(uj);
+  $('nyt-megj').value = ''; $('nyt-allapot').value = '1'; nytRajz(); nytJelol();
+});
+$('nyt-ment').addEventListener('click', async () => {
+  const hatar = nytIso(ztNapDatum(400));   // a több mint egy évvel korábbi eseti napok már nem kellenek
+  const adat = { t: 'nyitva', h: nytUj.h, e: nytUj.e.filter(x => x.d >= hatar) };
+  const szoveg = JSON.stringify(adat);
+  try {
+    await kezeloHivas('mentes', { kulcs: NYT_KULCS, cim: 'Nyitvatartás', bolt: '', szoveg, kep: null, kepMarad: false, lathato: false }, 'A nyitvatartás mentése…');
+    sugok[NYT_KULCS] = Object.assign({}, sugok[NYT_KULCS] || {}, { szoveg, kepId: null, lathato: false }); tarol('zarospapir:sugok', sugok);
+    nytValtozott = false; nytUzen('✓ A nyitvatartás elmentve. A hiányzó zárások listája ehhez igazodik.', true); ztHianyRajz(); nytFej();
+  } catch (e) { if (e.code !== 'AUTH') nytUzen('Nem sikerült menteni: ' + e.message, false); }
+});
+
 // Hiányzó zárások: az aktív üzletek közül melyik nem zárt a kiválasztott napon
 function ztNapDatum(n) { const p = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(Date.now() - n * 864e5)); return p.replace(/-/g, '.') + '.'; }
 function ztHianyNapok() {
@@ -9386,11 +9518,14 @@ function ztHianyRajz() {
   if (!$('zt-hiany-nap').options.length) ztHianyNapok();
   const d = $('zt-hiany-nap').value, ma = d === ztNapDatum(0);
   const aktiv = [...KESZ].filter(b => !REJTETT.has(b) && !TOROLT.has(b)).sort((a, b) => a.localeCompare(b, 'hu'));
-  const hiany = aktiv.filter(b => !ztAdat.some(z => z.bolt === b && z.datum === d));
+  const nincs = aktiv.filter(b => !ztAdat.some(z => z.bolt === b && z.datum === d));
+  const hiany = nincs.filter(b => nyitvaE(b, d)), zarva = nincs.filter(b => !nyitvaE(b, d));   // a nyitvatartás szerint zárva tartó bolt nem hiányzik
   $('zt-hiany').classList.toggle('mind-kesz', !hiany.length);
   $('zt-hiany-db').textContent = (ma ? 'Ma: ' : ztDatumNap({ datum: d }).slice(5) + ': ') + (hiany.length ? `${hiany.length} üzlet` : 'mind kész ✓');
   const ul = $('zt-hiany-lista'); ul.textContent = '';
-  if (!hiany.length) { const li = document.createElement('li'); li.className = 'ok'; li.textContent = '✓ Ezen a napon minden aktív üzlet elkészítette a zárást.'; ul.appendChild(li); return; }
+  const zarvaSor = () => { if (!zarva.length) return; const li = document.createElement('li'); li.className = 'zarva'; const n = document.createElement('b'), sm = document.createElement('small');
+    n.textContent = `Zárva tartott (${zarva.length})`; sm.textContent = zarva.join(' · '); li.append(n, sm); ul.appendChild(li); };
+  if (!hiany.length) { const li = document.createElement('li'); li.className = 'ok'; li.textContent = '✓ Ezen a napon minden nyitva tartó üzlet elkészítette a zárást.'; ul.appendChild(li); zarvaSor(); return; }
   hiany.forEach(b => {
     const li = document.createElement('li'), n = document.createElement('b'), sm = document.createElement('small');
     n.textContent = b;
@@ -9398,6 +9533,7 @@ function ztHianyRajz() {
     sm.textContent = utolso ? `Utolsó zárás: ${ztDatumNap(utolso)}` : 'Ebből az üzletből még nincs zárás.';
     li.append(n, sm); ul.appendChild(li);
   });
+  zarvaSor();
 }
 $('zt-hiany-fej').addEventListener('click', () => { const t = $('zt-hiany-test'), most = t.hidden; t.hidden = !most; $('zt-hiany-fej').setAttribute('aria-expanded', String(most)); });
 $('zt-hiany-nap').addEventListener('change', ztHianyRajz);
@@ -9439,11 +9575,11 @@ $('szerk-zarasok').addEventListener('click', async () => {
     $('zt-ok').textContent = er.code === 'BAD' && /Ismeretlen kérés/.test(er.message)
       ? 'A szerver még a RÉGI programot futtatja, ezért ez a funkció még nem működik. Az Apps Scriptben: Telepítés → Telepítések kezelése → a meglévő telepítésnél a ceruza → Verzió: „Új verzió” → Telepítés.'
       : 'Nem sikerült betölteni a zárásokat: ' + er.message;
-    $('zt-ok').hidden = false; ztNyit(); return;
+    $('zt-ok').hidden = false; nytBetolt(); ztNyit(); return;
   }
   ztAdat = d.zarasok || [];
   ztValaszto(); ztHianyNapok();
-  $('zt-ok').hidden = true; ztRajz(); ztHianyRajz(); ztNyit();
+  $('zt-ok').hidden = true; ztRajz(); ztHianyRajz(); nytBetolt(); ztNyit();
 });
 
 /* --- szerkesztők kezelése (admin) és saját jelszó --- */
@@ -9461,7 +9597,7 @@ $('kezelo-ablak').addEventListener('keydown', e => { if (e.key === 'Escape' && $
 async function kezeloHivas(action, payload, szoveg) {
   betoltoMutat(szoveg); merfold(90);
   try { const d = await gasHivas(action, payload); await betoltoKesz(); return d; }
-  catch (e) { await betoltoKesz(); if (e.code === 'AUTH') { kezeloZar(); riportZar(); ztZar(); vnZar(); vkZar(); szerkesztoKi(); belepesHiba('Lejárt a belépésed. Lépj be újra.'); } throw e; }
+  catch (e) { await betoltoKesz(); if (e.code === 'AUTH') { kezeloZar(); riportZar(); ztZar(true); vnZar(); vkZar(); szerkesztoKi(); belepesHiba('Lejárt a belépésed. Lépj be újra.'); } throw e; }
 }
 function kezeloRajz() {
   const ul = $('kezelo-lista'); ul.textContent = '';
@@ -10087,7 +10223,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261216113347';
+const VALTOZAT = '20261216115411';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }

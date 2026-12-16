@@ -1317,6 +1317,18 @@ function aktivBoltok() {
   var torolt = j.torolt || [];
   return (j.boltok || []).filter(function (b) { return torolt.indexOf(b) < 0; });
 }
+/** Nyitvatartás (a szerkesztőben, a „Beérkezett zárások” ablakban állítható): nyitva van-e a bolt az adott napon (iso: 2026-12-24).
+ *  Eseti (ünnepi) beállítás felülírja a heti nyitvatartást. Ha nincs beállítva semmi: nyitva. */
+function nyitvatartas() {
+  try { var j = JSON.parse((sugokOlvas()['nyitvatartas'] || {}).szoveg || '{}'); return { h: j.h || {}, e: j.e || [] }; } catch (e) { return { h: {}, e: [] }; }
+}
+function nyitvaE(bolt, iso, ny) {
+  ny = ny || nyitvatartas();
+  var es = ny.e.filter(function (x) { return x.d === iso && x.b === bolt; })[0] || ny.e.filter(function (x) { return x.d === iso && x.b === '*'; })[0];
+  if (es) return !es.z;
+  var het = String(ny.h[bolt] || ''), n = (new Date(iso + 'T12:00:00Z').getUTCDay() + 6) % 7;
+  return het.charAt(n) !== '0';
+}
 /** Az előző nap jelentése. Időzítőből: a címzetteknek; próbából: csak a megadott címre. Visszaadja, hány bolt zárt. */
 function hajnaliJelentes(csakNeki, isoKert) {
   if (typeof csakNeki !== 'string') csakNeki = '';   // időzítőből egy esemény-objektum érkezik
@@ -1341,6 +1353,7 @@ function hajnaliJelentes(csakNeki, isoKert) {
     });
   }
   var db = Object.keys(zarasok).length; if (!db) return 0;
+  var ny = nyitvatartas();
   var boltok = aktivBoltok().concat(Object.keys(zarasok)).filter(function (b, i, t) { return t.indexOf(b) === i; }).sort(function (x, y) { return x.localeCompare(y, 'hu'); });
   // szendvicsüzemes bolt: a bolt beállítása szerint, vagy ha a zárásban külön meg van adva a szendvicsüzem munkaórája
   var szendvicsek = boltok.filter(function (b) { return szendvicsBolt(b) || (zarasok[b] && zarasok[b].szendvics != null); });
@@ -1348,7 +1361,7 @@ function hajnaliJelentes(csakNeki, isoKert) {
   var fejlec = ['Bolt', 'NAV (Ft)', vanSzendvics ? 'Pult óra' : 'Munkaóra'].concat(vanSzendvics ? ['Szendvics óra'] : []);
   var sorok = boltok.map(function (b) {
     var x = zarasok[b], sz = szendvicsek.indexOf(b) >= 0;
-    if (!x) return [b, 'nincs zárás', ''].concat(vanSzendvics ? [''] : []);
+    if (!x) return [b, nyitvaE(b, iso, ny) ? 'nincs zárás' : 'zárva', ''].concat(vanSzendvics ? [''] : []);
     return [b, x.nav == null ? '' : x.nav, x.ora == null ? '' : x.ora].concat(vanSzendvics ? [sz ? (x.szendvics == null ? 'nincs megadva' : x.szendvics) : 'nincs'] : []);
   });
   var szum = function (i) { return sorok.reduce(function (t, r) { return t + (typeof r[i] === 'number' ? r[i] : 0); }, 0); };
@@ -1409,7 +1422,8 @@ function hianyzoFigyeles(csakNeki) {
   var kinek = csakNeki ? [csakNeki] : (cimekOlvas()[HIANYZO] || []);
   var most = new Date(), datum = Utilities.formatDate(most, 'Europe/Budapest', 'yyyy.MM.dd.');
   var napNev = ['vasárnap', 'hétfő', 'kedd', 'szerda', 'csütörtök', 'péntek', 'szombat'][Number(Utilities.formatDate(most, 'Europe/Budapest', 'u')) % 7];
-  var hianyzik = aktivBoltok().filter(function (b) { try { return !napiZarasFajlok(b, most).length; } catch (e) { return false; } })
+  var maIso = Utilities.formatDate(most, 'Europe/Budapest', 'yyyy-MM-dd'), ny = nyitvatartas();
+  var hianyzik = aktivBoltok().filter(function (b) { if (!nyitvaE(b, maIso, ny)) return false; try { return !napiZarasFajlok(b, most).length; } catch (e) { return false; } })   // a zárva tartó bolt nem hiányzik
     .sort(function (x, y) { return x.localeCompare(y, 'hu'); });
   if (!kinek.length || !hianyzik.length) return { hianyzik: hianyzik };
   var ido = Utilities.formatDate(most, 'Europe/Budapest', 'HH:mm');
