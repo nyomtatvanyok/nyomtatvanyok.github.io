@@ -8212,7 +8212,8 @@ $('szerk-qrnyomt').addEventListener('click', async () => {
 function qrnZar() { $('qrn-valaszto').hidden = true; $('qrn-ablak').hidden = true; if (qrnElozo && qrnElozo.isConnected) qrnElozo.focus(); }
 $('qrn-x').addEventListener('click', qrnZar);
 $('qrn-ablak').addEventListener('keydown', e => { if (e.key === 'Escape' && $('qrn-valaszto').hidden) { e.preventDefault(); qrnZar(); } });
-$('qrn-urit').addEventListener('click', () => { qrnHelyek = Array(8).fill(null); qrnRajz(); });
+function qrnUrit() { qrnHelyek = Array(8).fill(null); qrnRajz(); }
+$('qrn-urit').addEventListener('click', qrnUrit);
 async function qrnPdf() {   // a lapon szereplő boltok képei egyszer, a helyek ezekre hivatkoznak
   const boltok = [...new Set(qrnHelyek.filter(Boolean))], kepek = [];
   betoltoMutat('A PDF készül…'); let n = 0;
@@ -8253,9 +8254,10 @@ $('qrn-nyomtat').addEventListener('click', async () => {
     await Promise.all([...d.images].map(im => (im.decode ? im.decode().catch(() => {}) : 0)));
     await betoltoKesz();
     const w = ifr.contentWindow; w.focus(); w.print();
+    qrnUrit(); qrnZar();   // nyomtatás után: üres lap, az ablak bezárul (a nyomtatandó kép már a rejtett keretben van)
   } catch (e) {   // ha a böngésző így nem tud nyomtatni: a PDF új lapon nyílik meg, onnan nyomtatható
     await betoltoKesz();
-    try { const url = URL.createObjectURL(new Blob([await qrnPdf()], { type: 'application/pdf' })); window.open(url, '_blank'); setTimeout(() => URL.revokeObjectURL(url), 120000); } catch (e2) {}
+    try { const url = URL.createObjectURL(new Blob([await qrnPdf()], { type: 'application/pdf' })); window.open(url, '_blank'); setTimeout(() => URL.revokeObjectURL(url), 120000); qrnUrit(); qrnZar(); } catch (e2) {}
   }
 });
 /* ---------- Kategória (lépés) leírások: alapszöveg + a szerkesztő által mentett változat („kategoria-leirasok”, minden boltra) ---------- */
@@ -10068,7 +10070,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261216111004';
+const VALTOZAT = '20261216111300';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
