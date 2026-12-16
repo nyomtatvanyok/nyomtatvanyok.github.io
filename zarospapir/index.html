@@ -751,6 +751,21 @@ input.cimletes { cursor: pointer; background: var(--feher); }
 #boltok-urlap > .parban { position: sticky; bottom: calc(-22px - env(safe-area-inset-bottom, 0px)); z-index: 3; background: var(--feher);
   margin: 0 -24px calc(-22px - env(safe-area-inset-bottom, 0px)); padding: 12px 24px calc(22px + env(safe-area-inset-bottom, 0px));
   border-top: 1px solid var(--morzsa); border-radius: 0 0 12px 12px; box-shadow: 0 -8px 16px -10px rgba(74,40,16,.25); }
+.qrn-kartya { width: min(860px, 100%); }
+.qrn-lap { width: min(100%, max(280px, calc((100dvh - 360px) * 1.414))); margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(2, auto); aspect-ratio: 297 / 210; background: #fff; border: 2px solid var(--morzsa); border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(74,40,16,.12); }
+.qrn-hely { position: relative; display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 0; padding: 0; border: 0; border-right: 1px dashed #aaa; border-bottom: 1px dashed #aaa; background: #fff; cursor: pointer; border-radius: 0; }
+.qrn-hely:nth-child(4n) { border-right: 0; } .qrn-hely:nth-child(n+5) { border-bottom: 0; }
+.qrn-hely img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.qrn-plusz { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--gomb); color: #fff; font-size: 30px; font-weight: 700; line-height: 1; box-shadow: 0 2px 6px rgba(0,0,0,.2); }
+.qrn-hely:hover .qrn-plusz, .qrn-hely:focus-visible .qrn-plusz { background: var(--gomb-hover); }
+.qrn-hely.tele:hover, .qrn-hely.tele:focus-visible { outline: 3px solid var(--gomb); outline-offset: -3px; }
+.qrn-db { text-align: center; margin: 0; }
+.qrn-valaszto { position: fixed; inset: 0; z-index: 2; display: flex; padding: 16px; background: rgba(74,40,16,.35); }
+.qrn-v-kartya { margin: auto; width: min(420px, 100%); max-height: calc(100dvh - 32px); display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 12px; background: var(--feher); border: 4px solid var(--barna); border-radius: 18px; padding: 18px; }
+.qrn-v-kartya h4 { margin: 0; font-size: 19px; }
+.qrn-v-lista { display: grid; gap: 8px; overflow-y: auto; overscroll-behavior: contain; }
+.qrn-v-lista button { text-align: left; min-height: 48px; }
+.qrn-v-lista button.most { border-color: var(--gomb); background: #fff4e5; }
 #qr-kep.qr-tolt { animation: qrTolt 1.2s ease-in-out infinite; }
 @keyframes qrTolt { 50% { opacity: .45; } }
 .bk-sugo { margin-top: -6px; }
@@ -1340,6 +1355,7 @@ html.bill-nyitva .telepito-golyo, html.gorgetve .telepito-golyo, body:has(#nev-p
     <div class="gombsor">
       <button type="button" class="gomb-2 menu-kartya" id="szerk-bolt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0M14 4v4M8 10v4M16 16v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Üzlet beállításai</span></button>
       <button type="button" class="gomb-2 menu-kartya" id="szerk-boltok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 20h2M20 14v2M7 7h0M17 7h0M7 17h0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Üzletek és QR-kódok</span></button>
+      <button type="button" class="gomb-2 menu-kartya" id="szerk-qrnyomt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3h10v6M7 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-3M7 14h10v7H7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>QR-kódok nyomtatása</span></button>
       <button type="button" class="gomb-2 menu-kartya" id="szerk-kategoria"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5M9 8h7M9 12h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Kitöltési útmutató</span></button>
       <button type="button" class="gomb-2 menu-kartya" id="szerk-kezeles" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6zM12 11a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM7.5 16.5a5 5 0 0 1 9 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Felhasználók és jogosultságok</span></button>
       <button type="button" class="gomb-2 menu-kartya" id="szerk-riport" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Riportok és értesítések</span></button>
@@ -1950,6 +1966,26 @@ html.bill-nyitva .telepito-golyo, html.gorgetve .telepito-golyo, body:has(#nev-p
     <p class="tipp" style="text-align:center;word-break:break-all"><a id="qr-link" target="_blank" rel="noopener"></a></p>
     <button type="button" class="gomb-fo qr-nyomtat" id="qr-nyomtat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3h10v6M7 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-3M7 14h10v7H7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Nyomtatás (A/4, 2 db A/7-es kártya)</button>
     <div class="parban"><button type="button" class="gomb-2" id="qr-masol">Link másolása</button><button type="button" class="gomb-2" id="qr-letolt">PDF letöltése</button></div>
+  </div>
+</div>
+<div class="belepo-ablak" id="qrn-ablak" hidden role="dialog" aria-modal="true" aria-labelledby="qrn-cim">
+  <div class="belepo-kartya kezelo-kartya qrn-kartya">
+    <button type="button" class="bezar-x" id="qrn-x" aria-label="Ablak bezárása">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+    </button>
+    <div class="belepo-fej"><h3 id="qrn-cim">QR-kódok nyomtatása</h3></div>
+    <p class="tipp">Nyomj a <b>+</b> gombra, és válaszd ki a boltot. Egy A/4-es lapra 8 QR-kód fér, egy bolt többször is szerepelhet.</p>
+    <div class="qrn-lap" id="qrn-lap" role="group" aria-label="A/4-es lap, 8 hely"></div>
+    <p class="tipp qrn-db" id="qrn-db" role="status"></p>
+    <button type="button" class="gomb-fo qr-nyomtat" id="qrn-nyomtat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3h10v6M7 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-3M7 14h10v7H7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Nyomtatás</span></button>
+    <div class="parban"><button type="button" class="gomb-2" id="qrn-pdf">PDF letöltése</button><button type="button" class="gomb-2" id="qrn-urit">Lap ürítése</button></div>
+    <div class="qrn-valaszto" id="qrn-valaszto" hidden role="dialog" aria-modal="true" aria-labelledby="qrn-v-cim">
+      <div class="qrn-v-kartya">
+        <h4 id="qrn-v-cim">Melyik bolt QR-kódja kerüljön ide?</h4>
+        <div class="qrn-v-lista" id="qrn-v-lista"></div>
+        <div class="parban"><button type="button" class="gomb-2" id="qrn-v-ures">Hely ürítése</button><button type="button" class="gomb-2" id="qrn-v-megse">Mégse</button></div>
+      </div>
+    </div>
   </div>
 </div>
 <div class="belepo-ablak" id="bolt-ablak" hidden role="dialog" aria-modal="true" aria-labelledby="bolt-ablak-cim">
@@ -5267,7 +5303,7 @@ function szokatlanok() {
   const n = k => { const x = szamOlvas(allapot.ertek[k]); return x == null || isNaN(x) ? null : x; };
   const e = szamol(), h = boltHatar(), ki = [];
   const nv = n('navVevo'), rv = e.vevoOssz;
-  if (nv != null && rv != null && nv > 0 && rv > 0) {
+  if (nv != null && rv != null && vevoKitoltve()) {
     const elt = Math.abs(nv - rv);
     if (elt >= ELTERES_FO)   // 10 fő eltérés felett már piros, villogó jelzés
       ki.push({ k: 'navVevo', villog: true, szoveg: `⚠ Vevőszám eltérés: ${szamIr(elt, true)} fő (NAV ${szamIr(nv, true)} · R_keeper ${szamIr(rv, true)}). Nézd át újra a számokat!` });
@@ -7158,8 +7194,17 @@ function kiemeltCellak(e) {
   if (ve != null) { jelol('navVevo', 1); jelol('vevoOssz', 1); }
   return ki;
 }
+// a vevőszám-eltérést csak akkor jelezzük, ha minden hozzá tartozó mező ki van töltve (számmal vagy 0-val)
+function vevoKitoltve() {
+  const tele = k => {
+    if (!mezoAktiv(k)) return true;
+    if (reszesE(k)) return Array.from({ length: reszDb(k) }, (_, i) => String((allapot.reszek[k] || [])[i] ?? '').trim() !== '').every(Boolean);
+    return String(allapot.ertek[k] == null ? '' : allapot.ertek[k]).trim() !== '';
+  };
+  return ['navVevo', 'vevoDe', 'vevoDu', 'fizetoDb'].every(tele);
+}
 function vevoElteres(e) {
-  if (entE()) return null;
+  if (entE() || !vevoKitoltve()) return null;
   const nv = szamOlvas(allapot.ertek.navVevo), rv = e.vevoOssz;
   if (nv == null || isNaN(nv) || rv == null || isNaN(rv)) return null;
   const elt = Math.abs(nv - rv); return elt >= ELTERES_FO ? elt : null;
@@ -8015,6 +8060,101 @@ $('qr-nyomtat').addEventListener('click', async () => {
 });
 $('qr-masol').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('qr-link').href); $('qr-masol').textContent = '✓ Kimásolva'; setTimeout(() => { $('qr-masol').textContent = 'Link másolása'; }, 2000); } catch (e) {} });
 $('qr-letolt').addEventListener('click', async () => { const b = $('qr-kep').dataset.bolt || 'bolt'; const url = URL.createObjectURL(new Blob([await qrPdf(b)], { type: 'application/pdf' })); const a = document.createElement('a'); a.href = url; a.download = b.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\\/:*?"<>|]/g, '') + '_QR.pdf'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000); });
+/* ---------- QR-kódok nyomtatása: A/4 fekvő lap, 8 hely (4 × 2), mindegyikbe tetszőleges aktív bolt QR-kártyája ---------- */
+let qrnHelyek = (() => { const v = olvas('zarospapir:qr-lap'); return Array.isArray(v) && v.length === 8 ? v.map(x => typeof x === 'string' ? x : null) : Array(8).fill(null); })();
+const qrnKepek = new Map();   // bolt → kész kártya képe (PNG adat-URL)
+let qrnMost = -1, qrnElozo = null;
+function qrnBoltok() { return BOLTOK.filter(b => KESZ.has(b) && !TOROLT.has(b)).sort((a, b) => a.localeCompare(b, 'hu')); }
+function qrnRajz() {
+  const lap = $('qrn-lap'); lap.textContent = '';
+  qrnHelyek.forEach((b, i) => {
+    const g = document.createElement('button'); g.type = 'button'; g.className = 'qrn-hely' + (b ? ' tele' : ''); g.dataset.i = i;
+    if (b && qrnKepek.has(b)) { const im = document.createElement('img'); im.src = qrnKepek.get(b); im.alt = ''; g.appendChild(im); g.setAttribute('aria-label', `${i + 1}. hely: ${b}. Csere vagy ürítés`); }
+    else { const p = document.createElement('span'); p.className = 'qrn-plusz'; p.textContent = '+'; p.setAttribute('aria-hidden', 'true'); g.appendChild(p); g.setAttribute('aria-label', `${i + 1}. hely: üres. Bolt hozzáadása`); }
+    g.addEventListener('click', () => qrnValaszt(i));
+    lap.appendChild(g);
+  });
+  const db = qrnHelyek.filter(Boolean).length;
+  $('qrn-db').textContent = db ? `${db} / 8 hely kitöltve` : 'Még üres a lap.';
+  $('qrn-nyomtat').disabled = $('qrn-pdf').disabled = $('qrn-urit').disabled = !db;
+  tarol('zarospapir:qr-lap', qrnHelyek);
+}
+function qrnValaszt(i) {
+  qrnMost = i; const most = qrnHelyek[i], l = $('qrn-v-lista'); l.textContent = '';
+  qrnBoltok().forEach(b => {
+    const g = document.createElement('button'); g.type = 'button'; g.className = 'gomb-2' + (b === most ? ' most' : ''); g.textContent = b;
+    g.addEventListener('click', () => { qrnHelyek[qrnMost] = b; qrnVZar(); qrnRajz(); });
+    l.appendChild(g);
+  });
+  $('qrn-v-ures').hidden = !most;
+  $('qrn-valaszto').hidden = false; (l.querySelector('.most') || l.firstChild || $('qrn-v-megse')).focus();
+}
+function qrnVZar() { $('qrn-valaszto').hidden = true; const g = $('qrn-lap').children[qrnMost]; if (g) g.focus(); }
+$('qrn-v-megse').addEventListener('click', qrnVZar);
+$('qrn-v-ures').addEventListener('click', () => { qrnHelyek[qrnMost] = null; qrnVZar(); qrnRajz(); });
+$('qrn-valaszto').addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); qrnVZar(); } });
+$('qrn-valaszto').addEventListener('click', e => { if (e.target === $('qrn-valaszto')) qrnVZar(); });
+$('szerk-qrnyomt').addEventListener('click', async () => {
+  qrnElozo = document.activeElement;
+  const boltok = qrnBoltok();
+  qrnHelyek = qrnHelyek.map(b => b && boltok.includes(b) ? b : null);   // a már nem aktív bolt helye kiürül
+  const kell = boltok.filter(b => !qrnKepek.has(b));
+  if (kell.length) {   // minden aktív bolt kártyája előre elkészül, így a választás után azonnal látszik
+    betoltoMutat('QR-kódok előkészítése…'); let n = 0;
+    for (const b of kell) { try { qrnKepek.set(b, await qrKartya(b)); } catch (e) {} szazalek(Math.round(95 * ++n / kell.length)); }
+    await betoltoKesz();
+  }
+  qrnRajz(); $('qrn-ablak').hidden = false; $('qrn-x').focus();
+});
+function qrnZar() { $('qrn-valaszto').hidden = true; $('qrn-ablak').hidden = true; if (qrnElozo && qrnElozo.isConnected) qrnElozo.focus(); }
+$('qrn-x').addEventListener('click', qrnZar);
+$('qrn-ablak').addEventListener('keydown', e => { if (e.key === 'Escape' && $('qrn-valaszto').hidden) { e.preventDefault(); qrnZar(); } });
+$('qrn-urit').addEventListener('click', () => { qrnHelyek = Array(8).fill(null); qrnRajz(); });
+async function qrnPdf() {   // a lapon szereplő boltok képei egyszer, a helyek ezekre hivatkoznak
+  const boltok = [...new Set(qrnHelyek.filter(Boolean))], kepek = [];
+  betoltoMutat('A PDF készül…'); let n = 0;
+  try { for (const b of boltok) { kepek.push(await jpegAdat(qrnKepek.get(b) || await qrKartya(b))); szazalek(Math.round(90 * ++n / boltok.length)); } }
+  catch (e) { await betoltoKesz(); throw e; }
+  const pdf = a7Pdf(kepek, [qrnHelyek.map(b => b ? boltok.indexOf(b) : null)]);
+  await betoltoKesz(); return pdf;
+}
+$('qrn-pdf').addEventListener('click', async () => {
+  if (!qrnHelyek.some(Boolean)) return;
+  const url = URL.createObjectURL(new Blob([await qrnPdf()], { type: 'application/pdf' }));
+  const a = document.createElement('a'); a.href = url; a.download = 'QR-kódok.pdf'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 120000);
+});
+$('qrn-nyomtat').addEventListener('click', async () => {
+  if (!qrnHelyek.some(Boolean)) return;
+  betoltoMutat('Nyomtatás előkészítése…');
+  const boltok = [...new Set(qrnHelyek.filter(Boolean))], jpg = new Map(); let n = 0;
+  try {
+    for (const b of boltok) {   // JPEG: kisebb, gyorsabb a nyomtatási előnézet
+      const i = await kepTolt(qrnKepek.get(b) || await qrKartya(b)), c = document.createElement('canvas'); c.width = i.width; c.height = i.height;
+      const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(i, 0, 0);
+      jpg.set(b, c.toDataURL('image/jpeg', 0.92)); szazalek(Math.round(80 * ++n / boltok.length));
+    }
+    const cellak = qrnHelyek.map(b => b ? `<div class="k"><img src="${jpg.get(b)}" alt=""></div>` : '<div class="k"></div>').join('');
+    const html = `<!doctype html><html lang="hu"><head><meta charset="utf-8"><title>QR-kódok</title><style>
+      @page { size: A4 landscape; margin: 0; }
+      * { box-sizing: border-box; } html, body { margin: 0; padding: 0; background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .lap { width: 297mm; height: 210mm; display: grid; grid-template-columns: repeat(4, 74.25mm); grid-template-rows: repeat(2, 105mm); overflow: hidden; }
+      .k { width: 74.25mm; height: 105mm; border-right: 0.2mm dashed #999; border-bottom: 0.2mm dashed #999; }
+      .k:nth-child(4n) { border-right: 0; } .k:nth-child(n+5) { border-bottom: 0; }
+      .k img { display: block; width: 100%; height: 100%; }
+    </style></head><body><div class="lap">${cellak}</div></body></html>`;
+    const regi = $('qrn-iframe'); if (regi) regi.remove();
+    const ifr = document.createElement('iframe'); ifr.id = 'qrn-iframe'; ifr.setAttribute('aria-hidden', 'true'); ifr.tabIndex = -1;
+    ifr.style.cssText = 'position:fixed;left:-10000px;top:0;width:1123px;height:794px;border:0;visibility:hidden';
+    document.body.appendChild(ifr);
+    const d = ifr.contentDocument; d.open(); d.write(html); d.close();
+    await Promise.all([...d.images].map(im => (im.decode ? im.decode().catch(() => {}) : 0)));
+    await betoltoKesz();
+    const w = ifr.contentWindow; w.focus(); w.print();
+  } catch (e) {   // ha a böngésző így nem tud nyomtatni: a PDF új lapon nyílik meg, onnan nyomtatható
+    await betoltoKesz();
+    try { const url = URL.createObjectURL(new Blob([await qrnPdf()], { type: 'application/pdf' })); window.open(url, '_blank'); setTimeout(() => URL.revokeObjectURL(url), 120000); } catch (e2) {}
+  }
+});
 /* ---------- Kategória (lépés) leírások: alapszöveg + a szerkesztő által mentett változat („kategoria-leirasok”, minden boltra) ---------- */
 const KAT_KULCS = 'kategoria-leirasok';
 const KAT_ALAP = {
@@ -9564,7 +9704,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261216092316';
+const VALTOZAT = '20261216093107';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
