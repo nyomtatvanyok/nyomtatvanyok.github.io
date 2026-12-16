@@ -133,7 +133,7 @@ function kepOlvas(id) {
 function mentes(szerk, p) {
   var kulcs = String(p.kulcs || '').trim();
   if (!/^[A-Za-z0-9_-]{1,40}$/.test(kulcs)) dob('Hibás mező.', 'BAD');
-  var szoveg = String(p.szoveg || '').slice(0, 5000);
+  var szoveg = String(p.szoveg || '').slice(0, 20000);
   var cim = String(p.cim || kulcs).slice(0, 200);
 
   var zar = LockService.getScriptLock();
@@ -1282,8 +1282,16 @@ function szendvicsBolt(bolt) {   // a bolt beállításában be van-e kapcsolva 
   return bolt === 'Bp, Római tér';   // alapból (amíg nincs elmentett beállítás) a Római téren van szendvicsüzem
 }
 function aktivBoltok() {
-  try { var j = JSON.parse((sugokOlvas()['aktiv-boltok'] || {}).szoveg || '{}'); var torolt = j.torolt || [];
-    return (j.boltok || []).filter(function (b) { return torolt.indexOf(b) < 0; }); } catch (e) { return []; }
+  var sz = (sugokOlvas()['aktiv-boltok'] || {}).szoveg || '{}', j;
+  try { j = JSON.parse(sz); } catch (e) {   // régi, levágott mentés: a teljes listákat így is kiolvassuk
+    j = {};
+    ['boltok', 'torolt'].forEach(function (k) {
+      var m = sz.match(new RegExp('"' + k + '":\\[([^\\]]*)\\]'));
+      if (m) { try { j[k] = JSON.parse('[' + m[1] + ']'); } catch (e2) {} }
+    });
+  }
+  var torolt = j.torolt || [];
+  return (j.boltok || []).filter(function (b) { return torolt.indexOf(b) < 0; });
 }
 /** Az előző nap jelentése. Időzítőből: a címzetteknek; próbából: csak a megadott címre. Visszaadja, hány bolt zárt. */
 function hajnaliJelentes(csakNeki, isoKert) {

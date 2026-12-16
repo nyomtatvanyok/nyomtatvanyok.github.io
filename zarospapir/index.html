@@ -4479,7 +4479,12 @@ const KODBOL_INDITVA8 = ['Bp, Nyugati tér'];
 const KODBOL_INDITVA9 = ['Bp, Thököly út'];
 // 2026.12.16.: Győr, Bercsényi Liget – a Bp, Csillag Center mintájára (CASHLINK + kézi kassza, 2 kassza: 200 000 + 0 Ft váltó) – külön jelölővel („ellenorzott10”)
 const KODBOL_INDITVA10 = ['Győr, Bercsényi Liget'];
-const KESZ = new Set(['Bp, Békásmegyeri Piac', ...KODBOL_INDITVA, ...KODBOL_INDITVA2, ...KODBOL_INDITVA3, ...KODBOL_INDITVA4, ...KODBOL_INDITVA5, ...KODBOL_INDITVA6, ...KODBOL_INDITVA7, ...KODBOL_INDITVA8, ...KODBOL_INDITVA9, ...KODBOL_INDITVA10]);   // alapértelmezés; a szerkesztő a „Boltok és QR-kódok” ablakban állítja (a szerveren tárolva)
+// 2026.12.16.: a túl hosszú (5000 karakternél levágott) mentés miatt kimaradt a Bp, Bécsi út és a Szentendre – visszakerülnek („ellenorzott11”)
+const KODBOL_INDITVA11 = ['Bp, Bécsi út', 'Szentendre'];
+const KODBOL_LISTAK = [KODBOL_INDITVA, KODBOL_INDITVA2, KODBOL_INDITVA3, KODBOL_INDITVA4, KODBOL_INDITVA5, KODBOL_INDITVA6, KODBOL_INDITVA7, KODBOL_INDITVA8, KODBOL_INDITVA9, KODBOL_INDITVA10, KODBOL_INDITVA11];
+// a mentésben „ell”: hány listáról döntött már a szerkesztő (régen minden listához egy teljes bolt-lista tartozott: „ellenorzott”, „ellenorzott2”…)
+const ellNev = i => i ? 'ellenorzott' + (i + 1) : 'ellenorzott';
+const KESZ = new Set(['Bp, Békásmegyeri Piac', ...KODBOL_INDITVA, ...KODBOL_INDITVA2, ...KODBOL_INDITVA3, ...KODBOL_INDITVA4, ...KODBOL_INDITVA5, ...KODBOL_INDITVA6, ...KODBOL_INDITVA7, ...KODBOL_INDITVA8, ...KODBOL_LISTAK.flat()]);   // alapértelmezés; a szerkesztő a „Boltok és QR-kódok” ablakban állítja (a szerveren tárolva)
 // Bolthoz rögzített link (QR-kód): …/zarospapir/<bolt-rövid-neve> vagy ?bolt=<rövid név>. Ilyenkor csak ez a bolt választható.
 const ZAROLT = (() => { try { const s = new URL(location.href).searchParams.get('bolt'); if (!s) return null; const sl = boltSlug(s); return BOLTOK.find(b => boltSlug(b) === sl) || null; } catch (e) { return null; } })();
 const QR_ALAP = 'https://nyomtatvanyok.github.io/zarospapir/';
@@ -6882,32 +6887,23 @@ document.querySelectorAll('[data-info]').forEach(hely => {
   b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); sugoNyit(k); });
   hely.replaceWith(b);
 });
+function aktivMento(sz) {   // levágott JSON: a teljes tömböket kimentjük belőle (ami hiányzik, az üres → a kódból indított boltok aktívak maradnak)
+  const tomb = k => { const m = String(sz).match(new RegExp('"' + k + '":\\[([^\\]]*)\\]')); if (!m) return undefined; try { return JSON.parse('[' + m[1] + ']'); } catch (e) { return undefined; } };
+  const j = { t: 'aktiv' };
+  ['boltok', 'rejtett', 'torolt', 'qr3', 'qrOsszes'].concat(KODBOL_LISTAK.map((_, i) => ellNev(i))).forEach(k => { const v = tomb(k); if (v) j[k] = v; });
+  return j;
+}
 function aktivFrissit() {   // az aktív boltok listája a szerverről (a szerkesztő állítja)
   const t = sugok['aktiv-boltok'];
   if (!t || !t.szoveg) return;
   try {
-    const j = JSON.parse(t.szoveg);
+    let j; try { j = JSON.parse(t.szoveg); } catch (e) { j = aktivMento(t.szoveg); }   // régi, túl hosszú mentés: a szerver 5000 karakternél levágta
     if (!j || !Array.isArray(j.boltok)) return;
-    const boltok = j.boltok.filter(b => BOLTOK.includes(b)), ellenorzott = Array.isArray(j.ellenorzott) ? j.ellenorzott : [];
-    KODBOL_INDITVA.forEach(b => { if (!ellenorzott.includes(b) && !boltok.includes(b)) boltok.push(b); });
-    const ellenorzott2 = Array.isArray(j.ellenorzott2) ? j.ellenorzott2 : [];
-    KODBOL_INDITVA2.forEach(b => { if (!ellenorzott2.includes(b) && !boltok.includes(b)) boltok.push(b); });
-    const ellenorzott3 = Array.isArray(j.ellenorzott3) ? j.ellenorzott3 : [];
-    KODBOL_INDITVA3.forEach(b => { if (!ellenorzott3.includes(b) && !boltok.includes(b)) boltok.push(b); });
-    const ellenorzott4 = Array.isArray(j.ellenorzott4) ? j.ellenorzott4 : [];
-    KODBOL_INDITVA4.forEach(b => { if (!ellenorzott4.includes(b) && !boltok.includes(b)) boltok.push(b); });
-    const ellenorzott5 = Array.isArray(j.ellenorzott5) ? j.ellenorzott5 : [];
-    KODBOL_INDITVA5.forEach(b => { if (!ellenorzott5.includes(b) && !boltok.includes(b)) boltok.push(b); });
-    const ellenorzott6 = Array.isArray(j.ellenorzott6) ? j.ellenorzott6 : [];
-    KODBOL_INDITVA6.forEach(b => { if (!ellenorzott6.includes(b) && !boltok.includes(b)) boltok.push(b); });
-    const ellenorzott7 = Array.isArray(j.ellenorzott7) ? j.ellenorzott7 : [];
-    KODBOL_INDITVA7.forEach(b => { if (!ellenorzott7.includes(b) && !boltok.includes(b)) boltok.push(b); });
-    const ellenorzott8 = Array.isArray(j.ellenorzott8) ? j.ellenorzott8 : [];
-    KODBOL_INDITVA8.forEach(b => { if (!ellenorzott8.includes(b) && !boltok.includes(b)) boltok.push(b); });
-    const ellenorzott9 = Array.isArray(j.ellenorzott9) ? j.ellenorzott9 : [];
-    KODBOL_INDITVA9.forEach(b => { if (!ellenorzott9.includes(b) && !boltok.includes(b)) boltok.push(b); });
-    const ellenorzott10 = Array.isArray(j.ellenorzott10) ? j.ellenorzott10 : [];
-    KODBOL_INDITVA10.forEach(b => { if (!ellenorzott10.includes(b) && !boltok.includes(b)) boltok.push(b); });
+    const boltok = j.boltok.filter(b => BOLTOK.includes(b));
+    KODBOL_LISTAK.forEach((lista, i) => {   // a kódból indított boltok aktívak, amíg a szerkesztő nem döntött róluk
+      const ell = Array.isArray(j[ellNev(i)]) ? j[ellNev(i)] : (+j.ell > i ? BOLTOK : []);
+      lista.forEach(b => { if (!ell.includes(b) && !boltok.includes(b)) boltok.push(b); });
+    });
     aktivAdat = { boltok, qr3: Array.isArray(j.qr3) ? j.qr3 : [],   // qr3: az új formájú (2 kártyás) QR-PDF már elkészült; a régi „qr2” listán lévők is újra elkészülnek
       qrOsszes: Array.isArray(j.qrOsszes) ? j.qrOsszes : null };
     REJTETT.clear(); (Array.isArray(j.rejtett) ? j.rejtett : []).forEach(b => { if (BOLTOK.includes(b) && !boltok.includes(b)) REJTETT.add(b); });
@@ -8123,7 +8119,7 @@ $('boltok-urlap').addEventListener('submit', async e => {
   }
   if (osszesKell) halad();
   const kulcs = 'aktiv-boltok'; sugoCimek[kulcs] = 'Aktív boltok';
-  const szoveg = JSON.stringify({ t: 'aktiv', boltok, rejtett, torolt, qr3: qr, qrOsszes, ellenorzott: BOLTOK.slice(), ellenorzott2: BOLTOK.slice(), ellenorzott3: BOLTOK.slice(), ellenorzott4: BOLTOK.slice(), ellenorzott5: BOLTOK.slice(), ellenorzott6: BOLTOK.slice(), ellenorzott7: BOLTOK.slice(), ellenorzott8: BOLTOK.slice(), ellenorzott9: BOLTOK.slice(), ellenorzott10: BOLTOK.slice() });
+  const szoveg = JSON.stringify({ t: 'aktiv', boltok, rejtett, torolt, qr3: qr, qrOsszes, ell: KODBOL_LISTAK.length });   // rövid: a szerver 5000 karakterig ment
   try {
     const adat = await sugoMent(kulcs, szoveg, null, null, false);
     sugok[kulcs] = Object.assign({}, adat, { szoveg });
@@ -9550,7 +9546,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261216073633';
+const VALTOZAT = '20261216075737';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
