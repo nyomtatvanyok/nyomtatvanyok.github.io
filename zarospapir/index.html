@@ -843,6 +843,7 @@ input.cimletes { cursor: pointer; background: var(--feher); }
 .nyt-nap { min-height: 48px; padding: 3px 0; border: 2px solid #cfc6ba; border-radius: 10px; background: #eee9e2; color: #8a7c6c; font: 700 14px/1.1 var(--szoveg); cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; }
 .nyt-nap[aria-pressed="false"]::after { content: 'zárva'; font-size: 11px; font-weight: 800; color: #c62828; }   /* kikapcsolt nap: kis piros „zárva” felirat */
 .nyt-nap[aria-pressed="true"], .nyt-minta.nyitva { border-color: #5aa05a; background: #e3f4e1; color: #1b5e20; text-decoration: none; }
+.nyt-piros { color: #c62828; font-weight: 800; }
 .nyt-minta { padding: 0 6px; border-radius: 6px; background: #eee9e2; color: #8a7c6c; }
 .nyt-uj { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-items: end; }
 .nyt-uj #nyt-hozzaad { grid-column: 1 / -1; min-height: 48px; }
@@ -1791,7 +1792,7 @@ html.bill-nyitva .telepito-golyo, html.gorgetve .telepito-golyo, body:has(#nev-p
     </button>
     <div class="zt-teteje">
       <div class="belepo-fej zt-fejlec"><h3 id="zt-cim">Beérkezett zárások</h3></div>
-      <p class="tipp">Visszanézheted az üzletek zárásait, és látod, <b>hol hiányzik még</b> a zárás. Hibás vagy teszt zárás törlésekor a kép 30 napig visszaállítható a Drive kukájából, és a korábbi változat lesz újra az érvényes.</p>
+      <p class="tipp">Itt látod a zárásokat, és azt, <b>hol hiányzik még</b>. Beállíthatod a <b>nyitvatartást</b> is. A zárva tartó bolt nem számít hiányzónak.</p>
     </div>
     <div class="zt-gorget" id="zt-gorget">
       <label class="zt-szuro"><span>Üzlet</span><select id="zt-bolt"></select></label>
@@ -1799,7 +1800,7 @@ html.bill-nyitva .telepito-golyo, html.gorgetve .telepito-golyo, body:has(#nev-p
         <button type="button" class="zt-nyt-fej" id="zt-nyt-fej" aria-expanded="false" aria-controls="zt-nyt-test"><span>Nyitvatartás</span><small id="zt-nyt-db"></small></button>
         <div class="zt-nyt-test" id="zt-nyt-test" hidden>
           <h4>Heti nyitvatartás</h4>
-          <p class="tipp">Nyomj a napra: <b class="nyt-minta nyitva">zöld</b> = nyitva, <b class="nyt-minta">szürke</b> = zárva.</p>
+          <p class="tipp">Nyomj a napra: <b class="nyt-minta nyitva">zöld</b> = nyitva, <b class="nyt-minta">szürke, piros <span class="nyt-piros">zárva</span> felirattal</b> = zárva.</p>
           <div class="nyt-het" id="nyt-het"></div>
           <h4>Eseti nyitvatartás (ünnepek)</h4>
           <p class="tipp">Az adott napon ez érvényes, a heti nyitvatartás helyett.</p>
@@ -10224,7 +10225,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261216144126';
+const VALTOZAT = '20261216144231';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
