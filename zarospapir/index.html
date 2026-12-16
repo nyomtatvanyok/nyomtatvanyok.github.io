@@ -309,6 +309,7 @@ details.sugo ol { margin: 4px 0 0; padding-left: 22px; }
 .kiadas-ossz-doboz { display: inline-flex; flex-direction: column; align-items: flex-end; text-align: right; line-height: 1.2; }
 .kiadas-ossz-doboz small { font-size: 15px; font-weight: 700; color: var(--auto-szoveg, #8a6a4e); color: var(--tipp); margin-top: 2px; }
 .mezo small.auto-megj { display: none; }
+input.auto.elt-nagy { background: #fde8e8; border-color: var(--hiba); color: var(--hiba); -webkit-text-fill-color: var(--hiba); opacity: 1; }   /* 1000 Ft feletti NAV–R_keeper eltérés: piros */
 input.auto { pointer-events: none; caret-color: transparent; user-select: none; -webkit-user-select: none; }   /* automata mező: nem lehet belekattintani */
 input.auto:placeholder-shown { padding-left: 3px; padding-right: 3px; text-align: center; }
 .bemenet input.auto:placeholder-shown + .me { display: none; }
@@ -5995,6 +5996,9 @@ function frissitMost() {
   const pf = $('figy-probaora');
   if (pf) { const tul = probaTul(); pf.hidden = !tul;
     if (tul) pf.textContent = `⚠ A próbanapos munkaóra nem lehet több, mint ${szendvicsE() ? 'a pult és a szendvicsüzem munkaórája együtt' : 'a teljes munkaóra'} (${szamIr(tul.ossz, true)} óra). Javítsd ki!`; }
+  /* 1000 Ft (ELTERES_FT) feletti NAV–R_keeper eltérés: a mező piros. Itt szám, mert a frissit() a konstans előtt is lefuthat. */
+  { const me = $('m-elteres'), el = szamol().elteres;
+    if (me) me.classList.toggle('elt-nagy', el != null && isFinite(el) && Math.abs(el) >= 1000); }
   mentesUtemez();
 }
 
@@ -10234,7 +10238,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261216145408';
+const VALTOZAT = '20261216193622';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
