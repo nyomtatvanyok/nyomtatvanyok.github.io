@@ -956,11 +956,17 @@ input.cimletes { cursor: pointer; background: var(--feher); }
 .kis-datum .naptar { width: min(330px, calc(100vw - 48px)); }
 .kezelo-urlap label { font-size: 17px; font-weight: 700; margin-top: 4px; }
 .kezelo-urlap input, .kezelo-urlap select { width: 100%; }
-.szerk-sav .gombsor { flex: 1 1 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }   /* menü: legalább 2 oszlop */
-@media (min-width: 760px) { .szerk-sav .gombsor { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-.szerk-sav .menu-kartya { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 84px; padding: 10px 8px; text-align: center; font-size: 16px; line-height: 1.2; }
-.szerk-sav .menu-kartya svg { width: 26px; height: 26px; color: var(--barna); flex: none; }
-.szerk-sav .menu-kartya.menu-ki { grid-column: 1 / -1; flex-direction: row; min-height: 52px; }
+.szerk-sav .gombsor { flex: 1 1 100%; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+@media (min-width: 560px) { .szerk-sav .gombsor { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 980px) { .szerk-sav .gombsor { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.szerk-sav .menu-kartya { display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: 12px; min-height: 68px; padding: 10px 14px; text-align: left; line-height: 1.2; border-radius: 14px; }
+.szerk-sav .menu-ikon { width: 42px; height: 42px; border-radius: 12px; background: var(--liszt); border: 1px solid var(--morzsa); display: grid; place-items: center; flex: none; }
+.szerk-sav .menu-kartya svg { width: 22px; height: 22px; color: var(--barna); flex: none; }
+.szerk-sav .menu-szoveg { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.szerk-sav .menu-szoveg b { font-size: 17px; }
+.szerk-sav .menu-szoveg small { font-size: 14px; font-weight: 400; color: var(--masodlagos); }
+.szerk-sav .menu-kartya.menu-ki { grid-column: 1 / -1; justify-content: center; min-height: 52px; }
+.szerk-sav .menu-kartya.menu-ki .menu-ikon { width: 32px; height: 32px; border-radius: 10px; }
 
 /* képlet gomb és szerkesztő */
 .keplet-gomb { flex: none; margin-left: auto; padding: 2px 10px; min-height: 30px; border-radius: 999px; border: 2px solid var(--gomb); background: var(--feher);
@@ -1396,20 +1402,20 @@ html.bill-nyitva .telepito-golyo, html.gorgetve .telepito-golyo, body:has(#nev-p
 
   <div class="szerk-sav" id="szerk-sav" hidden>
     <div class="monogram" aria-hidden="true">SZ</div>
-    <div><div class="nev" id="szerk-nev">Vezetői felület</div><span class="szerep">Vezetői felület</span></div>
-    <p id="szerk-sav-leiras">Kattints bármelyik sárga „Honnan tudod leírni?” gombra, és írd be, hol találja a dolgozó az adatot. Képet is csatolhatsz. A szaggatott szélű még üres, a szürkét a dolgozók nem látják.</p>
+    <div><div class="nev" id="szerk-nev">Vezetői felület</div><span class="szerep">Szerkesztő</span></div>
+    <p id="szerk-sav-leiras">A sárga „Honnan tudod leírni?” gombokkal írhatod meg a súgókat. Szaggatott szél: még üres; szürke: a dolgozók nem látják.</p>
     <p class="szerk-qr" id="szerk-qr" role="status" hidden></p>
     <div class="gombsor">
-      <button type="button" class="gomb-2 menu-kartya" id="szerk-bolt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0M14 4v4M8 10v4M16 16v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Üzlet beállításai</span></button>
-      <button type="button" class="gomb-2 menu-kartya" id="szerk-boltok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 20h2M20 14v2M7 7h0M17 7h0M7 17h0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Üzletek és QR-kódok</span></button>
-      <button type="button" class="gomb-2 menu-kartya" id="szerk-qrnyomt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3h10v6M7 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-3M7 14h10v7H7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>QR-kódok nyomtatása</span></button>
-      <button type="button" class="gomb-2 menu-kartya" id="szerk-kategoria"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5M9 8h7M9 12h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Kitöltési útmutató</span></button>
-      <button type="button" class="gomb-2 menu-kartya" id="szerk-kezeles" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6zM12 11a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM7.5 16.5a5 5 0 0 1 9 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Felhasználók és jogosultságok</span></button>
-      <button type="button" class="gomb-2 menu-kartya" id="szerk-riport" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Riportok és értesítések</span></button>
-      <button type="button" class="gomb-2 menu-kartya" id="szerk-visszanez"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM3 10h18M9 10v9M15 10v9" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Zárások visszanézése</span></button>
-      <button type="button" class="gomb-2 menu-kartya" id="szerk-zarasok" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6v3H9zM9 5H6v16h12V5h-3M9 14l2 2 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Zárások áttekintése</span></button>
-      <button type="button" class="gomb-2 menu-kartya" id="szerk-jelszo" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 7a4 4 0 1 1-3.5 6L4 20.5V17h3v-3h3l1.5-1.5A4 4 0 0 1 15 7zM16 10h0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Jelszócsere</span></button>
-      <button type="button" class="gomb-2 menu-kartya menu-ki" id="szerk-ki"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v8M6.3 6.3a8 8 0 1 0 11.4 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Kijelentkezés</span></button>
+      <button type="button" class="gomb-2 menu-kartya" id="szerk-zarasok" hidden><span class="menu-ikon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="menu-szoveg"><b>Beérkezett zárások</b><small>Képek, hiányzók, törlés</small></span></button>
+      <button type="button" class="gomb-2 menu-kartya" id="szerk-visszanez"><span class="menu-ikon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7zM14 2v4a2 2 0 0 0 2 2h4M8 13h2M14 13h2M8 17h2M14 17h2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="menu-szoveg"><b>Zárásjelentések</b><small>Adatok, készpénz, Excel</small></span></button>
+      <button type="button" class="gomb-2 menu-kartya" id="szerk-bolt"><span class="menu-ikon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="menu-szoveg"><b>Üzletbeállítások</b><small>Kassza, váltópénz, dolgozók</small></span></button>
+      <button type="button" class="gomb-2 menu-kartya" id="szerk-boltok"><span class="menu-ikon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9 4.5 4h15L21 9M3 9v1a3 3 0 0 0 6 0V9M9 9v1a3 3 0 0 0 6 0V9M15 9v1a3 3 0 0 0 6 0V9M5 12.5V21h14v-8.5M10 21v-5h4v5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="menu-szoveg"><b>Üzletek kezelése</b><small>Aktív üzletek, QR-kódok</small></span></button>
+      <button type="button" class="gomb-2 menu-kartya" id="szerk-qrnyomt"><span class="menu-ikon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6M6 14h12v8H6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="menu-szoveg"><b>QR-nyomtatás</b><small>8 kód egy A/4-es lapon</small></span></button>
+      <button type="button" class="gomb-2 menu-kartya" id="szerk-kategoria"><span class="menu-ikon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="menu-szoveg"><b>Kitöltési útmutató</b><small>Súgók a dolgozóknak</small></span></button>
+      <button type="button" class="gomb-2 menu-kartya" id="szerk-kezeles" hidden><span class="menu-ikon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="menu-szoveg"><b>Felhasználók</b><small>Vezetők, jogosultságok</small></span></button>
+      <button type="button" class="gomb-2 menu-kartya" id="szerk-riport" hidden><span class="menu-ikon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.27 21a2 2 0 0 0 3.46 0M3.26 15.33A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.67C19.41 13.96 18 12.5 18 8A6 6 0 0 0 6 8c0 4.5-1.41 5.96-2.74 7.33" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="menu-szoveg"><b>Értesítések</b><small>Napi riport e-mailben</small></span></button>
+      <button type="button" class="gomb-2 menu-kartya" id="szerk-jelszo" hidden><span class="menu-ikon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.59 18.59A2 2 0 0 0 2 20v2a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.17a2 2 0 0 0 1.42-.59l.81-.81a6.5 6.5 0 1 0-4.24-4.24zM16.5 7.5h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="menu-szoveg"><b>Jelszócsere</b><small>Saját jelszó módosítása</small></span></button>
+      <button type="button" class="gomb-2 menu-kartya menu-ki" id="szerk-ki"><span class="menu-ikon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="menu-szoveg"><b>Kijelentkezés</b></span></button>
     </div>
   </div>
 
@@ -1586,7 +1592,7 @@ html.bill-nyitva .telepito-golyo, html.gorgetve .telepito-golyo, body:has(#nev-p
   <footer class="lablec" id="lablec" hidden>
     <button type="button" class="belepes" id="belepes">
       <span class="kor" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>
-      <span><b>Vezetői belépés</b><small>Csak vezetőknek</small></span>
+      <span><b>Vezetői belépés</b></span>
     </button>
   </footer>
   <p class="uzenet hiba" id="belepes-hiba" hidden style="text-align:right"></p>
@@ -1718,7 +1724,7 @@ html.bill-nyitva .telepito-golyo, html.gorgetve .telepito-golyo, body:has(#nev-p
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
     </button>
     <div class="zt-teteje">
-      <div class="belepo-fej"><h3 id="vn-cim">Zárások visszanézése</h3></div>
+      <div class="belepo-fej"><h3 id="vn-cim">Zárásjelentések</h3></div>
       <div class="vn-szurok">
         <label class="zt-szuro"><span>Üzlet</span><select id="vn-bolt"></select></label>
         <div class="vn-idoszak">
@@ -1752,7 +1758,7 @@ html.bill-nyitva .telepito-golyo, html.gorgetve .telepito-golyo, body:has(#nev-p
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
     </button>
     <div class="zt-teteje">
-      <div class="belepo-fej zt-fejlec"><h3 id="zt-cim">Zárások áttekintése</h3></div>
+      <div class="belepo-fej zt-fejlec"><h3 id="zt-cim">Beérkezett zárások</h3></div>
       <p class="tipp">Visszanézheted az üzletek zárásait, és látod, <b>hol hiányzik még</b> a zárás. Hibás vagy teszt zárás törlésekor a kép 30 napig visszaállítható a Drive kukájából, és a korábbi változat lesz újra az érvényes.</p>
     </div>
     <div class="zt-gorget" id="zt-gorget">
@@ -1799,7 +1805,7 @@ html.bill-nyitva .telepito-golyo, html.gorgetve .telepito-golyo, body:has(#nev-p
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
     </button>
     <div class="zt-teteje">
-      <div class="belepo-fej"><h3 id="riport-cim">Riportok és értesítések</h3></div>
+      <div class="belepo-fej"><h3 id="riport-cim">Értesítések</h3></div>
       <div id="riport-lista-fej" style="display:grid;gap:10px">
         <p class="tipp">Minden zárás után <b>azonnal</b> e-mail megy a bolt címzettjeinek: a zárós papír képe és minden adata. Ők a bolt saját táblázatát is látják (mindig az utolsó 6 zárást). Más bolt adatát nem látják.</p>
         <p class="riport-info" id="riport-info"></p>
@@ -1845,7 +1851,7 @@ html.bill-nyitva .telepito-golyo, html.gorgetve .telepito-golyo, body:has(#nev-p
     <button type="button" class="bezar-x" id="kezelo-x" aria-label="Ablak bezárása">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
     </button>
-    <div class="belepo-fej"><h3 id="kezelo-cim">Felhasználók és jogosultságok</h3></div>
+    <div class="belepo-fej"><h3 id="kezelo-cim">Felhasználók</h3></div>
     <div id="kezelo-lista-nezet" style="display:grid;gap:14px">
       <p class="tipp">Itt veheted fel a vezetőket és a szerkesztőket. A <b>vezető</b> csak a neki kiosztott boltok zárásait látja, módosítani nem tud.</p>
       <ul class="kezelo-lista" id="kezelo-lista"></ul>
@@ -2011,7 +2017,7 @@ html.bill-nyitva .telepito-golyo, html.gorgetve .telepito-golyo, body:has(#nev-p
     <button type="button" class="bezar-x" id="boltok-x" aria-label="Ablak bezárása">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
     </button>
-    <div class="belepo-fej"><h3 id="boltok-ablak-cim">Üzletek és QR-kódok</h3></div>
+    <div class="belepo-fej"><h3 id="boltok-ablak-cim">Üzletek kezelése</h3></div>
     <details class="bk-sugo">
       <summary>Hogyan működik?</summary>
     <ul class="tipp">
@@ -2058,7 +2064,7 @@ html.bill-nyitva .telepito-golyo, html.gorgetve .telepito-golyo, body:has(#nev-p
     <button type="button" class="bezar-x" id="qrn-x" aria-label="Ablak bezárása">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
     </button>
-    <div class="belepo-fej"><h3 id="qrn-cim">QR-kódok nyomtatása</h3></div>
+    <div class="belepo-fej"><h3 id="qrn-cim">QR-nyomtatás</h3></div>
     <p class="tipp">Nyomj a <b>+</b> gombra, és válaszd ki a boltot. Egy A/4-es lapra 8 QR-kód fér, egy bolt többször is szerepelhet.</p>
     <div class="qrn-lap" id="qrn-lap" role="group" aria-label="A/4-es lap, 8 hely"></div>
     <p class="tipp qrn-db" id="qrn-db" role="status"></p>
@@ -2078,7 +2084,7 @@ html.bill-nyitva .telepito-golyo, html.gorgetve .telepito-golyo, body:has(#nev-p
     <button type="button" class="bezar-x" id="bolt-x" aria-label="Ablak bezárása">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
     </button>
-    <div class="belepo-fej"><h3 id="bolt-ablak-cim">Üzlet beállításai</h3></div>
+    <div class="belepo-fej"><h3 id="bolt-ablak-cim">Üzletbeállítások</h3></div>
     <p class="tipp bolt-valaszto-sor"><span>Bolt:</span> <select id="bolt-ablak-valaszto" aria-label="Melyik bolt beállításait szerkeszted"></select> <span>Csak ennél a boltnál érvényes.</span></p>
     <details class="bb-csoport" data-csop="forras">
       <summary><span class="bb-cs-cim">Beállítások forrása</span><span class="bb-cs-osszeg" data-osszeg="forras"></span></summary>
@@ -5429,7 +5435,7 @@ function ellenoriz() {
   }
   if (allapot.bolt) {   // váltópénz: kötelező, és a leszámolt pénz nem lehet kevesebb nála
     const v = boltValto(allapot.bolt), tk = szamOlvas(allapot.ertek.teljesKp);
-    if (!v.beallitva) hibak.push(`A(z) „${allapot.bolt}” bolt váltópénze még nincs beállítva. Kérd meg a vezetődet, hogy állítsa be az Üzlet beállításaiban (Váltópénz kasszánként).`);
+    if (!v.beallitva) hibak.push(`A(z) „${allapot.bolt}” bolt váltópénze még nincs beállítva. Kérd meg a vezetődet, hogy állítsa be az Üzletbeállításokban (Váltópénz kasszánként).`);
     else if (tk != null && !isNaN(tk) && tk < v.ossz) hibak.push(`A teljes leszámolt készpénz (${szamIr(tk)} Ft) kevesebb, mint a kasszákban maradó váltópénz (${szamIr(v.ossz)} Ft). Számold le újra a pénzt.`);
   }
   for (const [k, info] of Object.entries(mezoInfo)) {
@@ -5926,7 +5932,7 @@ function frissitMost() {
   }
   const fv = $('figy-valto');
   if (fv) { const v = allapot.bolt ? boltValto(allapot.bolt) : { beallitva: true }; fv.hidden = v.beallitva;
-    if (!v.beallitva) fv.textContent = '⚠ Ennél a boltnál még nincs beállítva a váltópénz, ezért a zárás nem fejezhető be. Kérd meg a vezetődet, hogy állítsa be az Üzlet beállításaiban.'; }
+    if (!v.beallitva) fv.textContent = '⚠ Ennél a boltnál még nincs beállítva a váltópénz, ezért a zárás nem fejezhető be. Kérd meg a vezetődet, hogy állítsa be az Üzletbeállításokban.'; }
   try {   // a „Forgalom összesen NAV” felirata a pénztárgép típusához igazodik
     const m = $('m-navTeljes') && $('m-navTeljes').closest('.mezo'), sp = m && m.querySelector('.mezo-fej > span, :scope > span');
     if (sp) { const t = 'Forgalom összesen NAV (Korrekciózott)'; if (sp.firstChild && sp.firstChild.nodeType === 3) sp.firstChild.nodeValue = t; else if (sp.textContent !== t) sp.textContent = t; }
@@ -8916,13 +8922,18 @@ function savGombok(vezeto) {
   ['szerk-bolt', 'szerk-boltok', 'szerk-kategoria'].forEach(i => { $(i).hidden = vezeto; });
   $('szerk-sav-leiras').hidden = vezeto;
   document.querySelector('#szerk-sav .monogram').textContent = vezeto ? 'V' : 'SZ';
-  document.querySelector('#szerk-sav .szerep').textContent = vezeto ? 'Vezető' : 'Vezetői felület';
+  document.querySelector('#szerk-sav .szerep').textContent = vezeto ? 'Vezető' : 'Szerkesztő';
+}
+function savFej() {   // monogram a név kezdőbetűiből, a címke a szerepből
+  const n = $('szerk-nev').textContent.trim().split(/\s+/).filter(x => /^\p{L}/u.test(x));
+  if (n.length && $('szerk-nev').textContent !== 'Vezetői felület' && $('szerk-nev').textContent !== 'Vezető') document.querySelector('#szerk-sav .monogram').textContent = (n[0][0] + (n.length > 1 ? n[n.length - 1][0] : '')).toUpperCase();
+  document.querySelector('#szerk-sav .szerep').textContent = szerkSzerep === 'vezető' ? 'Vezető' : szerkAdmin ? 'Admin' : 'Szerkesztő';
 }
 function vezetoBe(nev) {   // vezető: nincs szerkesztés, a zárás mezői sem tiltottak; a menüben a visszanézés, QR-nyomtatás, jelszócsere
   szerkAdmin = false; szerkMod = false; savGombok(true);
   ['szerk-kezeles', 'szerk-riport', 'szerk-zarasok'].forEach(i => { $(i).hidden = true; });
   $('szerk-jelszo').hidden = !gasMod; $('szerk-visszanez').hidden = !gasMod;
-  $('szerk-nev').textContent = nev || 'Vezető';
+  $('szerk-nev').textContent = nev || 'Vezető'; savFej();
   $('szerk-sav').hidden = false; $('lablec').hidden = true; infoFrissit();
   try { clearTimeout(elsoIdozito); $('elso-ablak').hidden = true; } catch (e) {}
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -8934,7 +8945,7 @@ function szerkesztoBe(nev, admin) {
   $('szerk-riport').hidden = !(gasMod && szerkAdmin);
   $('szerk-zarasok').hidden = !(gasMod && szerkAdmin);
   $('szerk-jelszo').hidden = !gasMod; $('szerk-visszanez').hidden = !gasMod;
-  szerkMod = true; $('szerk-nev').textContent = nev || 'Vezetői felület';
+  szerkMod = true; $('szerk-nev').textContent = nev || 'Vezetői felület'; savFej();
   if (window.__kepletKesz) setTimeout(kepletekFrissit, 0);
   $('szerk-sav').hidden = false; $('lablec').hidden = true; infoFrissit();
   szerkZarasTiltas(true);
@@ -8980,7 +8991,7 @@ $('riport-x').addEventListener('click', riportZar);
 $('riport-ablak').addEventListener('mousedown', e => { if (e.target === $('riport-ablak')) riportZar(); });
 $('riport-ablak').addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); if (!$('riport-urlap').hidden) riportLista(); else riportZar(); } });
 function riportLista() {
-  $('riport-urlap').hidden = true; $('riport-lista-nezet').hidden = false; $('riport-cim').textContent = 'Riportok és értesítések';
+  $('riport-urlap').hidden = true; $('riport-lista-nezet').hidden = false; $('riport-cim').textContent = 'Értesítések';
   const d = riportBe, ul = $('riport-lista'); ul.textContent = '';
   $('riport-info').innerHTML = '';
   if (d.kuldo) { $('riport-info').append('A levelek innen mennek: '); const b = document.createElement('b'); b.textContent = d.kuldo; $('riport-info').append(b, '. '); }
@@ -9463,7 +9474,7 @@ function urlapNyit(sz) {
   kezeloNezet('urlap');
   (sz ? $('ku-nev') : $('ku-email')).focus();
 }
-$('ku-megse').addEventListener('click', () => { $('kezelo-cim').textContent = 'Felhasználók és jogosultságok'; kezeloNezet('lista'); });
+$('ku-megse').addEventListener('click', () => { $('kezelo-cim').textContent = 'Felhasználók'; kezeloNezet('lista'); });
 $('ku-mutat').addEventListener('click', () => { const j = $('ku-jelszo'), r = j.type === 'password'; j.type = r ? 'text' : 'password'; $('ku-mutat').textContent = r ? 'Elrejtés' : 'Mutasd'; });
 $('kezelo-urlap').addEventListener('submit', async e => {
   e.preventDefault();
@@ -9479,7 +9490,7 @@ $('kezelo-urlap').addEventListener('submit', async e => {
   try {
     kezeloLista = await kezeloHivas('szerkesztoMent', { email, nev, szerep, boltok, jelszo }, 'Mentés…');
     if (szerep === 'vezető' && !kezeloLista.some(x => x.email.toLowerCase() === email.toLowerCase() && x.szerep === 'vezető')) return h('A szerver még a régi kódot futtatja, ezért vezetőt nem tud menteni. Frissítsd a szerverkódot (Apps Script).');
-    kezeloRajz(); $('kezelo-cim').textContent = 'Felhasználók és jogosultságok'; kezeloNezet('lista');
+    kezeloRajz(); $('kezelo-cim').textContent = 'Felhasználók'; kezeloNezet('lista');
   } catch (er) { h(er.message); }
 });
 $('kezelo-uj').addEventListener('click', () => urlapNyit(null));
@@ -9496,7 +9507,7 @@ $('ku-mind').addEventListener('click', () => document.querySelectorAll('#ku-bolt
 $('ku-semmi').addEventListener('click', () => document.querySelectorAll('#ku-boltok-lista input').forEach(i => { i.checked = false; }));
 $('szerk-kezeles').addEventListener('click', async () => {
   try { kezeloLista = await kezeloHivas('szerkesztok', {}, 'A felhasználók betöltése…'); } catch (er) { belepesHiba(er.message); return; }
-  kezeloRajz(); kezeloNezet('lista'); kezeloNyit('Felhasználók és jogosultságok');
+  kezeloRajz(); kezeloNezet('lista'); kezeloNyit('Felhasználók');
 });
 $('szerk-jelszo').addEventListener('click', () => {
   ['jsz-regi', 'jsz-uj', 'jsz-uj2'].forEach(i => { $(i).value = ''; }); $('jsz-hiba').hidden = true;
@@ -10045,7 +10056,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261216094445';
+const VALTOZAT = '20261216102033';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
