@@ -8300,6 +8300,7 @@ $('qrn-pdf').addEventListener('click', async () => {
   if (!qrnHelyek.some(Boolean)) return;
   const url = URL.createObjectURL(new Blob([await qrnPdf()], { type: 'application/pdf' }));
   const a = document.createElement('a'); a.href = url; a.download = 'QR-kodok.pdf'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 120000);
+  qrnUrit(); qrnZar();   /* letöltés után: üres lap, az ablak bezárul */
 });
 $('qrn-nyomtat').addEventListener('click', async () => {
   if (!qrnHelyek.some(Boolean)) return;
@@ -10241,7 +10242,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261217100017';
+const VALTOZAT = '20261217101848';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
