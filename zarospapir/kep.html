@@ -53,6 +53,8 @@
     font-size: 19px; line-height: 1.35; font-weight: 700; text-align: left; }
   .sarga b { color: #b3261e; }
   .tolto.kesz .telt { stroke: #2e7d32; } .tolto.kesz .szazalek { color: #2e7d32; } .tolto.kesz .csik i { background: #2e7d32; } .tolto.kesz h1 { color: #2e7d32; }
+  .diag { width: 100%; max-width: 440px; margin: 0; padding: 8px 14px; border-radius: 12px; background: #fff; border: 2px dashed #c9a77a; color: #6b3f12; font-size: 15px; font-weight: 700; text-align: center; }
+  .tolto.kesz .diag { display: none; }
   .tolto.kesz .sarga { background: #e8f5e9; border-color: #2e7d32; color: #1b5e20; } .tolto.kesz .sarga b { color: #1b5e20; }
   .tovabb { font: 800 20px var(--szoveg); color: #fff; background: var(--gomb); border: 0; border-radius: 14px; padding: 14px 22px; cursor: pointer; }
   /* egy képernyőre férjen (iPhone SE Safari is): kisebb gyűrű, szövegek, közök */
@@ -89,6 +91,7 @@
       <div class="csik"><i id="csik"></i></div>
     </div>
     <h1 id="cim">Egy pillanat,<br>készül a zárós papír…</h1>
+    <p class="diag" id="diag" role="status" hidden></p>
     <p class="sarga" id="sarga" role="status">⚠ Ne zárd be az alkalmazást, és ne zárd le a telefont, amíg a zárás a felhőbe ment! <b>Utána</b> küldd el a zárást.</p>
     <button type="button" class="tovabb" id="tovabb" hidden>Tovább a képhez</button>   <!-- soha nem jelenik meg: a kép csak a sikeres mentés után jön -->
     <div class="doboz" id="doboz-lap">
@@ -170,9 +173,13 @@
     g.disabled = true; sz.textContent = 'Újraindítva…';
     setTimeout(() => { g.disabled = false; sz.textContent = 'Feltöltés újraindítása'; }, 4000);
   });
+  window.feltoltInfo = function (t) {   // a zárós papír oldala írja ide, mit talált (lassú internet, újraindítva, már fent van…)
+    const d = document.getElementById('diag'); d.textContent = feltolt === 'kesz' ? '' : (t || ''); d.hidden = !d.textContent;
+  };
   window.feltoltAllapot = function (a) {
     if (feltolt === 'kesz') return;
     const elozo = feltolt; feltolt = a; ujraGomb();
+    if (a === 'kesz') window.feltoltInfo('');
     if (a === 'folyik' && (elozo === 'nincsnet' || elozo === 'hiba')) {   // újra van internet: vissza a feltöltés nézetre
       document.getElementById('cim').innerHTML = 'Mentés a felhőbe…';
       document.getElementById('sarga').innerHTML = sargaEredeti;

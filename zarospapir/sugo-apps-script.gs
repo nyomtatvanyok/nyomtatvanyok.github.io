@@ -86,6 +86,7 @@ function doPost(e) {
       case 'hianyzoMent':      return ok(hianyzoMent(adminKell(kulcs), p));
       case 'tegnapiZaras':     return ok(tegnapiZaras(p));
       case 'vanZaras':         return ok(vanZaras(p));
+      case 'zarasMegvan':      return ok(zarasMegvan(p));
       case 'zarasLista':       return ok(zarasLista(adminKell(kulcs), p));
       case 'zarasTorol':       return ok(zarasTorol(adminKell(kulcs), p));
       default:        return hiba('Ismeretlen kérés.', 'BAD');
@@ -1462,6 +1463,23 @@ function vanZaras(p) {
   var l = napiZarasFajlok(bolt, d);
   if (!l.length) return { van: false, db: 0 };
   return { van: true, db: l.length, ido: Utilities.formatDate(l[0].getDateCreated(), 'Europe/Budapest', 'yyyy.MM.dd. HH:mm') };
+}
+
+/** Megérkezett-e már egy adott zárás (a telefon egyedi azonosítója alapján)? Csak olvasás, gyors: a telefon ezzel nézi meg,
+ *  mielőtt egy beragadt feltöltést újrakezd (ha a kép már fent van, nem küldi el újra a teljes képet). */
+function zarasMegvan(p) {
+  var a = String(p.azon || '');
+  if (!/^[A-Za-z0-9-]{8,64}$/.test(a)) dob('Hibás kérés.', 'BAD');
+  var c = CacheService.getScriptCache().get('az_' + a);
+  if (c && c !== 'folyamatban') { var r = {}; try { r = JSON.parse(c); } catch (e) {} return { megvan: true, nev: r.nev || '' }; }
+  if (c) return { megvan: false, folyamatban: true };
+  var bolt = String(p.bolt || '').trim(), m = /^(\d{4})\.(\d{2})\.(\d{2})\.$/.exec(String(p.datum || '').trim());
+  if (BOLTOK.indexOf(bolt) < 0 || !m) return { megvan: false };
+  var l = napiZarasFajlok(bolt, new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 12, 0, 0));
+  for (var i = 0; i < l.length; i++) {
+    if (String(l[i].getDescription() || '').indexOf('Azon: ' + a) >= 0) return { megvan: true, nev: l[i].getName() };
+  }
+  return { megvan: false };
 }
 
 function tegnapiZaras(p) {
