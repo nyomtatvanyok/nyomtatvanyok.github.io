@@ -6639,7 +6639,7 @@ async function zarasKeszites() {
   // Rendes eset: a dolgozó már az új lapon van (letöltve + kép). Ide csak akkor kell a kész oldal, ha az új lap nem nyílt meg, vagy az archiválás nem sikerült.
   const iosE = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
   if (lapOk && keszArchivOk && !iosE) {   // iPhone-on biztonsági tartalékként a régi lapon is ott marad a kép a mentéshez
-    uzenet('✓ A zárás elkészült: a kép letöltődött, és új lapon megnyílt. Az űrlap kiürült, kezdheted a következő zárást.' + (keszArchivSorban ? ' Nincs internet: az archívumba magától feltöltődik, amint lesz internet.' : ''), true);
+    uzenet('✓ A zárás elkészült: a kép letöltődött, és új lapon megnyílt. Az űrlap kiürült, kezdheted a következő zárást.' + (keszArchivSorban ? ' Nincs internet: kapcsold be a mobilnetet vagy a wifit, és ne lépj ki, amíg fel nem töltődik.' : ''), true);
     window.scrollTo({ top: 0 });
   } else {
     uzenet('✓ A zárás elkészült. Az űrlap kiürült, kezdheted a következő zárást.', true);
@@ -6794,7 +6794,7 @@ async function kimenoAllapot() {
   if (!$('kesz-oldal').hidden || kepLapNyitva()) archivAllapot();   // a kész oldalon / a képoldalon: amíg tart a feltöltés, figyelmeztet; utána „✓ Feltöltve”
   p.hidden = !db || !$('kesz-oldal').hidden;   // a kész oldalon a sárga doboz mutatja (csíkkal), ott nem kell a kék sáv is
   if (db) p.innerHTML = navigator.onLine ? `<b>📤 ${db > 1 ? db + ' zárás' : 'A zárás'} feltöltése a háttérben…</b><br>Ne zárd be az alkalmazást, és ne zárd le a telefont, amíg be nem fejeződik.`
-    : `<b>📤 ${db} zárás vár feltöltésre a felhőbe.</b><br>Nincs internet: magától feltöltődik, amint lesz internet. Nem vész el.`;
+    : `<b>📤 ${db} zárás vár feltöltésre a felhőbe.</b><br>Nincs internet. Kapcsold be a mobilnetet vagy a wifit, és ne lépj ki, amíg fel nem töltődik.`;
 }
 function hatterSzinkron() {   // Androidon az alkalmazás bezárása után is feltöltődik, amint lesz internet
   try { if ('serviceWorker' in navigator) navigator.serviceWorker.ready.then(r => r.sync && r.sync.register('kimeno')).catch(() => {}); } catch (e) {}
@@ -6810,7 +6810,7 @@ async function kimenoKuld() {
       else {   // újraküldés előtt: lehet, hogy a kép már fent van, csak a válasz nem jött meg (akkor nem küldjük újra a teljes képet)
         const mv = await feltoltMegvan(x);
         if (mv === 'van') { await kimeno.torol(x.id); try { tzTar.clear(); } catch (e) {} feltoltInfo(''); continue; }
-        if (mv === 'folyik') { feltoltInfo('A szerver épp most menti a zárást, mindjárt kész…'); continue; }
+        if (mv === 'folyik') { feltoltInfo('A szerver épp most menti a zárást. Mindjárt kész, ne lépj ki!'); continue; }
       }
       try { await gasHivasKuld('zarasArchiv', elso ? Object.assign({ elso: 1 }, x.adat) : x.adat); await kimeno.torol(x.id); try { tzTar.clear(); } catch (e) {} feltoltInfo(''); }   // verzióellenőrzés nélkül: egy közben kiadott új változat ne állítsa meg a feltöltést
       catch (e) {
@@ -6864,8 +6864,8 @@ async function feltoltMegvan(x) {   // 'van': már fent van a felhőben · 'foly
 async function feltoltDiag(eltelt) {
   diagFut = true; diagUtolso = Date.now();
   try {
-    if (!navigator.onLine) { feltoltInfo('Nincs internet. Amint lesz, magától folytatja.'); return; }
-    feltoltInfo('Lassú a feltöltés. Ellenőrzöm, megérkezett-e már a zárás…');
+    if (!navigator.onLine) { feltoltInfo('Nincs internet. Kapcsold be a mobilnetet vagy a wifit, és ne lépj ki!'); return; }
+    feltoltInfo('Lassú a feltöltés. Ellenőrzöm, megérkezett-e már a zárás… Ne lépj ki!');
     const lista = ((await kimeno.mind()) || []).filter(x => !x.hibas);
     let mind = lista.length > 0, eler = true, folyik = false;
     for (const x of lista) {
@@ -6878,13 +6878,13 @@ async function feltoltDiag(eltelt) {
       feltoltInfo(''); kimenoAllapot(); return;
     }
     if (!eler) {
-      feltoltInfo('A szerver most nem érhető el, valószínűleg gyenge az internet. Magától újrapróbálja…');
+      feltoltInfo('A szerver most nem érhető el, valószínűleg gyenge az internet. Újrapróbálom, ne lépj ki!');
       if (eltelt > 90000) { ujraDb++; window.feltoltesUjra(); }
       return;
     }
-    if (folyik) { feltoltInfo('A szerver már megkapta a zárást, és most menti. Mindjárt kész…'); return; }
-    if (eltelt > 60000) { ujraDb++; feltoltInfo(`A feltöltés megakadt. Magától újraindítottam (${ujraDb}. próbálkozás)…`); window.feltoltesUjra(); }
-    else feltoltInfo('Az internet és a szerver rendben van, a kép még töltődik fel (lassú kapcsolat)…');
+    if (folyik) { feltoltInfo('A szerver már megkapta a zárást, és most menti. Mindjárt kész, ne lépj ki!'); return; }
+    if (eltelt > 60000) { ujraDb++; feltoltInfo(`A feltöltés megakadt, újraindítottam (${ujraDb}. próbálkozás). Ne lépj ki!`); window.feltoltesUjra(); }
+    else feltoltInfo('Az internet és a szerver rendben van, a kép még töltődik fel (lassú kapcsolat). Ne lépj ki!');
   } catch (e) {} finally { diagFut = false; }
 }
 $('kimeno-allapot').addEventListener('click', () => kimenoKuld());
@@ -6912,7 +6912,7 @@ function archivAllapot() {
   const folyik = keszArchivHatter && kimenoDb > 0;   // a zárás még a telefonon vár: ha most bezárják az alkalmazást, nem jut el az archívumba
   a.hidden = !gasMod; a.className = 'uzenet ' + (folyik ? 'feltolt' : keszArchivOk ? 'ok' : 'hiba');
   if (folyik) { a.innerHTML = keszArchivSorban || !navigator.onLine
-      ? '📤 <b>Nincs internet.</b> A zárás a telefonon vár. Amint lesz internet, nyisd meg újra ezt az oldalt, és várd meg, amíg itt megjelenik: <b>✓ A zárás sikeresen elmentve</b>.'
+      ? '📤 <b>Nincs internet.</b> Kapcsold be a mobilnetet vagy a wifit. <b>Ne lépj ki</b>, várd meg, amíg itt megjelenik: <b>✓ A zárás sikeresen elmentve</b>.'
       : '⏳ <b>Mentés a felhőbe…</b><br>Ne zárd be az alkalmazást, és ne zárd le a telefont, amíg itt meg nem jelenik: <b>✓ A zárás sikeresen elmentve</b>. Általában néhány másodperc.<br><b>Utána</b> küldd el a képet a csoportba.'
         + '<span class="feltolt-sor"><span class="feltolt-csik"><i></i></span><span class="feltolt-szaz">0%</span></span><small class="feltolt-info" hidden></small>';
     feltoltInfo(feltoltInfoSzoveg);
@@ -10308,7 +10308,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261217195316';
+const VALTOZAT = '20261217195945';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
