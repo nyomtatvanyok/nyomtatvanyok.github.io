@@ -791,7 +791,8 @@ input.cimletes { cursor: pointer; background: var(--feher); }
 .vn-idoszak { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
 .vn-idoszak > label { min-width: 0; }
 .vn-idoszak input { min-height: 52px; width: 100%; min-width: 0; }
-.vn-gyors { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }
+.vn-gyors { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 8px; }
+@media (max-width: 559px) { .vn-gyors { grid-template-columns: 1fr 1fr; } .vn-gyors > :last-child:nth-child(odd) { grid-column: 1 / -1; } }   /* telefonon 2 oszlop, a páratlan utolsó gomb teljes szélességű */
 .vn-gyors .gomb-2 { min-height: 44px; padding: 6px 12px; font-size: 15px; flex: 1 1 auto; }
 .vn-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .vn-zaras { border: 2px solid var(--barna); border-radius: 12px; overflow: hidden; background: var(--feher); }
@@ -1768,7 +1769,7 @@ html.bill-nyitva .telepito-golyo, html.gorgetve .telepito-golyo, body:has(#nev-p
           <label class="zt-szuro"><span>Dátumtól</span><input type="date" id="vn-tol"></label>
           <label class="zt-szuro"><span>Dátumig</span><input type="date" id="vn-ig"></label>
         </div>
-        <div class="vn-gyors" role="group" aria-label="Gyors időszak"><button type="button" class="gomb-2" data-gy="tegnap">Tegnap</button><button type="button" class="gomb-2" data-gy="7">Elmúlt 7 nap</button><button type="button" class="gomb-2" data-gy="ho">Ez a hónap</button><button type="button" class="gomb-2" data-gy="elozo">Előző hónap</button></div>
+        <div class="vn-gyors" role="group" aria-label="Gyors időszak"><button type="button" class="gomb-2" data-gy="ma">Mai nap</button><button type="button" class="gomb-2" data-gy="tegnap">Tegnap</button><button type="button" class="gomb-2" data-gy="7">Elmúlt 7 nap</button><button type="button" class="gomb-2" data-gy="ho">Ez a hónap</button><button type="button" class="gomb-2" data-gy="elozo">Előző hónap</button></div>
         <p class="uzenet hiba" id="vn-hiba" role="alert" hidden></p>
         <div class="parban"><button type="button" class="gomb-fo" id="vn-mutat">Megjelenítés</button><button type="button" class="gomb-2" id="vn-excel" disabled>Excel letöltése</button></div>
       </div>
@@ -10249,7 +10250,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261217102750';
+const VALTOZAT = '20261217103551';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
