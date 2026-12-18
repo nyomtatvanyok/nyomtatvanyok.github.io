@@ -916,6 +916,8 @@ input.cimletes { cursor: pointer; background: var(--feher); }
 .zn-ablak { z-index: 90; }
 .zn-gombok .zn-torol { display: inline-flex; align-items: center; justify-content: center; gap: 8px; margin-right: auto; background: #fff1f1; border: 2px solid #c62828; color: #c62828; font-weight: 700; }
 .zn-gombok .zn-torol:hover { background: #ffe0e0; }
+/* nem admin: nincs törlés; vezető: a nyitvatartást nem módosíthatja, ezért nem is látja */
+body.zt-nem-admin #zt-lista .kuka, body.zt-nem-admin #zn-torol, body.zt-vezeto #zt-nyt { display: none !important; }
 .zn-kuka { display: inline-flex; width: 22px; height: 22px; }
 .zn-kuka svg { width: 100%; height: 100%; }
 @media (max-width: 560px) { .zn-kartya .parban.zn-gombok { display: grid; grid-template-columns: 1fr; gap: 10px; } .zn-kartya .parban.zn-gombok > * { width: 100%; min-width: 0; margin: 0; }
@@ -9100,7 +9102,9 @@ function savFej() {   // monogram a név kezdőbetűiből, a címke a szerepből
 }
 function vezetoBe(nev) {   // vezető: nincs szerkesztés, a zárás mezői sem tiltottak; a menüben a visszanézés, QR-nyomtatás, jelszócsere
   szerkAdmin = false; szerkMod = false; savGombok(true);
-  ['szerk-kezeles', 'szerk-riport', 'szerk-zarasok'].forEach(i => { $(i).hidden = true; });
+  ['szerk-kezeles', 'szerk-riport'].forEach(i => { $(i).hidden = true; });
+  $('szerk-zarasok').hidden = !gasMod;   /* a vezető is látja (csak a saját üzleteit, törlés nélkül) */
+  $('szerk-zarasok').querySelector('small').textContent = 'Képek, hiányzók';
   $('szerk-jelszo').hidden = !gasMod; $('szerk-visszanez').hidden = !gasMod;
   $('szerk-nev').textContent = nev || 'Vezető'; savFej();
   $('szerk-sav').hidden = false; $('lablec').hidden = true; infoFrissit();
@@ -9112,7 +9116,8 @@ function szerkesztoBe(nev, admin) {
   if (!szerkSzerep) { szerkSzerep = szerkAdmin ? 'admin' : 'szerkesztő'; vezetoBoltok = BOLTOK.slice(); }
   $('szerk-kezeles').hidden = !(gasMod && szerkAdmin);
   $('szerk-riport').hidden = !(gasMod && szerkAdmin);
-  $('szerk-zarasok').hidden = !(gasMod && szerkAdmin);
+  $('szerk-zarasok').hidden = !gasMod;   /* mindenki látja; törölni csak az admin tud */
+  $('szerk-zarasok').querySelector('small').textContent = 'Képek, hiányzók, nyitvatartás';
   $('szerk-jelszo').hidden = !gasMod; $('szerk-visszanez').hidden = !gasMod;
   szerkMod = true; $('szerk-nev').textContent = nev || 'Vezetői felület'; savFej();
   if (window.__kepletKesz) setTimeout(kepletekFrissit, 0);
@@ -9443,8 +9448,10 @@ $('tz-ablak').addEventListener('mousedown', e => { if (e.target === $('tz-ablak'
 $('tz-ablak').addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); tzZar(); } });
 $('zt-kereso').addEventListener('input', ztRajz);
 function ztIdo(ms) { const d = new Date(ms); const k = n => String(n).padStart(2, '0'); return `${d.getFullYear()}.${k(d.getMonth() + 1)}.${k(d.getDate())}. ${k(d.getHours())}:${k(d.getMinutes())}`; }
+/* a vezető csak a saját üzleteit látja a Beérkezett zárásokban */
+function ztSajat(b) { return szerkSzerep !== 'vezető' || vezetoBoltok.includes(b); }
 function ztCsoportok() {   // a zárások boltjai a szokásos csoportokban (új bolt automatikusan bekerül): [[csoport, [bolt…]]…]
-  const boltok = [...new Set([...ztAdat.map(z => z.bolt), ...KESZ])];   // az aktív boltok akkor is látszanak, ha még nincs zárásuk
+  const boltok = [...new Set([...ztAdat.map(z => z.bolt), ...KESZ])].filter(ztSajat);   // az aktív boltok akkor is látszanak, ha még nincs zárásuk
   return [['Aktív üzletek', b => KESZ.has(b)], ['Hamarosan', b => !KESZ.has(b) && BOLTOK.includes(b) && !REJTETT.has(b) && !TOROLT.has(b)],
     ['Rejtve', b => !KESZ.has(b) && REJTETT.has(b) && !TOROLT.has(b)], ['Egyéb', b => !KESZ.has(b) && (!BOLTOK.includes(b) || TOROLT.has(b))]]
     .map(([cim, f]) => [cim, boltok.filter(f).sort((a, b) => a.localeCompare(b, 'hu'))]).filter(([, l]) => l.length);
@@ -9495,6 +9502,7 @@ function ztDatumNap(z) {
   return isNaN(d) ? z.datum : `${z.datum} ${NAPOK[d.getDay()]}`;
 }
 function ztTorolKerdez(z, utana) {   // a zárás törlése (a listából és a megnyitott zárós papírból is)
+  if (!szerkAdmin) return;   /* törölni csak az admin tud */
   kerdez('Biztosan törölni akarod ezt a zárást?', 'Ezt a zárást törlöd:', `${z.bolt}, ${ztDatumNap(z)} – ${z.kitolto || 'ismeretlen kitöltő'}`,
       ['A zárós papír képe a Google Drive kukájába kerül (30 napig visszaállítható).', 'Kikerül a teljes archívumból és a bolt táblázatából is.',
        'Ha nem akarod törölni, kattints a „Mégse, megtartom” gombra.'], 'Igen, törlöm', async () => {
@@ -9535,7 +9543,7 @@ function nyitvaE(bolt, datum, ny) {   // datum: „2026.12.24.” vagy „2026-1
   return het[n] !== '0';
 }
 let nytUj = { h: {}, e: [] }, nytValtozott = false;
-function nytAktiv() { return [...KESZ].filter(b => !REJTETT.has(b) && !TOROLT.has(b)).sort((a, b) => a.localeCompare(b, 'hu')); }
+function nytAktiv() { return [...KESZ].filter(b => !REJTETT.has(b) && !TOROLT.has(b) && ztSajat(b)).sort((a, b) => a.localeCompare(b, 'hu')); }
 function nytBetolt() { nytUj = JSON.parse(JSON.stringify(nytOlvas())); nytValtozott = false; $('nyt-uzenet').hidden = true; nytRajz(); }
 function nytUzen(sz, ok) { const u = $('nyt-uzenet'); u.hidden = !sz; u.textContent = sz; u.className = 'uzenet ' + (ok ? 'ok' : 'hiba'); }
 function nytJelol() { nytValtozott = true; nytUzen('Nincs mentve: nyomd meg a „Nyitvatartás mentése” gombot.', false); nytFej(); }
@@ -9613,7 +9621,7 @@ function ztElsoNap(b) {   // a bolt első zárásának napja („2026.12.15.”)
 function ztHianyRajz() {
   if (!$('zt-hiany-nap').options.length) ztHianyNapok();
   const d = $('zt-hiany-nap').value, ma = d === ztNapDatum(0);
-  const aktiv = [...KESZ].filter(b => !REJTETT.has(b) && !TOROLT.has(b)).sort((a, b) => a.localeCompare(b, 'hu'));
+  const aktiv = [...KESZ].filter(b => !REJTETT.has(b) && !TOROLT.has(b) && ztSajat(b)).sort((a, b) => a.localeCompare(b, 'hu'));
   const nincs = aktiv.filter(b => !ztAdat.some(z => z.bolt === b && z.datum === d));
   // csak az első beküldött zárás utáni napokon hiányozhat zárás (aki még el sem kezdte, vagy később kezdte, annak nem hiányzik)
   const nemIndult = nincs.filter(b => { const e = ztElsoNap(b); return !e || e > d; }), indult = nincs.filter(b => !nemIndult.includes(b));
@@ -9665,6 +9673,7 @@ function ztSor(ul, z, i) {
   }
 }
 $('szerk-zarasok').addEventListener('click', async () => {
+  document.body.classList.toggle('zt-nem-admin', !szerkAdmin); document.body.classList.toggle('zt-vezeto', szerkSzerep === 'vezető');
   let d;
   try { d = await kezeloHivas('zarasLista', {}, 'A zárások betöltése…'); }
   catch (er) {   // a hiba az ablakban jelenjen meg (a lap alján nem venné észre)
@@ -9676,7 +9685,7 @@ $('szerk-zarasok').addEventListener('click', async () => {
       : 'Nem sikerült betölteni a zárásokat: ' + er.message;
     $('zt-ok').hidden = false; nytBetolt(); ztNyit(); return;
   }
-  ztAdat = d.zarasok || []; ztSzerverElso = d.elso || null;
+  ztAdat = (d.zarasok || []).filter(z => ztSajat(z.bolt)); ztSzerverElso = d.elso || null;
   ztValaszto(); ztHianyNapok();
   $('zt-ok').hidden = true; ztRajz(); ztHianyRajz(); nytBetolt(); ztNyit();
 });
@@ -10322,7 +10331,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261218055952';
+const VALTOZAT = '20261218090634';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
