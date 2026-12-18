@@ -87,7 +87,7 @@ function doPost(e) {
       case 'tegnapiZaras':     return ok(tegnapiZaras(p));
       case 'vanZaras':         return ok(vanZaras(p));
       case 'zarasMegvan':      return ok(zarasMegvan(p));
-      case 'zarasLista':       return ok(zarasLista(adminKell(kulcs), p));
+      case 'zarasLista':       return ok(zarasLista(belepettKell(kulcs), p));
       case 'zarasTorol':       return ok(zarasTorol(adminKell(kulcs), p));
       default:        return hiba('Ismeretlen kérés.', 'BAD');
     }
@@ -1562,13 +1562,16 @@ function vezetoKep(t, p) {
   if (!bolt || t.boltok.indexOf(bolt) < 0) dob('Ehhez a bolthoz nincs jogod.', 'FORBIDDEN');
   return { nev: f.getName(), png: Utilities.base64Encode(f.getBlob().getBytes()) };
 }
-function zarasLista(admin, p) {
+function zarasLista(t, p) {
+  /* a vezető csak a saját üzleteinek zárásait látja */
+  var csakSajat = t.szerep === 'vezető' ? t.boltok : null;
   var gyoker = DriveApp.getFolderById(ARCHIV_MAPPA), ki = [];
   var szuro = String(p && p.bolt || '').trim();
   var mappak = gyoker.getFolders();
   while (mappak.hasNext()) {
     var m = mappak.next(), bolt = m.getName();
     if (szuro && bolt !== szuro) continue;
+    if (csakSajat && csakSajat.indexOf(bolt) < 0) continue;
     var it = m.getFiles();
     while (it.hasNext()) {
       var f = it.next(); if (f.isTrashed() || f.getMimeType() !== 'image/png') continue;
