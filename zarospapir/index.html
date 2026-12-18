@@ -6623,7 +6623,10 @@ function mentoIr() {
 function mentoTorol() { try { localStorage.removeItem(MENTO); } catch (e) {} }
 async function zarasKeszites() {
   merfold(30);
-  try { await Promise.race([Promise.all([document.fonts.load(`700 40px Carlito`), document.fonts.load(`700 40px Kalam`, '0123456789 Ftdbóra őű'), document.fonts.load(`400 40px Kalam`, 'Területi vezető feladat őű')]), varj(3500)]); await Promise.race([document.fonts.ready, varj(2000)]); } catch (e) {}
+  try {   /* a betűk be vannak építve: mindkét vastagság, a magyar ékezetes betűkkel együtt (ő, ű) */
+    const MINTA = 'Aa0123456789 Ft őűŐŰáé', BETUK = ['700 40px Kalam', '400 40px Kalam', '700 40px Carlito', '400 40px Carlito'];
+    await Promise.race([Promise.all(BETUK.map(b => document.fonts.load(b, MINTA))), varj(8000)]); await Promise.race([document.fonts.ready, varj(2000)]);
+  } catch (e) {}
   merfold(70); await varj(120);
   const nagy = document.createElement('canvas'); nagy.width = 2480; nagy.height = 3508; // A4, 300 dpi
   rajzol(nagy);
@@ -10319,7 +10322,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261218055446';
+const VALTOZAT = '20261218055952';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
