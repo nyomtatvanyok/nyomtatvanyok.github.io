@@ -8512,7 +8512,7 @@ async function qrPotolFut() {
     sugok['aktiv-boltok'] = Object.assign({}, t, { szoveg }); tarol('zarospapir:sugok', sugok);
     aktivAdat.qr3 = qr; aktivAdat.qrOsszes = qrOsszes;
   } catch (e) { hiba = true; }
-  sav.textContent = hiba ? '⚠️ Néhány QR-kód nem készült el. A következő belépéskor újra megpróbálja.' : '✅ A hiányzó QR-kódok elkészültek a Drive-on (Zárós papír - QR kódok mappa).';
+  sav.textContent = hiba ? '⚠ Néhány QR-kód nem készült el. A következő belépéskor újra megpróbálja.' : '✓ A hiányzó QR-kódok elkészültek a Drive-on (Zárós papír - QR kódok mappa).';
   sav.classList.toggle('kesz', !hiba);
   setTimeout(() => { sav.hidden = true; }, 10000);
 }
@@ -9847,7 +9847,7 @@ function nytRajz() {
     f.textContent = `${x.d.replace(/-/g, '.')}. ${nap} – ${x.z ? 'ZÁRVA' : 'NYITVA'}`;
     al.textContent = (x.b === '*' ? 'Minden üzlet' : x.b) + (x.m ? ' · ' + x.m : '');
     sz.append(f, al);
-    const t = document.createElement('button'); t.type = 'button'; t.className = 'gomb-2'; t.textContent = '✕'; t.setAttribute('aria-label', 'Törlés: ' + f.textContent);
+    const t = document.createElement('button'); t.type = 'button'; t.className = 'kuka'; t.innerHTML = KUKA; t.dataset.tipp = 'Törlés'; t.setAttribute('aria-label', 'Törlés: ' + f.textContent);
     t.addEventListener('click', () => { nytUj.e = nytUj.e.filter(y => y !== x); nytRajz(); nytJelol(); });
     li.append(sz, t); ul.appendChild(li);
   });
@@ -10925,8 +10925,8 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261219114452';
-const VERZIO_SZAM = '393';   /* hányadik változat (pl. V369) */
+const VALTOZAT = '20261219114616';
+const VERZIO_SZAM = '394';   /* hányadik változat (pl. V369) */
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
