@@ -1110,6 +1110,20 @@ body.zt-nem-admin #zt-lista .kuka, body.zt-nem-admin #zn-torol, body.zt-vezeto #
 .kis-datum .naptar { width: min(330px, calc(100vw - 48px)); }
 .kezelo-urlap label { font-size: 17px; font-weight: 700; margin-top: 4px; }
 .kezelo-urlap input, .kezelo-urlap select { width: 100%; }
+.poz-doboz { position: relative; }
+.poz-doboz input { padding-right: 52px; }
+.poz-nyil { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; border: 0; border-radius: 10px; background: none; color: var(--barna); cursor: pointer; display: grid; place-items: center; }
+.poz-nyil svg { width: 22px; height: 22px; transition: transform .15s; }
+.poz-doboz.nyitva .poz-nyil svg { transform: rotate(180deg); }
+.poz-lista { position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 20; margin: 0; padding: 6px; list-style: none; background: #fff; border: 1.5px solid var(--morzsa); border-radius: 16px; box-shadow: 0 14px 30px rgba(74,40,16,.22); max-height: 280px; overflow-y: auto; overscroll-behavior: contain; }
+.poz-lista[hidden] { display: none; }
+.poz-lista li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 11px 12px; border-radius: 11px; cursor: pointer; font-weight: 700; font-size: 16.5px; color: var(--kakao); }
+.poz-lista li small { flex: none; font-size: 13px; font-weight: 700; color: #9b6a3f; background: var(--liszt); padding: 2px 8px; border-radius: 999px; }
+.poz-lista li.akt, .poz-lista li:hover { background: var(--krem); }
+.poz-lista li[aria-selected="true"] { background: var(--kakao); color: #fff; }
+.poz-lista li[aria-selected="true"] small { background: rgba(255,255,255,.18); color: #fff; }
+.poz-lista li.uj { color: var(--barna); border: 1.5px dashed var(--morzsa); margin-top: 4px; }
+.poz-lista li.ures { cursor: default; font-weight: 600; color: #9b6a3f; background: none; }
 .szerk-sav .gombsor { flex: 1 1 100%; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 @media (min-width: 560px) { .szerk-sav .gombsor { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 980px) { .szerk-sav .gombsor { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
@@ -2083,8 +2097,11 @@ html.bill-nyitva .telepito-golyo, html.gorgetve .telepito-golyo, body:has(#nev-p
       <label for="ku-nev">Név</label>
       <input type="text" id="ku-nev" autocomplete="off" placeholder="pl. Kiss Anna">
       <label for="ku-pozicio">Pozíció / megnevezés</label>
-      <input type="text" id="ku-pozicio" autocomplete="off" maxlength="60" list="ku-pozicio-lista" placeholder="pl. Területi vezető">
-      <datalist id="ku-pozicio-lista"><option value="Területi vezető"><option value="Üzletvezető"><option value="Üzletvezető-helyettes"><option value="Ügyvezető"><option value="Irodai munkatárs"><option value="Könyvelő"></datalist>
+      <div class="poz-doboz" id="ku-poz-doboz">
+        <input type="text" id="ku-pozicio" autocomplete="off" maxlength="60" placeholder="Válassz a listából, vagy írj be újat" role="combobox" aria-expanded="false" aria-controls="ku-poz-lista" aria-autocomplete="list">
+        <button type="button" class="poz-nyil" id="ku-poz-nyil" tabindex="-1" aria-label="Pozíciók listája"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <ul class="poz-lista" id="ku-poz-lista" role="listbox" aria-label="Pozíciók" hidden></ul>
+      </div>
       <label for="ku-szerep">Jogosultság</label>
       <select id="ku-szerep"><option value="vezető">Vezető – a kiválasztott boltok zárásait nézi meg</option><option value="szerkesztő">Szerkesztő – magyarázatokat és beállításokat ír</option><option value="admin">Admin – mindenhez hozzáfér</option></select>
       </div>
@@ -9858,6 +9875,50 @@ function kezeloZar() { $('kezelo-ablak').hidden = true; if (kezeloElozo && kezel
 $('kezelo-x').addEventListener('click', kezeloZar);
 $('kezelo-ablak').addEventListener('mousedown', e => { if (e.target === $('kezelo-ablak')) kezeloZar(); });
 $('kezelo-ablak').addEventListener('keydown', e => { if (e.key === 'Escape' && $('atkerdes').hidden) { e.preventDefault(); kezeloZar(); } });
+/* pozíció: saját legördülő lista (választható, vagy szabadon beírható új pozíció) */
+const POZ_ALAP = ['Területi vezető', 'Üzletvezető', 'Üzletvezető-helyettes', 'Ügyvezető', 'Irodai munkatárs', 'Könyvelő'];
+let pozAkt = -1;
+const pozTiszta = x => String(x || '').replace(/\s+/g, ' ').trim();
+function pozOpciok() {   // az alap pozíciók + amit már bárkinek beírtak
+  const m = new Map(); POZ_ALAP.concat(kezeloLista.map(sz => pozTiszta(sz.pozicio))).forEach(x => { if (x && !m.has(x.toLowerCase())) m.set(x.toLowerCase(), x); });
+  return [...m.values()];
+}
+function pozRajz(szur) {
+  const ul = $('ku-poz-lista'), be = pozTiszta($('ku-pozicio').value), kis = be.toLowerCase(), osszes = pozOpciok();
+  const opc = szur && kis ? osszes.filter(x => x.toLowerCase().includes(kis)) : osszes;
+  ul.textContent = ''; pozAkt = -1;
+  const sor = (ert, osztaly) => { const li = document.createElement('li'); li.setAttribute('role', 'option'); li.dataset.ert = ert; if (osztaly) li.className = osztaly; ul.appendChild(li); return li; };
+  opc.forEach(x => {
+    const li = sor(x); li.setAttribute('aria-selected', String(x.toLowerCase() === kis));
+    const t = document.createElement('span'); t.textContent = x; li.appendChild(t);
+    const db = kezeloLista.filter(sz => pozTiszta(sz.pozicio).toLowerCase() === x.toLowerCase()).length;
+    if (db) { const n = document.createElement('small'); n.textContent = db + ' fő'; li.appendChild(n); }
+  });
+  if (be && !osszes.some(x => x.toLowerCase() === kis)) sor(be, 'uj').textContent = `+ Új pozíció: „${be}”`;
+  if (!ul.children.length) { const li = document.createElement('li'); li.className = 'ures'; li.textContent = 'Írd be az új pozíció nevét.'; ul.appendChild(li); }
+}
+function pozNyit(szur) { pozRajz(szur); $('ku-poz-lista').hidden = false; $('ku-poz-doboz').classList.add('nyitva'); $('ku-pozicio').setAttribute('aria-expanded', 'true'); }
+function pozZar() { $('ku-poz-lista').hidden = true; $('ku-poz-doboz').classList.remove('nyitva'); $('ku-pozicio').setAttribute('aria-expanded', 'false'); pozAkt = -1; }
+function pozValaszt(ert) { $('ku-pozicio').value = ert; pozZar(); }
+function pozJelol(i) {
+  const li = [...$('ku-poz-lista').querySelectorAll('li[data-ert]')]; if (!li.length) return;
+  pozAkt = (i + li.length) % li.length; li.forEach((x, k) => x.classList.toggle('akt', k === pozAkt)); li[pozAkt].scrollIntoView({ block: 'nearest' });
+}
+$('ku-pozicio').addEventListener('focus', () => pozNyit(false));
+$('ku-pozicio').addEventListener('click', () => { if ($('ku-poz-lista').hidden) pozNyit(false); });
+$('ku-pozicio').addEventListener('input', () => pozNyit(true));
+$('ku-pozicio').addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== $('ku-pozicio')) pozZar(); }, 120));
+$('ku-pozicio').addEventListener('keydown', e => {
+  const nyitva = !$('ku-poz-lista').hidden;
+  if (e.key === 'ArrowDown') { e.preventDefault(); if (!nyitva) pozNyit(false); pozJelol(pozAkt + 1); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); if (!nyitva) pozNyit(false); pozJelol(pozAkt - 1); }
+  else if (e.key === 'Enter' && nyitva) { e.preventDefault(); const li = $('ku-poz-lista').querySelectorAll('li[data-ert]')[pozAkt]; if (li) pozValaszt(li.dataset.ert); else pozZar(); }
+  else if (e.key === 'Escape' && nyitva) { e.preventDefault(); e.stopPropagation(); pozZar(); }
+});
+$('ku-poz-lista').addEventListener('mousedown', e => e.preventDefault());   /* a mező fókuszban marad */
+$('ku-poz-lista').addEventListener('click', e => { const li = e.target.closest('li[data-ert]'); if (li) pozValaszt(li.dataset.ert); });
+$('ku-poz-nyil').addEventListener('mousedown', e => e.preventDefault());
+$('ku-poz-nyil').addEventListener('click', () => { if ($('ku-poz-lista').hidden) { $('ku-pozicio').focus(); pozNyit(false); } else pozZar(); });
 async function kezeloHivas(action, payload, szoveg) {
   betoltoMutat(szoveg); merfold(90);
   try { const d = await gasHivas(action, payload); await betoltoKesz(); return d; }
@@ -9898,7 +9959,7 @@ function urlapNyit(sz) {
   kezeloSzerk = sz || null;
   $('ku-email').value = sz ? sz.email : ''; $('ku-email').readOnly = !!sz; $('ku-email').classList.toggle('auto', !!sz);
   $('ku-nev').value = sz ? sz.nev : '';
-  $('ku-pozicio').value = sz ? (sz.pozicio || '') : '';
+  $('ku-pozicio').value = sz ? (sz.pozicio || '') : ''; pozZar();
   $('ku-szerep').value = sz ? sz.szerep : 'vezető';
   kuBoltokRajz(sz && sz.szerep === 'vezető' ? (sz.boltok || []) : []);
   $('ku-jelszo').value = '';
@@ -10678,8 +10739,8 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261219102112';
-const VERZIO_SZAM = '378';   /* hányadik változat (pl. V369) */
+const VALTOZAT = '20261219103202';
+const VERZIO_SZAM = '379';   /* hányadik változat (pl. V369) */
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
