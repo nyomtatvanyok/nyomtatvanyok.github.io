@@ -1240,8 +1240,10 @@ input.bill-jelzes, .ide-jelzes { box-shadow: 0 0 0 4px rgba(122,58,14,.35) !impo
 .felso-jobb { position: absolute; top: calc(10px + var(--felso-sav)); right: max(12px, env(safe-area-inset-right, 0px)); z-index: 40; display: flex; gap: 8px; }
 .felso-jobb[hidden] { display: none; }
 .frissit-gomb { width: 44px; padding: 0 !important; justify-content: center; }
-.frissit-gomb svg { width: 20px !important; height: 20px !important; }
-.frissit-gomb.forog svg { animation: frissitForog .8s linear infinite; }
+.frissit-gomb .fr-kor { width: 32px; height: 32px; border-radius: 50%; background: var(--barna); color: var(--feher); display: grid; place-items: center; }
+.frissit-gomb .fr-kor svg { width: 18px !important; height: 18px !important; }
+.frissit-gomb:hover .fr-kor { background: var(--gomb-hover); }
+.frissit-gomb.forog .fr-kor svg { animation: frissitForog .8s linear infinite; }
 @keyframes frissitForog { to { transform: rotate(360deg); } }
 .kilepes-gomb {
   display: flex; align-items: center; gap: 6px; min-height: 40px; padding: 6px 12px; border-radius: 999px; border: 2px solid var(--morzsa);
@@ -1460,7 +1462,7 @@ html.bill-nyitva .telepito-golyo, html.gorgetve .telepito-golyo, body:has(#nev-p
 <body>
 <div class="oldal">
   <div class="felso-jobb" id="felso-jobb" hidden>
-    <button type="button" class="kilepes-gomb frissit-gomb" id="frissit-gomb" aria-label="Frissítés a legújabb változatra" title="Frissítés"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button type="button" class="kilepes-gomb frissit-gomb" id="frissit-gomb" aria-label="Frissítés a legújabb változatra" title="Frissítés"><span class="fr-kor" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4.5v4.8h-4.8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
     <button type="button" class="kilepes-gomb" id="kilepes-gomb" aria-label="Kilépés az alkalmazásból"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v8M6.3 6.3a8 8 0 1 0 11.4 0" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span>Kilépés</span></button>
   </div>
   <footer class="lablec" id="lablec" hidden>
@@ -10353,8 +10355,8 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261219100402';
-const VERZIO_SZAM = '372';   /* hányadik változat (pl. V369) */
+const VALTOZAT = '20261219100441';
+const VERZIO_SZAM = '373';   /* hányadik változat (pl. V369) */
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
