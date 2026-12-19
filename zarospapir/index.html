@@ -1158,6 +1158,20 @@ body.zt-nem-admin #zt-lista .kuka, body.zt-nem-admin #zn-torol, body.zt-vezeto #
 .poz-lista li[aria-selected="true"]::after { content: ''; position: absolute; right: 14px; top: 50%; width: 20px; height: 20px; margin-top: -10px; border-radius: 50%; background: var(--barna) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 14px no-repeat; }
 .poz-lista li.nincs { font-weight: 600; color: #9b6a3f; }
 .rejtett-valaszto { display: none !important; }
+/* egységes legördülő lista mindenhol (a telefon saját listája helyett) */
+.valaszto { position: relative; width: 100%; min-width: 0; }
+.valaszto-gomb { min-height: 52px; font-weight: 700; font-size: 17px; }
+.valaszto-gomb > .valaszto-felirat { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.valaszto-gomb:disabled { opacity: .55; cursor: default; }
+.valaszto-panel { position: fixed; z-index: 95; margin: 0; display: flex; flex-direction: column; }   /* az ablak fölött lebeg: semmi sem vágja le */
+.valaszto-panel .poz-lista { max-height: none; flex: 1 1 auto; min-height: 0; }
+.valaszto-panel .poz-lista li { font-size: 16.5px; }
+.valaszto-panel .poz-lista li.csoport { cursor: default; padding: 10px 12px 4px; font-size: 12.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #9b6a3f; background: none; border-color: transparent; }
+.valaszto-panel .poz-lista li[aria-disabled="true"] { opacity: .45; cursor: default; }
+.hajnali-sor .valaszto { width: auto; min-width: 130px; }
+.atvetel-sor .sor2 .valaszto, .keplet-beszur .valaszto { flex: 1 1 220px; width: auto; }
+.bolt-valaszto-sor .valaszto { display: inline-block; width: auto; max-width: 100%; vertical-align: middle; }
+.bolt-valaszto-sor .valaszto-gomb { min-height: 42px; padding: 4px 12px 4px 16px; border-radius: 999px; background: var(--liszt); color: var(--gomb); font-size: 17px; }
 .jog-lista li { flex-direction: column; align-items: flex-start; gap: 2px; }
 .jog-lista li small { background: none; padding: 0; font-size: 14px; font-weight: 600; white-space: normal; }
 .jog-lista li[aria-selected="true"] small { background: none; color: #9b6a3f; }
@@ -1988,7 +2002,7 @@ html.bill-nyitva .telepito-golyo, html.gorgetve .telepito-golyo, body:has(#nev-p
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
     </button>
     <div class="zt-teteje">
-      <div class="belepo-fej"><h3 id="vn-cim">Zárásjelentések</h3></div>
+      <div class="belepo-fej"><h3 id="vn-cim">Kimutatások</h3></div>
       <div class="vn-szurok">
         <label class="zt-szuro"><span>Üzlet</span><select id="vn-bolt"></select></label>
         <div class="vn-idoszak">
@@ -2327,7 +2341,7 @@ html.bill-nyitva .telepito-golyo, html.gorgetve .telepito-golyo, body:has(#nev-p
     <button type="button" class="bezar-x" id="boltok-x" aria-label="Ablak bezárása">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
     </button>
-    <div class="belepo-fej"><h3 id="boltok-ablak-cim">Üzletek kezelése</h3></div>
+    <div class="belepo-fej"><h3 id="boltok-ablak-cim">Üzletlista</h3></div>
     <details class="bk-sugo">
       <summary>Hogyan működik?</summary>
     <ul class="tipp">
@@ -2374,7 +2388,7 @@ html.bill-nyitva .telepito-golyo, html.gorgetve .telepito-golyo, body:has(#nev-p
     <button type="button" class="bezar-x" id="qrn-x" aria-label="Ablak bezárása">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
     </button>
-    <div class="belepo-fej"><h3 id="qrn-cim">QR-nyomtatás</h3></div>
+    <div class="belepo-fej"><h3 id="qrn-cim">QR-kódok nyomtatása</h3></div>
     <p class="tipp">Nyomj a <b>+</b> gombra, és válaszd ki a boltot. Egy A/4-es lapra 8 QR-kód fér, egy bolt többször is szerepelhet.</p>
     <div class="qrn-lap" id="qrn-lap" role="group" aria-label="A/4-es lap, 8 hely"></div>
     <p class="tipp qrn-db" id="qrn-db" role="status"></p>
@@ -10090,6 +10104,63 @@ $('ku-jog-gomb').addEventListener('click', () => {
 });
 $('ku-jog-lista').addEventListener('click', e => { const li = e.target.closest('li[data-ert]'); if (!li) return; $('ku-szerep').value = li.dataset.ert; $('ku-szerep').dispatchEvent(new Event('change')); jogFrissit(); jogZar(); });
 $('ku-poz-gomb').addEventListener('click', jogZar);
+/* a többi legördülő lista is ugyanilyen: a rejtett <select> tárolja az értéket, a program változatlanul azt használja */
+const VAL_NYIL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+let valNyitott = null;
+function valasztoSzep(sel) {
+  if (sel.dataset.szep || sel.classList.contains('rejtett-valaszto')) return; sel.dataset.szep = '1';
+  const P = HTMLSelectElement.prototype, dv = Object.getOwnPropertyDescriptor(P, 'value'), di = Object.getOwnPropertyDescriptor(P, 'selectedIndex');
+  const doboz = document.createElement('div'); doboz.className = 'valaszto';
+  const g = document.createElement('button'); g.type = 'button'; g.className = 'poz-gomb valaszto-gomb'; g.setAttribute('aria-haspopup', 'listbox'); g.setAttribute('aria-expanded', 'false');
+  if (sel.getAttribute('aria-label')) g.setAttribute('aria-label', sel.getAttribute('aria-label'));
+  if (sel.id) { g.id = sel.id + '-gomb'; document.querySelectorAll(`label[for="${sel.id}"]`).forEach(l => { l.htmlFor = g.id; }); }
+  const f = document.createElement('span'); f.className = 'valaszto-felirat'; g.appendChild(f); g.insertAdjacentHTML('beforeend', VAL_NYIL);
+  const panel = document.createElement('div'); panel.className = 'poz-panel valaszto-panel'; panel.hidden = true;
+  const ul = document.createElement('ul'); ul.className = 'poz-lista'; ul.setAttribute('role', 'listbox'); panel.appendChild(ul);
+  doboz.append(g, panel); sel.before(doboz); sel.classList.add('rejtett-valaszto'); sel.tabIndex = -1;
+  const sync = () => { const o = sel.options[di.get.call(sel)]; f.textContent = o ? o.textContent : ''; g.disabled = sel.disabled; g.classList.toggle('ures', !o || /^\s*–/.test(o.textContent)); };
+  Object.defineProperty(sel, 'value', { configurable: true, get() { return dv.get.call(this); }, set(v) { dv.set.call(this, v); sync(); } });
+  Object.defineProperty(sel, 'selectedIndex', { configurable: true, get() { return di.get.call(this); }, set(v) { di.set.call(this, v); sync(); } });
+  sel.focus = () => g.focus();
+  new MutationObserver(sync).observe(sel, { childList: true, subtree: true, attributes: true, characterData: true });
+  sel.addEventListener('change', sync);
+  const zar = () => { panel.hidden = true; g.setAttribute('aria-expanded', 'false'); if (valNyitott === zar) valNyitott = null; };
+  const hely = () => {   /* a gomb alá (ha ott nincs elég hely, fölé), a képernyőn belül */
+    if (panel.hidden) return;
+    const r = g.getBoundingClientRect(), bill = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--billentyu-h')) || 0, alja = innerHeight - bill - 8;
+    if (r.bottom < 0 || r.top > alja) { zar(); return; }
+    const w = Math.min(Math.max(r.width, 240), innerWidth - 16), bal = Math.max(8, Math.min(r.left, innerWidth - 8 - w));
+    const lent = alja - r.bottom - 6, fent = r.top - 14, felfele = lent < 200 && fent > lent, mag = Math.min(320, felfele ? fent : lent);
+    Object.assign(panel.style, { left: bal + 'px', width: w + 'px', maxHeight: Math.max(120, mag) + 'px', top: felfele ? 'auto' : (r.bottom + 6) + 'px', bottom: felfele ? (innerHeight - r.top + 6) + 'px' : 'auto' });
+  };
+  document.addEventListener('scroll', e => { if (!panel.hidden && !panel.contains(e.target)) hely(); }, true);
+  addEventListener('resize', hely);
+  g.addEventListener('click', e => {
+    e.preventDefault();
+    if (!panel.hidden) { zar(); return; }
+    if (valNyitott) valNyitott(); try { pozZar(); jogZar(); } catch (er) {}
+    ul.textContent = ''; const most = dv.get.call(sel);
+    const opcio = (o, csop) => {
+      const li = document.createElement('li'); li.setAttribute('role', 'option'); li.dataset.i = o.index; li.textContent = o.textContent;
+      li.setAttribute('aria-selected', String(o.index === di.get.call(sel))); if (o.disabled || (csop && csop.disabled)) li.setAttribute('aria-disabled', 'true'); ul.appendChild(li);
+    };
+    [...sel.children].forEach(c => {
+      if (c.tagName === 'OPTGROUP') { if (c.hidden) return; const h = document.createElement('li'); h.className = 'csoport'; h.textContent = c.label; ul.appendChild(h); [...c.children].forEach(o => { if (!o.hidden) opcio(o, c); }); }
+      else if (c.tagName === 'OPTION' && !c.hidden) opcio(c);
+    });
+    panel.hidden = false; g.setAttribute('aria-expanded', 'true'); valNyitott = zar; hely();
+    const kiv = ul.querySelector('[aria-selected="true"]'); if (kiv) ul.scrollTop = Math.max(0, kiv.offsetTop - 60);
+  });
+  ul.addEventListener('click', e => {
+    const li = e.target.closest('li[data-i]'); if (!li || li.getAttribute('aria-disabled') === 'true') return;
+    const regi = di.get.call(sel); di.set.call(sel, +li.dataset.i); sync(); zar(); g.focus();
+    if (regi !== +li.dataset.i) { sel.dispatchEvent(new Event('input', { bubbles: true })); sel.dispatchEvent(new Event('change', { bubbles: true })); }
+  });
+  doboz.addEventListener('keydown', e => { if (e.key === 'Escape' && !panel.hidden) { e.preventDefault(); e.stopPropagation(); zar(); g.focus(); } });
+  sync();
+}
+document.addEventListener('click', e => { if (valNyitott && !e.target.closest('.valaszto')) valNyitott(); }, true);
+document.querySelectorAll('.belepo-ablak select, .sugo-ablak select').forEach(valasztoSzep);
 jogFrissit();
 $('ku-mind').addEventListener('click', () => document.querySelectorAll('#ku-boltok-lista input').forEach(i => { i.checked = true; }));
 $('ku-semmi').addEventListener('click', () => document.querySelectorAll('#ku-boltok-lista input').forEach(i => { i.checked = false; }));
@@ -10835,8 +10906,8 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261219112240';
-const VERZIO_SZAM = '388';   /* hányadik változat (pl. V369) */
+const VALTOZAT = '20261219112532';
+const VERZIO_SZAM = '389';   /* hányadik változat (pl. V369) */
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
