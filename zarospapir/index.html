@@ -876,7 +876,8 @@ html.vezeto-mod .bevezeto, html.vezeto-mod #l-bolt, html.vezeto-mod #l-datum, ht
 .vf-blokk .vn-tabla-hely { margin: 0; border: 0; border-radius: 0; }
 /* Új / módosított felhasználó: a cím, az e-mail, a név, a pozíció és a jogosultság fent rögzítve marad, alatta görgethető a többi */
 #kezelo-urlap .ku-fej, #kezelo-urlap .ku-gorgo { display: grid; gap: 8px; }
-.kezelo-kartya.ku-mod { display: flex; flex-direction: column; overflow: hidden; }
+.kezelo-kartya.ku-mod { display: block; overflow-y: auto; overscroll-behavior: contain; }
+.kezelo-kartya.ku-mod .ku-gorgo { overflow: visible !important; }
 .kezelo-kartya.ku-mod > .belepo-fej, .kezelo-kartya.ku-mod > .ablak-fej { flex: none; }
 .kezelo-kartya.ku-mod #kezelo-urlap { display: flex; flex-direction: column; min-height: 0; flex: 1 1 auto; gap: 0; }
 .kezelo-kartya.ku-mod .ku-fej { flex: none; padding-bottom: 12px; border-bottom: 2px solid var(--morzsa); }
@@ -10906,8 +10907,8 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261219113428';
-const VERZIO_SZAM = '391';   /* hányadik változat (pl. V369) */
+const VALTOZAT = '20261219114059';
+const VERZIO_SZAM = '392';   /* hányadik változat (pl. V369) */
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
