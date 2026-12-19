@@ -1008,7 +1008,7 @@ html.bill-nyitva .kezelo-kartya.ku-mod .ku-gorgo { overflow: visible; }
 .vg-felirat small { display: block; width: 100%; font-size: 14px; font-weight: 600; color: var(--masodlagos); }
 .vg-felirat .bolt-chip { font-size: 15px; font-weight: 700; color: var(--kakao); background: var(--krem); border: 1px solid var(--morzsa); border-radius: 999px; padding: 3px 10px; }
 .vg-panel { display: grid; gap: 8px; padding: 10px; }
-.vg-panel .ku-boltok-lista { grid-template-columns: 1fr; max-height: min(420px, 55vh); overflow-y: auto; overscroll-behavior: contain; }
+.vg-panel .ku-boltok-lista { grid-template-columns: 1fr; max-height: none; overflow: visible; }   /* nincs belső görgetés: az egész ablak görög, így a lista végéig el lehet jutni */
 .vg-panel .ku-boltok-lista input { width: 22px; height: 22px; min-height: 0; flex: none; margin: 0; padding: 0; }
 .vg-megj { margin: 0; font-size: 14px; color: var(--masodlagos); }
 .vg-csop { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 2px 0; }
@@ -10925,7 +10925,7 @@ const vgKul = (a, b) => Math.round((vgD(b) - vgD(a)) / 864e5);
 const vgSor = (a, b) => { const k = []; for (let d = a; d <= b; d = vgPlusz(d, 1)) k.push(d); return k; };
 const vgRovid = iso => iso.slice(5).replace('-', '.') + '.';
 const vgMa = () => vnIso(new Date());
-function vgOsszesBolt() { return (vezetoBoltok.length ? vezetoBoltok.slice() : BOLTOK.filter(b => !TOROLT.has(b))).sort((a, b) => a.localeCompare(b, 'hu')); }
+function vgOsszesBolt() { const l = vezetoBoltok.length ? vezetoBoltok.slice() : BOLTOK.filter(b => !TOROLT.has(b)), aktiv = l.filter(b => KESZ.has(b)); return (aktiv.length ? aktiv : l).sort((a, b) => a.localeCompare(b, 'hu')); }   /* csak az aktív boltok (a „Hamarosan” és a rejtett nem) */
 function vgSzin(b) { const o = vgOsszesBolt(), i = o.length <= 8 ? o.indexOf(b) : vg.boltok.indexOf(b); return i >= 0 && i < 8 ? VG_SZIN[i] : VG_BARNA; }   /* a bolt színe nem változik, ha másik boltot is kijelölsz */
 function vgMutato(k) { return VG_MUT.find(x => x[0] === k); }
 const vgTort = me => me === 'óra' || /%|\//.test(me || '');   /* arányoknál (%, / 100 vevő, / óra) kell tizedes */
@@ -12077,8 +12077,8 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261219163129';
-const VERZIO_SZAM = '415';   /* hányadik változat (pl. V369) */
+const VALTOZAT = '20261219163537';
+const VERZIO_SZAM = '416';   /* hányadik változat (pl. V369) */
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
