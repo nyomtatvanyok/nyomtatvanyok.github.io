@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="only light">
+<meta name="supported-color-schemes" content="light only">
 <meta name="robots" content="noindex, nofollow">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <link rel="manifest" href="manifest.webmanifest">
@@ -65,7 +66,7 @@
 }
 * { box-sizing: border-box; }
 /* A Samsung böngésző csak akkor nem sötétíti el magától a lapot, ha a lap „tud” sötét módot: ezért itt a sötét mód is ugyanaz a világos felület. */
-@media (prefers-color-scheme: dark) { :root { color-scheme: only light; } body { background-color: var(--liszt); } }
+@media (prefers-color-scheme: dark) { :root { color-scheme: only light; } html, body { background-color: var(--liszt); color: var(--kakao); } }
 [hidden] { display: none !important; }
 body { margin: 0; background: var(--liszt); color: var(--kakao); font: 18px/1.45 var(--szoveg); }
 
@@ -10774,8 +10775,8 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261219104155';
-const VERZIO_SZAM = '383';   /* hányadik változat (pl. V369) */
+const VALTOZAT = '20261219104326';
+const VERZIO_SZAM = '384';   /* hányadik változat (pl. V369) */
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
