@@ -1410,6 +1410,10 @@ input.bill-jelzes, .ide-jelzes { box-shadow: 0 0 0 4px rgba(122,58,14,.35) !impo
 .ekezet-buborek span.kijelolt { background: var(--barna); color: #fff; }
 .billentyuzet .billentyuzet-betu button.fn { font: 700 14px/1 var(--szoveg); }
 .billentyuzet .billentyuzet-betu button.ket { grid-column: span 4; }
+.billentyuzet .billentyuzet-betu button.kukac { font: 700 24px/1 var(--szoveg); }
+.bill-javaslat { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px 0 4px; }
+.bill-javaslat[hidden] { display: none; }
+.billentyuzet .bill-javaslat button { flex: none; min-height: 44px; padding: 0 16px; border-radius: 22px; border: 2px solid var(--morzsa); background: linear-gradient(180deg, #fff, #fbf3e6); color: var(--barna); font: 700 17px/1 var(--szoveg); box-shadow: 0 2px 6px rgba(74,40,16,.08); }
 .billentyuzet .billentyuzet-betu button.kesz-gomb { font: 800 15px/1 var(--szoveg); white-space: nowrap; }
 .billentyuzet .billentyuzet-betu button.ot { grid-column: span 6; }
 .billentyuzet .billentyuzet-betu button.aktiv-shift { background: var(--barna); color: var(--feher); border-color: var(--barna); }
@@ -10941,8 +10945,8 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261219121051';
-const VERZIO_SZAM = '397';   /* hányadik változat (pl. V369) */
+const VALTOZAT = '20261219121443';
+const VERZIO_SZAM = '398';   /* hányadik változat (pl. V369) */
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
@@ -11064,10 +11068,24 @@ function betuRajz() {
   });
   betuFeliratok();
   const r4 = document.createElement('div'); r4.className = 'sor sor3';
-  r4.innerHTML = `<button type="button" class="fn ket" data-b="jelek">${billJelek ? 'ABC' : '123?'}</button><button type="button" data-b=",">,</button>`
-    + '<button type="button" class="ot fn" data-b=" " aria-label="Szóköz">szóköz</button><button type="button" data-b=".">.</button><button type="button" data-b="-">-</button>'
+  const emailE = !!(billMezo && billMezo.type === 'email');
+  r4.innerHTML = `<button type="button" class="fn ket" data-b="jelek">${billJelek ? 'ABC' : '123?'}</button>`
+    + (emailE ? '<button type="button" data-b="_">_</button><button type="button" class="ot kukac" data-b="@" aria-label="Kukac">@</button>'
+              : '<button type="button" data-b=",">,</button><button type="button" class="ot fn" data-b=" " aria-label="Szóköz">szóköz</button>')
+    + '<button type="button" data-b=".">.</button><button type="button" data-b="-">-</button>'
     + '<button type="button" class="kesz-gomb ket" data-b="kesz">Kész ✓</button>';
   d.appendChild(r4);
+  emailJavaslat();
+}
+const EMAIL_VEGEK = ['@lipotipekseg.hu', '@lipotibolt.hu', '@gmail.com'];
+function emailJavaslat() {   // e-mail mezőnél gyorsgombok a cím végéhez (pl. @lipotipekseg.hu)
+  const d = $('bill-betu'); let j = d.querySelector('.bill-javaslat');
+  const el = billMezo; if (!(el && el.type === 'email')) { if (j) j.remove(); return; }
+  if (!j) { j = document.createElement('div'); j.className = 'bill-javaslat'; d.insertBefore(j, d.firstChild); }
+  const v = el.value, i = v.indexOf('@'), eleje = i < 0 ? v : v.slice(0, i), vege = i < 0 ? '' : v.slice(i);
+  const lista = eleje ? EMAIL_VEGEK.filter(x => x.startsWith(vege) && x !== vege) : [];
+  j.textContent = ''; j.hidden = !lista.length;
+  lista.forEach(x => { const g = document.createElement('button'); g.type = 'button'; g.dataset.b = 'dom'; g.dataset.d = x; g.textContent = x; j.appendChild(g); });
 }
 function betuFeliratok() {   // kis- és nagybetű váltása helyben (nem rajzolja újra a billentyűzetet, így gépelés közben nem villog)
   document.querySelectorAll('#bill-betu button[data-alap]').forEach(g => {
@@ -11087,7 +11105,9 @@ function billSugoGomb(el) {   // a mezőhöz tartozó „Honnan tudod leírni?�
   return b && !b.hidden && !b.classList.contains('rejtve') && !b.classList.contains('ures') ? b : null;
 }
 function billMezoCim(el) {
-  if (szovegMezoE(el)) { const m0 = el.closest('.mezo'); const f0 = m0 && m0.querySelector('.mezo-fej > span, :scope > span'); if (f0) return f0.textContent.trim(); return el.getAttribute('aria-label') || el.placeholder || 'Szöveg'; }
+  if (szovegMezoE(el)) { const m0 = el.closest('.mezo'); const f0 = m0 && m0.querySelector('.mezo-fej > span, :scope > span'); if (f0) return f0.textContent.trim();
+    const lb = el.id && document.querySelector(`label[for="${el.id}"]`); if (lb && lb.textContent.trim()) return lb.textContent.trim();
+    return el.getAttribute('aria-label') || el.placeholder || 'Szöveg'; }
   const m = el.closest('.mezo'), r = el.closest('.resz');
   const fo = m && m.querySelector('.mezo-fej > span, :scope > span');
   const al = r && r.querySelector('small');
@@ -11183,6 +11203,7 @@ function billIr(el, k) {
     else { if (el.maxLength > 0 && v.length >= el.maxLength) return; v += k; }
     el.value = v; billGepel = true; try { el.dispatchEvent(new Event('input', { bubbles: true })); } finally { billGepel = false; }
     if (!billJelek) { const uj = nagyKezdo(el); if (uj !== billNagy) { billNagy = uj; betuFeliratok(); } }
+    if (el.type === 'email') emailJavaslat();
     return;
   }
   let v = el.value;
@@ -11271,6 +11292,7 @@ if (SAJAT_BILL) {
     if (k === 'jelek') { billJelek = !billJelek; betuRajz(); return; }
     if (k === 'sugo') { const ib = billSugoGomb(el); billRejt(); if (ib) setTimeout(() => ib.click(), 30); return; }
     if (!el) return;
+    if (k === 'dom') { const v = el.value, i = v.indexOf('@'); el.value = (i < 0 ? v : v.slice(0, i)) + g.dataset.d; billGepel = true; try { el.dispatchEvent(new Event('input', { bubbles: true })); } finally { billGepel = false; } emailJavaslat(); return; }
     if (k === 'torol') {   // egy koppintás: egy számjegy; hosszan nyomva: folyamatosan törli a számjegyeket
       billIr(el, null);
       clearTimeout(torlesIdozito);
