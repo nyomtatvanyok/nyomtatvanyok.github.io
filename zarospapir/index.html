@@ -695,6 +695,10 @@ textarea:focus-visible { outline: 3px solid var(--gomb); outline-offset: 2px; }
 .oldal > .lablec .belepes .kor { width: 32px; height: 32px; background: linear-gradient(180deg, #fff, #fbf3e6); border: 1.5px solid var(--morzsa); color: var(--barna); }
 .oldal > .lablec .belepes .kor svg { width: 18px; height: 18px; }
 .oldal > .lablec .belepes b { font-size: 15px; color: var(--barna); }
+#kilep-fent .kor { overflow: hidden; }
+.kilep-nyil { transform-box: view-box; }
+#kilep-fent.megy .kilep-nyil, #szerk-ki.megy .kilep-nyil { animation: kilepNyil .48s ease-in forwards; }
+@keyframes kilepNyil { 0% { transform: translateX(-4px); opacity: 1; } 45% { transform: translateX(3px); opacity: 1; } 100% { transform: translateX(16px); opacity: 0; } }
 .belepes { display: inline-flex; align-items: center; gap: 12px; background: var(--feher); border: 2px solid var(--morzsa); border-radius: 14px;
   min-height: 58px; padding: 8px 18px 8px 10px; text-align: left; color: var(--kakao); }
 .belepes:hover { border-color: var(--gomb); }
@@ -1339,7 +1343,6 @@ html.vezeto-mod .telepito-golyo, html.szerk-mod .telepito-golyo { display: none 
 /* felső haladássáv: hány lépés van kész, és ugrás a következő hiányzó adatra */
 .haladas { position: sticky; top: 0; z-index: 40; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 12px; margin: 0 -4px; padding: 10px 14px 12px; background: var(--feher); border: 2px solid var(--morzsa); border-radius: 14px; box-shadow: 0 6px 16px rgba(74, 40, 16, .14); }
 .haladas[hidden], html.vezeto-mod .haladas, html.szerk-mod .haladas { display: none !important; }
-html.bill-nyitva .haladas { visibility: hidden; pointer-events: none; }   /* a helye megmarad, így a lap nem ugrik */
 .haladas-szoveg { display: grid; gap: 1px; min-width: 0; }
 .haladas-szoveg b { font-size: 18px; color: var(--barna); }
 .haladas-szoveg small { font-size: 14px; font-weight: 700; color: var(--masodlagos); }
@@ -1755,7 +1758,7 @@ html.bill-nyitva .telepito-golyo, html.gorgetve .telepito-golyo, body:has(#nev-p
       <span><b>Vezetői belépés</b></span>
     </button>
     <button type="button" class="belepes" id="kilep-fent" hidden>
-      <span class="kor" aria-hidden="true"><svg viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></g></svg></span>
+      <span class="kor" aria-hidden="true"><svg viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><g class="kilep-nyil"><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></g></g></svg></span>
       <span><b>Kijelentkezés</b></span>
     </button>
   </footer>
@@ -1793,7 +1796,7 @@ html.bill-nyitva .telepito-golyo, html.gorgetve .telepito-golyo, body:has(#nev-p
         <button type="button" class="gomb-2 menu-kartya" id="szerk-riport" hidden><span class="menu-ikon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.27 21a2 2 0 0 0 3.46 0M3.26 15.33A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.67C19.41 13.96 18 12.5 18 8A6 6 0 0 0 6 8c0 4.5-1.41 5.96-2.74 7.33" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="menu-szoveg"><b>Értesítések</b><small>Napi riport e-mailben</small></span><svg class="menu-nyil" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         <button type="button" class="gomb-2 menu-kartya" id="szerk-jelszo" hidden><span class="menu-ikon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.59 18.59A2 2 0 0 0 2 20v2a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.17a2 2 0 0 0 1.42-.59l.81-.81a6.5 6.5 0 1 0-4.24-4.24zM16.5 7.5h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="menu-szoveg"><b>Jelszócsere</b><small>Saját jelszó módosítása</small></span><svg class="menu-nyil" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     </div></div>
-      <button type="button" class="gomb-2 menu-kartya menu-ki" id="szerk-ki" hidden><span class="menu-ikon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="menu-szoveg"><b>Kijelentkezés</b></span></button>
+      <button type="button" class="gomb-2 menu-kartya menu-ki" id="szerk-ki" hidden><span class="menu-ikon"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path class="kilep-nyil" d="M16 17l5-5-5-5M21 12H9"/></g></svg></span><span class="menu-szoveg"><b>Kijelentkezés</b></span></button>
   </div>
 
   <section class="vf" id="vf" hidden aria-label="Korábbi zárások">
@@ -7063,6 +7066,7 @@ async function zarasKeszites() {
   let blob = await new Promise(r => nagy.toBlob(r, 'image/png'));
   if (!blob) blob = await (await fetch(nagy.toDataURL('image/png'))).blob();   // egyes telefonokon a toBlob üresen tér vissza
   if (!blob) throw new Error('a kép nem készült el (kevés memória)');
+  try { nagy.width = 0; nagy.height = 0; } catch (e) {}   /* a nagy rajzvászon memóriáját azonnal felszabadítjuk (kevés memóriájú telefonon a végén ettől kidobta az appot) */
   const d = datumOlvas(allapot.datum);
   const fajl = `${String(d.y).slice(-2)}${String(d.mo).padStart(2, '0')}${String(d.d).padStart(2, '0')}._${allapot.bolt.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\\/:*?"<>|]/g, '')}_zaros papir.png`;   // pl. 261126._Bp, Bekasmegyeri Piac_zaros papir.png (a letöltött fájl ékezet nélkül, mert egyes telefonok az ékezetes nevet „download”-ra cserélik; az archívumban ékezetes)
   await betoltoKesz();
@@ -7145,7 +7149,7 @@ function kepKeretNyit() {
   const regi = document.getElementById('kep-keret'); if (regi) regi.remove();
   const d = document.createElement('div'); d.className = 'kep-keret'; d.id = 'kep-keret';
   const f = document.createElement('iframe'); f.src = 'kep.html?v=' + VALTOZAT; f.title = 'Zárós papír';
-  const zar = () => { d.remove(); document.body.style.overflow = ''; };
+  const zar = () => { d.remove(); document.body.style.overflow = ''; const kk = $('kesz-kep'); if (kk.dataset.kesobb) { delete kk.dataset.kesobb; kk.src = keszDataUrl; } };
   // nincs „Bezárás” gomb: ne lehessen véletlenül megszakítani a folyamatot (a „Kattints ide” visz tovább)
   const fej = document.createElement('div'); fej.className = 'kk-fej'; fej.setAttribute('role', 'note');
   // két külön lehetőség (nem egymás utáni lépések): elmenti a képet, VAGY rögtön megosztja
@@ -7376,7 +7380,9 @@ function archivAllapot() {
 }
 function keszOldalMutat() {
   tarol('zarospapir:zarasVolt', 1);   // az első zárás után már jöhet a nagy „Töltsd le az alkalmazást!” ablak
-  $('kesz-kep').src = keszDataUrl; $('kimeno-allapot').hidden = true;
+  /* amíg a képnézet nyitva van, a kész oldal képe nem töltődik be (két egyforma nagy kép egyszerre túl sok memória): bezáráskor töltjük be */
+  if (document.getElementById('kep-keret')) { $('kesz-kep').removeAttribute('src'); $('kesz-kep').dataset.kesobb = '1'; } else $('kesz-kep').src = keszDataUrl;
+  $('kimeno-allapot').hidden = true;
   $('kesz-uzenet').hidden = true;
   $('kesz-uj-lap').hidden = !!letoltoCap;
   if (keszAutoLetoltve) keszUzenet('✓ A kép letöltődött: ' + keszFajlNev, true);
@@ -9594,7 +9600,15 @@ $('belepes').addEventListener('click', async () => {
   szerkSzerep = 'admin'; vezetoBoltok = BOLTOK.slice(); szerkesztoBe('Vezetői felület');
 });
 function lablecBelepve(be) { $('lablec').hidden = false; $('belepes').hidden = be; $('kilep-fent').hidden = !be; }   /* belépve: a Vezetői belépés helyén a Kijelentkezés */
-$('kilep-fent').addEventListener('click', () => $('szerk-ki').click());
+document.addEventListener('click', e => {   /* a menü Kijelentkezés csempéje (webes felület): előbb a nyíl kicsúszik, utána a kijelentkezés */
+  const g = e.isTrusted && e.target.closest && e.target.closest('#szerk-ki'); if (!g) return;
+  e.preventDefault(); e.stopImmediatePropagation(); if (g.classList.contains('megy')) return;
+  g.classList.add('megy'); setTimeout(() => { g.classList.remove('megy'); g.click(); }, 480);
+}, true);
+$('kilep-fent').addEventListener('click', () => {   /* a kilépés nyila balról jobbra kicsúszik, utána kijelentkezés */
+  const g = $('kilep-fent'); if (g.classList.contains('megy')) return;
+  g.classList.add('megy'); setTimeout(() => { g.classList.remove('megy'); $('szerk-ki').click(); }, 480);
+});
 $('szerk-ki').addEventListener('click', () => {
   if (gasMod && gasToken) gasHivas('kilepes', {}).catch(() => {});
   szerkesztoKi();
@@ -11156,8 +11170,8 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261219142545';
-const VERZIO_SZAM = '408';   /* hányadik változat (pl. V369) */
+const VALTOZAT = '20261219144139';
+const VERZIO_SZAM = '409';   /* hányadik változat (pl. V369) */
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
@@ -11412,7 +11426,10 @@ function billMutat(el) {
       const r2 = el.getBoundingClientRect(), cel = Math.max(10, (also - r2.height) / 2);   // a billentyűzet fölötti rész közepére (kis telefonon se takarja el)
       if (r2.bottom > also || r2.top < 10) { let g = ab; while (g && g !== document.body && !(g.scrollHeight > g.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(g).overflowY))) g = g.parentElement; if (g && g !== document.body) g.scrollTop += r2.top - cel; }
     }
-  } else if (r.bottom > also || r.top < 60) window.scrollBy(0, r.top - Math.max(70, (also - r.height) / 2));
+  } else {   /* a mező a felső haladássáv alatt és a billentyűzet fölött legyen */
+    const hs = $('haladas'), fent = (hs && hs.offsetParent ? hs.offsetHeight : 0) + 10;
+    if (r.bottom > also || r.top < fent) window.scrollBy(0, r.top - Math.max(fent + 10, fent + (also - fent - r.height) / 2));
+  }
 }
 function billRejt() {
   frissitFlush();
