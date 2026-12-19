@@ -668,8 +668,8 @@ textarea:focus-visible { outline: 3px solid var(--gomb); outline-offset: 2px; }
 .oldal > .lablec { position: absolute; top: calc(10px + var(--felso-sav)); left: max(12px, env(safe-area-inset-left, 0px)); z-index: 40; }
 .oldal:has(> .lablec:not([hidden])) { padding-top: calc(62px + var(--felso-sav)); }
 .oldal > .lablec .belepes { min-height: 40px; padding: 4px 14px 4px 5px; gap: 8px; border-radius: 999px; box-shadow: 0 2px 8px rgba(74,40,16,.12); }
-.oldal > .lablec .belepes .kor { width: 30px; height: 30px; }
-.oldal > .lablec .belepes .kor svg { width: 16px; height: 16px; }
+.oldal > .lablec .belepes .kor { width: 32px; height: 32px; background: linear-gradient(180deg, #fff, #fbf3e6); border: 1.5px solid var(--morzsa); color: var(--barna); }
+.oldal > .lablec .belepes .kor svg { width: 18px; height: 18px; }
 .oldal > .lablec .belepes b { font-size: 15px; color: var(--barna); }
 .belepes { display: inline-flex; align-items: center; gap: 12px; background: var(--feher); border: 2px solid var(--morzsa); border-radius: 14px;
   min-height: 58px; padding: 8px 18px 8px 10px; text-align: left; color: var(--kakao); }
@@ -771,6 +771,82 @@ input.cimletes { cursor: pointer; background: var(--feher); }
 .kezelo-lista .ki span { font-size: 16px; color: var(--masodlagos); overflow-wrap: anywhere; }
 .pirula-kicsi { display: inline-block; padding: 2px 10px; border-radius: 999px; background: var(--liszt); border: 1px solid var(--morzsa); color: var(--gomb); font-size: 13px; font-weight: 700; margin-left: 6px; vertical-align: 2px; }
 .kezelo-urlap { display: grid; gap: 8px; }
+/* ===== Vezetők felülete: csak a korábbi zárások (a kitöltő rész nem látszik) ===== */
+html.vezeto-mod .bevezeto, html.vezeto-mod #l-bolt, html.vezeto-mod #l-datum, html.vezeto-mod #urlap { display: none !important; }
+.vf { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; margin-top: 18px; min-width: 0; }
+.vf-lista, .vf-reszlet { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); }
+.vf-lista[hidden] { display: none; }
+.vf[hidden] { display: none; }
+.vf-hero { position: relative; overflow: hidden; color: #fff; border-radius: 24px; padding: 18px 18px 16px;
+  background: radial-gradient(120% 140% at 0% 0%, #a0521a 0%, #7a3a0e 45%, #3d1d07 100%); box-shadow: 0 12px 30px rgba(74,40,16,.28); }
+.vf-hero::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(115deg, rgba(255,255,255,.05) 0 2px, transparent 2px 22px); pointer-events: none; }
+.vf-hero h2 { position: relative; margin: 0; font: 800 26px var(--cim); letter-spacing: -.3px; color: #fff; }
+.vf-al { position: relative; margin: 2px 0 0; opacity: .88; font-size: 15px; }
+.vf-kpi { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
+.vf-kpi div { background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.24); border-radius: 14px; padding: 8px 10px; min-width: 0; }
+.vf-kpi small { display: block; font-size: 12px; opacity: .85; text-transform: uppercase; letter-spacing: .06em; font-weight: 700; }
+.vf-kpi b { font-size: clamp(16px, 4.6vw, 21px); white-space: nowrap; }
+.vf-kpi .jo { color: #9be7b5; } .vf-kpi .rossz { color: #ffb4a8; }
+.vf-cimke { margin: 18px 2px 8px; font-size: 13px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; color: #9b6a3f; }
+.vf-boltok { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 6px; scrollbar-width: none; }
+.vf-boltok::-webkit-scrollbar { display: none; }
+.vf-boltok button, .vf-napok button { font-family: var(--szoveg); cursor: pointer; }
+.vf-boltok button { flex: none; display: inline-flex; align-items: center; gap: 7px; padding: 8px 15px; min-height: 42px; border-radius: 999px; border: 1.5px solid var(--morzsa); background: #fff; color: var(--kakao); font-weight: 700; font-size: 16px; }
+.vf-boltok button i { width: 9px; height: 9px; border-radius: 50%; background: #2e7d4f; box-shadow: 0 0 0 3px rgba(46,125,79,.15); }
+.vf-boltok button i.h { background: #c0392b; box-shadow: 0 0 0 3px rgba(192,57,43,.15); }
+.vf-boltok button i.n { background: #bbb; box-shadow: none; }
+.vf-boltok button[aria-pressed="true"] { background: var(--kakao); color: #fff; border-color: var(--kakao); }
+.vf-napfej { display: flex; justify-content: space-between; align-items: flex-end; }
+.vf-lapoz { display: flex; gap: 6px; margin-bottom: 6px; }
+.vf-lapoz button { width: 38px; height: 34px; border-radius: 10px; border: 1.5px solid var(--morzsa); background: #fff; color: var(--barna); font: 800 20px/1 var(--szoveg); cursor: pointer; }
+.vf-lapoz button:disabled { opacity: .35; cursor: default; }
+.vf-napok { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.vf-napok button { border-radius: 12px; background: #fff; border: 1.5px solid var(--morzsa); text-align: center; padding: 6px 0 7px; color: var(--kakao); min-width: 0; }
+.vf-napok small { display: block; font-size: 12px; color: #9b6a3f; font-weight: 700; }
+.vf-napok b { display: block; font-size: 18px; }
+.vf-napok i { display: block; margin: 3px auto 0; width: 7px; height: 7px; border-radius: 50%; background: transparent; }
+.vf-napok i.z { background: #2e7d4f; } .vf-napok i.h { background: #c0392b; } .vf-napok i.f { background: #e0b25a; }
+.vf-napok button.ures { opacity: .5; }
+.vf-napok button[aria-pressed="true"] { background: linear-gradient(180deg, #8a4513, #5a2a0a); color: #fff; border-color: transparent; box-shadow: 0 6px 16px rgba(122,58,14,.35); opacity: 1; }
+.vf-napok button[aria-pressed="true"] small { color: #f3d9b6; }
+.vf-kartyak { display: grid; gap: 10px; }
+.vf-kartya { position: relative; overflow: hidden; display: flex; gap: 12px; width: 100%; text-align: left; background: #fff; border: 1.5px solid var(--morzsa); border-radius: 18px; padding: 10px 12px 10px 14px; box-shadow: 0 4px 14px rgba(74,40,16,.07); cursor: pointer; color: var(--kakao); font-family: var(--szoveg); }
+.vf-kartya::after { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: linear-gradient(#c8913f, var(--barna)); }
+.vf-kartya:hover { border-color: var(--barna); }
+.vf-mini-lap { flex: none; width: 62px; height: 88px; border-radius: 8px; border: 1px solid #e9dcc5; padding: 6px; display: grid; gap: 3px; align-content: start; background: #fff; }
+.vf-mini-lap span { height: 4px; border-radius: 2px; background: #e8dccb; } .vf-mini-lap span:nth-child(3n) { width: 60%; background: #c9d6ef; }
+.vf-k-info { flex: 1; min-width: 0; }
+.vf-k-sor { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.vf-k-sor b { font-size: 18px; } .vf-k-sor span { font-size: 14px; color: #9b6a3f; font-weight: 700; white-space: nowrap; }
+.vf-k-ki { font-size: 14.5px; color: #7d5a3c; margin: 1px 0 7px; }
+.vf-mini { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+/* (a kártya gomb, ezért span-ekből áll) */
+.vf-mini > span { display: block; background: var(--liszt); border-radius: 10px; padding: 5px 7px; min-width: 0; }
+.vf-mini small { display: block; font-size: 11px; color: #9b6a3f; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+.vf-mini b { font-size: 15.5px; white-space: nowrap; }
+.vf-mini b.r { color: #c0392b; }
+.vf-jel { display: inline-block; font-size: 13px; font-weight: 800; padding: 2px 9px; border-radius: 999px; background: #e5f4ea; color: #2e7d4f; white-space: nowrap; }
+.vf-jel.r { background: #fde8e8; color: #c0392b; }
+.vf-hiany { display: flex; gap: 10px; align-items: center; border: 1.5px dashed #e2a99f; background: #fff6f4; border-radius: 16px; padding: 12px 14px; color: #c0392b; font-weight: 700; }
+.vf-ures { text-align: center; color: #9b6a3f; padding: 18px; background: #fff; border: 1.5px dashed var(--morzsa); border-radius: 16px; }
+.vf-reszlet[hidden] { display: none; }
+.vf-vissza { justify-self: start; background: none; border: 0; padding: 8px 0; font: 800 18px var(--szoveg); color: var(--barna); cursor: pointer; }
+.vf-r-fej { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.vf-r-fej h2 { margin: 0; font: 800 24px var(--cim); color: var(--kakao); }
+.vf-r-al { margin: 2px 0 12px; color: #7d5a3c; font-size: 15px; }
+.vf-papir { background: #fff; border-radius: 18px; border: 1.5px solid var(--morzsa); padding: 12px; box-shadow: 0 8px 24px rgba(74,40,16,.12); }
+.vf-papir-kep { min-height: 200px; display: grid; place-items: center; color: #9b6a3f; font-weight: 700; }
+.vf-papir-kep img { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid #eee; cursor: zoom-in; }
+.vf-papir-gombok { display: flex; gap: 8px; margin-top: 10px; } .vf-papir-gombok button { flex: 1; }
+.vf-blokk { background: #fff; border: 1.5px solid var(--morzsa); border-radius: 16px; margin-top: 12px; overflow: hidden; }
+.vf-blokk h4 { margin: 0; padding: 9px 14px; font-size: 13.5px; letter-spacing: .08em; text-transform: uppercase; color: #fff; background: linear-gradient(90deg, var(--kakao), var(--barna)); }
+.vf-racs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.vf-racs div { padding: 8px 14px; border-top: 1px solid #f0e6d6; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 15.5px; min-width: 0; }
+.vf-racs div:nth-child(odd) { border-right: 1px solid #f0e6d6; }
+.vf-racs b { font-size: 16px; white-space: nowrap; } .vf-racs .r b { color: #c0392b; }
+.vf-racs .al { font-size: 14px; color: #7d5a3c; padding-left: 26px; }
+@media (max-width: 559px) { .vf-racs { grid-template-columns: minmax(0, 1fr); } .vf-racs div:nth-child(odd) { border-right: 0; } }
+.vf-blokk .vn-tabla-hely { margin: 0; border: 0; border-radius: 0; }
 /* Új / módosított felhasználó: a cím, az e-mail, a név, a pozíció és a jogosultság fent rögzítve marad, alatta görgethető a többi */
 #kezelo-urlap .ku-fej, #kezelo-urlap .ku-gorgo { display: grid; gap: 8px; }
 .kezelo-kartya.ku-mod { display: flex; flex-direction: column; overflow: hidden; }
@@ -1478,7 +1554,7 @@ html.bill-nyitva .telepito-golyo, html.gorgetve .telepito-golyo, body:has(#nev-p
   </div>
   <footer class="lablec" id="lablec" hidden>
     <button type="button" class="belepes" id="belepes">
-      <span class="kor" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>
+      <span class="kor" aria-hidden="true"><svg viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="11" x="4" y="11" rx="2.5"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/><path d="M12 15.5v2"/></g></svg></span>
       <span><b>Vezetői belépés</b></span>
     </button>
   </footer>
@@ -1511,6 +1587,30 @@ html.bill-nyitva .telepito-golyo, html.gorgetve .telepito-golyo, body:has(#nev-p
     </div>
   </div>
 
+  <section class="vf" id="vf" hidden aria-label="Korábbi zárások">
+    <div class="vf-lista" id="vf-lista">
+      <div class="vf-hero">
+        <h2>Korábbi zárások</h2>
+        <p class="vf-al" id="vf-al">Betöltés…</p>
+        <div class="vf-kpi"><div><small>Forgalom</small><b id="vf-k-forg">–</b></div><div><small>Eltérés</small><b id="vf-k-elt">–</b></div><div><small>Vevő</small><b id="vf-k-vevo">–</b></div></div>
+      </div>
+      <p class="vf-cimke">Üzletek</p>
+      <div class="vf-boltok" id="vf-boltok" role="group" aria-label="Üzlet választása"></div>
+      <div class="vf-napfej"><p class="vf-cimke">Napok</p><div class="vf-lapoz"><button type="button" id="vf-elozo" aria-label="Előző hét">‹</button><button type="button" id="vf-kov" aria-label="Következő hét">›</button></div></div>
+      <div class="vf-napok" id="vf-napok" role="group" aria-label="Nap választása"></div>
+      <p class="vf-cimke" id="vf-nap-cim"></p>
+      <p class="uzenet hiba" id="vf-hiba" hidden></p>
+      <div class="vf-kartyak" id="vf-kartyak"></div>
+    </div>
+    <div class="vf-reszlet" id="vf-reszlet" hidden>
+      <button type="button" class="vf-vissza" id="vf-vissza">← Vissza a zárásokhoz</button>
+      <div class="vf-r-fej"><h2 id="vf-r-bolt"></h2><span class="vf-jel" id="vf-r-jel"></span></div>
+      <p class="vf-r-al" id="vf-r-al"></p>
+      <div class="vf-papir"><div class="vf-papir-kep" id="vf-papir-kep"><span>A kép betöltése…</span></div>
+        <div class="vf-papir-gombok"><button type="button" class="gomb-2" id="vf-nagyit">Nagyítás</button><button type="button" class="gomb-fo" id="vf-letolt">Letöltés</button></div></div>
+      <div id="vf-adatok"></div>
+    </div>
+  </section>
   <section class="lepes" id="l-bolt">
     <label id="bolt-cim" for="kereso-gomb"><span class="szam">1</span>Válaszd ki az üzletet<span data-info="bolt" data-cim="Üzlet kiválasztása"></span></label>
     <div class="kereso" id="kereso">
@@ -9152,8 +9252,10 @@ function vezetoBe(nev) {   // vezető: nincs szerkesztés, a zárás mezői sem 
   $('szerk-sav').hidden = false; $('lablec').hidden = true; infoFrissit();
   try { clearTimeout(elsoIdozito); $('elso-ablak').hidden = true; } catch (e) {}
   window.scrollTo({ top: 0, behavior: 'smooth' });
+  vfBe();   /* a vezető csak a korábbi zárásokat látja, a kitöltő részt nem */
 }
 function szerkesztoBe(nev, admin) {
+  try { vfKi(); } catch (e) {}
   szerkAdmin = !!admin; savGombok(false);
   if (!szerkSzerep) { szerkSzerep = szerkAdmin ? 'admin' : 'szerkesztő'; vezetoBoltok = BOLTOK.slice(); }
   $('szerk-kezeles').hidden = !(gasMod && szerkAdmin);
@@ -9170,7 +9272,7 @@ function szerkesztoBe(nev, admin) {
   if (gasMod) setTimeout(qrPotol, 800);   // a hiányzó QR-kódok a háttérben elkészülnek
 }
 function szerkesztoKi() {
-  szerkSzerep = ''; vezetoBoltok = []; try { vnZar(); vkZar(); qrnZar(); } catch (e) {}
+  szerkSzerep = ''; vezetoBoltok = []; try { vnZar(); vkZar(); qrnZar(); vfKi(); } catch (e) {}
   szerkMod = false; $('szerk-sav').hidden = true; $('lablec').hidden = false; infoFrissit();
   szerkZarasTiltas(false);
   elsoMutatva = ''; elsoLepes(true);   // kilépés után, ha zárni akar, jön a „Kezdd ezzel”
@@ -9982,6 +10084,159 @@ function vkZar() { $('vk-ablak').hidden = true; if (vkElozo && vkElozo.isConnect
 $('vk-x').addEventListener('click', vkZar);
 $('vk-ablak').addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); vkZar(); } });
 $('vk-ablak').addEventListener('mousedown', e => { if (e.target === $('vk-ablak')) vkZar(); });
+/* --- Vezetők felülete: belépés után csak a korábbi zárások (üzletek, napok, kártyák; egy zárásra nyomva a kép és minden adat) --- */
+const VF_NAPOK = 42, VF_NAP_ROVID = ['V', 'H', 'K', 'Sze', 'Cs', 'P', 'Szo'];
+let vfAdat = [], vfBolt = '', vfNap = '', vfHetVeg = '', vfTol = '', vfAktiv = null, vfToltes = false;
+function vfErt(a, k) { for (const cs of (a.csoportok || [])) for (const r of (cs.sorok || [])) if (r.k === k) return r.ertek; return null; }
+function vfFt(v) { return v == null ? '–' : szamIr(Math.round(v)); }
+function vfElt(v) { if (v == null) return '–'; const n = Math.round(v); return (n > 0 ? '+ ' : n < 0 ? '− ' : '') + szamIr(Math.abs(n)); }
+function vfEltNagy(v) { return v != null && Math.abs(v) >= 1000; }
+function vfEltol(iso, d) { const m = iso.split('-').map(Number); return vnIso(new Date(m[0], m[1] - 1, m[2] + d)); }
+function vfMa() { return vnIso(new Date()); }
+function vfBoltjaim() { return vezetoBoltok.slice().sort((a, b) => a.localeCompare(b, 'hu')); }
+function vfNapZarasai(iso, bolt) { return vfAdat.filter(z => z.iso === iso && (!bolt || z.bolt === bolt)).sort((a, b) => a.bolt.localeCompare(b.bolt, 'hu')); }
+function vfHianyzik(iso, bolt) {   // az aktív, aznap nyitva lévő üzletek, amelyek már zártak korábban, de erre a napra nincs zárásuk (a mai nap még nem számít)
+  if (iso >= vfMa()) return [];
+  let ny = null; try { ny = nytOlvas(); } catch (e) {}
+  return (bolt ? [bolt] : vfBoltjaim()).filter(b => KESZ.has(b) && (!ny || nyitvaE(b, iso, ny)) && vfAdat.some(z => z.bolt === b && z.iso < iso) && !vfAdat.some(z => z.bolt === b && z.iso === iso));
+}
+async function vfBetolt() {
+  if (vfToltes || !gasMod) return; vfToltes = true;
+  const ma = vfMa(); vfTol = vfEltol(ma, -(VF_NAPOK - 1));
+  $('vf-hiba').hidden = true;
+  try {
+    const d = await kezeloHivas('vezetoZarasok', { tol: vfTol, ig: ma, boltok: [] }, 'A korábbi zárások betöltése…');
+    const legujabb = new Map();   // üzletenként és naponként csak a legutolsó (javított) változat
+    ((d && d.zarasok) || []).forEach(z => { const k = z.bolt + '|' + z.iso, r = legujabb.get(k); if (!r || (z.v || 1) > (r.v || 1)) legujabb.set(k, z); });
+    vfAdat = [...legujabb.values()];
+  } catch (er) {
+    vfToltes = false; if (er && er.code === 'AUTH') return;
+    $('vf-hiba').textContent = 'Nem sikerült betölteni a zárásokat: ' + (er && er.message || er); $('vf-hiba').hidden = false; vfAdat = [];
+  }
+  vfToltes = false;
+  const napok = [...new Set(vfAdat.map(z => z.iso))].sort();
+  vfNap = napok.length ? napok[napok.length - 1] : vfEltol(ma, -1);
+  vfHetVeg = vfNap >= vfEltol(ma, -6) ? ma : vfEltol(vfNap, 3) > ma ? ma : vfEltol(vfNap, 3);
+  if (vfBolt && !vezetoBoltok.includes(vfBolt)) vfBolt = '';
+  vfRajz();
+}
+function vfRajz() {
+  const ma = vfMa(), zar = vfNapZarasai(vfNap, vfBolt), hiany = vfHianyzik(vfNap, vfBolt);
+  /* fejléc: a kiválasztott nap összesítője */
+  const varhato = zar.length + hiany.length;
+  $('vf-al').textContent = `${vnNap(vfNap)}, ${vnPont(vfNap)} · ${varhato ? `${zar.length} / ${varhato} üzlet zárt` : 'nincs zárás'}`;
+  const osz = k => zar.length ? zar.reduce((s, z) => s + (vfErt(z.a, k) || 0), 0) : null;
+  const elt = osz('elteres');
+  $('vf-k-forg').textContent = vfFt(osz('navTeljes')); $('vf-k-vevo').textContent = vfFt(osz('vevoOssz'));
+  $('vf-k-elt').textContent = vfElt(elt); $('vf-k-elt').className = elt == null ? '' : vfEltNagy(elt) ? 'rossz' : 'jo';
+  /* üzletek */
+  const bw = $('vf-boltok'); bw.textContent = '';
+  const boltok = vfBoltjaim();
+  [['', boltok.length > 1 ? 'Mind' : '']].concat(boltok.map(b => [b, b.replace(/^Bp, /, '')])).forEach(([b, t]) => {
+    if (!t) return;
+    const g = document.createElement('button'); g.type = 'button'; g.setAttribute('aria-pressed', String(vfBolt === b)); g.title = b || 'Minden üzletem';
+    const i = document.createElement('i'), z = vfNapZarasai(vfNap, b), h = vfHianyzik(vfNap, b);
+    i.className = h.length || z.some(x => vfEltNagy(vfErt(x.a, 'elteres'))) ? 'h' : z.length ? '' : 'n';
+    g.append(i, document.createTextNode(t));
+    g.addEventListener('click', () => { vfBolt = b; vfRajz(); });
+    bw.appendChild(g);
+  });
+  /* napok (egy hét) */
+  const nw = $('vf-napok'); nw.textContent = '';
+  for (let k = 6; k >= 0; k--) {
+    const iso = vfEltol(vfHetVeg, -k), m = iso.split('-').map(Number), d = new Date(m[0], m[1] - 1, m[2]);
+    const g = document.createElement('button'); g.type = 'button'; g.setAttribute('aria-pressed', String(iso === vfNap));
+    const z = vfNapZarasai(iso, vfBolt), h = vfHianyzik(iso, vfBolt);
+    g.setAttribute('aria-label', `${vnPont(iso)} ${NAPOK[d.getDay()]}: ${z.length} zárás${h.length ? `, ${h.length} hiányzik` : ''}`);
+    if (!z.length) g.classList.add('ures');
+    const sm = document.createElement('small'), b = document.createElement('b'), i = document.createElement('i');
+    sm.textContent = VF_NAP_ROVID[d.getDay()]; b.textContent = d.getDate();
+    i.className = h.length ? 'h' : iso === ma && z.length ? 'f' : z.length ? 'z' : '';
+    g.append(sm, b, i); g.addEventListener('click', () => { vfNap = iso; vfRajz(); });
+    nw.appendChild(g);
+  }
+  $('vf-elozo').disabled = vfEltol(vfHetVeg, -7) < vfTol; $('vf-kov').disabled = vfHetVeg >= ma;
+  /* a nap zárásai */
+  $('vf-nap-cim').textContent = `${vnPont(vfNap)} zárásai`;
+  const kw = $('vf-kartyak'); kw.textContent = '';
+  zar.forEach(z => {
+    const g = document.createElement('button'); g.type = 'button'; g.className = 'vf-kartya';
+    const elt = vfErt(z.a, 'elteres'), nagy = vfEltNagy(elt);
+    g.innerHTML = '<span class="vf-mini-lap" aria-hidden="true">' + '<span></span>'.repeat(9) + '</span><span class="vf-k-info"><span class="vf-k-sor"><b></b><span></span></span><span class="vf-k-ki"></span><span class="vf-mini"><span><small>NAV</small><b></b></span><span><small>Eltérés</small><b></b></span><span><small>Eladóra</small><b></b></span></span></span>';
+    g.querySelectorAll('.vf-k-info > span, .vf-mini > span').forEach(x => { x.style.display = x.classList.contains('vf-mini') ? 'grid' : 'block'; });
+    g.querySelector('.vf-k-sor').style.display = 'flex';
+    g.querySelector('.vf-k-sor b').textContent = z.bolt;
+    g.querySelector('.vf-k-sor span').textContent = z.a && z.a.ido ? z.a.ido : '';
+    const ki = g.querySelector('.vf-k-ki'); ki.textContent = (z.kitolto || 'ismeretlen kitöltő') + ' · ';
+    const j = document.createElement('span'); j.className = 'vf-jel' + (nagy ? ' r' : ''); j.textContent = nagy ? `Eltérés ${szamIr(Math.abs(Math.round(elt)))} Ft` : z.v > 1 ? 'Javított' : 'Rendben'; ki.appendChild(j);
+    const mb = g.querySelectorAll('.vf-mini b');
+    mb[0].textContent = vfFt(vfErt(z.a, 'navTeljes')); mb[1].textContent = vfElt(elt); if (nagy) mb[1].className = 'r'; mb[2].textContent = vfFt(vfErt(z.a, 'eladora'));
+    g.setAttribute('aria-label', `${z.bolt}, ${vnPont(z.iso)} zárás megnyitása`);
+    g.addEventListener('click', () => vfReszlet(z));
+    kw.appendChild(g);
+  });
+  hiany.forEach(b => { const d = document.createElement('div'); d.className = 'vf-hiany'; d.textContent = `⚠ ${b}: erre a napra nincs zárás.`; kw.appendChild(d); });
+  if (!zar.length && !hiany.length) { const d = document.createElement('div'); d.className = 'vf-ures'; d.textContent = vfAdat.length ? 'Erre a napra nincs zárás.' : 'Az elmúlt hetekben még nem volt zárás.'; kw.appendChild(d); }
+}
+$('vf-elozo').addEventListener('click', () => { vfHetVeg = vfEltol(vfHetVeg, -7); vfNap = vfHetVeg; vfRajz(); });
+$('vf-kov').addEventListener('click', () => { const ma = vfMa(); vfHetVeg = vfEltol(vfHetVeg, 7) > ma ? ma : vfEltol(vfHetVeg, 7); vfNap = vfHetVeg; vfRajz(); });
+async function vfReszlet(z) {
+  vfAktiv = z;
+  $('vf-lista').hidden = true; $('vf-reszlet').hidden = false;
+  $('vf-r-bolt').textContent = z.bolt;
+  const elt = vfErt(z.a, 'elteres'), nagy = vfEltNagy(elt);
+  $('vf-r-jel').className = 'vf-jel' + (nagy ? ' r' : ''); $('vf-r-jel').textContent = nagy ? `Eltérés ${szamIr(Math.abs(Math.round(elt)))} Ft` : 'Rendben';
+  $('vf-r-al').textContent = `${vnNap(z.iso)}, ${vnPont(z.iso)} · ${z.kitolto || 'ismeretlen kitöltő'}${z.a && z.a.ido ? ' · lezárva ' + z.a.ido : ''}${z.v > 1 ? ` · javított (${z.v}. változat)` : ''}`;
+  /* minden adat csoportonként */
+  const hova = $('vf-adatok'); hova.textContent = '';
+  const blokk = cim => { const b = document.createElement('div'); b.className = 'vf-blokk'; const h = document.createElement('h4'); h.textContent = cim; b.appendChild(h); hova.appendChild(b); return b; };
+  const sor = (racs, cim, ert, osztaly) => { const d = document.createElement('div'); if (osztaly) d.className = osztaly; const s = document.createElement('span'); s.textContent = cim; const b = document.createElement('b'); b.textContent = ert; d.append(s, b); racs.appendChild(d); };
+  (z.a.csoportok || []).forEach(cs => {
+    if (!cs.sorok || !cs.sorok.length) return;
+    const r = document.createElement('div'); r.className = 'vf-racs';
+    cs.sorok.forEach(x => {
+      const me = x.me || '', tobb = x.reszek && x.reszek.length > 1;
+      if (!(tobb && x.ertek == null)) sor(r, x.cim, x.k === 'elteres' ? vfElt(x.ertek) + (x.ertek != null ? ' Ft' : '') : vnErtek(x.ertek, me), x.k === 'elteres' && vfEltNagy(x.ertek) ? 'r' : '');
+      if (tobb) x.reszek.forEach(q => sor(r, q.cim, vnErtek(q.ertek, me), 'al'));
+    });
+    blokk(cs.cim).appendChild(r);
+  });
+  const ki = (z.a.kiadas || []).filter(k => k.nev || k.osszeg != null);
+  if (ki.length) { const r = document.createElement('div'); r.className = 'vf-racs'; ki.forEach(k => sor(r, k.nev || '–', vnErtek(k.osszeg, 'Ft'))); sor(r, 'Kiadás összesen', vnErtek(ki.reduce((s, k) => s + (k.osszeg || 0), 0), 'Ft')); blokk('Kiadások').appendChild(r); }
+  const p = vnPenzSorok(z.a);
+  if (p.sorok.length) {
+    const b = blokk('Készpénz címletenként'), racs = document.createElement('div'); racs.className = 'vn-penz'; racs.style.padding = '10px';
+    p.oszl.forEach(([cim, db], i) => {
+      const c = CIMLETEK.map(x => x[0]).filter(x => +db[x] > 0); if (!c.length && !p.ossz[i]) return;
+      const k = document.createElement('div'); k.className = 'vn-penz-hely'; const t = document.createElement('b'); t.textContent = cim; k.appendChild(t);
+      k.appendChild(vnTabla(['Címlet', 'Darab'], c.map(x => ({ cellak: [`${szamIr(x)} Ft`, `${db[x]} db`] })).concat([{ cellak: ['Összesen', `${szamIr(p.ossz[i])} Ft`], osztaly: 'ossz' }])));
+      racs.appendChild(k);
+    });
+    b.appendChild(racs);
+  }
+  window.scrollTo({ top: $('vf').getBoundingClientRect().top + window.scrollY - 10, behavior: 'smooth' });
+  /* a zárós papír képe */
+  const kh = $('vf-papir-kep'); kh.textContent = '';
+  $('vf-nagyit').disabled = $('vf-letolt').disabled = true;
+  if (!z.kep) { const s = document.createElement('span'); s.textContent = 'Ehhez a záráshoz nincs kép.'; kh.appendChild(s); return; }
+  let src = vkTar.get(z.kep);
+  if (!src) {
+    const s = document.createElement('span'); s.textContent = 'A kép betöltése…'; kh.appendChild(s);
+    try { const d = await kezeloHivas('vezetoKep', { id: z.kep }, 'A zárós papír betöltése…'); src = 'data:image/png;base64,' + d.png; vkTar.set(z.kep, src); }
+    catch (er) { if (vfAktiv === z) s.textContent = 'Nem sikerült betölteni a képet: ' + (er && er.message || er); return; }
+  }
+  if (vfAktiv !== z) return;
+  kh.textContent = ''; const img = document.createElement('img'); img.src = src; img.alt = `${z.bolt}, ${vnPont(z.iso)} zárós papír`; img.addEventListener('click', () => vkNyit(z)); kh.appendChild(img);
+  $('vf-nagyit').disabled = $('vf-letolt').disabled = false;
+}
+$('vf-vissza').addEventListener('click', () => { vfAktiv = null; $('vf-reszlet').hidden = true; $('vf-lista').hidden = false; window.scrollTo({ top: $('vf').getBoundingClientRect().top + window.scrollY - 10, behavior: 'smooth' }); });
+$('vf-nagyit').addEventListener('click', () => { if (vfAktiv) vkNyit(vfAktiv); });
+$('vf-letolt').addEventListener('click', () => {
+  const z = vfAktiv, src = z && vkTar.get(z.kep); if (!src) return;
+  const a = document.createElement('a'); a.href = src; a.download = `${z.iso.slice(2).replace(/-/g, '')}._${z.bolt}_zárós papír.png`; document.body.appendChild(a); a.click(); a.remove();
+});
+function vfBe() { document.documentElement.classList.add('vezeto-mod'); $('vf').hidden = !gasMod; $('vf-reszlet').hidden = true; $('vf-lista').hidden = false; vfAdat = []; vfBetolt(); }
+function vfKi() { document.documentElement.classList.remove('vezeto-mod'); $('vf').hidden = true; vfAdat = []; vfAktiv = null; }
 /* --- Excel (xlsx) a betöltött zárásokból: Zárások, Készpénz, Kiadások fül --- */
 const CRC_TABLA = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
 function crc32(u) { let c = 0xFFFFFFFF; for (let i = 0; i < u.length; i++) c = CRC_TABLA[(c ^ u[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
@@ -10378,8 +10633,8 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261219101047';
-const VERZIO_SZAM = '376';   /* hányadik változat (pl. V369) */
+const VALTOZAT = '20261219101631';
+const VERZIO_SZAM = '377';   /* hányadik változat (pl. V369) */
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
