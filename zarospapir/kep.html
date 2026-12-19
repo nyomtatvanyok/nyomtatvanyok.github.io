@@ -8,7 +8,7 @@
 <style>:root{color-scheme:only light}</style>
 <title>Zárós papír</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Carlito:wght@400;700&family=Montserrat:wght@800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Carlito:wght@400;700&family=Kalam:wght@700&family=Montserrat:wght@800&display=swap">
 <style>
   :root {
     --liszt: #fbf6ec; --krem: #f6ead2; --barna: #7a3a0e; --kakao: #4a2810; --morzsa: #e7d3b0;
@@ -80,12 +80,31 @@
   .ujra svg { width: 17px; height: 17px; flex: none; }
   .ujra:disabled { opacity: .6; cursor: default; }
   [hidden] { display: none !important; }
+/* ---------- ceruzás papír (minden töltőn): a ceruza hegye balról jobbra, soronként kitölti a zárós papírt ---------- */
+.ceruza-keret { position: relative; width: calc(240px * var(--cs, 1)); height: calc(var(--ch, 292px) * var(--cs, 1)); flex: none; }
+.ind-lap { position: absolute; left: 0; top: 0; transform: scale(var(--cs, 1)); transform-origin: 0 0; width: 240px; background: #fff; border: 2px solid #e7d3b0; border-radius: 8px; box-shadow: 0 8px 22px rgba(74,40,16,.16); padding: 14px 16px 10px; text-align: left; box-sizing: border-box; }
+.ind-lap::before { content: ''; position: absolute; right: -2px; top: -2px; width: 26px; height: 26px; background: linear-gradient(225deg, #fbf6ec 50%, #efe0c4 50%); border-bottom-left-radius: 6px; }
+.ind-fej { margin: 0 0 10px; font: 700 11px Carlito, 'Segoe UI', Arial, sans-serif; letter-spacing: .12em; color: #7a3a0e; border-bottom: 2px solid #7a3a0e; padding-bottom: 5px; width: 84%; }
+.ind-sor { display: flex; align-items: flex-end; gap: 10px; height: 31px; border-bottom: 1px dashed #e3d3b8; }
+.ind-sor i { flex: none; width: 82px; font: 700 12px/1.05 Carlito, 'Segoe UI', Arial, sans-serif; font-style: normal; color: #4a2810; margin-bottom: 5px; }
+.ind-ir { display: inline-block; font: 700 20px Kalam, 'Segoe Print', cursive; color: #3b5bb5; line-height: 1; white-space: nowrap; padding-bottom: 3px; clip-path: inset(-4px 100% -4px 0); }
+.ind-alair { margin: 4px 0 0 22px; width: 176px; }
+.ind-alairas { display: block; width: 176px; height: 60px; overflow: visible; border-bottom: 1.5px solid #8a6a4e; }
+.ind-alairas path { fill: none; stroke: #3b5bb5; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.ind-alair span { display: block; text-align: center; font: 400 11px Carlito, 'Segoe UI', Arial, sans-serif; color: #8a6a4e; letter-spacing: .06em; margin-top: 2px; }
+.ind-ceruza { position: absolute; left: 0; top: 0; width: 84px; height: 84px; pointer-events: none; filter: drop-shadow(2px 4px 3px rgba(74,40,16,.25)); will-change: transform; }
+  .folyamat .ceruza-keret { --cs: .5; }
+  @media (min-height: 760px) { .folyamat .ceruza-keret { --cs: .6; } }
+  @media (max-height: 700px) { .folyamat .ceruza-keret { --cs: .3; } }
+  .tolto:has(#ujra:not([hidden])) { padding-top: max(52px, env(safe-area-inset-top, 0px)); }   /* a „Feltöltés újraindítása” gomb ne takarja a papírt */
+  .gyuru { width: auto !important; height: auto !important; } .gyuru svg { display: none; } .szazalek { position: static; }
 </style>
 </head>
 <body>
   <main class="tolto" id="tolto">
     <button type="button" class="ujra" id="ujra" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Feltöltés újraindítása</span></button>
     <div class="folyamat" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="folyamat">
+      <div class="ceruza-keret" id="keret-ceruza"></div>
       <div class="gyuru">
         <svg viewBox="0 0 100 100" aria-hidden="true"><circle class="sav" cx="50" cy="50" r="42"/>
           <circle class="telt" id="gyuru" cx="50" cy="50" r="42" stroke-dasharray="263.9" stroke-dashoffset="263.9"/></svg>
@@ -93,7 +112,7 @@
       </div>
       <div class="csik"><i id="csik"></i></div>
     </div>
-    <h1 id="cim">Egy pillanat,<br>készül a zárós papír…</h1>
+    <h1 id="cim">Egy pillanat,<br>készül a zárós papír</h1>
     <p class="diag" id="diag" role="status" hidden></p>
     <p class="sarga" id="sarga" role="status">⚠ Ne zárd be az alkalmazást, és ne zárd le a telefont, amíg a zárás a felhőbe ment! <b>Utána</b> küldd el a zárást.</p>
     <button type="button" class="tovabb" id="tovabb" hidden>Tovább a képhez</button>   <!-- soha nem jelenik meg: a kép csak a sikeres mentés után jön -->
@@ -117,6 +136,62 @@
   <div class="kep-nezet" id="kep-nezet" hidden><img id="kep" alt="Zárós papír">
     <p class="doboz" id="hiba" hidden style="margin:20px;font-size:21px;font-weight:700">⚠ A kép nem jelent meg. Lépj vissza az előző lapra: ott el tudod menteni a képet.</p></div>
 <script>
+/* Ceruzás papír: ceruzaLap(keret) felépíti a papírt a keretbe; .fut(true/false) indítja / megállítja.
+   Csak díszítés: nagyon gyorsan, körbe-körbe ír, és semmire nem vár (a töltő a valódi betöltés végén azonnal eltűnik). */
+window.ceruzaLap = function (keret) {
+  var SIG = 'M8 44 C14 30 22 6 30 4 C36 3 32 24 24 34 C20 40 16 40 18 36 C22 28 40 22 46 26 C50 29 48 38 52 38 C56 38 58 28 62 28 C66 28 63 38 68 38 C73 38 75 26 80 27 C84 28 80 38 86 37 C92 36 96 24 101 25 C105 26 102 37 108 36 C115 35 120 20 126 16 C130 14 129 24 124 32 C120 40 128 40 134 34 C140 28 146 26 150 30 C156 36 150 48 128 50 C96 53 52 46 30 50 C22 51 20 54 28 54 C60 54 120 50 162 44';
+  var sorok = [['NAV', '128 450'], ['R_keeper', '128 450'], ['Bankkártya', '64 210'], ['Munkaóra', '16,5'], ['Borítékba<br>rakott kp', '58 300']];
+  keret.innerHTML = '<div class="ind-lap" aria-hidden="true"><div class="ind-fej">ZÁRÓS PAPÍR</div>'
+    + sorok.map(function (s) { return '<div class="ind-sor"><i>' + s[0] + '</i><b class="ind-ir">' + s[1] + '</b></div>'; }).join('')
+    + '<div class="ind-alair"><svg class="ind-alairas" viewBox="0 0 170 58"><path d="' + SIG + '"/></svg><span>aláírás</span></div>'
+    + '<svg class="ind-ceruza" viewBox="0 0 64 64"><g transform="rotate(45 32 32)"><rect x="26" y="-2" width="12" height="9" rx="2.5" fill="#e79aa4"/><rect x="26" y="6" width="12" height="7" fill="#b9b2a6"/><rect x="26" y="13" width="12" height="32" fill="#8a4513"/><rect x="30" y="13" width="4" height="32" fill="#a85a1f"/><path d="M26 45h12l-6 15z" fill="#f2cf9b"/><path d="M30 55.3h4L32 60z" fill="#3a3a3a"/></g></svg></div>';
+  var lap = keret.firstChild, pen = lap.querySelector('.ind-ceruza'), irasok = [].slice.call(lap.querySelectorAll('.ind-ir'));
+  var ut = lap.querySelector('.ind-alairas path'), utH = ut.getTotalLength ? ut.getTotalLength() : 600;
+  var SEB = 650, UGRAS = 0.06, ELEJE = 0.06, TART = 0.3, sz = null, ossz = 0, t = 0, elozo = 0, fut = false;
+  function mer() {
+    var L = lap.getBoundingClientRect(); if (!L.width) return false;
+    var sc = L.width / lap.offsetWidth; sz = []; ossz = ELEJE;
+    irasok.forEach(function (b) { var r = b.getBoundingClientRect(), w = r.width / sc; sz.push({ b: b, x: (r.left - L.left) / sc, y: (r.bottom - L.top) / sc - 5, w: w, ir: w / SEB }); ossz += w / SEB + UGRAS; });
+    var R = ut.ownerSVGElement.getBoundingClientRect(), k = R.width / sc / 170, p0 = ut.getPointAtLength(0);
+    sz.push({ ut: true, ox: (R.left - L.left) / sc, oy: (R.top - L.top) / sc, k: k, x: (R.left - L.left) / sc + p0.x * k, y: (R.top - L.top) / sc + p0.y * k, ir: utH * k / (SEB * 1.6) });
+    ossz += utH * k / (SEB * 1.6);
+    ut.style.strokeDasharray = utH;
+    return true;
+  }
+  function rajz() {
+    var hol = null, ido = ELEJE, s0 = sz[0], u = sz[sz.length - 1];
+    if (t < ELEJE) { var a = t / ELEJE; hol = { x: s0.x - 20 + 20 * a, y: s0.y - 18 + 18 * a }; }
+    sz.forEach(function (s, i) {
+      var f = Math.max(0, Math.min(1, (t - ido) / s.ir)), veg = ido + s.ir;
+      if (s.ut) {   /* aláírás: a ceruza hegye végigrajzolja a vonalat */
+        ut.style.strokeDashoffset = (utH * (1 - f)).toFixed(1);
+        if (t >= ido && t < veg) { var q = ut.getPointAtLength(utH * f); hol = { x: s.ox + q.x * s.k, y: s.oy + q.y * s.k }; }
+        return;
+      }
+      s.b.style.clipPath = 'inset(-4px ' + ((1 - f) * 100).toFixed(1) + '% -4px 0)';
+      if (t >= ido && t < veg) hol = { x: s.x + s.w * f, y: s.y + Math.sin(t * 140) * 1.4 };
+      if (t >= veg && t < veg + UGRAS) {   /* egy kis ívvel a következő sor elejére */
+        var g = (t - veg) / UGRAS, e = g * g * (3 - 2 * g), n = sz[i + 1];
+        hol = { x: s.x + s.w + (n.x - s.x - s.w) * e, y: s.y + (n.y - s.y) * e - Math.sin(g * Math.PI) * 8 };
+      }
+      ido = veg + UGRAS;
+    });
+    if (!hol) hol = { x: u.ox + 172 * u.k, y: u.oy + 22 * u.k };
+    pen.style.transform = 'translate(' + (hol.x - 16) + 'px,' + (hol.y - 68) + 'px)';
+  }
+  function lep(most) {
+    if (!fut) return;
+    if (!sz && !mer()) { requestAnimationFrame(lep); return; }
+    var dt = elozo ? Math.min(0.05, (most - elozo) / 1000) : 0; elozo = most;
+    t += dt; if (t > ossz + TART) t = 0;   /* kész: elölről (a papír kiürül) */
+    rajz(); requestAnimationFrame(lep);
+  }
+  return {
+    fut: function (be) { if (be === fut) return; fut = be; elozo = 0; if (be) { t = 0; sz = null; requestAnimationFrame(lep); } },
+    rajzT: function (x) { fut = false; if (!sz) mer(); t = x; rajz(); return ossz + TART; }   /* csak a tesztképekhez */
+  };
+};
+  var ceruzaAnim = ceruzaLap(document.getElementById('keret-ceruza')); ceruzaAnim.fut(true);   /* a töltő alatt a ceruza írja a papírt */
   // Ha ezt a lapot nem a zárós papír nyitotta meg (pl. a Safari visszaállított egy régi lapot, vagy valaki közvetlenül nyitotta meg),
   // akkor nincs mire várni: azonnal a kitöltő oldalra visz.
   (function () {
@@ -184,7 +259,7 @@
     const elozo = feltolt; feltolt = a; ujraGomb();
     if (a === 'kesz') window.feltoltInfo('');
     if (a === 'folyik' && (elozo === 'nincsnet' || elozo === 'hiba')) {   // újra van internet: vissza a feltöltés nézetre
-      document.getElementById('cim').innerHTML = 'Mentés a felhőbe…';
+      document.getElementById('cim').innerHTML = 'Mentés a felhőbe';
       document.getElementById('sarga').innerHTML = sargaEredeti;
       document.getElementById('tovabb').hidden = true;
     }
@@ -199,7 +274,7 @@
   };
   function kepNezet() {
     clearInterval(idozito);
-    document.getElementById('tolto').hidden = true;
+    document.getElementById('tolto').hidden = true; ceruzaAnim.fut(false);
     document.getElementById('kep-nezet').hidden = false;
     try { if (window.parent !== window && typeof window.parent.kepKeretKesz === 'function') window.parent.kepKeretKesz(); } catch (e) {}   // alkalmazásban: útmutató + „Tovább a beküldéshez” gomb
   }
@@ -215,7 +290,7 @@
   }
   window.kepMutat = function (dataUrl, fajlNev, varjFeltoltesre) {
     feltoltVar = !!varjFeltoltesre; fKezd = Date.now();
-    if (feltoltVar && feltolt !== 'nincsnet') document.getElementById('cim').innerHTML = 'Mentés a felhőbe…';
+    if (feltoltVar && feltolt !== 'nincsnet') document.getElementById('cim').innerHTML = 'Mentés a felhőbe';
     ujraGomb();
     window.__kepMegjott = true;
     // a képet ebben a lapban alakítjuk fájllá (blob), így az iPhone Safari is biztosan meg tudja jeleníteni
