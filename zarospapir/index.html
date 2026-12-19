@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="only light">
 <meta name="robots" content="noindex, nofollow">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <link rel="manifest" href="manifest.webmanifest">
@@ -59,7 +60,7 @@
   --feher: #fff;
   --cim: 'Montserrat', 'Arial Black', 'Segoe UI', sans-serif;
   --szoveg: 'Carlito', 'Segoe UI', Arial, sans-serif;
-  color-scheme: light;
+  color-scheme: only light;   /* mindig világos: a telefon sötét témája se sötétítse el (a Samsung böngésző sem) */
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -10333,7 +10334,7 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261219095334';
+const VALTOZAT = '20261219095435';
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
