@@ -493,6 +493,13 @@ details.bb-csoport > summary:focus-visible { outline: 3px solid var(--gomb); out
 .kat-leiras[hidden] { display: none; }
 .kat-lista { display: grid; gap: 14px; }
 .belepo-kartya.kat-kartya { padding-top: 0; padding-bottom: 0; }
+/* minden ablakban: a cím (és a rövid magyarázat) fixen felül marad, alatta görög a tartalom */
+.fej-rogzitett { padding-top: 0 !important; }
+.ablak-fej { position: sticky; top: 0; z-index: 6; background: var(--feher); margin: 0 -24px; padding: 22px 24px 12px; display: grid; gap: 10px; border-bottom: 2px solid var(--morzsa); }
+.ablak-fej .bezar-x { top: 14px; right: 14px; }
+.fej-rogzitett { grid-auto-rows: max-content; }   /* kis képernyőn se nyomódjon össze semmi (pl. a QR-lap): inkább görgessen */
+#vn-ablak .ablak-fej { padding-bottom: 10px; }
+.sugo-kartya .ablak-fej h3 { margin: -4px 0 0; }
 .kat-fej { position: sticky; top: 0; z-index: 3; background: var(--feher); margin: 0 -24px; padding: 22px 24px 12px; display: grid; gap: 10px; border-bottom: 2px solid var(--morzsa); }
 .kat-fej .bezar-x { top: 14px; right: 14px; }
 .kat-lab { position: sticky; bottom: 0; z-index: 3; background: var(--feher); margin: 0 -24px; padding: 12px 24px calc(16px + var(--also-sav)); border-top: 2px solid var(--morzsa); }
@@ -746,7 +753,13 @@ input.cimletes { cursor: pointer; background: var(--feher); }
 .belepo-kartya input { width: 100%; }
 .jelszo-sor { display: flex; gap: 8px; }
 .jelszo-sor input { flex: 1; min-width: 0; }
+.szem-gomb { flex: none; width: 56px; min-height: 52px; display: grid; place-items: center; padding: 0; border-radius: 14px; border: 2px solid var(--morzsa); background: linear-gradient(180deg, #fff, #fbf3e6); color: var(--barna); cursor: pointer; box-shadow: 0 2px 8px rgba(74,40,16,.1); }
+.szem-gomb:hover { border-color: var(--barna); }
+.szem-gomb svg { width: 24px; height: 24px; }
+.szem-gomb[aria-pressed="true"] { background: var(--kakao); border-color: var(--kakao); color: #fff; }
 .belepo-kartya .parban button { flex: 1 1 150px; }
+.belepo-kartya .parban:has(> :nth-child(2):last-child), .sugo-kartya .parban:has(> :nth-child(2):last-child) { flex-wrap: nowrap; }   /* két gomb (pl. Mégse + Mentés): mindig egymás mellett */
+.belepo-kartya .parban:has(> :nth-child(2):last-child) > *, .sugo-kartya .parban:has(> :nth-child(2):last-child) > * { flex: 1 1 0; min-width: 0; padding-inline: 10px; }
 
 /* szerkesztők kezelése */
 .kezelo-kartya { width: min(640px, 100%); max-height: calc(100dvh - 32px - var(--billentyu-h, 0px)); overflow-y: auto; overscroll-behavior: contain; }
@@ -864,7 +877,7 @@ html.vezeto-mod .bevezeto, html.vezeto-mod #l-bolt, html.vezeto-mod #l-datum, ht
 /* Új / módosított felhasználó: a cím, az e-mail, a név, a pozíció és a jogosultság fent rögzítve marad, alatta görgethető a többi */
 #kezelo-urlap .ku-fej, #kezelo-urlap .ku-gorgo { display: grid; gap: 8px; }
 .kezelo-kartya.ku-mod { display: flex; flex-direction: column; overflow: hidden; }
-.kezelo-kartya.ku-mod > .belepo-fej { flex: none; }
+.kezelo-kartya.ku-mod > .belepo-fej, .kezelo-kartya.ku-mod > .ablak-fej { flex: none; }
 .kezelo-kartya.ku-mod #kezelo-urlap { display: flex; flex-direction: column; min-height: 0; flex: 1 1 auto; gap: 0; }
 .kezelo-kartya.ku-mod .ku-fej { flex: none; padding-bottom: 12px; border-bottom: 2px solid var(--morzsa); }
 .kezelo-kartya.ku-mod .ku-gorgo { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 10px 4px 2px; margin: 0 -4px; }
@@ -1129,19 +1142,25 @@ body.zt-nem-admin #zt-lista .kuka, body.zt-nem-admin #zn-torol, body.zt-vezeto #
 .kezelo-urlap label { font-size: 17px; font-weight: 700; margin-top: 4px; }
 .kezelo-urlap input, .kezelo-urlap select { width: 100%; }
 .poz-doboz { position: relative; }
-.poz-doboz input { padding-right: 52px; }
-.poz-nyil { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; border: 0; border-radius: 10px; background: none; color: var(--barna); cursor: pointer; display: grid; place-items: center; }
-.poz-nyil svg { width: 22px; height: 22px; transition: transform .15s; }
-.poz-doboz.nyitva .poz-nyil svg { transform: rotate(180deg); }
-.poz-lista { position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 20; margin: 0; padding: 6px; list-style: none; background: #fff; border: 1.5px solid var(--morzsa); border-radius: 16px; box-shadow: 0 14px 30px rgba(74,40,16,.22); max-height: 280px; overflow-y: auto; overscroll-behavior: contain; }
-.poz-lista[hidden] { display: none; }
-.poz-lista li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 11px 12px; border-radius: 11px; cursor: pointer; font-weight: 700; font-size: 16.5px; color: var(--kakao); }
+.poz-gomb { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 54px; padding: 10px 14px 10px 16px; background: #fff; border: 2px solid var(--morzsa); border-radius: 14px; font: 600 18px var(--szoveg); color: var(--kakao); text-align: left; cursor: pointer; }
+.poz-gomb.ures { color: #9b6a3f; }
+.poz-gomb svg { width: 22px; height: 22px; flex: none; color: var(--barna); transition: transform .15s; }
+.poz-gomb[aria-expanded="true"] { border-color: var(--barna); }
+.poz-gomb[aria-expanded="true"] svg { transform: rotate(180deg); }
+.poz-panel { margin-top: 6px; padding: 6px; background: #fff; border: 1.5px solid var(--morzsa); border-radius: 16px; box-shadow: 0 10px 26px rgba(74,40,16,.16); }
+.poz-panel[hidden] { display: none; }
+.poz-lista { margin: 0; padding: 0; list-style: none; max-height: 250px; overflow-y: auto; overscroll-behavior: contain; }
+.poz-lista li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px; border-radius: 11px; cursor: pointer; font-weight: 700; font-size: 16.5px; color: var(--kakao); }
 .poz-lista li small { flex: none; font-size: 13px; font-weight: 700; color: #9b6a3f; background: var(--liszt); padding: 2px 8px; border-radius: 999px; }
-.poz-lista li.akt, .poz-lista li:hover { background: var(--krem); }
+.poz-lista li:hover { background: var(--krem); }
 .poz-lista li[aria-selected="true"] { background: var(--kakao); color: #fff; }
 .poz-lista li[aria-selected="true"] small { background: rgba(255,255,255,.18); color: #fff; }
-.poz-lista li.uj { color: var(--barna); border: 1.5px dashed var(--morzsa); margin-top: 4px; }
-.poz-lista li.ures { cursor: default; font-weight: 600; color: #9b6a3f; background: none; }
+.poz-lista li.nincs { font-weight: 600; color: #9b6a3f; }
+.poz-uj-gomb { display: block; width: 100%; margin-top: 6px; padding: 12px; border: 1.5px dashed var(--barna); border-radius: 11px; background: var(--liszt); color: var(--barna); font: 800 16.5px var(--szoveg); cursor: pointer; text-align: center; }
+.poz-uj-gomb[hidden], .poz-uj[hidden] { display: none; }
+.poz-uj { display: flex; gap: 8px; margin-top: 6px; }
+.poz-uj input { flex: 1 1 auto; min-width: 0; }
+.poz-uj .gomb-fo { flex: none; padding: 0 16px; min-height: 50px; }
 .szerk-sav .gombsor { flex: 1 1 100%; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 @media (min-width: 560px) { .szerk-sav .gombsor { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 980px) { .szerk-sav .gombsor { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
@@ -1946,7 +1965,7 @@ html.bill-nyitva .telepito-golyo, html.gorgetve .telepito-golyo, body:has(#nev-p
     <label for="belepo-jelszo">Jelszó</label>
     <div class="jelszo-sor">
       <input type="password" id="belepo-jelszo" autocomplete="current-password">
-      <button type="button" class="gomb-2" id="belepo-mutat" aria-label="Jelszó megjelenítése">Mutasd</button>
+      <button type="button" class="szem-gomb" id="belepo-mutat" aria-label="Jelszó megjelenítése" data-tipp="Jelszó megjelenítése"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0"/><circle cx="12" cy="12" r="3"/></g></svg></button>
     </div>
     <p class="uzenet hiba" id="belepo-hiba" role="alert" hidden></p>
     <p class="tipp"><b>Ez csak a vezetőknek kell.</b> Ha te a zárós papírt töltöd ki, neked nem kell belépned: zárd be ezt az ablakot az X-szel.</p>
@@ -2117,7 +2136,7 @@ html.bill-nyitva .telepito-golyo, html.gorgetve .telepito-golyo, body:has(#nev-p
     </button>
     <div class="belepo-fej"><h3 id="kezelo-cim">Felhasználók</h3></div>
     <div id="kezelo-lista-nezet" style="display:grid;gap:14px">
-      <p class="tipp">Itt veheted fel a vezetőket és a szerkesztőket. A <b>vezető</b> csak a neki kiosztott boltok zárásait látja, módosítani nem tud.</p>
+      <p class="tipp" id="kezelo-leiras">Itt veheted fel a vezetőket és a szerkesztőket. A <b>vezető</b> csak a neki kiosztott boltok zárásait látja, módosítani nem tud.</p>
       <ul class="kezelo-lista" id="kezelo-lista"></ul>
       <button type="button" class="gomb-fo" id="kezelo-uj">+ Új felhasználó felvétele</button>
     </div>
@@ -2127,11 +2146,18 @@ html.bill-nyitva .telepito-golyo, html.gorgetve .telepito-golyo, body:has(#nev-p
       <input type="email" id="ku-email" autocomplete="off" inputmode="email" placeholder="pl. nev@lipotipekseg.hu">
       <label for="ku-nev">Név</label>
       <input type="text" id="ku-nev" autocomplete="off" placeholder="pl. Kiss Anna">
-      <label for="ku-pozicio">Pozíció / megnevezés</label>
+      <label for="ku-poz-gomb">Pozíció / megnevezés</label>
       <div class="poz-doboz" id="ku-poz-doboz">
-        <input type="text" id="ku-pozicio" autocomplete="off" maxlength="60" placeholder="Válassz a listából, vagy írj be újat" role="combobox" aria-expanded="false" aria-controls="ku-poz-lista" aria-autocomplete="list">
-        <button type="button" class="poz-nyil" id="ku-poz-nyil" tabindex="-1" aria-label="Pozíciók listája"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-        <ul class="poz-lista" id="ku-poz-lista" role="listbox" aria-label="Pozíciók" hidden></ul>
+        <input type="hidden" id="ku-pozicio">
+        <button type="button" class="poz-gomb ures" id="ku-poz-gomb" aria-haspopup="listbox" aria-expanded="false"><span id="ku-poz-felirat">– Válassz pozíciót –</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="poz-panel" id="ku-poz-panel" hidden>
+          <ul class="poz-lista" id="ku-poz-lista" role="listbox" aria-label="Pozíciók"></ul>
+          <button type="button" class="poz-uj-gomb" id="ku-poz-uj-gomb">+ Új pozíció</button>
+          <div class="poz-uj" id="ku-poz-uj" hidden>
+            <input type="text" id="ku-poz-uj-mezo" autocomplete="off" maxlength="60" placeholder="Az új pozíció neve" aria-label="Az új pozíció neve">
+            <button type="button" class="gomb-fo" id="ku-poz-uj-ok">Hozzáadás</button>
+          </div>
+        </div>
       </div>
       <label for="ku-szerep">Jogosultság</label>
       <select id="ku-szerep"><option value="vezető">Vezető – a kiválasztott boltok zárásait nézi meg</option><option value="szerkesztő">Szerkesztő – magyarázatokat és beállításokat ír</option><option value="admin">Admin – mindenhez hozzáfér</option></select>
@@ -2142,7 +2168,7 @@ html.bill-nyitva .telepito-golyo, html.gorgetve .telepito-golyo, body:has(#nev-p
         <div class="ku-boltok-lista" id="ku-boltok-lista"></div>
       </fieldset>
       <label for="ku-jelszo" id="ku-jelszo-cim">Jelszó</label>
-      <div class="jelszo-sor"><input type="password" id="ku-jelszo" autocomplete="new-password"><button type="button" class="gomb-2" id="ku-mutat" aria-label="Jelszó megjelenítése">Mutasd</button></div>
+      <div class="jelszo-sor"><input type="password" id="ku-jelszo" autocomplete="new-password"><button type="button" class="szem-gomb" id="ku-mutat" aria-label="Jelszó megjelenítése" data-tipp="Jelszó megjelenítése"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0"/><circle cx="12" cy="12" r="3"/></g></svg></button></div>
       <p class="tipp" id="ku-jelszo-tipp">Legalább 6 karakter. Ezt a jelszót add át neki személyesen.</p>
       <p class="uzenet hiba" id="ku-hiba" role="alert" hidden></p>
       <div class="parban"><button type="button" class="gomb-2" id="ku-megse">Mégse</button><button type="submit" class="gomb-fo">Mentés</button></div>
@@ -9904,8 +9930,19 @@ $('szerk-zarasok').addEventListener('click', async () => {
 
 /* --- szerkesztők kezelése (admin) és saját jelszó --- */
 let kezeloElozo = null, kezeloLista = [], kezeloSzerk = null;
+(function ablakFejek() {   /* az ablakok címe (és rövid magyarázata) egy fix fejbe kerül: görgetéskor is látszik */
+  const extra = { 'kezelo-ablak': '#kezelo-leiras', 'keplet-ablak': ':scope > p.tipp', 'qrn-ablak': ':scope > p.tipp', 'bolt-ablak': ':scope > p.bolt-valaszto-sor', 'boltok-ablak': ':scope > .bk-sugo', 'sugo-ablak': ':scope > h3' };
+  ['vk-ablak', 'vn-ablak', 'kezelo-ablak', 'keplet-ablak', 'boltok-ablak', 'qr-ablak', 'qrn-ablak', 'bolt-ablak', 'sugo-ablak'].forEach(id => {
+    const k = document.querySelector('#' + id + ' > .belepo-kartya, #' + id + ' > .sugo-kartya'); if (!k || k.querySelector(':scope > .ablak-fej')) return;
+    const f = document.createElement('div'); f.className = 'ablak-fej';
+    k.querySelectorAll(':scope > .bezar-x').forEach(x => f.appendChild(x));
+    const fej = k.querySelector(':scope > .belepo-fej, :scope > .alcim') || k.querySelector(':scope > .zt-teteje > .belepo-fej'); if (fej) f.appendChild(fej);
+    const e = extra[id] && k.querySelector(extra[id]); if (e) f.appendChild(e);
+    k.insertBefore(f, k.firstChild); k.classList.add('fej-rogzitett');
+  });
+})();
 function kezeloNezet(melyik) {
-  $('kezelo-lista-nezet').hidden = melyik !== 'lista';
+  $('kezelo-lista-nezet').hidden = melyik !== 'lista'; $('kezelo-leiras').hidden = melyik !== 'lista';
   $('kezelo-urlap').hidden = melyik !== 'urlap';
   document.querySelector('#kezelo-ablak .kezelo-kartya').classList.toggle('ku-mod', melyik === 'urlap');
   $('jelszo-urlap').hidden = melyik !== 'jelszo';
@@ -9915,50 +9952,35 @@ function kezeloZar() { $('kezelo-ablak').hidden = true; if (kezeloElozo && kezel
 $('kezelo-x').addEventListener('click', kezeloZar);
 $('kezelo-ablak').addEventListener('mousedown', e => { if (e.target === $('kezelo-ablak')) kezeloZar(); });
 $('kezelo-ablak').addEventListener('keydown', e => { if (e.key === 'Escape' && $('atkerdes').hidden) { e.preventDefault(); kezeloZar(); } });
-/* pozíció: saját legördülő lista (választható, vagy szabadon beírható új pozíció) */
+/* pozíció: gombbal nyíló lista; alatta „+ Új pozíció” (billentyűzet csak az új pozíció beírásához kell) */
 const POZ_ALAP = ['Területi vezető', 'Üzletvezető', 'Üzletvezető-helyettes', 'Ügyvezető', 'Irodai munkatárs', 'Könyvelő'];
-let pozAkt = -1;
 const pozTiszta = x => String(x || '').replace(/\s+/g, ' ').trim();
 function pozOpciok() {   // az alap pozíciók + amit már bárkinek beírtak
-  const m = new Map(); POZ_ALAP.concat(kezeloLista.map(sz => pozTiszta(sz.pozicio))).forEach(x => { if (x && !m.has(x.toLowerCase())) m.set(x.toLowerCase(), x); });
+  const m = new Map(); POZ_ALAP.concat(kezeloLista.map(sz => pozTiszta(sz.pozicio)), [pozTiszta($('ku-pozicio').value)]).forEach(x => { if (x && !m.has(x.toLowerCase())) m.set(x.toLowerCase(), x); });
   return [...m.values()];
 }
-function pozRajz(szur) {
-  const ul = $('ku-poz-lista'), be = pozTiszta($('ku-pozicio').value), kis = be.toLowerCase(), osszes = pozOpciok();
-  const opc = szur && kis ? osszes.filter(x => x.toLowerCase().includes(kis)) : osszes;
-  ul.textContent = ''; pozAkt = -1;
-  const sor = (ert, osztaly) => { const li = document.createElement('li'); li.setAttribute('role', 'option'); li.dataset.ert = ert; if (osztaly) li.className = osztaly; ul.appendChild(li); return li; };
-  opc.forEach(x => {
-    const li = sor(x); li.setAttribute('aria-selected', String(x.toLowerCase() === kis));
-    const t = document.createElement('span'); t.textContent = x; li.appendChild(t);
-    const db = kezeloLista.filter(sz => pozTiszta(sz.pozicio).toLowerCase() === x.toLowerCase()).length;
+function pozBeallit(ert) {   // a kiválasztott pozíció a gombon
+  ert = pozTiszta(ert).slice(0, 60); $('ku-pozicio').value = ert;
+  $('ku-poz-felirat').textContent = ert || '– Válassz pozíciót –'; $('ku-poz-gomb').classList.toggle('ures', !ert);
+}
+function pozRajz() {
+  const ul = $('ku-poz-lista'), most = pozTiszta($('ku-pozicio').value).toLowerCase(); ul.textContent = '';
+  const sor = (ert, szoveg, osztaly) => { const li = document.createElement('li'); li.setAttribute('role', 'option'); li.dataset.ert = ert; if (osztaly) li.className = osztaly; li.setAttribute('aria-selected', String(ert.toLowerCase() === most)); const t = document.createElement('span'); t.textContent = szoveg; li.appendChild(t); ul.appendChild(li); return li; };
+  pozOpciok().forEach(x => {
+    const li = sor(x, x), db = kezeloLista.filter(sz => pozTiszta(sz.pozicio).toLowerCase() === x.toLowerCase()).length;
     if (db) { const n = document.createElement('small'); n.textContent = db + ' fő'; li.appendChild(n); }
   });
-  if (be && !osszes.some(x => x.toLowerCase() === kis)) sor(be, 'uj').textContent = `+ Új pozíció: „${be}”`;
-  if (!ul.children.length) { const li = document.createElement('li'); li.className = 'ures'; li.textContent = 'Írd be az új pozíció nevét.'; ul.appendChild(li); }
+  sor('', 'Nincs pozíció', 'nincs');
 }
-function pozNyit(szur) { pozRajz(szur); $('ku-poz-lista').hidden = false; $('ku-poz-doboz').classList.add('nyitva'); $('ku-pozicio').setAttribute('aria-expanded', 'true'); }
-function pozZar() { $('ku-poz-lista').hidden = true; $('ku-poz-doboz').classList.remove('nyitva'); $('ku-pozicio').setAttribute('aria-expanded', 'false'); pozAkt = -1; }
-function pozValaszt(ert) { $('ku-pozicio').value = ert; pozZar(); }
-function pozJelol(i) {
-  const li = [...$('ku-poz-lista').querySelectorAll('li[data-ert]')]; if (!li.length) return;
-  pozAkt = (i + li.length) % li.length; li.forEach((x, k) => x.classList.toggle('akt', k === pozAkt)); li[pozAkt].scrollIntoView({ block: 'nearest' });
-}
-$('ku-pozicio').addEventListener('focus', () => pozNyit(false));
-$('ku-pozicio').addEventListener('click', () => { if ($('ku-poz-lista').hidden) pozNyit(false); });
-$('ku-pozicio').addEventListener('input', () => pozNyit(true));
-$('ku-pozicio').addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== $('ku-pozicio')) pozZar(); }, 120));
-$('ku-pozicio').addEventListener('keydown', e => {
-  const nyitva = !$('ku-poz-lista').hidden;
-  if (e.key === 'ArrowDown') { e.preventDefault(); if (!nyitva) pozNyit(false); pozJelol(pozAkt + 1); }
-  else if (e.key === 'ArrowUp') { e.preventDefault(); if (!nyitva) pozNyit(false); pozJelol(pozAkt - 1); }
-  else if (e.key === 'Enter' && nyitva) { e.preventDefault(); const li = $('ku-poz-lista').querySelectorAll('li[data-ert]')[pozAkt]; if (li) pozValaszt(li.dataset.ert); else pozZar(); }
-  else if (e.key === 'Escape' && nyitva) { e.preventDefault(); e.stopPropagation(); pozZar(); }
-});
-$('ku-poz-lista').addEventListener('mousedown', e => e.preventDefault());   /* a mező fókuszban marad */
-$('ku-poz-lista').addEventListener('click', e => { const li = e.target.closest('li[data-ert]'); if (li) pozValaszt(li.dataset.ert); });
-$('ku-poz-nyil').addEventListener('mousedown', e => e.preventDefault());
-$('ku-poz-nyil').addEventListener('click', () => { if ($('ku-poz-lista').hidden) { $('ku-pozicio').focus(); pozNyit(false); } else pozZar(); });
+function pozNyit() { pozRajz(); $('ku-poz-panel').hidden = false; $('ku-poz-gomb').setAttribute('aria-expanded', 'true'); $('ku-poz-uj').hidden = true; $('ku-poz-uj-gomb').hidden = false; $('ku-poz-uj-mezo').value = ''; }
+function pozZar() { $('ku-poz-panel').hidden = true; $('ku-poz-gomb').setAttribute('aria-expanded', 'false'); $('ku-poz-uj').hidden = true; $('ku-poz-uj-gomb').hidden = false; $('ku-poz-uj-mezo').value = ''; }
+function pozUjErtek() { return $('ku-poz-uj').hidden ? '' : pozTiszta($('ku-poz-uj-mezo').value); }   /* beírta, de nem nyomta meg a Hozzáadást: mentéskor is számít */
+function pozUjAd() { const v = pozUjErtek(); if (!v) { $('ku-poz-uj-mezo').focus(); return; } pozBeallit(v); pozZar(); try { if (typeof billRejt === 'function') billRejt(); } catch (e) {} $('ku-poz-gomb').focus(); }
+$('ku-poz-gomb').addEventListener('click', () => { if ($('ku-poz-panel').hidden) pozNyit(); else pozZar(); });
+$('ku-poz-lista').addEventListener('click', e => { const li = e.target.closest('li[data-ert]'); if (li) { pozBeallit(li.dataset.ert); pozZar(); } });
+$('ku-poz-uj-gomb').addEventListener('click', () => { $('ku-poz-uj-gomb').hidden = true; $('ku-poz-uj').hidden = false; $('ku-poz-uj-mezo').focus(); });
+$('ku-poz-uj-ok').addEventListener('click', pozUjAd);
+$('ku-poz-uj-mezo').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); pozUjAd(); } else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); pozZar(); } });
 async function kezeloHivas(action, payload, szoveg) {
   betoltoMutat(szoveg); merfold(90);
   try { const d = await gasHivas(action, payload); await betoltoKesz(); return d; }
@@ -9999,7 +10021,7 @@ function urlapNyit(sz) {
   kezeloSzerk = sz || null;
   $('ku-email').value = sz ? sz.email : ''; $('ku-email').readOnly = !!sz; $('ku-email').classList.toggle('auto', !!sz);
   $('ku-nev').value = sz ? sz.nev : '';
-  $('ku-pozicio').value = sz ? (sz.pozicio || '') : ''; pozZar();
+  pozBeallit(sz ? (sz.pozicio || '') : ''); pozZar(); $('ku-jelszo').type = 'password'; szemValt($('ku-mutat'), false);
   $('ku-szerep').value = sz ? sz.szerep : 'vezető';
   kuBoltokRajz(sz && sz.szerep === 'vezető' ? (sz.boltok || []) : []);
   $('ku-jelszo').value = '';
@@ -10010,7 +10032,7 @@ function urlapNyit(sz) {
   (sz ? $('ku-nev') : $('ku-email')).focus();
 }
 $('ku-megse').addEventListener('click', () => { $('kezelo-cim').textContent = 'Felhasználók'; kezeloNezet('lista'); });
-$('ku-mutat').addEventListener('click', () => { const j = $('ku-jelszo'), r = j.type === 'password'; j.type = r ? 'text' : 'password'; $('ku-mutat').textContent = r ? 'Elrejtés' : 'Mutasd'; });
+$('ku-mutat').addEventListener('click', () => { const j = $('ku-jelszo'); szemValt($('ku-mutat'), j.type === 'password'); j.type = j.type === 'password' ? 'text' : 'password'; });
 $('kezelo-urlap').addEventListener('submit', async e => {
   e.preventDefault();
   const h = t => { $('ku-hiba').textContent = t; $('ku-hiba').hidden = false; };
@@ -10023,7 +10045,7 @@ $('kezelo-urlap').addEventListener('submit', async e => {
   const szerep = $('ku-szerep').value, boltok = [...document.querySelectorAll('#ku-boltok-lista input:checked')].map(i => i.value);
   if (szerep === 'vezető' && !boltok.length) return h('Jelölj be legalább egy boltot, amit a vezető láthat.');
   try {
-    const pozicio = $('ku-pozicio').value.replace(/\s+/g, ' ').trim().slice(0, 60);
+    const pozicio = (pozUjErtek() || $('ku-pozicio').value).replace(/\s+/g, ' ').trim().slice(0, 60);
     kezeloLista = await kezeloHivas('szerkesztoMent', { email, nev, pozicio, szerep, boltok, jelszo }, 'Mentés…');
     if (szerep === 'vezető' && !kezeloLista.some(x => x.email.toLowerCase() === email.toLowerCase() && x.szerep === 'vezető')) return h('A szerver még a régi kódot futtatja, ezért vezetőt nem tud menteni. Frissítsd a szerverkódot (Apps Script).');
     kezeloRajz(); $('kezelo-cim').textContent = 'Felhasználók'; kezeloNezet('lista');
@@ -10480,11 +10502,15 @@ $('belepo-x').addEventListener('click', belepoZar);
 $('belepo-megse').addEventListener('click', belepoZar);
 $('belepo-ablak').addEventListener('mousedown', e => { if (e.target === $('belepo-ablak')) belepoZar(); });
 $('belepo-ablak').addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); belepoZar(); } });
+const SZEM_NYIT = '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0"/><circle cx="12" cy="12" r="3"/></g></svg>', SZEM_CSUK = '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c4.86 0 8.72 3.1 9.94 6.65a1 1 0 0 1 0 .7 10.75 10.75 0 0 1-1.44 2.49"/><path d="M14.08 14.16a3 3 0 0 1-4.24-4.24"/><path d="M17.48 17.5A10.75 10.75 0 0 1 2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 4.45-5.14"/><path d="M2 2l20 20"/></g></svg>';
+function szemValt(g, latszik) {   /* szem ikon: áthúzott szem, ha a jelszó látszik (megnyomva elrejti) */
+  g.innerHTML = latszik ? SZEM_CSUK : SZEM_NYIT; g.setAttribute('aria-pressed', String(latszik));
+  const t = latszik ? 'Jelszó elrejtése' : 'Jelszó megjelenítése'; g.setAttribute('aria-label', t); g.dataset.tipp = t;
+}
 $('belepo-mutat').addEventListener('click', () => {
   const j = $('belepo-jelszo'), rejtett = j.type === 'password';
   j.type = rejtett ? 'text' : 'password';
-  $('belepo-mutat').textContent = rejtett ? 'Elrejtés' : 'Mutasd';
-  $('belepo-mutat').setAttribute('aria-label', rejtett ? 'Jelszó elrejtése' : 'Jelszó megjelenítése');
+  szemValt($('belepo-mutat'), rejtett);
   j.focus();
 });
 $('belepo-urlap').addEventListener('submit', async e => {
@@ -10779,8 +10805,8 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261219111224';
-const VERZIO_SZAM = '385';   /* hányadik változat (pl. V369) */
+const VALTOZAT = '20261219111853';
+const VERZIO_SZAM = '386';   /* hányadik változat (pl. V369) */
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
