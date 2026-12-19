@@ -1085,6 +1085,13 @@ html.bill-nyitva .kezelo-kartya.ku-mod .ku-gorgo { overflow: visible; }
 .zn-gombok .zn-torol { display: inline-flex; align-items: center; justify-content: center; gap: 8px; margin-right: auto; background: #fff1f1; border: 2px solid #c62828; color: #c62828; font-weight: 700; }
 .zn-gombok .zn-torol:hover { background: #ffe0e0; }
 /* nem admin: nincs törlés; vezető: a nyitvatartást nem módosíthatja, ezért nem is látja */
+/* „Nyitvatartás” menüpont: a zárások ablaka csak a nyitvatartással; a „Beérkezett zárások” ablakban nincs nyitvatartás */
+#zt-ablak:not(.nyt-mod) .zt-tipp-nyt, #zt-ablak.nyt-mod .zt-tipp-zaras { display: none; }
+#zt-ablak:not(.nyt-mod) #zt-nyt { display: none !important; }
+#zt-ablak.nyt-mod #zt-frissit, #zt-ablak.nyt-mod #zt-gorget > :not(#zt-nyt), #zt-ablak.nyt-mod #zt-nyt-fej { display: none !important; }
+#zt-ablak.nyt-mod #zt-nyt { border: 0; background: none; box-shadow: none; }
+#zt-ablak.nyt-mod #zt-nyt-test { display: block !important; padding-top: 0; }
+#zt-lista .zt-ures-megj { margin-top: 4px; text-align: center; }
 body.zt-nem-admin #zt-lista .kuka, body.zt-nem-admin #zn-torol, body.zt-vezeto #zt-nyt { display: none !important; }
 .zn-kuka { display: inline-flex; width: 22px; height: 22px; }
 .zn-kuka svg { width: 100%; height: 100%; }
@@ -2144,7 +2151,8 @@ html.bill-nyitva .telepito-golyo, html.gorgetve .telepito-golyo, body:has(#nev-p
     </button>
     <div class="zt-teteje">
       <div class="belepo-fej zt-fejlec"><h3 id="zt-cim">Beérkezett zárások</h3></div>
-      <p class="tipp">Itt látod a zárásokat, és azt, <b>hol hiányzik még</b>. Beállíthatod a <b>nyitvatartást</b> is. A zárva tartó bolt nem számít hiányzónak.</p>
+      <p class="tipp zt-tipp-zaras">Itt látod a beérkezett zárásokat, és azt, <b>hol hiányzik még</b>.</p>
+      <p class="tipp zt-tipp-nyt">Állítsd be, melyik nap van nyitva az üzlet. A zárva tartó bolt <b>nem számít hiányzónak</b>.</p>
     </div>
     <div class="zt-gorget" id="zt-gorget">
       <label class="zt-szuro"><span>Üzlet</span><select id="zt-bolt"></select></label>
@@ -8645,7 +8653,7 @@ async function qrPotolFut() {
   } catch (e) { hiba = true; }
   sav.textContent = hiba ? '⚠ Néhány QR-kód nem készült el. A következő belépéskor újra megpróbálja.' : '✓ A hiányzó QR-kódok elkészültek a Drive-on (Zárós papír - QR kódok mappa).';
   sav.classList.toggle('kesz', !hiba);
-  setTimeout(() => { sav.hidden = true; }, 10000);
+  setTimeout(() => { sav.hidden = true; }, hiba ? 10000 : 5000);
 }
 function qrOsszesBoltok(lista) { return lista.slice().sort((a, b) => a.localeCompare(b, 'hu')); }
 async function qrPdfOsszes(lista) {
@@ -8969,7 +8977,7 @@ function boltValasztoRajz() {
   $('bolt-ablak').classList.toggle('nincs-bolt', !allapot.bolt);   /* üzlet nélkül nincs mit beállítani: csak a választó látszik */
 }
 function boltAblakValt(uj) {
-  boltBeallit(uj);
+  boltBeallit(uj); if (uj) tarol('zarospapir:utolsoBolt', uj);
   boltUj = boltBeall(); boltUj.dolgozok = boltUj.dolgozok.slice(); $('bb-uj-dolgozo').value = '';
   boltValasztoRajz(); $('bolt-hiba').hidden = true; $('bolt-hiba').className = 'uzenet hiba'; forrasListaRajz(); boltAblakRajz(); boltUjAlap = JSON.stringify(boltUj);
 }
@@ -9073,6 +9081,7 @@ $('bb-atvetel').addEventListener('click', () => {
 });
 
 $('szerk-bolt').addEventListener('click', () => {
+  { const u = olvas('zarospapir:utolsoBolt'); if (!allapot.bolt && !ZAROLT && u && BOLTOK.includes(u) && !TOROLT.has(u)) boltBeallit(u); }   /* az utoljára választott üzlet rögtön megnyílik */
   document.querySelectorAll('#bolt-urlap details.bb-csoport').forEach(d => { d.open = false; });
   boltElozo = document.activeElement; boltUj = boltBeall(); boltUj.dolgozok = boltUj.dolgozok.slice(); $('bb-uj-dolgozo').value = '';
   boltValasztoRajz(); $('bolt-hiba').hidden = true; $('bolt-hiba').className = 'uzenet hiba'; forrasListaRajz(); boltAblakRajz(); boltUjAlap = JSON.stringify(boltUj);
@@ -9886,7 +9895,7 @@ function ztRajz() {
   // boltonként külön blokk, saját fejléccel (a csoportok: Aktív / Hamarosan / Rejtve / Egyéb)
   const csop = ztCsoportok(), tobbCsop = csop.length > 1;
   csop.forEach(([cim, boltok]) => {
-    const bl = boltok.filter(b => (!szuro || b === szuro) && (lista.some(z => z.bolt === b) || (!q && KESZ.has(b)))); if (!bl.length) return;   // aktív bolt zárás nélkül is
+    const bl = boltok.filter(b => (!szuro || b === szuro) && (lista.some(z => z.bolt === b) || (!q && szuro === b && KESZ.has(b)))); if (!bl.length) return;   /* zárás nélküli üzlet csak akkor, ha éppen azt választották ki */
     if (!szuro && tobbCsop) { const li = document.createElement('li'); li.className = 'zt-csoport'; li.textContent = cim; ul.appendChild(li); }
     bl.forEach(bolt => {   // boltonként lenyitható blokk (alapból csukva; ha csak egy bolt látszik, nyitva)
       const sajat = lista.filter(z => z.bolt === bolt), nyitva = !!szuro || !!q || ztNyitott.has(bolt);
@@ -9901,6 +9910,9 @@ function ztRajz() {
       blokk.append(fej, belso); ul.appendChild(blokk);
     });
   });
+  if (!szuro && !q && [...KESZ].some(b => ztSajat(b) && !lista.some(z => z.bolt === b))) {
+    const li = document.createElement('li'); li.className = 'nincs zt-ures-megj'; li.textContent = 'A zárás nélküli üzletek a „Hiányzó zárások” alatt vannak.'; ul.appendChild(li);
+  }
 }
 // „2026.12.11.” → „2026.12.11. csütörtök” (a zárások listájában a dátum mellett a nap is)
 function ztDatumNap(z) {
@@ -10080,14 +10092,16 @@ function ztSor(ul, z, i) {
     li.append(ki, a, k); ul.appendChild(li);
   }
 }
-$('szerk-nyitva').addEventListener('click', () => {   /* a Beérkezett zárások ablaka, a nyitvatartás kinyitva */
-  $('szerk-zarasok').click(); const t0 = Date.now();
+let ztNytMod = false;
+$('szerk-nyitva').addEventListener('click', () => {   /* saját „Nyitvatartás” ablak (a zárások ablaka, csak a nyitvatartással) */
+  ztNytMod = true; $('szerk-zarasok').click(); const t0 = Date.now();
   const v = setInterval(() => {
-    if (!$('zt-ablak').hidden && $('zt-nyt-fej').offsetParent) { clearInterval(v); if ($('zt-nyt-fej').getAttribute('aria-expanded') !== 'true') $('zt-nyt-fej').click(); $('zt-nyt').scrollIntoView({ block: 'start' }); }
+    if (!$('zt-ablak').hidden && $('zt-nyt').offsetParent) { clearInterval(v); $('zt-nyt-test').hidden = false; $('zt-nyt-fej').setAttribute('aria-expanded', 'true'); $('zt-gorget').scrollTop = 0; }
     else if (Date.now() - t0 > 20000) clearInterval(v);
   }, 150);
 });
 $('szerk-zarasok').addEventListener('click', async () => {
+  $('zt-ablak').classList.toggle('nyt-mod', ztNytMod); $('zt-cim').textContent = ztNytMod ? 'Nyitvatartás' : 'Beérkezett zárások'; ztNytMod = false;
   document.body.classList.toggle('zt-nem-admin', !szerkAdmin); document.body.classList.toggle('zt-vezeto', szerkSzerep === 'vezető');
   let d;
   try { d = await kezeloHivas('zarasLista', {}, 'A zárások betöltése'); }
@@ -11111,8 +11125,8 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261219140534';
-const VERZIO_SZAM = '405';   /* hányadik változat (pl. V369) */
+const VALTOZAT = '20261219141231';
+const VERZIO_SZAM = '406';   /* hányadik változat (pl. V369) */
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
