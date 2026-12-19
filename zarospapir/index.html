@@ -2165,7 +2165,7 @@ html.bill-nyitva .telepito-golyo, html.gorgetve .telepito-golyo, body:has(#nev-p
       <label for="ku-email">E-mail-cím</label>
       <input type="email" id="ku-email" autocomplete="off" inputmode="email" placeholder="pl. nev@lipotipekseg.hu">
       <label for="ku-nev">Név</label>
-      <input type="text" id="ku-nev" autocomplete="off" placeholder="pl. Kiss Anna">
+      <input type="text" id="ku-nev" autocomplete="off" autocapitalize="words" placeholder="pl. Kiss Anna">
       <label for="ku-poz-gomb">Pozíció / megnevezés</label>
       <div class="poz-doboz" id="ku-poz-doboz">
         <input type="hidden" id="ku-pozicio">
@@ -2174,7 +2174,7 @@ html.bill-nyitva .telepito-golyo, html.gorgetve .telepito-golyo, body:has(#nev-p
           <ul class="poz-lista" id="ku-poz-lista" role="listbox" aria-label="Pozíciók"></ul>
           <button type="button" class="poz-uj-gomb" id="ku-poz-uj-gomb">+ Új pozíció</button>
           <div class="poz-uj" id="ku-poz-uj" hidden>
-            <input type="text" id="ku-poz-uj-mezo" autocomplete="off" maxlength="60" placeholder="Az új pozíció neve" aria-label="Az új pozíció neve">
+            <input type="text" id="ku-poz-uj-mezo" autocomplete="off" autocapitalize="words" maxlength="60" placeholder="Az új pozíció neve" aria-label="Az új pozíció neve">
             <button type="button" class="gomb-fo" id="ku-poz-uj-ok">Hozzáadás</button>
           </div>
         </div>
@@ -10906,8 +10906,8 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261219113039';
-const VERZIO_SZAM = '390';   /* hányadik változat (pl. V369) */
+const VALTOZAT = '20261219113428';
+const VERZIO_SZAM = '391';   /* hányadik változat (pl. V369) */
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
@@ -11045,7 +11045,7 @@ function betuFeliratok() {   // kis- és nagybetű váltása helyben (nem rajzol
 function nagyKezdo(el) {   // nevek: minden szó nagybetűvel kezdődik; más szövegnél csak a legelején
   if (el.type === 'email' || el.type === 'password' || /kereso/.test(el.id)) return false;
   if (!el.value) return true;
-  return /^(m-nev|bb-uj-dolgozo)$/.test(el.id) || el.classList.contains('nev-szerk') ? / $/.test(el.value) : false;
+  return /^(m-nev|bb-uj-dolgozo|ku-nev|ku-poz-uj-mezo)$/.test(el.id) || el.classList.contains('nev-szerk') ? / $/.test(el.value) : false;
 }
 function billSugoGomb(el) {   // a mezőhöz tartozó „Honnan tudod leírni?” gomb, ha a dolgozók számára látszik
   const m = el && el.closest('.mezo'); const b = m && m.querySelector('button.info');
