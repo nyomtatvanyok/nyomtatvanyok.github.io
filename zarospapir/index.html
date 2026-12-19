@@ -10355,8 +10355,8 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261219100522';
-const VERZIO_SZAM = '374';   /* hányadik változat (pl. V369) */
+const VALTOZAT = '20261219100602';
+const VERZIO_SZAM = '375';   /* hányadik változat (pl. V369) */
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
@@ -10795,7 +10795,27 @@ if (/^https?:/.test(location.protocol) && !claudeFelulet) {
   }
 }
 /* Frissítés gomb (a Kilépés mellett): a program magától is frissül, ez csak biztonsági gomb. A beírt adatok megmaradnak. */
-$('frissit-gomb').addEventListener('click', () => { $('frissit-gomb').classList.add('forog'); $('frissit-gomb').disabled = true; ujValtozatFrissit(); });
+$('frissit-gomb').addEventListener('click', async () => {
+  const g = $('frissit-gomb'); if (g.disabled) return;
+  g.classList.add('forog'); g.disabled = true;
+  betoltoMutat('Frissítés a legújabb változatra…'); merfold(80);
+  const kezd = Date.now();
+  let net = true;
+  try {   /* előbb letöltjük a legújabb változatot (így az újratöltés már gyors), legfeljebb 15 mp-ig */
+    const u = new URL(location.href); u.searchParams.set('_', Date.now());
+    const ac = typeof AbortController === 'function' ? new AbortController() : null; const t = setTimeout(() => ac && ac.abort(), 15000);
+    const v = await fetch(u.toString(), { cache: 'no-store', signal: ac ? ac.signal : undefined }); clearTimeout(t);
+    if (!v.ok) net = false; else { const m = /const VALTOZAT = '(\d{14})'/.exec(await v.text()); if (m && m[1] !== VALTOZAT) ujValtozat = m[1]; }
+  } catch (e) { net = false; }
+  if (Date.now() - kezd < 900) await varj(900 - (Date.now() - kezd));   /* gyors netnél is látszódjon a töltés */
+  if (!net) {
+    $('betolto-szoveg').textContent = 'Nincs internet, most nem tudok frissíteni. Próbáld újra, ha lesz net.';
+    await varj(2500); await betoltoKesz(); g.classList.remove('forog'); g.disabled = false; return;
+  }
+  clearInterval(kuszIdozito); szazalek(100); $('betolto-szoveg').textContent = 'Újraindítás…';
+  await varj(350);
+  ujValtozatFrissit();   /* a töltő látszik, amíg az új változat be nem töltődik; a beírt adatok megmaradnak */
+});
 if (ONALLO) { document.documentElement.classList.add('onallo'); $('felso-jobb').hidden = false; $('kilepes-gomb').addEventListener('click', () => kilepesKerdes()); }
 
 /* ---------- alkalmazás (PWA): háttérszolgáltatás + letöltésre hívó ablak ---------- */
