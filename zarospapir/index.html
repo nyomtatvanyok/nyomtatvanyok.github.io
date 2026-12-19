@@ -1153,13 +1153,14 @@ body.zt-nem-admin #zt-lista .kuka, body.zt-nem-admin #zn-torol, body.zt-vezeto #
 .poz-lista li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px; border-radius: 11px; cursor: pointer; font-weight: 700; font-size: 16.5px; color: var(--kakao); }
 .poz-lista li small { flex: none; font-size: 13px; font-weight: 700; color: #9b6a3f; background: var(--liszt); padding: 2px 8px; border-radius: 999px; }
 .poz-lista li:hover { background: var(--krem); }
-.poz-lista li[aria-selected="true"] { background: var(--kakao); color: #fff; }
-.poz-lista li[aria-selected="true"] small { background: rgba(255,255,255,.18); color: #fff; }
+.poz-lista li { position: relative; border: 1.5px solid transparent; }
+.poz-lista li[aria-selected="true"] { background: #fbf1e2; border-color: var(--barna); padding-right: 46px; }   /* kiválasztva: világos háttér, barna keret, pipa a jobb szélen */
+.poz-lista li[aria-selected="true"]::after { content: ''; position: absolute; right: 14px; top: 50%; width: 20px; height: 20px; margin-top: -10px; border-radius: 50%; background: var(--barna) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 14px no-repeat; }
 .poz-lista li.nincs { font-weight: 600; color: #9b6a3f; }
 .rejtett-valaszto { display: none !important; }
 .jog-lista li { flex-direction: column; align-items: flex-start; gap: 2px; }
 .jog-lista li small { background: none; padding: 0; font-size: 14px; font-weight: 600; white-space: normal; }
-.jog-lista li[aria-selected="true"] small { background: none; color: #f3d9b6; }
+.jog-lista li[aria-selected="true"] small { background: none; color: #9b6a3f; }
 .poz-gomb #ku-jog-felirat small { display: block; font-size: 14px; font-weight: 600; color: #9b6a3f; }
 .poz-uj-gomb { display: block; width: 100%; margin-top: 6px; padding: 12px; border: 1.5px dashed var(--barna); border-radius: 11px; background: var(--liszt); color: var(--barna); font: 800 16.5px var(--szoveg); cursor: pointer; text-align: center; }
 .poz-uj-gomb[hidden], .poz-uj[hidden] { display: none; }
@@ -10834,8 +10835,8 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261219112131';
-const VERZIO_SZAM = '387';   /* hányadik változat (pl. V369) */
+const VALTOZAT = '20261219112240';
+const VERZIO_SZAM = '388';   /* hányadik változat (pl. V369) */
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
