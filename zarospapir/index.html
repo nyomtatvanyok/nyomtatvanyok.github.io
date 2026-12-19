@@ -10344,8 +10344,8 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261219100031';
-const VERZIO_SZAM = '369';   /* hányadik változat (pl. V369) */
+const VALTOZAT = '20261219100107';
+const VERZIO_SZAM = '370';   /* hányadik változat (pl. V369) */
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
@@ -10392,7 +10392,7 @@ valtozatEllenoriz(true);
 if (/^https?:/.test(location.protocol) && !claudeFelulet && /^\d{14}$/.test(VALTOZAT)) {
   const v = VALTOZAT, d = new Date(Date.UTC(+v.slice(0, 4), +v.slice(4, 6) - 1, +v.slice(6, 8), +v.slice(8, 10), +v.slice(10, 12)));
   let ido = ''; try { ido = d.toLocaleString('hu-HU', { timeZone: 'Europe/Budapest', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }); } catch (e) { ido = d.toLocaleString('hu-HU'); }
-  $('valtozat-szoveg').textContent = (/^\d+$/.test(VERZIO_SZAM) ? 'V' + VERZIO_SZAM + ' · ' : 'Változat: ') + ido;
+  $('valtozat-szoveg').textContent = (/^\d+$/.test(VERZIO_SZAM) ? 'V' + VERZIO_SZAM + ' · ' : '') + 'Frissítve: ' + ido.replace(/\. (?=\d{1,2}\.)/g, '.');
   $('valtozat-sor').hidden = false;
   $('valtozat-keres').addEventListener('click', async () => {
     const g = $('valtozat-keres'); g.textContent = 'Keresés…';
