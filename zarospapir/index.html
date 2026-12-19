@@ -1237,7 +1237,13 @@ input.bill-jelzes, .ide-jelzes { box-shadow: 0 0 0 4px rgba(122,58,14,.35) !impo
 .billentyuzet-kicsi { min-height: 30px !important; padding: 0 12px !important; font: 700 15px var(--szoveg) !important; border-radius: 9px !important; box-shadow: none !important; }
 .valtozat-sor { margin: 4px 0 0; text-align: center; font-size: 14px; color: var(--masodlagos); }
 .valtozat-sor button { background: none; border: 0; padding: 6px 4px; font: 700 14px var(--szoveg); color: var(--barna); text-decoration: underline; cursor: pointer; }
-.kilepes-gomb { position: absolute; top: calc(10px + var(--felso-sav)); right: max(12px, env(safe-area-inset-right, 0px)); z-index: 40;
+.felso-jobb { position: absolute; top: calc(10px + var(--felso-sav)); right: max(12px, env(safe-area-inset-right, 0px)); z-index: 40; display: flex; gap: 8px; }
+.felso-jobb[hidden] { display: none; }
+.frissit-gomb { width: 44px; padding: 0 !important; justify-content: center; }
+.frissit-gomb svg { width: 20px !important; height: 20px !important; }
+.frissit-gomb.forog svg { animation: frissitForog .8s linear infinite; }
+@keyframes frissitForog { to { transform: rotate(360deg); } }
+.kilepes-gomb {
   display: flex; align-items: center; gap: 6px; min-height: 40px; padding: 6px 12px; border-radius: 999px; border: 2px solid var(--morzsa);
   background: var(--feher); color: var(--barna); font: 700 15px var(--szoveg); cursor: pointer; box-shadow: 0 2px 8px rgba(74,40,16,.12); }
 .kilepes-gomb svg { width: 18px; height: 18px; }
@@ -1453,7 +1459,10 @@ html.bill-nyitva .telepito-golyo, html.gorgetve .telepito-golyo, body:has(#nev-p
 </head>
 <body>
 <div class="oldal">
-  <button type="button" class="kilepes-gomb" id="kilepes-gomb" hidden aria-label="Kilépés az alkalmazásból"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v8M6.3 6.3a8 8 0 1 0 11.4 0" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span>Kilépés</span></button>
+  <div class="felso-jobb" id="felso-jobb" hidden>
+    <button type="button" class="kilepes-gomb frissit-gomb" id="frissit-gomb" aria-label="Frissítés a legújabb változatra" title="Frissítés"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button type="button" class="kilepes-gomb" id="kilepes-gomb" aria-label="Kilépés az alkalmazásból"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v8M6.3 6.3a8 8 0 1 0 11.4 0" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span>Kilépés</span></button>
+  </div>
   <footer class="lablec" id="lablec" hidden>
     <button type="button" class="belepes" id="belepes">
       <span class="kor" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>
@@ -10344,8 +10353,8 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261219100107';
-const VERZIO_SZAM = '370';   /* hányadik változat (pl. V369) */
+const VALTOZAT = '20261219100313';
+const VERZIO_SZAM = '371';   /* hányadik változat (pl. V369) */
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
@@ -10792,7 +10801,9 @@ if (/^https?:/.test(location.protocol) && !claudeFelulet) {
     window.addEventListener('popstate', () => visszaGomb());
   }
 }
-if (ONALLO) { document.documentElement.classList.add('onallo'); $('kilepes-gomb').hidden = false; $('kilepes-gomb').addEventListener('click', () => kilepesKerdes()); }
+/* Frissítés gomb (a Kilépés mellett): a program magától is frissül, ez csak biztonsági gomb. A beírt adatok megmaradnak. */
+$('frissit-gomb').addEventListener('click', () => { $('frissit-gomb').classList.add('forog'); $('frissit-gomb').disabled = true; ujValtozatFrissit(); });
+if (ONALLO) { document.documentElement.classList.add('onallo'); $('felso-jobb').hidden = false; $('kilepes-gomb').addEventListener('click', () => kilepesKerdes()); }
 
 /* ---------- alkalmazás (PWA): háttérszolgáltatás + letöltésre hívó ablak ---------- */
 const WEBES = /^https?:/.test(location.protocol) && !claudeFelulet;
