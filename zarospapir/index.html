@@ -237,19 +237,19 @@ button { font: inherit; cursor: pointer; }
 .kiadas-gombok { display: flex; flex-wrap: wrap; gap: 12px; }
 
 .kuka { position: relative; display: inline-grid; place-items: center; width: 48px; height: 48px; padding: 0; border-radius: 14px; flex: none;
-  background: linear-gradient(145deg, #e8588a, #a3164b); color: #fff; border: 0; box-shadow: 0 4px 10px rgba(163,22,75,.28); cursor: pointer; }
+  background: linear-gradient(180deg, #fff, #fbf3e6); color: var(--rozsa); border: 2px solid var(--morzsa); box-shadow: 0 2px 8px rgba(74,40,16,.1); cursor: pointer; }
 .kuka svg { width: 24px; height: 24px; }
-.kuka:hover, .kuka:focus-visible { filter: brightness(1.08); }
-.kuka:active { filter: brightness(.9); }
+.kuka:hover, .kuka:focus-visible { border-color: var(--rozsa); }
+.kuka:active { background: var(--rozsa); border-color: var(--rozsa); color: #fff; }
 .kuka::after { content: attr(data-tipp); position: absolute; right: calc(100% + 8px); top: 50%; transform: translateY(-50%);
   background: var(--rozsa); color: var(--feher); font-size: 14px; font-weight: 700; padding: 4px 10px; border-radius: 6px; white-space: nowrap;
   opacity: 0; pointer-events: none; transition: opacity .12s; }
 .kuka:hover::after, .kuka:focus-visible::after { opacity: 1; }
 .ceruza { position: relative; display: inline-grid; place-items: center; width: 48px; height: 48px; padding: 0; border-radius: 14px; flex: none;
-  background: linear-gradient(145deg, #4caf50, #1b5e20); color: #fff; border: 0; box-shadow: 0 4px 10px rgba(27,94,32,.28); cursor: pointer; }
+  background: linear-gradient(180deg, #fff, #fbf3e6); color: #2e7d32; border: 2px solid var(--morzsa); box-shadow: 0 2px 8px rgba(74,40,16,.1); cursor: pointer; }
 .ceruza svg { width: 24px; height: 24px; }
-.ceruza:hover, .ceruza:focus-visible { filter: brightness(1.08); }
-.ceruza:active { filter: brightness(.9); }
+.ceruza:hover, .ceruza:focus-visible { border-color: #2e7d32; }
+.ceruza:active { background: #2e7d32; border-color: #2e7d32; color: #fff; }
 .ceruza::after { content: attr(data-tipp); position: absolute; right: calc(100% + 8px); top: 50%; transform: translateY(-50%);
   background: #2e7d32; color: #fff; font-size: 14px; font-weight: 700; padding: 4px 10px; border-radius: 6px; white-space: nowrap;
   opacity: 0; pointer-events: none; transition: opacity .12s; }
@@ -10941,8 +10941,8 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261219120753';
-const VERZIO_SZAM = '396';   /* hányadik változat (pl. V369) */
+const VALTOZAT = '20261219121051';
+const VERZIO_SZAM = '397';   /* hányadik változat (pl. V369) */
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
