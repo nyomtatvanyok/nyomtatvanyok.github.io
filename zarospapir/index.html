@@ -10916,7 +10916,7 @@ const VG_BARNA = '#7a3a0e', VG_ELOZO = '#d9c7aa', VG_EGYEB = '#b9a78f', VG_SZOVE
 const VG_HONAP = ['január', 'február', 'március', 'április', 'május', 'június', 'július', 'augusztus', 'szeptember', 'október', 'november', 'december'];
 const vg = { mut: ['navTeljes'], boltok: [], ido: '14', tol: '', ig: '', napok: new Set(), ho: null, tipus: 'trend', visz: '', hoMod: 'het', rangIrany: 'nagy', kesz: false, valtozott: false };
 const VG_TIPUS = ['trend', 'oszlop', 'kor', 'tabla', 'ossze', 'ho', 'rang', 'pont'];
-const vgZ = new Map(), vgNezett = new Set();
+const vgZ = new Map(), vgNezett = new Set(), vgMaKerve = new Map();   /* bolt -> mikor kértük le utoljára a mai napot */
 try { const m = JSON.parse(localStorage.getItem('zarospapir:grafikon') || 'null'); if (m) { if (Array.isArray(m.mut)) { const j = m.mut.filter(k => VG_MUT.some(x => x[0] === k)); if (j.length) vg.mut = j; } if (VG_IDO.some(x => x[0] === m.ido) && m.ido !== 'egyedi' && m.ido !== 'napok') vg.ido = m.ido; if (VG_TIPUS.includes(m.tipus)) vg.tipus = m.tipus; if (typeof m.visz === 'string') vg.visz = m.visz; if (m.hoMod === 'naptar') vg.hoMod = 'naptar'; if (m.rangIrany === 'kicsi') vg.rangIrany = 'kicsi'; } } catch (e) {}
 function vgMent() { try { localStorage.setItem('zarospapir:grafikon', JSON.stringify({ mut: vg.mut, ido: vg.ido, tipus: vg.tipus, visz: vg.visz, hoMod: vg.hoMod, rangIrany: vg.rangIrany })); } catch (e) {} }
 const vgD = iso => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d, 12); };
@@ -10961,7 +10961,8 @@ function vgIdoszak() {
 
 /* --- adat: a már letöltött napokat nem kéri le újra; 60 napos darabokban, mert a szerver egyszerre 62 napot ad --- */
 async function vgBetolt(napok, boltok) {
-  const ma = vgMa(), hiany = [...new Set(napok)].sort().filter(d => d <= ma && boltok.some(b => !vgNezett.has(b + '|' + d)));
+  const ma = vgMa(), most = Date.now(); boltok.forEach(b => { if (most - (vgMaKerve.get(b) || 0) > 5 * 60e3) vgNezett.delete(b + '|' + ma); });   /* a mai napot 5 percenként frissítjük (este még jöhet zárás), nem minden koppintásra */
+  const hiany = [...new Set(napok)].sort().filter(d => d <= ma && boltok.some(b => !vgNezett.has(b + '|' + d)));
   if (!hiany.length) return;
   const kert = boltok.filter(b => hiany.some(d => !vgNezett.has(b + '|' + d)));
   const darabok = []; let eleje = hiany[0], elozo = hiany[0];
@@ -10970,7 +10971,8 @@ async function vgBetolt(napok, boltok) {
     const [tol, ig] = darabok[i];
     const d = await kezeloHivas('vezetoZarasok', { tol, ig, boltok: kert }, darabok.length > 1 ? `A grafikon adatai (${i + 1}/${darabok.length})` : 'A grafikon adatai');
     ((d && d.zarasok) || []).forEach(z => { const k = z.bolt + '|' + z.iso, r = vgZ.get(k); if (!r || (z.v || 1) >= (r.v || 1)) vgZ.set(k, z); });
-    vgSor(tol, ig).forEach(nap => { if (nap < ma) kert.forEach(b => vgNezett.add(b + '|' + nap)); });   /* a mai napot mindig újra kérjük: este még jöhet zárás */
+    vgSor(tol, ig).forEach(nap => kert.forEach(b => vgNezett.add(b + '|' + nap)));
+    if (ig >= ma) kert.forEach(b => vgMaKerve.set(b, most));
   }
 }
 function vgErt(z, k) {
@@ -11455,7 +11457,7 @@ function vgFul(graf) {
 $('vg-ful-graf').addEventListener('click', () => vgFul(true));
 $('vg-ful-lista').addEventListener('click', () => vgFul(false));
 function vgNyit() {   /* a Kimutatások megnyitásakor: friss adat, a boltlista a mostani jogosultság szerint */
-  vgZ.clear(); vgNezett.clear(); vg.kesz = false; vg.valtozott = false;
+  vgZ.clear(); vgNezett.clear(); vgMaKerve.clear(); vg.kesz = false; vg.valtozott = false;
   const o = vgOsszesBolt(); vg.boltok = vg.boltok.filter(b => o.includes(b)); if (!vg.boltok.length) vg.boltok = o.slice();
   $('vg-bolt-szuro').hidden = o.length < 2;
   document.querySelectorAll('.vg-tipus [data-t]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.t === vg.tipus)));
@@ -12077,8 +12079,8 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261219163537';
-const VERZIO_SZAM = '416';   /* hányadik változat (pl. V369) */
+const VALTOZAT = '20261219164232';
+const VERZIO_SZAM = '417';   /* hányadik változat (pl. V369) */
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
