@@ -1526,6 +1526,16 @@ html.vezeto-mod .telepito-golyo, html.szerk-mod .telepito-golyo { display: none 
 #kesz-letolt svg { width: 26px; height: 26px; flex: none; }
 
 /* aláírás */
+.nev-alairas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }   /* a név és az aláírás egymás mellett */
+.nev-alairas:has(#nev-panel:not([hidden])), .nev-alairas:has(#m-nev:not(.auto)):has(.bemenet:not([hidden]) > #m-nev) { grid-template-columns: minmax(0, 1fr); }   /* nyitott névlista vagy kézzel beírt név: teljes szélesség, hogy a nevek kiférjenek */
+.nev-alairas > .mezo { padding: 0; }
+@media (max-width: 420px) { .nev-alairas .mezo-fej { min-height: 2.5em; align-items: flex-end; } }   /* ha valamelyik felirat két sorba tör, a két doboz akkor is egy vonalban kezdődik */
+.nev-alairas #nev-gomb, .nev-alairas .alairas-doboz { min-height: 76px; }
+.nev-alairas #nev-gomb { font-size: 16px; padding-left: 10px; padding-right: 8px; }
+.nev-alairas .alairas-doboz { font-size: 16px; line-height: 1.25; padding: 6px 8px; }
+.nev-alairas .alairas-doboz img { max-height: 64px; }
+.nev-alairas .alairas-gombok { flex-direction: column; gap: 6px; }
+.nev-alairas .alairas-gombok button { flex: none; min-height: 44px; font-size: 15px; }
 .alairas-doboz { width: 100%; max-width: 560px; min-height: 120px; display: grid; place-items: center; padding: 10px; background: var(--feher);
   border: 3px dashed var(--morzsa); border-radius: 14px; color: var(--ures); font-size: 21px; font-weight: 700; }
 .alairas-doboz:hover { border-color: var(--gomb); }
@@ -7030,6 +7040,10 @@ function orahozVisz() {   // aláírás után: munkaórák (ha közben ablak ny�
   if (m && !String(allapot.ertek.munkaora || '').trim() && !m.closest('.mezo').hidden) setTimeout(() => { if (SAJAT_BILL) billMutat(m); else m.focus({ preventScroll: true }); }, LASSU2 ? 50 : 450);
 }
 function zarashozVisz() { ideVisz($('letoltes')); }
+{   /* a „Kitöltő neve” és az „Aláírás rögzítése” egymás mellé kerül */
+  const nm = $('nev-valaszto') && $('nev-valaszto').closest('.mezo'), am = $('alairas-doboz').closest('.mezo'), g = $('g-zaro');
+  if (nm && am && g) { const w = document.createElement('div'); w.className = 'nev-alairas'; g.after(w); w.append(nm, am); }
+}
 function nevhezVisz() { ideVisz($('nev-gomb')); }
 function alairashozVisz() { if ($('alairas-kep').hidden) ideVisz($('alairas-doboz')); }
 $('kiadas-nincs').addEventListener('click', () => { allapot.nincsKiadas = true; erintett.add('kiadasValaszt'); kiadasRajz(); frissit(); setTimeout(nevhezVisz, 150); });
@@ -12152,8 +12166,8 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261219183006';
-const VERZIO_SZAM = '420';   /* hányadik változat (pl. V369) */
+const VALTOZAT = '20261219184032';
+const VERZIO_SZAM = '421';   /* hányadik változat (pl. V369) */
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
