@@ -646,9 +646,10 @@ html.szerk-mod .mezo-fej > span { flex: 1 1 140px; }
 .kep-nagy .bezar-x { position: fixed; top: max(12px, var(--felso-sav)); right: max(12px, env(safe-area-inset-right, 0px)); }
 .sugo-kep { width: 100%; height: auto; border-radius: 12px; border: 2px solid var(--morzsa); background: var(--liszt); }
 .bezar-x { position: absolute; top: 12px; right: 12px; width: 48px; height: 48px; display: grid; place-items: center; padding: 0;
-  border-radius: 12px; background: var(--feher); color: var(--kakao); border: 2px solid var(--morzsa); cursor: pointer; }
-.bezar-x:hover { border-color: var(--gomb); color: var(--gomb); }
-.bezar-x svg { width: 26px; height: 26px; }
+  border-radius: 14px; background: linear-gradient(180deg, #fff, #fbf3e6); color: var(--barna); border: 2px solid var(--morzsa); box-shadow: 0 2px 8px rgba(74,40,16,.1); cursor: pointer; }   /* ugyanaz a kinézet, mint a ceruza és a kuka */
+.bezar-x:hover, .bezar-x:focus-visible { border-color: var(--barna); color: var(--barna); }
+.bezar-x:active { background: var(--barna); border-color: var(--barna); color: #fff; }
+.bezar-x svg { width: 24px; height: 24px; }
 .sugo-ures { padding: 28px; border: 2px dashed var(--morzsa); border-radius: 12px; font-size: 20px; color: var(--masodlagos); text-align: center; }
 
 /* szerkesztő */
@@ -11125,8 +11126,8 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261219141231';
-const VERZIO_SZAM = '406';   /* hányadik változat (pl. V369) */
+const VALTOZAT = '20261219141710';
+const VERZIO_SZAM = '407';   /* hányadik változat (pl. V369) */
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
