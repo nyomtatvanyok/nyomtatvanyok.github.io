@@ -2219,14 +2219,14 @@ window.ceruzaLap = function (keret) {
           <div class="mezo-fej"><span>Aláírás rögzítése</span><span data-info="alairas" data-cim="Aláírás"></span></div>
           <button type="button" class="alairas-doboz" id="alairas-doboz" aria-haspopup="dialog">
             <img id="alairas-kep" alt="Az aláírásod" hidden>
-            <span id="alairas-ures"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4zM13.5 6.5l4 4"/></svg>Kattints ide, és rögzítsd az aláírásod</span>
+            <span id="alairas-ures"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4zM13.5 6.5l4 4"/></svg>Kattints ide, és írd alá</span>
           </button>
           <div class="alairas-gombok" id="alairas-gombok" hidden>
             <button type="button" class="gomb-2" id="alairas-ujrair"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4zM13.5 6.5l4 4"/></svg>Újra aláírom</button>
             <button type="button" class="gomb-2 veszely" id="alairas-torol">
               <svg viewBox="0 0 24 24" aria-hidden="true" style="width:20px;height:20px;vertical-align:-4px;margin-right:6px"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4.5A1.5 1.5 0 0 1 10.5 3h3A1.5 1.5 0 0 1 15 4.5V7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Aláírás törlése</button>
           </div>
-          <p class="hiany-uzenet" id="alairas-hiany" role="alert" hidden>⚠ Még nincs aláírás. Kattints a fenti dobozra, és rögzítsd az aláírásod.</p>
+          <p class="hiany-uzenet" id="alairas-hiany" role="alert" hidden>⚠ Még nincs aláírás. Kattints az aláírás dobozra, és írd alá.</p>
         </div>
         <section class="valto-kartya" id="valto-kartya" aria-live="polite"></section>
       </div>
@@ -6735,7 +6735,7 @@ function horgonnyal(fn) {
 }
 function frissitMost() { return horgonnyal(frissitMostBelso); }
 function frissitMostBelso() {
-  cancelAnimationFrame(szamokIgazit.r); szamokIgazit.r = requestAnimationFrame(() => { szamokIgazit(); autoCimkeIgazit(); leirasIgazit(); szamoltCimIgazit(); });   // a kiszámolt (automata) értékek is férjenek ki
+  cancelAnimationFrame(szamokIgazit.r); szamokIgazit.r = requestAnimationFrame(() => { szamokIgazit(); autoCimkeIgazit(); leirasIgazit(); szamoltCimIgazit(); alairasIllesz(); });   // a kiszámolt (automata) értékek is férjenek ki
   try { if (allapot.bolt && reszesE('navVevo')) reszOssz('navVevo'); } catch (er) {}   // a számla / MUNCH nyugtaszám változása a Vevőszám NAV-ba
   const e = szamol();
   for (const [k, info] of Object.entries(mezoInfo)) if (info.auto) {
@@ -8726,6 +8726,15 @@ function szamIgazit(i) {
   const w = c.measureText(i.value).width;
   if (w > hely && hely > 0) i.style.fontSize = Math.max(12, Math.floor(alap * hely / w * 10) / 10) + 'px';
 }
+function alairasIllesz() {   /* az aláírás doboz felirata legfeljebb 2 sor (ha kell, kisebb betűvel) */
+  ['alairas-ures', 'nev-felirat'].forEach(id => {   /* a név választó felirata is */
+    const sp = $(id); if (!sp || !sp.offsetParent) return;
+    sp.style.fontSize = ''; let f = parseFloat(getComputedStyle(sp).fontSize);
+    const lh = () => parseFloat(getComputedStyle(sp).lineHeight) || f * 1.25;
+    while (sp.getBoundingClientRect().height > lh() * 2 + 2 && f > 12) { f -= .5; sp.style.fontSize = f + 'px'; }
+  });
+}
+szelesAtmeretez(() => alairasIllesz(), 150);
 function szamoltCimIgazit() {   /* automata (kiszámolt) sorok: az összeg csak annyi helyet foglal, amennyi kell, a felirat egy sorba fér (ha kell, kisebb betűvel) */
   const c = szamIgazit.c || (szamIgazit.c = document.createElement('canvas').getContext('2d'));
   document.querySelectorAll('.mezo.szamolt').forEach(m => {
@@ -12166,8 +12175,8 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261219184032';
-const VERZIO_SZAM = '421';   /* hányadik változat (pl. V369) */
+const VALTOZAT = '20261219184308';
+const VERZIO_SZAM = '422';   /* hányadik változat (pl. V369) */
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
