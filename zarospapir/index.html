@@ -1156,6 +1156,11 @@ body.zt-nem-admin #zt-lista .kuka, body.zt-nem-admin #zn-torol, body.zt-vezeto #
 .poz-lista li[aria-selected="true"] { background: var(--kakao); color: #fff; }
 .poz-lista li[aria-selected="true"] small { background: rgba(255,255,255,.18); color: #fff; }
 .poz-lista li.nincs { font-weight: 600; color: #9b6a3f; }
+.rejtett-valaszto { display: none !important; }
+.jog-lista li { flex-direction: column; align-items: flex-start; gap: 2px; }
+.jog-lista li small { background: none; padding: 0; font-size: 14px; font-weight: 600; white-space: normal; }
+.jog-lista li[aria-selected="true"] small { background: none; color: #f3d9b6; }
+.poz-gomb #ku-jog-felirat small { display: block; font-size: 14px; font-weight: 600; color: #9b6a3f; }
 .poz-uj-gomb { display: block; width: 100%; margin-top: 6px; padding: 12px; border: 1.5px dashed var(--barna); border-radius: 11px; background: var(--liszt); color: var(--barna); font: 800 16.5px var(--szoveg); cursor: pointer; text-align: center; }
 .poz-uj-gomb[hidden], .poz-uj[hidden] { display: none; }
 .poz-uj { display: flex; gap: 8px; margin-top: 6px; }
@@ -2159,8 +2164,12 @@ html.bill-nyitva .telepito-golyo, html.gorgetve .telepito-golyo, body:has(#nev-p
           </div>
         </div>
       </div>
-      <label for="ku-szerep">Jogosultság</label>
-      <select id="ku-szerep"><option value="vezető">Vezető – a kiválasztott boltok zárásait nézi meg</option><option value="szerkesztő">Szerkesztő – magyarázatokat és beállításokat ír</option><option value="admin">Admin – mindenhez hozzáfér</option></select>
+      <label for="ku-jog-gomb">Jogosultság</label>
+      <div class="poz-doboz">
+        <button type="button" class="poz-gomb" id="ku-jog-gomb" aria-haspopup="listbox" aria-expanded="false"><span id="ku-jog-felirat"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="poz-panel" id="ku-jog-panel" hidden><ul class="poz-lista jog-lista" id="ku-jog-lista" role="listbox" aria-label="Jogosultság"></ul></div>
+      </div>
+      <select id="ku-szerep" class="rejtett-valaszto" tabindex="-1" aria-hidden="true"><option value="vezető">Vezető – a kiválasztott boltok zárásait nézi meg</option><option value="szerkesztő">Szerkesztő – magyarázatokat és beállításokat ír</option><option value="admin">Admin – mindenhez hozzáfér</option></select>
       </div>
       <div class="ku-gorgo">
       <fieldset class="ku-boltok" id="ku-boltok" hidden><legend>Melyik boltokat láthatja?</legend>
@@ -10022,7 +10031,7 @@ function urlapNyit(sz) {
   $('ku-email').value = sz ? sz.email : ''; $('ku-email').readOnly = !!sz; $('ku-email').classList.toggle('auto', !!sz);
   $('ku-nev').value = sz ? sz.nev : '';
   pozBeallit(sz ? (sz.pozicio || '') : ''); pozZar(); $('ku-jelszo').type = 'password'; szemValt($('ku-mutat'), false);
-  $('ku-szerep').value = sz ? sz.szerep : 'vezető';
+  $('ku-szerep').value = sz ? sz.szerep : 'vezető'; jogFrissit(); jogZar();
   kuBoltokRajz(sz && sz.szerep === 'vezető' ? (sz.boltok || []) : []);
   $('ku-jelszo').value = '';
   $('ku-jelszo-cim').textContent = sz ? 'Új jelszó (ha üresen hagyod, marad a régi)' : 'Jelszó';
@@ -10061,6 +10070,26 @@ function kuBoltokRajz(jelolt) {
   $('ku-boltok').hidden = $('ku-szerep').value !== 'vezető';
 }
 $('ku-szerep').addEventListener('change', () => { $('ku-boltok').hidden = $('ku-szerep').value !== 'vezető'; });
+/* jogosultság: ugyanolyan gombbal nyíló lista, mint a pozíció (a rejtett select tárolja az értéket) */
+function jogReszek(o) { const t = o.textContent.split(' – '), le = t.slice(1).join(' – '); return [t[0], le ? le[0].toUpperCase() + le.slice(1) : '']; }
+function jogFrissit() {
+  const sel = $('ku-szerep'), o = sel.options[sel.selectedIndex] || sel.options[0], [cim, le] = jogReszek(o), f = $('ku-jog-felirat');
+  f.textContent = cim; if (le) { const m = document.createElement('small'); m.textContent = le; f.appendChild(m); }
+}
+function jogZar() { $('ku-jog-panel').hidden = true; $('ku-jog-gomb').setAttribute('aria-expanded', 'false'); }
+$('ku-jog-gomb').addEventListener('click', () => {
+  if (!$('ku-jog-panel').hidden) { jogZar(); return; }
+  const ul = $('ku-jog-lista'), sel = $('ku-szerep'); ul.textContent = '';
+  [...sel.options].forEach(o => {
+    const [cim, le] = jogReszek(o), li = document.createElement('li'); li.setAttribute('role', 'option'); li.dataset.ert = o.value; li.setAttribute('aria-selected', String(o.value === sel.value));
+    const b = document.createElement('span'); b.textContent = cim; li.appendChild(b); if (le) { const m = document.createElement('small'); m.textContent = le; li.appendChild(m); } ul.appendChild(li);
+  });
+  try { pozZar(); } catch (e) {}
+  $('ku-jog-panel').hidden = false; $('ku-jog-gomb').setAttribute('aria-expanded', 'true');
+});
+$('ku-jog-lista').addEventListener('click', e => { const li = e.target.closest('li[data-ert]'); if (!li) return; $('ku-szerep').value = li.dataset.ert; $('ku-szerep').dispatchEvent(new Event('change')); jogFrissit(); jogZar(); });
+$('ku-poz-gomb').addEventListener('click', jogZar);
+jogFrissit();
 $('ku-mind').addEventListener('click', () => document.querySelectorAll('#ku-boltok-lista input').forEach(i => { i.checked = true; }));
 $('ku-semmi').addEventListener('click', () => document.querySelectorAll('#ku-boltok-lista input').forEach(i => { i.checked = false; }));
 $('szerk-kezeles').addEventListener('click', async () => {
@@ -10805,8 +10834,8 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261219111853';
-const VERZIO_SZAM = '386';   /* hányadik változat (pl. V369) */
+const VALTOZAT = '20261219112131';
+const VERZIO_SZAM = '387';   /* hányadik változat (pl. V369) */
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
