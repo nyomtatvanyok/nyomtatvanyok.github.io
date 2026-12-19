@@ -688,7 +688,7 @@ textarea:focus-visible { outline: 3px solid var(--gomb); outline-offset: 2px; }
 .szerk-sav p { margin: 0; font-size: 16px; color: var(--tipp); }
 .lablec { display: flex; justify-content: flex-end; }
 /* a Vezetői belépés bal felül, kis gombként (a Kilépés gomb párja a jobb felső sarokban) */
-.oldal > .lablec { position: absolute; top: calc(10px + var(--felso-sav)); left: max(12px, env(safe-area-inset-left, 0px)); z-index: 40; }
+.oldal > .lablec { position: absolute; top: calc(10px + var(--felso-sav)); left: max(12px, env(safe-area-inset-left, 0px), calc(50% - 450px + 16px)); z-index: 40; }   /* széles képernyőn egy vonalban a tartalommal */
 .oldal:has(> .lablec:not([hidden])) { padding-top: calc(62px + var(--felso-sav)); }
 .oldal > .lablec .belepes { min-height: 40px; padding: 4px 14px 4px 5px; gap: 8px; border-radius: 999px; box-shadow: 0 2px 8px rgba(74,40,16,.12); }
 .oldal > .lablec .belepes .kor { width: 32px; height: 32px; background: linear-gradient(180deg, #fff, #fbf3e6); border: 1.5px solid var(--morzsa); color: var(--barna); }
@@ -1228,6 +1228,34 @@ body.zt-nem-admin #zt-lista .kuka, body.zt-nem-admin #zn-torol, body.zt-vezeto #
 .szerk-sav .menu-szoveg { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .szerk-sav .menu-szoveg b { font-size: 17px; }
 .szerk-sav .menu-szoveg small { font-size: 14px; font-weight: 400; color: var(--masodlagos); }
+/* vezetői menü: kisebb csempék két oszlopban (ikon + név) */
+.szerk-sav .gombsor { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 379px) { .szerk-sav .gombsor { grid-template-columns: minmax(0, 1fr); } }
+@media (min-width: 980px) { .szerk-sav .gombsor { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.szerk-sav .menu-kartya { min-height: 64px; gap: 10px; padding: 10px; border-radius: 16px; }
+.szerk-sav .menu-kartya .menu-ikon { width: 40px; height: 40px; border-radius: 12px; }
+.szerk-sav .menu-kartya .menu-ikon svg { width: 21px; height: 21px; }
+.szerk-sav .menu-kartya .menu-szoveg b { font-size: 16px; line-height: 1.15; overflow-wrap: anywhere; hyphens: auto; }
+.szerk-sav .menu-kartya .menu-szoveg small, .szerk-sav .menu-kartya .menu-nyil { display: none; }
+.szerk-sav .menu-kartya.menu-ki .menu-szoveg small { display: none; }
+/* súgók szerkesztése: az eladói űrlap csak a „Súgók szerkesztése” menüpontból nyílik meg */
+.sugo-szerk-fej { display: none; }
+html.szerk-mod.sugo-szerk .sugo-szerk-fej { display: grid; gap: 10px; padding: 16px; border-radius: 18px; background: #fff; border: 2px solid var(--morzsa); box-shadow: 0 4px 14px rgba(74,40,16,.07); }
+.sugo-szerk-fej h2 { margin: 0; font: 700 24px var(--szoveg); color: var(--barna); }
+.sugo-szerk-fej p { font-size: 16px; line-height: 1.4; color: var(--szoveg); }
+.sugo-szerk-fej .gomb-fo { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.sugo-szerk-fej .gomb-fo svg { width: 20px; height: 20px; }
+html.szerk-mod.sugo-szerk #szerk-sav .menu-blokk, html.szerk-mod.sugo-szerk #szerk-sav .szerk-qr, html.szerk-mod.sugo-szerk #szerk-ki { display: none !important; }
+html.szerk-mod:not(.sugo-szerk) .oldal > :is(#haladas, #l-bolt, #l-datum, #urlap, .lepes, .szerk-zaras-jel) { display: none !important; }
+/* vezető: a „Korábbi zárások” közvetlenül a név alatt, utána a menü */
+html.vezeto-mod #szerk-sav:not([hidden]) { display: contents; }
+html.vezeto-mod .oldal > :not(.fejlec):not(.lablec):not(.felso-jobb):not(#szerk-sav):not(#vf) { order: 6; }
+html.vezeto-mod #szerk-sav > .menu-hero, html.vezeto-mod #szerk-sav > .szerk-qr { order: 1; }
+html.vezeto-mod #vf { order: 2; }
+html.vezeto-mod #szerk-sav > :not(.menu-hero):not(.szerk-qr) { order: 3; }
+html.vezeto-mod #szerk-sav > .menu-blokk + .menu-blokk { margin-top: -12px; }
+/* a lebegő telepítő gomb a vezetői menüben ne takarja el a csempéket */
+html.vezeto-mod .telepito-golyo, html.szerk-mod .telepito-golyo { display: none !important; }
 .szerk-sav .menu-kartya.menu-ki { grid-column: 1 / -1; justify-content: center; min-height: 52px; }
 .szerk-sav .menu-kartya.menu-ki .menu-ikon { width: 32px; height: 32px; border-radius: 10px; }
 
@@ -1733,7 +1761,11 @@ html.bill-nyitva .telepito-golyo, html.gorgetve .telepito-golyo, body:has(#nev-p
     <div class="menu-hero">
     <div class="monogram" aria-hidden="true">SZ</div>
     <div><div class="nev" id="szerk-nev">Vezetői felület</div><span class="szerep">Szerkesztő</span></div>
-    <p id="szerk-sav-leiras">A sárga „Honnan tudod leírni?” gombokkal írhatod meg a súgókat. Szaggatott szél: még üres; szürke: a dolgozók nem látják.</p>
+    </div>
+    <div class="sugo-szerk-fej" id="sugo-szerk-fej">
+      <h2>Súgók szerkesztése</h2>
+      <p id="szerk-sav-leiras">A sárga „Honnan tudod leírni?” gombokkal írhatod meg a súgókat. Szaggatott szél: még üres; szürke: a dolgozók nem látják.</p>
+      <button type="button" class="gomb-fo" id="sugo-szerk-vissza"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Vissza a menübe</button>
     </div>
     <p class="szerk-qr" id="szerk-qr" role="status" hidden></p>
     <div class="menu-blokk"><p class="menu-csoport">Zárások</p><div class="gombsor">
@@ -1746,6 +1778,7 @@ html.bill-nyitva .telepito-golyo, html.gorgetve .telepito-golyo, body:has(#nev-p
         <button type="button" class="gomb-2 menu-kartya" id="szerk-boltok"><span class="menu-ikon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9 4.5 4h15L21 9M3 9v1a3 3 0 0 0 6 0V9M9 9v1a3 3 0 0 0 6 0V9M15 9v1a3 3 0 0 0 6 0V9M5 12.5V21h14v-8.5M10 21v-5h4v5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="menu-szoveg"><b>Üzletlista</b><small>Aktív, hamarosan nyíló, rejtett</small></span><svg class="menu-nyil" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         <button type="button" class="gomb-2 menu-kartya" id="szerk-qrnyomt"><span class="menu-ikon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6M6 14h12v8H6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="menu-szoveg"><b>QR-kódok nyomtatása</b><small>8 kód egy A/4-es lapon</small></span><svg class="menu-nyil" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         <button type="button" class="gomb-2 menu-kartya" id="szerk-kategoria"><span class="menu-ikon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="menu-szoveg"><b>Kitöltési útmutató</b><small>Súgók a dolgozóknak</small></span><svg class="menu-nyil" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button type="button" class="gomb-2 menu-kartya" id="szerk-sugok"><span class="menu-ikon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="menu-szoveg"><b>Súgók szerkesztése</b><small>„Honnan tudod leírni?” szövegek</small></span><svg class="menu-nyil" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     </div></div>
     <div class="menu-blokk"><p class="menu-csoport">Beállítások</p><div class="gombsor">
         <button type="button" class="gomb-2 menu-kartya" id="szerk-kezeles" hidden><span class="menu-ikon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="menu-szoveg"><b>Felhasználók</b><small>Vezetők, pozíciók, jogosultságok</small></span><svg class="menu-nyil" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -1759,7 +1792,7 @@ html.bill-nyitva .telepito-golyo, html.gorgetve .telepito-golyo, body:has(#nev-p
     <div class="vf-lista" id="vf-lista">
       <div class="vf-hero">
         <h2>Korábbi zárások</h2>
-        <p class="vf-al" id="vf-al">Betöltés…</p>
+        <p class="vf-al" id="vf-al">Betöltés</p>
         <div class="vf-kpi"><div><small>Forgalom</small><b id="vf-k-forg">–</b></div><div><small>Eltérés</small><b id="vf-k-elt">–</b></div><div><small>Vevő</small><b id="vf-k-vevo">–</b></div></div>
       </div>
       <p class="vf-cimke">Üzletek</p>
@@ -1774,7 +1807,7 @@ html.bill-nyitva .telepito-golyo, html.gorgetve .telepito-golyo, body:has(#nev-p
       <button type="button" class="vf-vissza" id="vf-vissza">← Vissza a zárásokhoz</button>
       <div class="vf-r-fej"><h2 id="vf-r-bolt"></h2><span class="vf-jel" id="vf-r-jel"></span></div>
       <p class="vf-r-al" id="vf-r-al"></p>
-      <div class="vf-papir"><div class="vf-papir-kep" id="vf-papir-kep"><span>A kép betöltése…</span></div>
+      <div class="vf-papir"><div class="vf-papir-kep" id="vf-papir-kep"><span>A kép betöltése</span></div>
         <div class="vf-papir-gombok"><button type="button" class="gomb-2" id="vf-nagyit">Nagyítás</button><button type="button" class="gomb-fo" id="vf-letolt">Letöltés</button></div></div>
       <div id="vf-adatok"></div>
       <button type="button" class="gomb-2 zn-torol vf-torol" id="vf-torol" hidden><span class="zn-kuka"></span>Zárás törlése</button>
@@ -2172,7 +2205,7 @@ html.bill-nyitva .telepito-golyo, html.gorgetve .telepito-golyo, body:has(#nev-p
     </button>
     <div class="belepo-fej"><h3 id="tz-cim">Tegnapi zárás</h3></div>
     <p class="zn-al" id="tz-al"></p>
-    <div class="zn-keret tz-keret"><div class="tz-tolto"><div class="tz-folyamat" id="tz-folyamat" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="betolto-gyuru"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="sav" cx="50" cy="50" r="42"/><circle class="telt" id="tz-gyuru" cx="50" cy="50" r="42" stroke-dasharray="263.9" stroke-dashoffset="263.9"/></svg><span class="betolto-szazalek"><span id="tz-szazalek">0</span><small>%</small></span></div><div class="betolto-csik"><i id="tz-csik"></i></div></div><p class="zn-tolt" id="tz-tolt">A zárós papír betöltése…</p></div><img id="tz-kep" alt="A bolt előző zárós papírja" hidden></div>
+    <div class="zn-keret tz-keret"><div class="tz-tolto"><div class="tz-folyamat" id="tz-folyamat" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="betolto-gyuru"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="sav" cx="50" cy="50" r="42"/><circle class="telt" id="tz-gyuru" cx="50" cy="50" r="42" stroke-dasharray="263.9" stroke-dashoffset="263.9"/></svg><span class="betolto-szazalek"><span id="tz-szazalek">0</span><small>%</small></span></div><div class="betolto-csik"><i id="tz-csik"></i></div></div><p class="zn-tolt" id="tz-tolt">A zárós papír betöltése</p></div><img id="tz-kep" alt="A bolt előző zárós papírja" hidden></div>
     <div class="parban"><button type="button" class="gomb-fo" id="tz-vissza">Bezárás</button></div>
   </div>
 </div>
@@ -2593,7 +2626,7 @@ html.bill-nyitva .telepito-golyo, html.gorgetve .telepito-golyo, body:has(#nev-p
       <span class="betolto-szazalek"><span id="szazalek">0</span><small>%</small></span>
     </div>
     <div class="betolto-csik"><i id="csik"></i></div>
-    <p class="betolto-szoveg" id="betolto-szoveg">Betöltés…</p>
+    <p class="betolto-szoveg" id="betolto-szoveg">Betöltés</p>
   </div>
 </div>
 
@@ -6969,7 +7002,7 @@ $('letoltes').addEventListener('click', async () => {
     } catch (e) { kepLap = null; }
   }
   mentoIr();   // mentőmásolat: ha a kép készítése közben bármi történik (lefagy, bezárják, újratöltik), az adatok visszaállíthatók
-  betoltoMutat('A zárós papír elkészítése…');
+  betoltoMutat('A zárós papír elkészítése');
   try { await zarasKeszites(); }
   catch (er) {   // soha ne fagyjon le a töltő: a hiba kiírva, a beírt adatok megmaradnak
     clearInterval(kuszIdozito); $('betolto').classList.remove('lathato');
@@ -7128,7 +7161,7 @@ async function archivMentes() {
     hatterSzinkron(); kimenoKuld(); kimenoAllapot();   // a háttér-feltöltést mindig bejelentjük: ha a telefon bezárja a lapot, akkor is feltöltődik
     return;
   } catch (e) { /* ha a telefon tárhelye nem elérhető: a régi módon, megvárjuk a szervert */ }
-  betoltoMutat('Mentés a felhőbe…'); merfold(92);
+  betoltoMutat('Mentés a felhőbe'); merfold(92);
   // Ha sokan mentenek egyszerre és a szerver épp foglalt, magától újrapróbálja (szétszórt várakozással), a dolgozónak nem kell semmit tennie.
   const varakozas = [0, 2000, 4500, 8000];
   for (let i = 0; i < varakozas.length; i++) {
@@ -7170,7 +7203,7 @@ async function kimenoAllapot() {
   kimenoElozo = ossz; kimenoDb = db;
   if (!$('kesz-oldal').hidden || kepLapNyitva()) archivAllapot();   // a kész oldalon / a képoldalon: amíg tart a feltöltés, figyelmeztet; utána „✓ Feltöltve”
   p.hidden = !db || !$('kesz-oldal').hidden;   // a kész oldalon a sárga doboz mutatja (csíkkal), ott nem kell a kék sáv is
-  if (db) p.innerHTML = navigator.onLine ? `<b><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4.5 4.5 0 0 1-.6-9A6 6 0 0 1 18 8.5a4 4 0 0 1-.5 9.5M12 12v8M9 15l3-3 3 3"/></svg>${db > 1 ? db + ' zárás' : 'A zárás'} feltöltése a háttérben…</b><br>Ne zárd be az alkalmazást, és ne zárd le a telefont, amíg be nem fejeződik.`
+  if (db) p.innerHTML = navigator.onLine ? `<b><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4.5 4.5 0 0 1-.6-9A6 6 0 0 1 18 8.5a4 4 0 0 1-.5 9.5M12 12v8M9 15l3-3 3 3"/></svg>${db > 1 ? db + ' zárás' : 'A zárás'} feltöltése a háttérben</b><br>Ne zárd be az alkalmazást, és ne zárd le a telefont, amíg be nem fejeződik.`
     : `<b><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4.5 4.5 0 0 1-.6-9A6 6 0 0 1 18 8.5a4 4 0 0 1-.5 9.5M12 12v8M9 15l3-3 3 3"/></svg>${db} zárás vár feltöltésre a felhőbe.</b><br>Nincs internet. Kapcsold be a mobilnetet vagy a wifit, és ne lépj ki, amíg fel nem töltődik.`;
 }
 function hatterSzinkron() {   // Androidon az alkalmazás bezárása után is feltöltődik, amint lesz internet
@@ -7242,7 +7275,7 @@ async function feltoltDiag(eltelt) {
   diagFut = true; diagUtolso = Date.now();
   try {
     if (!navigator.onLine) { feltoltInfo('Nincs internet. Kapcsold be a mobilnetet vagy a wifit, és ne lépj ki!'); return; }
-    feltoltInfo('Lassú a feltöltés. Ellenőrzöm, megérkezett-e már a zárás… Ne lépj ki!');
+    feltoltInfo('Lassú a feltöltés. Ellenőrzöm, megérkezett-e már a zárás. Ne lépj ki!');
     const lista = ((await kimeno.mind()) || []).filter(x => !x.hibas);
     let mind = lista.length > 0, eler = true, folyik = false;
     for (const x of lista) {
@@ -7290,7 +7323,7 @@ function archivAllapot() {
   a.hidden = !gasMod; a.className = 'uzenet ' + (folyik ? 'feltolt' : keszArchivOk ? 'ok' : 'hiba');
   if (folyik) { a.innerHTML = keszArchivSorban || !navigator.onLine
       ? '<svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4.5 4.5 0 0 1-.6-9A6 6 0 0 1 18 8.5a4 4 0 0 1-.5 9.5M12 12v8M9 15l3-3 3 3"/></svg><b>Nincs internet.</b> Kapcsold be a mobilnetet vagy a wifit. <b>Ne lépj ki</b>, várd meg, amíg itt megjelenik: <b>✓ A zárás sikeresen elmentve</b>.'
-      : '<svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9"/></svg><b>Mentés a felhőbe…</b><br>Ne zárd be az alkalmazást, és ne zárd le a telefont, amíg itt meg nem jelenik: <b>✓ A zárás sikeresen elmentve</b>. Általában néhány másodperc.<br><b>Utána</b> küldd el a képet a csoportba.'
+      : '<svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9"/></svg><b>Mentés a felhőbe</b><br>Ne zárd be az alkalmazást, és ne zárd le a telefont, amíg itt meg nem jelenik: <b>✓ A zárás sikeresen elmentve</b>. Általában néhány másodperc.<br><b>Utána</b> küldd el a képet a csoportba.'
         + '<span class="feltolt-sor"><span class="feltolt-csik"><i></i></span><span class="feltolt-szaz">0%</span></span><small class="feltolt-info" hidden></small>';
     feltoltInfo(feltoltInfoSzoveg);
     feltoltCsik();
@@ -7306,7 +7339,7 @@ function archivAllapot() {
   kepLapJelez();
   const mg = $('kesz-megoszt');   // a képet csak a feltöltés után lehet elküldeni
   if (!mg.dataset.felirat) mg.dataset.felirat = mg.innerHTML;
-  mg.disabled = folyik; mg.innerHTML = folyik ? '<span><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9"/></svg>Küldés a feltöltés után…</span>' : mg.dataset.felirat;
+  mg.disabled = folyik; mg.innerHTML = folyik ? '<span><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9"/></svg>Küldés a feltöltés után</span>' : mg.dataset.felirat;
 }
 function keszOldalMutat() {
   tarol('zarospapir:zarasVolt', 1);   // az első zárás után már jöhet a nagy „Töltsd le az alkalmazást!” ablak
@@ -7486,7 +7519,7 @@ async function kepBetolt(img, id, alt) {
   img.hidden = true; img.removeAttribute('src'); $('sugo-kep-tipp').hidden = true;
   const t = $('sugo-kep-tolt');
   if (!id) { t.hidden = true; return; }
-  const tolt = !kepGyorsitotar[id] && gasMod, sor = tolt ? sugoKepToltoK().indit('A kép betöltése…') : (sugoKepToltoK().leall(), 0);
+  const tolt = !kepGyorsitotar[id] && gasMod, sor = tolt ? sugoKepToltoK().indit('A kép betöltése') : (sugoKepToltoK().leall(), 0);
   try { const u = await kepForras(id); if (szerkKulcsNezet === id) { img.src = u; img.alt = alt; if (tolt && sugoKepToltoK().sor() === sor) sugoKepToltoK().kesz(() => { img.hidden = false; }); else img.hidden = false; } else if (tolt && sugoKepToltoK().sor() === sor) sugoKepToltoK().leall(); }
   catch (e) { if (tolt && sugoKepToltoK().sor() === sor) sugoKepToltoK().leall(); /* a kép nélkül is használható a magyarázat */ }
 }
@@ -8586,7 +8619,7 @@ async function qrPotolFut() {
   const sav = $('szerk-qr'), db = keszul.length + (osszesKell ? 1 : 0); let n = 0, hiba = false;
   const jelez = () => {
     const t = `QR-kódok készítése a Drive-ra: ${n} / ${db}`;
-    sav.classList.remove('kesz'); sav.textContent = '⏳ ' + t + '…'; sav.hidden = false;
+    sav.classList.remove('kesz'); sav.textContent = '⏳ ' + t; sav.hidden = false;
     if (qrPotolLatszik) { $('betolto-szoveg').textContent = t; szazalek(Math.round(95 * n / db)); }   // ha közben a mentésre vár, a töltőablak is mutatja
   };
   jelez();
@@ -8668,7 +8701,7 @@ async function qrMutat(b) {
 $('qr-x').addEventListener('click', () => { $('qr-ablak').hidden = true; });
 $('qr-nyomtat').addEventListener('click', async () => {
   const g = $('qr-nyomtat'), b = $('qr-kep').dataset.bolt; if (!b || g.disabled) return;
-  const regi = g.lastChild.textContent; g.disabled = true; g.lastChild.textContent = 'Nyomtatás előkészítése…';
+  const regi = g.lastChild.textContent; g.disabled = true; g.lastChild.textContent = 'Nyomtatás előkészítése';
   try {
     await qrLapKeszit(b);
     const w = qrLap.ifr.contentWindow; w.focus(); w.print();
@@ -8718,7 +8751,7 @@ $('szerk-qrnyomt').addEventListener('click', async () => {
   qrnHelyek = qrnHelyek.map(b => b && boltok.includes(b) ? b : null);   // a már nem aktív bolt helye kiürül
   const kell = boltok.filter(b => !qrnKepek.has(b));
   if (kell.length) {   // minden aktív bolt kártyája előre elkészül, így a választás után azonnal látszik
-    betoltoMutat('QR-kódok előkészítése…'); let n = 0;
+    betoltoMutat('QR-kódok előkészítése'); let n = 0;
     for (const b of kell) { try { qrnKepek.set(b, await qrKartya(b)); } catch (e) {} szazalek(Math.round(95 * ++n / kell.length)); }
     await betoltoKesz();
   }
@@ -8731,7 +8764,7 @@ function qrnUrit() { qrnHelyek = Array(8).fill(null); qrnRajz(); }
 $('qrn-urit').addEventListener('click', qrnUrit);
 async function qrnPdf() {   // a lapon szereplő boltok képei egyszer, a helyek ezekre hivatkoznak
   const boltok = [...new Set(qrnHelyek.filter(Boolean))], kepek = [];
-  betoltoMutat('A PDF készül…'); let n = 0;
+  betoltoMutat('A PDF készül'); let n = 0;
   try { for (const b of boltok) { kepek.push(await jpegAdat(qrnKepek.get(b) || await qrKartya(b))); szazalek(Math.round(90 * ++n / boltok.length)); } }
   catch (e) { await betoltoKesz(); throw e; }
   const pdf = a7Pdf(kepek, [qrnHelyek.map(b => b ? boltok.indexOf(b) : null)]);
@@ -8745,7 +8778,7 @@ $('qrn-pdf').addEventListener('click', async () => {
 });
 $('qrn-nyomtat').addEventListener('click', async () => {
   if (!qrnHelyek.some(Boolean)) return;
-  betoltoMutat('Nyomtatás előkészítése…');
+  betoltoMutat('Nyomtatás előkészítése');
   const boltok = [...new Set(qrnHelyek.filter(Boolean))], jpg = new Map(); let n = 0;
   try {
     for (const b of boltok) {   // JPEG: kisebb, gyorsabb a nyomtatási előnézet
@@ -8811,6 +8844,12 @@ function katLepesCim(k) {
   return h2 ? [...h2.childNodes].filter(n => n.nodeType === 3).map(n => n.nodeValue).join('').trim() : k;
 }
 function katSzamol(mezo, jel) { const n = mezo.textContent.trim().length; jel.textContent = n + ' betű'; jel.classList.toggle('sok', n > 75); }
+function sugoSzerk(be) {   /* az eladói űrlap a súgók szerkesztéséhez */
+  document.documentElement.classList.toggle('sugo-szerk', be);
+  scrollTo({ top: be ? Math.max(0, $('sugo-szerk-fej').getBoundingClientRect().top + scrollY - 10) : 0 });
+}
+$('szerk-sugok').addEventListener('click', () => sugoSzerk(true));
+$('sugo-szerk-vissza').addEventListener('click', () => sugoSzerk(false));
 $('szerk-kategoria').addEventListener('click', () => {
   katElozo = document.activeElement; $('kat-hiba').hidden = true;
   const lista = $('kat-lista'); lista.textContent = '';
@@ -8840,8 +8879,8 @@ $('kat-urlap').addEventListener('submit', async e => {
   const j = {};
   $('kat-lista').querySelectorAll('.kat-mezo').forEach(m => { const h = tisztit(m.innerHTML).replace(/<br>$/,'').replace(/<\/?(div|p)>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').replace(/\s+(<\/b>)/g, '$1 ').trim(); if (h !== KAT_ALAP[m.dataset.k]) j[m.dataset.k] = szovegUres(h) ? '' : h; });
   const szoveg = JSON.stringify(j);
-  g.disabled = true; const regi = g.textContent; g.textContent = 'Mentés…'; $('kat-hiba').hidden = true;
-  betoltoMutat('A kategória leírások mentése…'); merfold(85);
+  g.disabled = true; const regi = g.textContent; g.textContent = 'Mentés'; $('kat-hiba').hidden = true;
+  betoltoMutat('A kategória leírások mentése'); merfold(85);
   try {
     sugoCimek[KAT_KULCS] = 'Kitöltési útmutató';
     sugok[KAT_KULCS] = Object.assign({}, await sugoMent(KAT_KULCS, szoveg, null, null, false), { szoveg }); tarol('zarospapir:sugok', sugok);
@@ -8859,7 +8898,7 @@ $('boltok-megse').addEventListener('click', bkZar);
 $('bk-qr-osszes').addEventListener('click', async () => {   // a most bejelölt aktív boltok alapján (mentés nélkül is)
   const g = $('bk-qr-osszes'); if (g.disabled) return;
   const boltok = BOLTOK.filter(b => bkUj.get(b) === 'aktiv'); if (!boltok.length) return;
-  const regi = g.lastChild.textContent; g.disabled = true; g.lastChild.textContent = 'Készül…';
+  const regi = g.lastChild.textContent; g.disabled = true; g.lastChild.textContent = 'Készül';
   try {
     const url = URL.createObjectURL(new Blob([await qrPdfOsszes(boltok)], { type: 'application/pdf' }));
     const a = document.createElement('a'); a.href = url; a.download = '00 Összes bolt_QR.pdf'; document.body.appendChild(a); a.click(); a.remove();
@@ -8871,14 +8910,14 @@ $('boltok-urlap').addEventListener('submit', async e => {
   const hiba = t => { $('bk-hiba').textContent = t; $('bk-hiba').hidden = false; };
   const boltok = BOLTOK.filter(b => bkUj.get(b) === 'aktiv'), rejtett = BOLTOK.filter(b => bkUj.get(b) === 'rejtett'), torolt = BOLTOK.filter(b => bkUj.get(b) === 'torolt');
   if (!boltok.length) return hiba('Legalább egy boltnak aktívnak kell lennie.');
-  if (qrPotolIgeret) { betoltoMutat($('szerk-qr').textContent.replace(/^⏳ |…$/g, '') || 'QR-kódok készítése…'); qrPotolLatszik = true; await qrPotolIgeret; qrPotolLatszik = false; await betoltoKesz(); }   // a háttérben futó pótlás előbb befejeződik
+  if (qrPotolIgeret) { betoltoMutat($('szerk-qr').textContent.replace(/^⏳ |…$/g, '') || 'QR-kódok készítése'); qrPotolLatszik = true; await qrPotolIgeret; qrPotolLatszik = false; await betoltoKesz(); }   // a háttérben futó pótlás előbb befejeződik
   const qr = (aktivAdat.qr3 || []).filter(b => boltok.includes(b));   // qr2: A/4-es PDF 2 db feliratos A/7-es kártyával (a régi, 8 kártyás „qr4” mind újra elkészül)
   try { await valtozatOr(); } catch (er) { return hiba(er.message); }   // régi változatból nem mentünk
   const keszul = gasMod ? boltok.filter(b => !qr.includes(b)) : [];
   const osszesKell = gasMod && JSON.stringify(aktivAdat.qrOsszes) !== JSON.stringify(qrOsszesBoltok(boltok));
   const lepesek = keszul.length + (osszesKell ? 1 : 0) + 1; let kesz_db = 0;
   const halad = () => { kesz_db++; $('betolto-szoveg').textContent = `QR-kódok készítése: ${Math.min(kesz_db, lepesek - 1)} / ${lepesek - 1}`; merfold(Math.round(95 * (kesz_db + 1) / lepesek)); };
-  betoltoMutat(keszul.length || osszesKell ? `QR-kódok készítése: 0 / ${lepesek - 1}` : 'Boltok mentése…'); merfold(Math.round(95 / lepesek));
+  betoltoMutat(keszul.length || osszesKell ? `QR-kódok készítése: 0 / ${lepesek - 1}` : 'Boltok mentése'); merfold(Math.round(95 / lepesek));
   let qrHiba = '';
   // az új aktív boltok QR-kódja a Drive-ra kerül: egyszerre 3 bolt, hogy gyorsabb legyen
   let qi = 0;
@@ -9156,7 +9195,7 @@ $('bolt-urlap').addEventListener('submit', async e => {
   const kulcs = boltBeallKulcs();
   sugoCimek[kulcs] = `Bolt beállítás – ${allapot.bolt}`;
   const szoveg = JSON.stringify(Object.assign({ t: 'bolt' }, boltUj));
-  betoltoMutat('A bolt beállításainak mentése…'); merfold(80);
+  betoltoMutat('A bolt beállításainak mentése'); merfold(80);
   try {
     const adat = await sugoMent(kulcs, szoveg, null, null, false);
     sugok[kulcs] = Object.assign({}, adat, { szoveg });
@@ -9263,7 +9302,7 @@ $('keplet-urlap').addEventListener('submit', async e => {
   const kulcs = kepletKulcs(allapot.bolt, kepletMezo);
   sugoCimek[kulcs] = `Képlet – ${allapot.bolt} – ${mezoInfo[kepletMezo].cim}`;
   const szoveg = JSON.stringify({ t: 'keplet', keplet: kod, leiras: $('keplet-leiras').value.trim() });
-  betoltoMutat('A képlet mentése…'); merfold(80);
+  betoltoMutat('A képlet mentése'); merfold(80);
   try {
     const adat = await sugoMent(kulcs, szoveg, null, null, false);
     sugok[kulcs] = Object.assign({}, adat, { szoveg });
@@ -9410,7 +9449,7 @@ $('szerk-bezar').addEventListener('click', sugoZar);
 $('szerk-mentes').addEventListener('click', async () => {
   const k = szerkKulcs; if (!k || (!dbRef && !gasMod)) return;
   $('szerk-hiba').hidden = true;
-  betoltoMutat('A magyarázat mentése…'); merfold(szerkUjBlob ? 60 : 30);
+  betoltoMutat('A magyarázat mentése'); merfold(szerkUjBlob ? 60 : 30);
   try {
     const html = szovegUres($('sugo-textarea').innerHTML) ? '' : tisztit($('sugo-textarea').innerHTML);
     if (html.length > 5000) throw { code: 'hosszu' };
@@ -9452,7 +9491,7 @@ function belepettBe(d) {   // a szerver válasza alapján: a vezető csak nézhe
   if (szerkSzerep === 'vezető') vezetoBe(d.nev || d.email); else szerkesztoBe(d.nev || d.email, d.admin);
 }
 function savGombok(vezeto) {
-  ['szerk-bolt', 'szerk-boltok', 'szerk-kategoria'].forEach(i => { $(i).hidden = vezeto; });
+  ['szerk-bolt', 'szerk-boltok', 'szerk-kategoria', 'szerk-sugok'].forEach(i => { $(i).hidden = vezeto; });
   $('szerk-sav-leiras').hidden = vezeto;
   document.querySelector('#szerk-sav .monogram').textContent = vezeto ? 'V' : 'SZ';
   document.querySelector('#szerk-sav .szerep').textContent = vezeto ? 'Vezető' : 'Szerkesztő';
@@ -9492,6 +9531,7 @@ function szerkesztoBe(nev, admin) {
   if (gasMod) setTimeout(qrPotol, 800);   // a hiányzó QR-kódok a háttérben elkészülnek
 }
 function szerkesztoKi() {
+  document.documentElement.classList.remove('sugo-szerk');
   szerkSzerep = ''; vezetoBoltok = []; try { vnZar(); vkZar(); qrnZar(); vfKi(); } catch (e) {}
   szerkMod = false; $('szerk-sav').hidden = true; lablecBelepve(false); infoFrissit();
   szerkZarasTiltas(false);
@@ -9502,7 +9542,7 @@ $('belepes').addEventListener('click', async () => {
   belepesHiba('');
   if (gasMod) {
     if (gasToken) {
-      betoltoMutat('Belépés…'); merfold(90);
+      betoltoMutat('Belépés'); merfold(90);
       try { const d = await gasHivas('en', {}); await betoltoKesz(); belepettBe(d); return; }
       catch (e) { await betoltoKesz(); gasToken = ''; tarol('zarospapir:token', ''); }
     }
@@ -9612,9 +9652,9 @@ $('riport-urlap').addEventListener('submit', async e => {
   const rossz = cimek.find(c => !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c));
   if (rossz) return h(`Ez nem helyes e-mail cím: ${rossz}`);
   try {
-    const d = riportBolt === HAJNALI ? await kezeloHivas('hajnaliMent', { cimek, ora: +$('rh-ora').value, be: $('rh-be').checked }, 'Mentés…')
-      : riportBolt === HIANYZO ? await kezeloHivas('hianyzoMent', { cimek, ora: +$('rh-ora').value, be: $('rh-be').checked }, 'Mentés…')
-      : await kezeloHivas('riportMent', { bolt: riportBolt, cimek }, 'Mentés…');
+    const d = riportBolt === HAJNALI ? await kezeloHivas('hajnaliMent', { cimek, ora: +$('rh-ora').value, be: $('rh-be').checked }, 'Mentés')
+      : riportBolt === HIANYZO ? await kezeloHivas('hianyzoMent', { cimek, ora: +$('rh-ora').value, be: $('rh-be').checked }, 'Mentés')
+      : await kezeloHivas('riportMent', { bolt: riportBolt, cimek }, 'Mentés');
     riportBe = d;
     if (d.hibak && d.hibak.length) { riportUrlap(riportBolt); h(`Elmentve, de a táblázatot nem sikerült megosztani vele: ${d.hibak.join(', ')}. Ha ez nem Google fiók, a levelet akkor is megkapja.`); return; }
     riportLista();
@@ -9622,7 +9662,7 @@ $('riport-urlap').addEventListener('submit', async e => {
 });
 $('ru-proba').addEventListener('click', async () => {
   $('ru-hiba').hidden = true; $('ru-ok').hidden = true;
-  try { const d = await kezeloHivas('riportProba', { bolt: riportBolt }, 'Próba e-mail küldése…'); $('ru-ok').textContent = d.hianyzo ? (d.hianyzik && d.hianyzik.length ? `✓ Ma még ${d.hianyzik.length} boltból nem jött zárás: ${d.hianyzik.join(', ')}. A levelet elküldtük ide: ${d.kinek}.` : '✓ Ma minden aktív bolt küldött zárást, nincs hiányzó.') : d.hajnali ? `✓ Elküldve ide: ${d.kinek}. A tegnapi napi jelentést küldtük el Excelben, „PRÓBA” jelöléssel.` : `✓ Elküldve ide: ${d.kinek}. A bolt legutóbbi zárását küldtük el, „PRÓBA” jelöléssel.`; $('ru-ok').hidden = false; }
+  try { const d = await kezeloHivas('riportProba', { bolt: riportBolt }, 'Próba e-mail küldése'); $('ru-ok').textContent = d.hianyzo ? (d.hianyzik && d.hianyzik.length ? `✓ Ma még ${d.hianyzik.length} boltból nem jött zárás: ${d.hianyzik.join(', ')}. A levelet elküldtük ide: ${d.kinek}.` : '✓ Ma minden aktív bolt küldött zárást, nincs hiányzó.') : d.hajnali ? `✓ Elküldve ide: ${d.kinek}. A tegnapi napi jelentést küldtük el Excelben, „PRÓBA” jelöléssel.` : `✓ Elküldve ide: ${d.kinek}. A bolt legutóbbi zárását küldtük el, „PRÓBA” jelöléssel.`; $('ru-ok').hidden = false; }
   catch (er) { $('ru-hiba').textContent = er.message; $('ru-hiba').hidden = false; }
 });
 async function hajnaliKuld(mindenkinek) {
@@ -9633,7 +9673,7 @@ async function hajnaliKuld(mindenkinek) {
     if (most !== mentett) { $('rh-hiba').textContent = 'Előbb mentsd el a címzetteket, utána küldd el.'; $('rh-hiba').hidden = false; return; }
   }
   try {
-    const d = await kezeloHivas('hajnaliKuld', { iso: nap, mindenkinek }, 'Az Excel elkészítése és küldése…');
+    const d = await kezeloHivas('hajnaliKuld', { iso: nap, mindenkinek }, 'Az Excel elkészítése és küldése');
     $('rh-ok').textContent = `✓ Elküldve ide: ${d.kinek}. ${nap.replace(/-/g, '.')}. napi jelentés, ${d.db} bolt zárásával.`; $('rh-ok').hidden = false;
   } catch (er) { $('rh-hiba').textContent = er.code === 'BAD' && /Ismeretlen kérés/.test(er.message) ? 'A szerver programot még frissíteni kell (új verzió telepítése).' : er.message; $('rh-hiba').hidden = false; }
 }
@@ -9685,7 +9725,7 @@ $('rh-nap').addEventListener('change', rhGyorsJelol);
 $('rh-mindenkinek').addEventListener('click', () => hajnaliKuld(true));
 $('rh-nekem').addEventListener('click', () => hajnaliKuld(false));
 $('szerk-riport').addEventListener('click', async () => {
-  try { riportBe = await kezeloHivas('riportBeall', {}, 'A címzettek betöltése…'); } catch (er) { if (er.code === 'BAD' && /Ismeretlen kérés/.test(er.message)) er.message = 'A szerver programot még frissíteni kell (új verzió telepítése).'; belepesHiba(er.message); return; }
+  try { riportBe = await kezeloHivas('riportBeall', {}, 'A címzettek betöltése'); } catch (er) { if (er.code === 'BAD' && /Ismeretlen kérés/.test(er.message)) er.message = 'A szerver programot még frissíteni kell (új verzió telepítése).'; belepesHiba(er.message); return; }
   riportLista(); riportNyit();
 });
 
@@ -9698,7 +9738,7 @@ function znNyit(z) {   // a zárós papír megnézése az oldalon belül (nem do
   $('zn-cim').textContent = `${z.bolt} · ${ztDatumNap(z)}`;
   $('zn-al').textContent = `Kitöltötte: ${z.kitolto || '–'} · Feltöltve: ${ztIdo(z.feltoltve)}`;
   $('zn-uj').href = z.url; znAktiv = z; { const ik = $('zn-torol').querySelector('.zn-kuka'); if (!ik.firstChild) ik.innerHTML = KUKA; }
-  const sor = znTolto.indit('A zárós papír betöltése…');
+  const sor = znTolto.indit('A zárós papír betöltése');
   $('zn-kep').onload = () => { if (znTolto.sor() === sor) znTolto.kesz(); };   // a Drive-os előnézet betöltődött: 100%, utána látszik a papír
   $('zn-kep').src = 'https://drive.google.com/file/d/' + encodeURIComponent(z.id) + '/preview';
   $('zn-ablak').hidden = false; $('zn-vissza').focus();
@@ -9752,7 +9792,7 @@ function szazalekTolto(hely) {
   return {
     sor: () => sor,
     indit(szoveg) {
-      megall(); kezd = Date.now(); allit(0); f.hidden = false; t.textContent = szoveg || 'Betöltés…'; hely.hidden = false;
+      megall(); kezd = Date.now(); allit(0); f.hidden = false; t.textContent = szoveg || 'Betöltés'; hely.hidden = false;
       idoz = setInterval(() => { const cel = 95 * (1 - Math.exp(-(Date.now() - kezd) / 1000 / 2.2)); if (p < cel) allit(Math.min(cel, p + Math.max(0.4, (cel - p) * 0.25))); }, 60);
       return ++sor;
     },
@@ -9789,7 +9829,7 @@ async function tzNyit(nap) {
   nap = Number(nap) || 1;
   const kertD = tzNapDatum(nap), kertDatum = `${kertD.getFullYear()}.${tzDatumSzoveg(kertD)}`, napNev = NAPOK[kertD.getDay()];
   tzElozo = $('tz-lista-gomb'); $('tz-cim').textContent = 'Előző zárás'; $('tz-al').textContent = `${allapot.bolt} · ${kertDatum} ${napNev}`;
-  const kep = $('tz-kep'), t = $('tz-tolt'); kep.hidden = true; kep.removeAttribute('src'); t.hidden = false; t.textContent = 'A zárós papír betöltése…';
+  const kep = $('tz-kep'), t = $('tz-tolt'); kep.hidden = true; kep.removeAttribute('src'); t.hidden = false; t.textContent = 'A zárós papír betöltése';
   // százalék: a szerver nem jelzi, hol tart, ezért az eltelt időből becsüljük (lassulva 95%-ig), a végén 100%
   const tk = allapot.bolt + '|' + tzDatumSzoveg(kertD), sor = ++tzSor;
   tzFolyamatLeall(true); tzFolyamat(0);
@@ -9876,14 +9916,14 @@ function ztTorolKerdez(z, utana) {   // a zárás törlése (a listából és a 
        'Ha nem akarod törölni, kattints a „Mégse, megtartom” gombra.'], 'Igen, törlöm', async () => {
         if (utana) utana();   // a megnyitott zárós papír bezárul: az eredmény a listában látszik
         try {
-          const r = await kezeloHivas('zarasTorol', { id: z.id }, 'Törlés…');
+          const r = await kezeloHivas('zarasTorol', { id: z.id }, 'Törlés');
           ztAdat = ztAdat.filter(x => x.id !== z.id); ztValaszto(); ztRajz(); ztHianyRajz();
           $('zt-ok').textContent = `✓ Törölve: ${z.bolt}, ${ztDatumNap(z)} (${z.kitolto || '–'}).` + (r.kep ? '' : ' A képet nem sikerült a kukába tenni, töröld kézzel a Drive-on.');
           $('zt-ok').className = 'uzenet ok'; $('zt-ok').hidden = false;
         } catch (er) {
           if (er && er.code === 'TIMEOUT') {   // lassú szerver: lehet, hogy közben mégis törlődött – megnézzük
             try {
-              const d2 = await kezeloHivas('zarasLista', {}, 'Ellenőrzés…');
+              const d2 = await kezeloHivas('zarasLista', {}, 'Ellenőrzés');
               if (d2 && Array.isArray(d2.zarasok) && !d2.zarasok.some(x => x.id === z.id)) {
                 ztAdat = d2.zarasok; ztSzerverElso = d2.elso || ztSzerverElso; ztValaszto(); ztRajz(); ztHianyRajz();
                 $('zt-ok').textContent = `✓ Törölve: ${z.bolt}, ${ztDatumNap(z)} (${z.kitolto || '–'}).`; $('zt-ok').className = 'uzenet ok'; $('zt-ok').hidden = false; return;
@@ -9966,7 +10006,7 @@ $('nyt-ment').addEventListener('click', async () => {
   const adat = { t: 'nyitva', h: nytUj.h, e: nytUj.e.filter(x => x.d >= hatar) };
   const szoveg = JSON.stringify(adat);
   try {
-    await kezeloHivas('mentes', { kulcs: NYT_KULCS, cim: 'Nyitvatartás', bolt: '', szoveg, kep: null, kepMarad: false, lathato: false }, 'A nyitvatartás mentése…');
+    await kezeloHivas('mentes', { kulcs: NYT_KULCS, cim: 'Nyitvatartás', bolt: '', szoveg, kep: null, kepMarad: false, lathato: false }, 'A nyitvatartás mentése');
     sugok[NYT_KULCS] = Object.assign({}, sugok[NYT_KULCS] || {}, { szoveg, kepId: null, lathato: false }); tarol('zarospapir:sugok', sugok);
     nytValtozott = false; nytUzen('', true); ztHianyRajz(); nytFej();
     $('zt-nyt-test').hidden = true; $('zt-nyt-fej').setAttribute('aria-expanded', 'false');   // mentés után összecsukódik
@@ -10016,7 +10056,7 @@ $('zt-frissit').addEventListener('click', async () => {   // a zárások listáj
   const g = $('zt-frissit'); if (g.classList.contains('forog')) return;
   g.classList.add('forog');
   try {
-    const d = await kezeloHivas('zarasLista', {}, 'A zárások frissítése…');
+    const d = await kezeloHivas('zarasLista', {}, 'A zárások frissítése');
     ztAdat = (d && d.zarasok) || []; ztSzerverElso = (d && d.elso) || ztSzerverElso; ztValaszto(); ztRajz(); ztHianyNapok(); ztHianyRajz();
     const most = new Intl.DateTimeFormat('hu-HU', { timeZone: tz, hour: '2-digit', minute: '2-digit' }).format(new Date());
     $('zt-ok').className = 'uzenet ok'; $('zt-ok').textContent = `✓ Frissítve: ${most}`; $('zt-ok').hidden = false;
@@ -10050,7 +10090,7 @@ $('szerk-nyitva').addEventListener('click', () => {   /* a Beérkezett zárások
 $('szerk-zarasok').addEventListener('click', async () => {
   document.body.classList.toggle('zt-nem-admin', !szerkAdmin); document.body.classList.toggle('zt-vezeto', szerkSzerep === 'vezető');
   let d;
-  try { d = await kezeloHivas('zarasLista', {}, 'A zárások betöltése…'); }
+  try { d = await kezeloHivas('zarasLista', {}, 'A zárások betöltése'); }
   catch (er) {   // a hiba az ablakban jelenjen meg (a lap alján nem venné észre)
     if (er.code === 'AUTH') return;
     ztAdat = []; ztValaszto(); $('zt-lista').textContent = '';
@@ -10166,7 +10206,7 @@ function kezeloRajz() {
       k.addEventListener('click', () => kerdez('Biztosan törölni akarod ezt a felhasználót?', 'Ezt a felhasználót törlöd:', `${sz.nev} (${sz.email})`,
         ['Ha az „Igen, törlöm” gombra kattintasz, ő többé nem tud belépni, és minden eszközén kijelentkezik.', 'Az általa írt magyarázatok megmaradnak.',
          'Ha nem akarod törölni, kattints a „Mégse, megtartom” gombra.'], 'Igen, törlöm', async () => {
-          try { kezeloLista = await kezeloHivas('szerkesztoTorol', { email: sz.email }, 'Törlés…'); kezeloRajz(); } catch (er) { alert0(er.message); }
+          try { kezeloLista = await kezeloHivas('szerkesztoTorol', { email: sz.email }, 'Törlés'); kezeloRajz(); } catch (er) { alert0(er.message); }
         }));
       gb.appendChild(k);
     }
@@ -10210,7 +10250,7 @@ $('kezelo-urlap').addEventListener('submit', async e => {
   if (szerep === 'vezető' && !boltok.length) return h('Jelölj be legalább egy boltot, amit a vezető láthat.');
   try {
     const pozicio = (pozUjErtek() || $('ku-pozicio').value).replace(/\s+/g, ' ').trim().slice(0, 60);
-    kezeloLista = await kezeloHivas('szerkesztoMent', { email, nev, pozicio, szerep, boltok, jelszo }, 'Mentés…');
+    kezeloLista = await kezeloHivas('szerkesztoMent', { email, nev, pozicio, szerep, boltok, jelszo }, 'Mentés');
     if (szerep === 'vezető' && !kezeloLista.some(x => x.email.toLowerCase() === email.toLowerCase() && x.szerep === 'vezető')) return h('A szerver még a régi kódot futtatja, ezért vezetőt nem tud menteni. Frissítsd a szerverkódot (Apps Script).');
     kezeloRajz(); $('kezelo-cim').textContent = 'Felhasználók'; kezeloNezet('lista');
   } catch (er) { h(er.message); }
@@ -10323,7 +10363,7 @@ jogFrissit();
 $('ku-mind').addEventListener('click', () => document.querySelectorAll('#ku-boltok-lista input').forEach(i => { i.checked = true; }));
 $('ku-semmi').addEventListener('click', () => document.querySelectorAll('#ku-boltok-lista input').forEach(i => { i.checked = false; }));
 $('szerk-kezeles').addEventListener('click', async () => {
-  try { kezeloLista = await kezeloHivas('szerkesztok', {}, 'A felhasználók betöltése…'); } catch (er) { belepesHiba(er.message); return; }
+  try { kezeloLista = await kezeloHivas('szerkesztok', {}, 'A felhasználók betöltése'); } catch (er) { belepesHiba(er.message); return; }
   kezeloRajz(); kezeloNezet('lista'); kezeloNyit('Felhasználók');
 });
 $('szerk-jelszo').addEventListener('click', () => {
@@ -10338,7 +10378,7 @@ $('jelszo-urlap').addEventListener('submit', async e => {
   if (!regi) return h('Írd be a jelenlegi jelszavadat.');
   if (uj.length < 6) return h('Az új jelszó legalább 6 karakter legyen.');
   if (uj !== $('jsz-uj2').value) return h('A két új jelszó nem egyezik.');
-  try { await kezeloHivas('sajatJelszo', { regi, uj }, 'Jelszó mentése…'); kezeloZar(); belepesHiba(''); }
+  try { await kezeloHivas('sajatJelszo', { regi, uj }, 'Jelszó mentése'); kezeloZar(); belepesHiba(''); }
   catch (er) { h(er.message); }
 });
 
@@ -10378,7 +10418,7 @@ $('vn-mutat').addEventListener('click', async () => {
   if (tol > ig) return vnHiba('A „Dátumtól” nem lehet később, mint a „Dátumig”.');
   if ((new Date(ig) - new Date(tol)) / 864e5 > 62) return vnHiba('Egyszerre legfeljebb 2 hónapot nézhetsz meg.');
   let d;
-  try { d = await kezeloHivas('vezetoZarasok', { tol, ig, boltok: bolt ? [bolt] : [] }, 'A zárások betöltése…'); }
+  try { d = await kezeloHivas('vezetoZarasok', { tol, ig, boltok: bolt ? [bolt] : [] }, 'A zárások betöltése'); }
   catch (er) { return vnHiba(er && er.code === 'BAD' && /Ismeretlen kérés/.test(er.message) ? 'A szerver még a régi kódot futtatja. Frissítsd a szerverkódot (Apps Script), utána működik.' : er.message); }
   vnAdat = (d && d.zarasok) || []; vnIdoszak = `${vnPont(tol)} – ${vnPont(ig)}`;
   vnRajz();
@@ -10463,7 +10503,7 @@ async function vkNyit(z) {
   vkElozo = document.activeElement;
   let src = vkTar.get(z.kep);
   if (!src) {
-    try { const d = await kezeloHivas('vezetoKep', { id: z.kep }, 'A kép betöltése…'); src = 'data:image/png;base64,' + d.png; vkTar.set(z.kep, src); }
+    try { const d = await kezeloHivas('vezetoKep', { id: z.kep }, 'A kép betöltése'); src = 'data:image/png;base64,' + d.png; vkTar.set(z.kep, src); }
     catch (er) { vnHiba(er.message); return; }
   }
   $('vk-cim').textContent = `${z.bolt}, ${vnPont(z.iso)}`;
@@ -10494,7 +10534,7 @@ async function vfBetolt() {
   const ma = vfMa(); vfTol = vfEltol(ma, -(VF_NAPOK - 1));
   $('vf-hiba').hidden = true;
   try {
-    const d = await kezeloHivas('vezetoZarasok', { tol: vfTol, ig: ma, boltok: [] }, 'A korábbi zárások betöltése…');
+    const d = await kezeloHivas('vezetoZarasok', { tol: vfTol, ig: ma, boltok: [] }, 'A korábbi zárások betöltése');
     const legujabb = new Map();   // üzletenként és naponként csak a legutolsó (javított) változat
     ((d && d.zarasok) || []).forEach(z => { const k = z.bolt + '|' + z.iso, r = legujabb.get(k); if (!r || (z.v || 1) > (r.v || 1)) legujabb.set(k, z); });
     vfAdat = [...legujabb.values()];
@@ -10615,8 +10655,8 @@ async function vfReszlet(z, ablakban) {
   if (!z.kep) { const s = document.createElement('span'); s.textContent = 'Ehhez a záráshoz nincs kép.'; kh.appendChild(s); return; }
   let src = vkTar.get(z.kep);
   if (!src) {
-    const s = document.createElement('span'); s.textContent = 'A kép betöltése…'; kh.appendChild(s);
-    try { const d = await kezeloHivas('vezetoKep', { id: z.kep }, 'A zárós papír betöltése…'); src = 'data:image/png;base64,' + d.png; vkTar.set(z.kep, src); }
+    const s = document.createElement('span'); s.textContent = 'A kép betöltése'; kh.appendChild(s);
+    try { const d = await kezeloHivas('vezetoKep', { id: z.kep }, 'A zárós papír betöltése'); src = 'data:image/png;base64,' + d.png; vkTar.set(z.kep, src); }
     catch (er) {
       if (vfAktiv !== z) return;
       s.textContent = 'Nem sikerült betölteni a képet: ' + (er && er.message || er);
@@ -10651,7 +10691,7 @@ async function ztReszlet(z) {   // Beérkezett zárások → „Megnézem”: k�
   const iso = `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
   let a = null, v = +((/_(\d+)\. változat/.exec(z.nev || '') || [])[1]) || 1;
   try {
-    const d = await kezeloHivas('vezetoZarasok', { tol: iso, ig: iso, boltok: [z.bolt] }, 'A zárás adatainak betöltése…');
+    const d = await kezeloHivas('vezetoZarasok', { tol: iso, ig: iso, boltok: [z.bolt] }, 'A zárás adatainak betöltése');
     const x = (d.zarasok || []).find(q => q.kep === z.id); if (x) { a = x.a; v = x.v || v; }
   } catch (er) { if (er && er.code === 'AUTH') return; }
   zrNyit({ iso, bolt: z.bolt, kitolto: z.kitolto, v, kep: z.id, a }, { torol: () => ztTorolKerdez(z, zrZar), drive: () => znNyit(z) });
@@ -10740,7 +10780,7 @@ function vnExcelLapok(lista) {
 }
 $('vn-excel').addEventListener('click', async () => {
   if (!vnAdat.length) return;
-  betoltoMutat('Az Excel készül…'); merfold(90);
+  betoltoMutat('Az Excel készül'); merfold(90);
   let blob; try { blob = xlsxBlob(vnExcelLapok(vnAdat.slice().reverse())); } finally { await betoltoKesz(); }   // az Excelben időrendben (a legrégebbi felül)
   const bolt = $('vn-bolt').value, nev = `Zarasok_${bolt ? boltSlug(bolt) : 'minden-uzlet'}_${$('vn-tol').value}_${$('vn-ig').value}.xlsx`;   // ékezet nélkül: így minden böngésző a jó névvel menti
   const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = nev; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 120000);
@@ -10784,7 +10824,7 @@ $('belepo-urlap').addEventListener('submit', async e => {
   const email = $('belepo-email').value.trim(), jelszo = $('belepo-jelszo').value;
   if (!email) { belepoHiba('Írd be az e-mail-címedet.'); $('belepo-email').focus(); return; }
   if (!jelszo) { belepoHiba('Írd be a jelszavadat.'); $('belepo-jelszo').focus(); return; }
-  betoltoMutat('Belépés…'); merfold(90);
+  betoltoMutat('Belépés'); merfold(90);
   try {
     const d = await gasHivas('belepes', { email, jelszo });
     await betoltoKesz();
@@ -11071,8 +11111,8 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261219134811';
-const VERZIO_SZAM = '404';   /* hányadik változat (pl. V369) */
+const VALTOZAT = '20261219140534';
+const VERZIO_SZAM = '405';   /* hányadik változat (pl. V369) */
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
@@ -11545,7 +11585,7 @@ if (/^https?:/.test(location.protocol) && !claudeFelulet) {
 $('frissit-gomb').addEventListener('click', async () => {
   const g = $('frissit-gomb'); if (g.disabled) return;
   g.classList.add('forog'); g.disabled = true;
-  betoltoMutat('Frissítés a legújabb változatra…'); merfold(80);
+  betoltoMutat('Frissítés a legújabb változatra'); merfold(80);
   const kezd = Date.now();
   let net = true;
   try {   /* előbb letöltjük a legújabb változatot (így az újratöltés már gyors), legfeljebb 15 mp-ig */
@@ -11559,7 +11599,7 @@ $('frissit-gomb').addEventListener('click', async () => {
     $('betolto-szoveg').textContent = 'Nincs internet, most nem tudok frissíteni. Próbáld újra, ha lesz net.';
     await varj(2500); await betoltoKesz(); g.classList.remove('forog'); g.disabled = false; return;
   }
-  clearInterval(kuszIdozito); szazalek(100); $('betolto-szoveg').textContent = 'Újraindítás…';
+  clearInterval(kuszIdozito); szazalek(100); $('betolto-szoveg').textContent = 'Újraindítás';
   await varj(350);
   ujValtozatFrissit();   /* a töltő látszik, amíg az új változat be nem töltődik; a beírt adatok megmaradnak */
 });
