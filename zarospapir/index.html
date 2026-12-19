@@ -995,6 +995,80 @@ html.bill-nyitva .kezelo-kartya.ku-mod .ku-gorgo { overflow: visible; }
 .vn-tabla tr.al td:first-child { padding-left: 22px; color: var(--masodlagos); }
 .vn-tabla tr.ossz td { font-weight: 800; background: #fbf6ec; }
 .vn-tabla thead th { background: var(--barna); color: #fff; }
+/* --- Kimutatások: Grafikon fül --- */
+.vg-ful { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--liszt); border: 2px solid var(--morzsa); border-radius: 16px; padding: 4px; }
+.vg-ful button { min-height: 46px; border: 0; border-radius: 12px; background: transparent; font: 700 17px var(--szoveg); color: var(--kakao); cursor: pointer; }
+.vg-ful button[aria-selected="true"] { background: var(--gomb); color: #fff; }
+.vg-resz { display: grid; gap: 12px; min-width: 0; padding-top: 4px; }
+.vg-resz[hidden], #vn-ablak .vn-szurok[hidden], #vn-ablak .zt-gorget[hidden] { display: none !important; }
+.vg-szuro { display: grid; gap: 6px; min-width: 0; }
+.vg-szuro > label { font-weight: 700; font-size: 16px; }
+.vg-szuro > label small { font-weight: 600; color: var(--masodlagos); font-size: 14px; }
+.vg-felirat { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; text-align: left; }
+.vg-felirat small { display: block; width: 100%; font-size: 14px; font-weight: 600; color: var(--masodlagos); }
+.vg-felirat .bolt-chip { font-size: 15px; font-weight: 700; color: var(--kakao); background: var(--krem); border: 1px solid var(--morzsa); border-radius: 999px; padding: 3px 10px; }
+.vg-panel { display: grid; gap: 8px; padding: 10px; }
+.vg-panel .ku-boltok-lista { grid-template-columns: 1fr; max-height: min(420px, 55vh); overflow-y: auto; overscroll-behavior: contain; }
+.vg-panel .ku-boltok-lista input { width: 22px; height: 22px; min-height: 0; flex: none; margin: 0; padding: 0; }
+.vg-megj { margin: 0; font-size: 14px; color: var(--masodlagos); }
+.vg-csop { display: block; padding: 10px 2px 0; font-size: 13px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--masodlagos); }
+.vg-csop:first-child { padding-top: 0; }
+.vg-blokk .vn-tabla td:first-child { white-space: nowrap; }
+.vg-ido-lista { display: grid; gap: 6px; }
+.vg-ido-lista button { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 10px; border: 1px solid var(--morzsa); border-radius: 10px; background: #fff; font: 600 16px var(--szoveg); color: var(--kakao); text-align: left; cursor: pointer; }
+.vg-ido-lista button::before { content: ''; width: 20px; height: 20px; border-radius: 50%; border: 2px solid #8b7b66; flex: none; box-sizing: border-box; }
+.vg-ido-lista button[aria-checked="true"] { border-color: var(--barna); }
+.vg-ido-lista button[aria-checked="true"]::before { border: 6px solid var(--gomb); }
+.vg-egyedi { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+.vg-egyedi label { display: grid; gap: 4px; font-weight: 700; font-size: 14.5px; min-width: 0; }
+.vg-egyedi input { min-height: 48px; width: 100%; min-width: 0; font-size: 16px; }
+.vg-naptar-fej { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-weight: 800; font-size: 17px; }
+.vg-naptar-fej button { width: 46px; height: 42px; border: 2px solid var(--morzsa); border-radius: 12px; background: #fff; color: var(--barna); font: 800 20px var(--szoveg); cursor: pointer; }
+.vg-naptar-fej button:disabled { opacity: .35; cursor: default; }
+.vg-naptar { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; text-align: center; }
+.vg-naptar i { font-style: normal; font-size: 13px; color: var(--masodlagos); font-weight: 700; }
+.vg-naptar button { min-height: 40px; border: 1px solid var(--morzsa); border-radius: 10px; background: #fff; font: 700 15px var(--szoveg); color: var(--kakao); padding: 0; cursor: pointer; }
+.vg-naptar button[aria-pressed="true"] { background: var(--gomb); border-color: var(--gomb); color: #fff; }
+.vg-naptar button:disabled { opacity: .3; cursor: default; }
+.vg-panel-lab { display: flex; gap: 8px; justify-content: space-between; }
+.vg-panel-lab .gomb-2, .vg-panel-lab .gomb-fo { min-height: 44px; padding: 6px 16px; }
+.vg-tipus { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.vg-tipus button { display: grid; justify-items: center; gap: 2px; min-height: 58px; padding: 6px 2px; border: 2px solid var(--morzsa); border-radius: 12px; background: #fff; font: 700 14.5px var(--szoveg); color: var(--kakao); cursor: pointer; }
+.vg-tipus svg { width: 26px; height: 22px; }
+.vg-tipus button[aria-pressed="true"] { background: var(--gomb); border-color: var(--gomb); color: #fff; }
+#vg-eredmeny { display: grid; gap: 16px; min-width: 0; }
+.vg-blokk { display: grid; gap: 10px; padding-top: 12px; border-top: 2px solid var(--morzsa); min-width: 0; }
+.vg-blokk h4 { margin: 0; font-size: 19px; color: var(--barna); }
+.vg-csempek { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(128px, 100%), 1fr)); gap: 8px; }
+.vg-csempe { background: var(--liszt); border: 1.5px solid var(--morzsa); border-radius: 14px; padding: 8px 11px; min-width: 0; }
+.vg-csempe span { display: block; font-size: 14px; color: var(--masodlagos); font-weight: 700; }
+.vg-csempe b { font-size: 20px; overflow-wrap: anywhere; }
+.vg-csempe small { display: block; font-size: 13.5px; color: var(--masodlagos); font-weight: 600; }
+.vg-fel { color: #1f7a33; } .vg-le { color: #b3261e; }
+.vg-jelm { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 14.5px; font-weight: 700; color: var(--kakao); }
+.vg-jelm span { display: inline-flex; align-items: center; gap: 6px; }
+.vg-jelm i { width: 16px; height: 4px; border-radius: 2px; flex: none; }
+.vg-jelm i.szagg { background: repeating-linear-gradient(90deg, var(--kakao) 0 5px, transparent 5px 8px); }
+.vg-jelm i.negyzet { width: 12px; height: 12px; border-radius: 3px; }
+.vg-abra { position: relative; min-width: 0; }
+.vg-abra svg { display: block; max-width: 100%; height: auto; touch-action: pan-y; }
+.vg-abra svg text { font-family: var(--szoveg); }
+.vg-tipp { position: absolute; z-index: 2; pointer-events: none; background: #fff; border: 1.5px solid var(--morzsa); border-radius: 10px; padding: 6px 9px; font-size: 13.5px; color: var(--kakao); box-shadow: 0 6px 16px rgba(74,40,16,.15); min-width: 160px; max-width: 240px; }
+.vg-tipp[hidden] { display: none; }
+.vg-tipp b { display: block; margin-bottom: 2px; }
+.vg-tipp div { display: flex; align-items: center; gap: 6px; }
+.vg-tipp div span:last-child { margin-left: auto; font-weight: 700; padding-left: 10px; white-space: nowrap; }
+.vg-pot { width: 10px; height: 10px; border-radius: 50%; flex: none; display: inline-block; }
+.vg-vizsz { display: grid; gap: 10px; }
+.vg-vsor { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 8px; align-items: center; font-size: 14.5px; font-weight: 700; color: var(--kakao); }
+.vg-vsor .ert { white-space: nowrap; }
+.vg-vsor .sav { grid-column: 1 / -1; display: grid; gap: 2px; }
+.vg-vsor .sav i { display: block; height: 14px; border-radius: 0 4px 4px 0; min-width: 2px; }
+.vg-vsor .sav i.e { height: 5px; background: #d9c7aa; }
+.vg-kor { display: grid; gap: 6px; justify-items: center; }
+.vg-kor-lista { width: 100%; display: grid; }
+.vg-kor-lista div { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 8px; align-items: center; padding: 6px 2px; border-bottom: 1px solid #efe4d0; font-weight: 700; font-size: 15px; color: var(--kakao); }
+.vg-kor-lista div span:last-child { color: var(--masodlagos); text-align: right; white-space: nowrap; }
 .vk-kartya { width: min(760px, 100%); }
 #vk-ablak { z-index: 89; }   /* a nagyított kép a részletes nézet fölött */
 .zr-kartya { width: min(760px, 100%); }
@@ -2260,6 +2334,7 @@ window.ceruzaLap = function (keret) {
     </button>
     <div class="zt-teteje">
       <div class="belepo-fej"><h3 id="vn-cim">Kimutatások</h3></div>
+      <div class="vg-ful" role="tablist" aria-label="Kimutatás fajtája"><button type="button" role="tab" id="vg-ful-graf" aria-selected="true">Grafikon</button><button type="button" role="tab" id="vg-ful-lista" aria-selected="false">Zárások listája</button></div>
       <div class="vn-szurok">
         <label class="zt-szuro"><span>Üzlet</span><select id="vn-bolt"></select></label>
         <div class="vn-idoszak">
@@ -2274,6 +2349,50 @@ window.ceruzaLap = function (keret) {
     <div class="zt-gorget" id="vn-gorget">
       <p class="tipp" id="vn-osszeg" role="status"></p>
       <ul class="vn-lista" id="vn-lista"></ul>
+    </div>
+    <div class="vg-resz" id="vg-resz" hidden>
+      <div class="vg-szuro">
+        <label for="vg-mut-gomb">Mit nézünk? <small>(több is választható)</small></label>
+        <div class="poz-doboz">
+          <button type="button" class="poz-gomb" id="vg-mut-gomb" aria-expanded="false"><span class="vg-felirat" id="vg-mut-felirat"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <div class="poz-panel vg-panel" id="vg-mut-panel" hidden><div class="ku-boltok-lista" id="vg-mut-lista"></div><p class="vg-megj">Több mutatónál mindegyik külön grafikont kap, egymás alatt.</p></div>
+        </div>
+      </div>
+      <div class="vg-szuro" id="vg-bolt-szuro">
+        <label for="vg-bolt-gomb">Boltok</label>
+        <div class="poz-doboz">
+          <button type="button" class="poz-gomb" id="vg-bolt-gomb" aria-expanded="false"><span class="vg-felirat" id="vg-bolt-felirat"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <div class="poz-panel vg-panel" id="vg-bolt-panel" hidden>
+            <div class="ku-boltok-gombok"><button type="button" class="gomb-2" id="vg-bolt-mind">Mind</button><button type="button" class="gomb-2" id="vg-bolt-semmi">Egyik sem</button></div>
+            <div class="ku-boltok-lista" id="vg-bolt-lista"></div>
+          </div>
+        </div>
+      </div>
+      <div class="vg-szuro">
+        <label for="vg-ido-gomb">Időszak</label>
+        <div class="poz-doboz">
+          <button type="button" class="poz-gomb" id="vg-ido-gomb" aria-expanded="false"><span class="vg-felirat" id="vg-ido-felirat"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <div class="poz-panel vg-panel" id="vg-ido-panel" hidden>
+            <div class="vg-ido-lista" id="vg-ido-lista" role="radiogroup" aria-label="Időszak"></div>
+            <div class="vg-egyedi" id="vg-egyedi" hidden><label>Dátumtól<input type="date" id="vg-tol"></label><label>Dátumig<input type="date" id="vg-ig"></label></div>
+            <div id="vg-naptar-hely" hidden>
+              <div class="vg-naptar-fej"><button type="button" id="vg-ho-elozo" aria-label="Előző hónap">‹</button><span id="vg-ho-cim"></span><button type="button" id="vg-ho-kov" aria-label="Következő hónap">›</button></div>
+              <div class="vg-naptar" id="vg-naptar"></div>
+              <p class="vg-megj">Koppints a napokra, például csak a hétvégékre.</p>
+            </div>
+            <div class="vg-panel-lab" id="vg-ido-lab" hidden><button type="button" class="gomb-2" id="vg-napok-torol">Kijelölés törlése</button><button type="button" class="gomb-fo" id="vg-ido-kesz">Kész</button></div>
+          </div>
+        </div>
+      </div>
+      <div class="vg-tipus" role="group" aria-label="Diagram fajtája">
+        <button type="button" data-t="trend" aria-pressed="true"><svg viewBox="0 0 26 22" aria-hidden="true"><path d="M2 17l6-6 5 4 10-11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Trend</button>
+        <button type="button" data-t="oszlop" aria-pressed="false"><svg viewBox="0 0 26 22" aria-hidden="true"><rect x="3" y="10" width="5" height="10" rx="1.5" fill="currentColor"/><rect x="11" y="4" width="5" height="16" rx="1.5" fill="currentColor"/><rect x="19" y="13" width="5" height="7" rx="1.5" fill="currentColor"/></svg>Oszlop</button>
+        <button type="button" data-t="kor" aria-pressed="false"><svg viewBox="0 0 26 22" aria-hidden="true"><circle cx="13" cy="11" r="8" fill="none" stroke="currentColor" stroke-width="4" stroke-dasharray="30 4 14 4"/></svg>Kör</button>
+        <button type="button" data-t="tabla" aria-pressed="false"><svg viewBox="0 0 26 22" aria-hidden="true"><path d="M3 4h20v14H3zM3 9h20M3 13.5h20M10 4v14" fill="none" stroke="currentColor" stroke-width="2"/></svg>Táblázat</button>
+      </div>
+      <p class="uzenet hiba" id="vg-hiba" role="alert" hidden></p>
+      <button type="button" class="gomb-fo" id="vg-mutat">Megjelenítés</button>
+      <div id="vg-eredmeny" aria-live="polite"><p class="tipp">Válaszd ki, mit, melyik boltban és melyik időszakban nézed, majd nyomd meg a „Megjelenítés” gombot.</p></div>
     </div>
   </div>
 </div>
@@ -10538,7 +10657,7 @@ function datumSzep(inp) {   /* dátummező: a többi választóhoz hasonló gomb
   const lb = inp.closest('label'); if (lb) lb.addEventListener('click', e => { if (e.target === lb || e.target.tagName === 'SPAN' && !g.contains(e.target)) e.preventDefault(); });
   sync();
 }
-['vn-tol', 'vn-ig', 'nyt-datum'].forEach(id => datumSzep($(id)));
+['vn-tol', 'vn-ig', 'nyt-datum', 'vg-tol', 'vg-ig'].forEach(id => datumSzep($(id)));
 function valasztoSzep(sel) {
   if (sel.dataset.szep || sel.classList.contains('rejtett-valaszto')) return; sel.dataset.szep = '1';
   const P = HTMLSelectElement.prototype, dv = Object.getOwnPropertyDescriptor(P, 'value'), di = Object.getOwnPropertyDescriptor(P, 'selectedIndex');
@@ -10639,7 +10758,7 @@ $('szerk-visszanez').addEventListener('click', () => {
   if ([...sel.options].some(o => o.value === regi)) sel.value = regi; else if (boltok.length > 1 && allapot.bolt && boltok.includes(allapot.bolt)) sel.value = allapot.bolt;
   if (!$('vn-tol').value || !$('vn-ig').value) vnGyors('7');
   vnHiba(''); if (!vnAdat.length) { $('vn-osszeg').textContent = 'Válaszd ki az üzletet és az időszakot, majd nyomd meg a „Megjelenítés” gombot.'; $('vn-lista').textContent = ''; }
-  $('vn-ablak').hidden = false; $('vn-x').focus();
+  $('vn-ablak').hidden = false; vgNyit(); $('vn-x').focus();
 });
 function vnZar() { $('vn-ablak').hidden = true; if (vnElozo && vnElozo.isConnected) vnElozo.focus(); }
 $('vn-x').addEventListener('click', vnZar);
@@ -10730,6 +10849,395 @@ function vnRajz() {
     li.appendChild(f); ul.appendChild(li);
   });
   if (vnAdat.length) $('vn-osszeg').scrollIntoView({ block: 'start', behavior: 'smooth' });   // az eredmény rögtön látszik (telefonon a szűrők alatt)
+}
+/* --- Kimutatások: Grafikon fül (trend, oszlop, kör, táblázat). Az adat ugyanaz, mint a zárások listájánál (vezetoZarasok), a gép számol belőle. --- */
+/* a mutatók: a zárós papír minden számos mezője, csoportonként (a mérőórák állását nem, az nem napi adat); felül a leggyakoribbak */
+const VG_ATLAG = new Set(['kosar', 'eladora']);   /* ezeket nem összeadjuk, hanem átlagoljuk */
+const VG_MUT = [], VG_CSOP = [];   /* VG_MUT: [kulcs, név, mértékegység, összeadható] · VG_CSOP: [csoport címe, [kulcsok]] */
+Object.entries(MEZOK).forEach(([cs, lista]) => {
+  const k = [];
+  if (cs === 'g-kassza') { VG_MUT.push(['teljesKp', 'Teljes leszámolt készpénz', 'Ft', 1], ['_kp', 'Készpénzforgalom (számolt: forgalom − kártya − MUNCH)', 'Ft', 1]); k.push('teljesKp', '_kp'); }
+  lista.forEach(([kulcs, cella, cim, tipus]) => {
+    const kk = kulcs.replace(/^=/, '');
+    if (tipus === 'szoveg' || tipus === 'szam' || kk === 'teljesKp' || (!cella && kk !== 'szendvicsOra' && !['eSelejt', 'eMaradek'].includes(kk))) return;   /* csak ami a zárással elmentődik */
+    VG_MUT.push([kk, cim, ME[tipus] || '', VG_ATLAG.has(kk) ? 0 : 1]); k.push(kk);
+  });
+  if (k.length) VG_CSOP.push([RIPORT_CSOPORT[cs] || cs, k]);
+});
+VG_MUT.push(['_kiadas', 'Kiadások összesen', 'Ft', 1]); VG_CSOP.push(['Kiadások', ['_kiadas']]);
+VG_CSOP.unshift(['Leggyakoribb', ['navTeljes', 'forgOssz', 'navVevo', 'vevoOssz', 'kosar', 'kartya', '_kp', 'munkaora', 'eladora', 'kave'].filter(k => VG_MUT.some(x => x[0] === k))]);
+const VG_IDO = [['7', 'Elmúlt 7 nap'], ['14', 'Elmúlt 14 nap'], ['30', 'Elmúlt 30 nap'], ['ho', 'Ez a hónap'], ['elozo', 'Előző hónap'], ['90', 'Elmúlt 3 hónap'], ['egyedi', 'Egyedi időszak (dátumtól–dátumig)'], ['napok', 'Kiválasztott napok']];
+const VG_SZIN = ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#008a17', '#6a4ce2', '#ec4647'];   /* rögzített sorrend, színtévesztésre ellenőrizve */
+const VG_BARNA = '#7a3a0e', VG_ELOZO = '#d9c7aa', VG_EGYEB = '#b9a78f', VG_SZOVEG = '#4a2810', VG_HALVANY = '#8a6a4e', VG_RACS = '#efe4d0', VG_ALAP = '#c9b79c';
+const VG_HONAP = ['január', 'február', 'március', 'április', 'május', 'június', 'július', 'augusztus', 'szeptember', 'október', 'november', 'december'];
+const vg = { mut: ['navTeljes'], boltok: [], ido: '14', tol: '', ig: '', napok: new Set(), ho: null, tipus: 'trend', kesz: false, valtozott: false };
+const vgZ = new Map(), vgNezett = new Set();
+try { const m = JSON.parse(localStorage.getItem('zarospapir:grafikon') || 'null'); if (m) { if (Array.isArray(m.mut)) { const j = m.mut.filter(k => VG_MUT.some(x => x[0] === k)); if (j.length) vg.mut = j; } if (VG_IDO.some(x => x[0] === m.ido) && m.ido !== 'egyedi' && m.ido !== 'napok') vg.ido = m.ido; if (['trend', 'oszlop', 'kor', 'tabla'].includes(m.tipus)) vg.tipus = m.tipus; } } catch (e) {}
+function vgMent() { try { localStorage.setItem('zarospapir:grafikon', JSON.stringify({ mut: vg.mut, ido: vg.ido, tipus: vg.tipus })); } catch (e) {} }
+const vgD = iso => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d, 12); };
+const vgPlusz = (iso, n) => { const d = vgD(iso); d.setDate(d.getDate() + n); return vnIso(d); };
+const vgKul = (a, b) => Math.round((vgD(b) - vgD(a)) / 864e5);
+const vgSor = (a, b) => { const k = []; for (let d = a; d <= b; d = vgPlusz(d, 1)) k.push(d); return k; };
+const vgRovid = iso => iso.slice(5).replace('-', '.') + '.';
+const vgMa = () => vnIso(new Date());
+function vgOsszesBolt() { return (vezetoBoltok.length ? vezetoBoltok.slice() : BOLTOK.filter(b => !TOROLT.has(b))).sort((a, b) => a.localeCompare(b, 'hu')); }
+function vgSzin(b) { const o = vgOsszesBolt(), i = o.length <= 8 ? o.indexOf(b) : vg.boltok.indexOf(b); return i >= 0 && i < 8 ? VG_SZIN[i] : VG_BARNA; }   /* a bolt színe nem változik, ha másik boltot is kijelölsz */
+function vgMutato(k) { return VG_MUT.find(x => x[0] === k); }
+function vgSzep(v, me) { if (v == null || isNaN(v)) return '–'; return (me === 'óra' ? szamIr(v, true) : szamIr(Math.round(v))) + (me ? ' ' + me : ''); }
+function vgTengely(v, me) {
+  if (me === 'Ft' && Math.abs(v) >= 1e6) return szamIr(Math.round(v / 1e5) / 10, true) + ' M';
+  if (me === 'Ft' && Math.abs(v) >= 1e4) return szamIr(Math.round(v / 1e3)) + ' e';
+  return szamIr(v, me === 'óra');
+}
+function vgHiba(t) { $('vg-hiba').textContent = t; $('vg-hiba').hidden = !t; }
+function vgElem(tag, osztaly, szoveg) { const e = document.createElement(tag); if (osztaly) e.className = osztaly; if (szoveg != null) e.textContent = szoveg; return e; }
+const VG_NS = 'http://www.w3.org/2000/svg';
+function vgSv(tag, attr, szulo) { const e = document.createElementNS(VG_NS, tag); for (const k in attr) e.setAttribute(k, attr[k]); if (szulo) szulo.appendChild(e); return e; }
+function vgSvSzoveg(szulo, x, y, t, o) { const e = vgSv('text', Object.assign({ x, y, 'font-size': 12, fill: VG_HALVANY }, o || {}), szulo); e.textContent = t; return e; }
+
+/* --- időszak --- */
+function vgIdoszak() {
+  const ma = vgMa(); let tol, ig = ma;
+  const cim = (VG_IDO.find(x => x[0] === vg.ido) || ['', ''])[1], n = { 7: 7, 14: 14, 30: 30, 90: 90 }[vg.ido];
+  if (n) tol = vgPlusz(ma, -(n - 1));
+  else if (vg.ido === 'ho') tol = ma.slice(0, 8) + '01';
+  else if (vg.ido === 'elozo') { const d = new Date(); tol = vnIso(new Date(d.getFullYear(), d.getMonth() - 1, 1, 12)); ig = vnIso(new Date(d.getFullYear(), d.getMonth(), 0, 12)); }
+  else if (vg.ido === 'egyedi') { tol = vg.tol; ig = vg.ig; }
+  else {
+    const napok = [...vg.napok].sort();
+    return { napok, elozo: null, cim: `Kiválasztott napok (${napok.length} nap)`, kis: napok.length ? napok.slice(0, 4).map(vgRovid).join(', ') + (napok.length > 4 ? ` és még ${napok.length - 4} nap` : '') : 'Koppints a napokra a naptárban' };
+  }
+  if (!tol || !ig || tol > ig) return { napok: [], elozo: null, cim: 'Egyedi időszak', kis: !tol || !ig ? 'Add meg mindkét dátumot' : 'A kezdő dátum később van, mint a záró' };
+  const napok = vgSor(tol, ig);
+  return { napok, elozo: vgSor(vgPlusz(tol, -napok.length), vgPlusz(tol, -1)), cim: vg.ido === 'egyedi' ? 'Egyedi időszak' : cim, kis: `${vnPont(tol)} – ${vnPont(ig)}` };
+}
+
+/* --- adat: a már letöltött napokat nem kéri le újra; 60 napos darabokban, mert a szerver egyszerre 62 napot ad --- */
+async function vgBetolt(napok, boltok) {
+  const ma = vgMa(), hiany = [...new Set(napok)].sort().filter(d => d <= ma && boltok.some(b => !vgNezett.has(b + '|' + d)));
+  if (!hiany.length) return;
+  const kert = boltok.filter(b => hiany.some(d => !vgNezett.has(b + '|' + d)));
+  const darabok = []; let eleje = hiany[0], elozo = hiany[0];
+  hiany.slice(1).concat([null]).forEach(d => { if (d && vgKul(eleje, d) < 60 && vgKul(elozo, d) <= 7) { elozo = d; return; } darabok.push([eleje, elozo]); if (d) eleje = elozo = d; });
+  for (let i = 0; i < darabok.length; i++) {
+    const [tol, ig] = darabok[i];
+    const d = await kezeloHivas('vezetoZarasok', { tol, ig, boltok: kert }, darabok.length > 1 ? `A grafikon adatai (${i + 1}/${darabok.length})` : 'A grafikon adatai');
+    ((d && d.zarasok) || []).forEach(z => { const k = z.bolt + '|' + z.iso, r = vgZ.get(k); if (!r || (z.v || 1) >= (r.v || 1)) vgZ.set(k, z); });
+    vgSor(tol, ig).forEach(nap => { if (nap < ma) kert.forEach(b => vgNezett.add(b + '|' + nap)); });   /* a mai napot mindig újra kérjük: este még jöhet zárás */
+  }
+}
+function vgErt(z, k) {
+  if (!z._m) {
+    const m = z._m = {}, a = z.a || {};
+    (a.csoportok || []).forEach(cs => (cs.sorok || []).forEach(s => { if (typeof s.ertek === 'number' && isFinite(s.ertek)) m[s.k] = s.ertek; }));
+    if (a.teljesKp && Object.keys(a.teljesKp).length) m.teljesKp = Object.keys(a.teljesKp).reduce((t, c) => t + c * (+a.teljesKp[c] || 0), 0);
+    if (Array.isArray(a.kiadas)) m._kiadas = a.kiadas.reduce((t, x) => t + (+x.osszeg || 0), 0);
+    if (m.navTeljes != null || m.forgOssz != null) m._kp = Math.max(m.navTeljes || 0, m.forgOssz || 0) - (m.bank || 0) - (m.szep || 0) - (m.munch || 0);
+  }
+  return k in z._m ? z._m[k] : null;
+}
+function vgNapErt(k, bolt, iso) { const z = vgZ.get(bolt + '|' + iso); return z ? vgErt(z, k) : null; }
+function vgOsszevon(ertekek, ossz) { const v = ertekek.filter(x => x != null); if (!v.length) return null; const s = v.reduce((a, b) => a + b, 0); return ossz ? s : s / v.length; }
+function vgNapiAtlag(k, boltok, napok, ossz) {   /* összevetéshez: napi átlag (így a még üres mai nap nem rontja el) */
+  if (!napok) return null;
+  const napi = napok.map(d => vgOsszevon(boltok.map(b => vgNapErt(k, b, d)), ossz)).filter(v => v != null);
+  return napi.length ? napi.reduce((a, b) => a + b, 0) / napi.length : null;
+}
+function vgValtozas(most, elozo) { return most == null || elozo == null || !elozo ? null : Math.round((most / elozo - 1) * 100); }
+function vgValtElem(p, tag) {
+  const s = vgElem(tag || 'b'); if (p == null) { s.textContent = '–'; return s; }
+  s.className = p > 0 ? 'vg-fel' : p < 0 ? 'vg-le' : ''; s.textContent = (p > 0 ? '▲ ' : p < 0 ? '▼ ' : '± ') + Math.abs(p) + '%'; return s;
+}
+function vgSkala(lo, hi) {
+  const tav = Math.max(hi - lo, 1e-9), p = Math.pow(10, Math.floor(Math.log10(tav / 4)));
+  const lep = [1, 2, 2.5, 5, 10].map(x => x * p).find(s => s * 4 >= tav) || 10 * p;
+  return { lo: lo < 0 ? -lep * Math.ceil(-lo / lep) : 0, hi: Math.max(lep, lep * Math.ceil(hi / lep)), lep };
+}
+
+/* --- rajzolás --- */
+function vgSzelesseg() { return Math.max(260, Math.min(860, Math.round($('vg-eredmeny').clientWidth || 340))); }
+function vgXCimkek(s, napok, x, y, W) {
+  const n = napok.length, max = Math.max(2, Math.floor((x(n - 1) - x(0)) / 46) + 1), lep = Math.max(1, Math.ceil(n / max));
+  napok.forEach((d, j) => { if ((n - 1 - j) % lep === 0) vgSvSzoveg(s, x(j), y, vgRovid(d), { 'text-anchor': x(j) > W - 28 ? 'end' : 'middle' }); });
+}
+function vgRacs(s, sk, L, R, W, y, me) {
+  for (let v = sk.lo; v <= sk.hi + sk.lep / 1e6; v += sk.lep) {
+    const vv = Math.round(v / sk.lep) * sk.lep;
+    vgSv('line', { x1: L, x2: W - R, y1: y(vv), y2: y(vv), stroke: vv === 0 ? VG_ALAP : VG_RACS, 'stroke-width': 1 }, s);
+    vgSvSzoveg(s, L - 6, y(vv) + 4, vgTengely(vv, me), { 'text-anchor': 'end' });
+  }
+}
+function vgTipp(doboz, cim, sorok, px, W) {
+  let t = doboz.querySelector('.vg-tipp'); if (!t) { t = vgElem('div', 'vg-tipp'); doboz.appendChild(t); }
+  t.textContent = ''; t.appendChild(vgElem('b', '', cim));
+  sorok.forEach(([nev, szin, ert]) => { const r = vgElem('div'); const p = vgElem('span', 'vg-pot'); p.style.background = szin; r.append(p, vgElem('span', '', nev), vgElem('span', '', ert)); t.appendChild(r); });
+  t.hidden = false; const sk = (doboz.querySelector('svg').getBoundingClientRect().width || W) / W, w = t.offsetWidth;
+  t.style.top = '4px'; t.style.left = Math.max(0, Math.min(doboz.clientWidth - w, px * sk > doboz.clientWidth / 2 ? px * sk - w - 12 : px * sk + 12)) + 'px';
+}
+function vgTrend(me, napok, sorok, W) {   /* sorok: [{ nev, szin, ert: [napokként vagy null] }] */
+  const H = 250, L = 50, R = 10, T = 12, B = 28, n = napok.length, pw = W - L - R, ph = H - T - B;
+  const minden = sorok.flatMap(s => s.ert.filter(v => v != null)), sk = vgSkala(Math.min(0, ...minden), Math.max(0, ...minden));
+  const x = j => L + (n > 1 ? pw * j / (n - 1) : pw / 2), y = v => T + ph * (1 - (v - sk.lo) / (sk.hi - sk.lo));
+  const doboz = vgElem('div', 'vg-abra'), s = vgSv('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: 'img', 'aria-label': 'Trend grafikon' });
+  doboz.appendChild(s); vgRacs(s, sk, L, R, W, y, me); vgXCimkek(s, napok, x, H - 9, W);
+  sorok.forEach(sor => {
+    const pont = sor.ert.map((v, j) => v == null ? null : [j, v]).filter(Boolean);
+    if (pont.length >= 3) {   /* trendvonal: egyenes illesztés a beírt napokra */
+      const mx = pont.reduce((a, p) => a + p[0], 0) / pont.length, my = pont.reduce((a, p) => a + p[1], 0) / pont.length;
+      const den = pont.reduce((a, p) => a + (p[0] - mx) ** 2, 0), m = den ? pont.reduce((a, p) => a + (p[0] - mx) * (p[1] - my), 0) / den : 0;
+      const j0 = pont[0][0], j1 = pont[pont.length - 1][0];
+      vgSv('line', { x1: x(j0), y1: y(my + m * (j0 - mx)), x2: x(j1), y2: y(my + m * (j1 - mx)), stroke: sor.szin, 'stroke-width': 1.5, 'stroke-dasharray': '6 4', opacity: .9 }, s);
+    }
+    let d = '', elozo = false;
+    sor.ert.forEach((v, j) => { if (v == null) { elozo = false; return; } d += (elozo ? 'L' : 'M') + x(j).toFixed(1) + ' ' + y(v).toFixed(1); elozo = true; });
+    vgSv('path', { d, fill: 'none', stroke: sor.szin, 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, s);
+    sor.ert.forEach((v, j) => { if (v != null && (j === 0 || sor.ert[j - 1] == null) && (j === n - 1 || sor.ert[j + 1] == null)) vgSv('circle', { cx: x(j), cy: y(v), r: 4, fill: sor.szin }, s); });   /* magányos nap: pont */
+  });
+  const jel = vgSv('g', {}, s), fed = vgSv('rect', { x: L, y: T, width: pw, height: ph, fill: 'transparent' }, s);
+  const mutat = e => {
+    const r = s.getBoundingClientRect(), px = (e.clientX - r.left) * W / r.width, j = Math.max(0, Math.min(n - 1, Math.round(n > 1 ? (px - L) / pw * (n - 1) : 0)));
+    jel.textContent = ''; vgSv('line', { x1: x(j), x2: x(j), y1: T, y2: T + ph, stroke: VG_SZOVEG, 'stroke-width': 1, 'stroke-dasharray': '3 3' }, jel);
+    const lista = sorok.map(sor => [sor.nev, sor.szin, sor.ert[j]]).sort((a, b) => (b[2] ?? -1e15) - (a[2] ?? -1e15));
+    lista.forEach(([, szin, v]) => { if (v != null) vgSv('circle', { cx: x(j), cy: y(v), r: 5, fill: szin, stroke: '#fff', 'stroke-width': 2 }, jel); });
+    vgTipp(doboz, `${vgRovid(napok[j])} ${vnNap(napok[j])}`, lista.map(([nev, szin, v]) => [nev, szin, vgSzep(v, me)]), x(j), W);
+  };
+  fed.addEventListener('click', mutat); fed.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') mutat(e); });
+  fed.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { jel.textContent = ''; const t = doboz.querySelector('.vg-tipp'); if (t) t.hidden = true; } });
+  return doboz;
+}
+function vgOszlopNapi(me, napok, sor, W) {   /* egy bolt: napi oszlopok */
+  const H = 240, L = 50, R = 10, T = 12, B = 28, n = napok.length, pw = W - L - R, ph = H - T - B;
+  const ert = sor.ert.filter(v => v != null), sk = vgSkala(Math.min(0, ...ert), Math.max(0, ...ert)), cw = pw / n, bw = Math.max(2, Math.min(28, cw - 2));
+  const x = j => L + cw * j + cw / 2, y = v => T + ph * (1 - (v - sk.lo) / (sk.hi - sk.lo));
+  const doboz = vgElem('div', 'vg-abra'), s = vgSv('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: 'img', 'aria-label': 'Oszlopdiagram' });
+  doboz.appendChild(s); vgRacs(s, sk, L, R, W, y, me); vgXCimkek(s, napok, x, H - 9, W);
+  const jel = vgSv('g', {}, s);
+  sor.ert.forEach((v, j) => {
+    if (v == null) return;
+    const y0 = y(0), y1 = y(v), h = Math.abs(y0 - y1), r = Math.min(4, bw / 2, h), fel = v >= 0, xx = x(j) - bw / 2;
+    const d = fel ? `M${xx} ${y0}V${y1 + r}q0 -${r} ${r} -${r}h${bw - 2 * r}q${r} 0 ${r} ${r}V${y0}Z` : `M${xx} ${y0}V${y1 - r}q0 ${r} ${r} ${r}h${bw - 2 * r}q${r} 0 ${r} -${r}V${y0}Z`;
+    vgSv('path', { d, fill: sor.szin }, s);
+    const hit = vgSv('rect', { x: L + cw * j, y: T, width: cw, height: ph, fill: 'transparent' }, s);
+    const mutat = () => { jel.textContent = ''; vgSv('rect', { x: L + cw * j, y: T, width: cw, height: ph, fill: 'rgba(122,58,14,.07)' }, jel); vgTipp(doboz, `${vgRovid(napok[j])} ${vnNap(napok[j])}`, [[sor.nev, sor.szin, vgSzep(v, me)]], x(j), W); };
+    hit.addEventListener('click', mutat); hit.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') mutat(); });
+  });
+  return doboz;
+}
+function vgOszlopBolt(me, adat, W, vanElozo) {   /* több bolt: boltonként összesítve, mellette halványan az előző időszak */
+  if (adat.length > 4) {   /* sok bolt: vízszintes sávok, hogy a nevek elférjenek */
+    const max = Math.max(1e-9, ...adat.flatMap(a => [a.most || 0, a.elozo || 0])), k = vgElem('div', 'vg-vizsz');
+    adat.slice().sort((a, b) => (b.most || 0) - (a.most || 0)).forEach(a => {
+      const r = vgElem('div', 'vg-vsor'), ert = vgElem('span', 'ert', vgSzep(a.most, me) + ' ');
+      if (vanElozo) ert.appendChild(vgValtElem(a.valt, 'span'));
+      const sav = vgElem('div', 'sav'), i1 = vgElem('i'); i1.style.width = Math.max(0, (a.most || 0) / max * 100) + '%'; i1.style.background = a.szin; sav.appendChild(i1);
+      if (vanElozo) { const i2 = vgElem('i', 'e'); i2.style.width = Math.max(0, (a.elozo || 0) / max * 100) + '%'; sav.appendChild(i2); }
+      r.append(vgElem('span', '', a.nev), ert, sav); k.appendChild(r);
+    });
+    return k;
+  }
+  const H = 250, L = 50, R = 10, T = 24, B = 44, pw = W - L - R, ph = H - T - B, n = adat.length;
+  const sk = vgSkala(0, Math.max(0, ...adat.flatMap(a => [a.most || 0, vanElozo ? a.elozo || 0 : 0]))), y = v => T + ph * (1 - v / sk.hi), cw = pw / n, bw = Math.min(40, (cw - 14) / (vanElozo ? 2 : 1));
+  const doboz = vgElem('div', 'vg-abra'), s = vgSv('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: 'img', 'aria-label': 'Oszlopdiagram boltonként' });
+  doboz.appendChild(s); vgRacs(s, sk, L, R, W, y, me);
+  const oszlop = (xx, v, szin) => { if (!(v > 0)) return; const y1 = y(v), h = T + ph - y1, r = Math.min(4, h); vgSv('path', { d: `M${xx} ${T + ph}V${y1 + r}q0 -${r} ${r} -${r}h${bw - 2 * r}q${r} 0 ${r} ${r}V${T + ph}Z`, fill: szin }, s); };
+  adat.forEach((a, i) => {
+    const cx = L + cw * i + cw / 2, xm = vanElozo ? cx + 1 : cx - bw / 2;
+    if (vanElozo) oszlop(cx - bw - 1, a.elozo, VG_ELOZO);
+    oszlop(xm, a.most, a.szin);
+    if (a.most != null) vgSvSzoveg(s, xm + bw / 2, y(Math.max(0, a.most)) - 6, vgTengely(a.most, me), { 'text-anchor': 'middle', fill: VG_SZOVEG, 'font-weight': 700 });
+    vgSvSzoveg(s, cx, H - 26, a.nev.length > 16 && n > 2 ? a.nev.slice(0, 15) + '.' : a.nev, { 'text-anchor': 'middle', fill: VG_SZOVEG, 'font-weight': 700, 'font-size': 12.5 });
+    if (vanElozo && a.valt != null) vgSvSzoveg(s, cx, H - 9, (a.valt > 0 ? '▲ ' : a.valt < 0 ? '▼ ' : '± ') + Math.abs(a.valt) + '%', { 'text-anchor': 'middle', 'font-weight': 700, fill: a.valt > 0 ? '#1f7a33' : a.valt < 0 ? '#b3261e' : VG_HALVANY });
+  });
+  return doboz;
+}
+function vgKor(cim, szeletek, me) {   /* szeletek: [{ nev, ert, szin }] – legfeljebb 5 */
+  const k = vgElem('div', 'vg-blokk'); k.appendChild(vgElem('h4', '', cim));
+  const ossz = szeletek.reduce((a, s) => a + s.ert, 0);
+  if (!(ossz > 0)) { k.appendChild(vgElem('p', 'vg-megj', 'Ebben az időszakban ehhez nincs beírt adat.')); return k; }
+  const W = 230, cx = W / 2, cy = W / 2, ro = 100, ri = 64, s = vgSv('svg', { viewBox: `0 0 ${W} ${W}`, width: W, height: W, role: 'img', 'aria-label': cim });
+  let a0 = -Math.PI / 2;
+  szeletek.forEach(sz => {
+    const a1 = a0 + sz.ert / ossz * 2 * Math.PI, p = (r, a) => `${(cx + r * Math.cos(a)).toFixed(2)} ${(cy + r * Math.sin(a)).toFixed(2)}`, nagy = a1 - a0 > Math.PI ? 1 : 0;
+    if (szeletek.length === 1) { vgSv('circle', { cx, cy, r: (ro + ri) / 2, fill: 'none', stroke: sz.szin, 'stroke-width': ro - ri }, s); }
+    else vgSv('path', { d: `M${p(ro, a0)}A${ro} ${ro} 0 ${nagy} 1 ${p(ro, a1)}L${p(ri, a1)}A${ri} ${ri} 0 ${nagy} 0 ${p(ri, a0)}Z`, fill: sz.szin, stroke: '#fff', 'stroke-width': 2, 'stroke-linejoin': 'round' }, s);
+    a0 = a1;
+  });
+  vgSvSzoveg(s, cx, cy - 4, 'Összesen', { 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 700 });
+  vgSvSzoveg(s, cx, cy + 16, vgTengely(ossz, me) + (me === 'Ft' ? ' Ft' : me ? ' ' + me : ''), { 'text-anchor': 'middle', 'font-size': 17, 'font-weight': 700, fill: VG_SZOVEG });
+  const kor = vgElem('div', 'vg-kor'), lista = vgElem('div', 'vg-kor-lista');
+  szeletek.forEach(sz => { const r = vgElem('div'), p = vgElem('span', 'vg-pot'); p.style.background = sz.szin; p.style.width = p.style.height = '12px'; r.append(p, vgElem('span', '', sz.nev), vgElem('span', '', Math.round(sz.ert / ossz * 100) + '%'), vgElem('span', '', vgSzep(sz.ert, me))); lista.appendChild(r); });
+  kor.append(s, lista); k.appendChild(kor); return k;
+}
+function vgCsempe(cim, ertek, kis) { const c = vgElem('div', 'vg-csempe'); c.appendChild(vgElem('span', '', cim)); if (ertek instanceof Node) c.appendChild(ertek); else c.appendChild(vgElem('b', '', ertek)); if (kis) c.appendChild(vgElem('small', '', kis)); return c; }
+function vgBlokk(k, ido, W) {
+  const [, nev, me, ossz] = vgMutato(k), boltok = vg.boltok, b = vgElem('div', 'vg-blokk');
+  b.appendChild(vgElem('h4', '', nev));
+  const napiBolt = boltok.map(bt => ido.napok.map(d => vgNapErt(k, bt, d)));
+  const napi = ido.napok.map((d, j) => vgOsszevon(napiBolt.map(a => a[j]), ossz)), minden = napiBolt.flat().filter(v => v != null);
+  if (!minden.length) { b.appendChild(vgElem('p', 'vg-megj', 'Ebben az időszakban ehhez nincs beírt adat.')); return b; }
+  const osszes = vgOsszevon(minden, ossz), napDb = napi.filter(v => v != null).length;
+  let legj = -1; napi.forEach((v, j) => { if (v != null && (legj < 0 || v > napi[legj])) legj = j; });
+  const valt = ido.elozo ? vgValtozas(vgNapiAtlag(k, boltok, ido.napok, ossz), vgNapiAtlag(k, boltok, ido.elozo, ossz)) : null;
+  const cs = vgElem('div', 'vg-csempek');
+  cs.append(vgCsempe(ossz ? 'Összesen' : 'Átlag', vgSzep(osszes, me)),
+    ossz ? vgCsempe('Napi átlag', vgSzep(osszes / napDb, me)) : vgCsempe('Legmagasabb', vgSzep(Math.max(...minden), me)),
+    vgCsempe('Legjobb nap', `${vgRovid(ido.napok[legj])} ${vnNap(ido.napok[legj])}`, vgSzep(napi[legj], me)),
+    vgCsempe('Változás', vgValtElem(valt), ido.elozo ? `az előző ${ido.napok.length} naphoz (napi átlag)` : 'kiválasztott napoknál nincs összevetés'));
+  b.appendChild(cs);
+  const sokBolt = boltok.length > 8, boltValt = bt => ido.elozo ? vgValtozas(vgNapiAtlag(k, [bt], ido.napok, ossz), vgNapiAtlag(k, [bt], ido.elozo, ossz)) : null;
+  if (vg.tipus === 'trend') {
+    const sorok = sokBolt ? [{ nev: 'Kiválasztott boltok', szin: VG_BARNA, ert: napi }] : boltok.map((bt, i) => ({ nev: bt, szin: vgSzin(bt), ert: napiBolt[i] }));
+    const j = vgElem('div', 'vg-jelm');
+    if (sorok.length > 1) sorok.forEach(sor => { const e = vgElem('span'), i = vgElem('i'); i.style.background = sor.szin; e.append(i, sor.nev + ' '); if (ido.elozo) e.appendChild(vgValtElem(boltValt(sor.nev))); j.appendChild(e); });
+    const sz = vgElem('span'); sz.append(vgElem('i', 'szagg'), 'szaggatott = trendvonal'); j.appendChild(sz); b.appendChild(j);
+    b.appendChild(vgTrend(me, ido.napok, sorok, W));
+    b.appendChild(vgElem('p', 'vg-megj', sokBolt ? 'Több mint 8 boltnál a vonal a kiválasztott boltok együttes értékét mutatja. Boltonkénti vonalakhoz válassz legfeljebb 8 boltot.' : 'Koppints a grafikonra: megmutatja az adott nap számait.'));
+  } else if (vg.tipus === 'oszlop') {
+    if (boltok.length === 1) { b.appendChild(vgOszlopNapi(me, ido.napok, { nev: boltok[0], szin: vgSzin(boltok[0]), ert: napiBolt[0] }, W)); b.appendChild(vgElem('p', 'vg-megj', 'Koppints egy oszlopra: megmutatja az adott nap számát.')); }
+    else {
+      const adat = boltok.map((bt, i) => ({ nev: bt, szin: vgSzin(bt), most: vgOsszevon(napiBolt[i], ossz), elozo: ido.elozo ? vgOsszevon(ido.elozo.map(d => vgNapErt(k, bt, d)), ossz) : null, valt: boltValt(bt) }));
+      if (ido.elozo) { const j = vgElem('div', 'vg-jelm'), a = vgElem('span'), i1 = vgElem('i', 'negyzet'); i1.style.background = VG_ELOZO; a.append(i1, `Előző ${ido.napok.length} nap`); const c = vgElem('span'), i2 = vgElem('i', 'negyzet'); i2.style.background = vgSzin(boltok[0]); c.append(i2, 'Ez az időszak (a bolt színével)'); j.append(a, c); b.appendChild(j); }
+      b.appendChild(vgOszlopBolt(me, adat, W, !!ido.elozo));
+      if (ido.elozo) b.appendChild(vgElem('p', 'vg-megj', 'A százalék a napi átlagot veti össze az előző ugyanilyen hosszú időszakkal.'));
+    }
+  } else if (vg.tipus === 'tabla') {
+    const oszl = sokBolt ? [] : boltok, fej = ['Nap'].concat(oszl).concat(boltok.length > 1 || sokBolt ? [ossz ? 'Összesen' : 'Átlag'] : []);
+    const sorok = ido.napok.map((d, j) => ({ cellak: [`${vgRovid(d)} ${['V', 'H', 'K', 'Sze', 'Cs', 'P', 'Szo'][vgD(d).getDay()]}`].concat(oszl.map((bt, i) => vgSzep(napiBolt[boltok.indexOf(bt)][j], me))).concat(fej.length > oszl.length + 1 ? [vgSzep(napi[j], me)] : []) }));
+    sorok.push({ cellak: [ossz ? 'Összesen' : 'Átlag'].concat(oszl.map(bt => vgSzep(vgOsszevon(napiBolt[boltok.indexOf(bt)], ossz), me))).concat(fej.length > oszl.length + 1 ? [vgSzep(osszes, me)] : []), osztaly: 'ossz' });
+    b.appendChild(vnTabla(fej, sorok));
+  }
+  return b;
+}
+function vgKorNezet(ido, ki) {
+  const boltok = vg.boltok, osszeg = k => vgOsszevon(boltok.flatMap(bt => ido.napok.map(d => vgNapErt(k, bt, d))), 1) || 0;
+  const fiz = [['Bankkártya', 'bank'], ['SZÉP kártya', 'szep'], ['Készpénz (számolt)', '_kp'], ['MUNCH', 'munch']].map(([nev, k], i) => ({ nev, ert: Math.max(0, osszeg(k)), szin: VG_SZIN[i] })).filter(s => s.ert > 0);
+  ki.appendChild(vgKor('Fizetési módok megoszlása', fiz, 'Ft'));
+  if (boltok.length < 2) { ki.appendChild(vgElem('p', 'vg-megj', 'A boltok részesedéséhez válassz ki több boltot.')); return; }
+  vg.mut.forEach(k => {
+    const [, nev, me, ossz] = vgMutato(k);
+    if (!ossz) return;
+    let lista = boltok.map(bt => ({ nev: bt, ert: Math.max(0, vgOsszevon(ido.napok.map(d => vgNapErt(k, bt, d)), 1) || 0) })).filter(s => s.ert > 0).sort((a, b) => b.ert - a.ert);
+    lista.forEach((s, i) => { s.szin = boltok.length > 8 ? VG_SZIN[i] || VG_EGYEB : vgSzin(s.nev); });
+    if (lista.length > 5) lista = lista.slice(0, 4).concat([{ nev: `Többi ${lista.length - 4} bolt`, ert: lista.slice(4).reduce((a, s) => a + s.ert, 0), szin: VG_EGYEB }]);   /* legfeljebb 5 szelet */
+    ki.appendChild(vgKor(`${nev}: boltok részesedése`, lista, me));
+  });
+}
+function vgRajz() {
+  const ki = $('vg-eredmeny'); ki.textContent = '';
+  if (!vg.kesz) { ki.appendChild(vgElem('p', 'tipp', 'Válaszd ki, mit, melyik boltban és melyik időszakban nézed, majd nyomd meg a „Megjelenítés” gombot.')); return; }
+  const ido = vgIdoszak(), W = vgSzelesseg();
+  if (vg.tipus === 'kor') vgKorNezet(ido, ki);
+  else vg.mut.forEach(k => ki.appendChild(vgBlokk(k, ido, W)));
+}
+async function vgMutat() {
+  vgHiba(''); vg.valtozott = false;
+  if (!vg.mut.length) return vgHiba('Válassz ki legalább egy mutatót.');
+  if (!vg.boltok.length) return vgHiba('Válassz ki legalább egy boltot.');
+  const ido = vgIdoszak();
+  if (!ido.napok.length) return vgHiba(vg.ido === 'napok' ? 'Jelölj ki legalább egy napot a naptárban.' : ido.kis + '.');
+  if (vgKul(ido.napok[0], ido.napok[ido.napok.length - 1]) > 366) return vgHiba('Egyszerre legfeljebb 1 évet nézhetsz meg.');
+  try { await vgBetolt(ido.napok.concat(ido.elozo || []), vg.boltok); }
+  catch (er) { return vgHiba(er && er.code === 'BAD' && /Ismeretlen kérés/.test(er.message) ? 'A szerver még a régi kódot futtatja. Frissítsd a szerverkódot (Apps Script), utána működik.' : er.message); }
+  vg.kesz = true; vgRajz();
+}
+
+/* --- szűrők --- */
+function vgFeliratok() {
+  const m = $('vg-mut-felirat'); m.textContent = vg.mut.length ? vg.mut.map(k => vgMutato(k)[1]).join(', ') : 'Válassz mutatót'; $('vg-mut-gomb').classList.toggle('ures', !vg.mut.length);
+  const f = $('vg-bolt-felirat'), o = vgOsszesBolt(); f.textContent = ''; $('vg-bolt-gomb').classList.toggle('ures', !vg.boltok.length);
+  if (!vg.boltok.length) f.textContent = 'Nincs kiválasztva bolt';
+  else if (vg.boltok.length === o.length && o.length > 4) f.appendChild(vgElem('span', 'bolt-chip', `Minden bolt (${o.length})`));
+  else vg.boltok.forEach(b => f.appendChild(vgElem('span', 'bolt-chip', b)));
+  const ido = vgIdoszak(), i = $('vg-ido-felirat'); i.textContent = ido.cim; i.appendChild(vgElem('small', '', ido.kis));
+}
+function vgZarMind() {
+  ['mut', 'bolt', 'ido'].forEach(n => { $('vg-' + n + '-panel').hidden = true; $('vg-' + n + '-gomb').setAttribute('aria-expanded', 'false'); });
+  if (vg.valtozott && vg.kesz) vgMutat();   /* bolt vagy időszak változott: a grafikon magától frissül */
+}
+['mut', 'bolt', 'ido'].forEach(n => $('vg-' + n + '-gomb').addEventListener('click', () => {
+  const p = $('vg-' + n + '-panel'), nyit = p.hidden; vgZarMind();
+  if (nyit) { if (n === 'ido') vgIdoRajz(); p.hidden = false; $('vg-' + n + '-gomb').setAttribute('aria-expanded', 'true'); }
+}));
+document.addEventListener('click', e => { if ($('vg-resz').hidden || !e.target.isConnected) return; if (!e.target.closest('#vg-resz .poz-doboz') && ['mut', 'bolt', 'ido'].some(n => !$('vg-' + n + '-panel').hidden)) vgZarMind(); });
+function vgListaRajz() {
+  const ml = $('vg-mut-lista'); ml.textContent = '';
+  VG_CSOP.forEach(([cim, kulcsok]) => {
+    ml.appendChild(vgElem('b', 'vg-csop', cim));
+    kulcsok.forEach(k => { const l = vgElem('label'), c = document.createElement('input'); c.type = 'checkbox'; c.value = k; c.checked = vg.mut.includes(k); l.append(c, vgMutato(k)[1]); ml.appendChild(l); });
+  });
+  const bl = $('vg-bolt-lista'); bl.textContent = '';
+  vgOsszesBolt().forEach(b => { const l = vgElem('label'), c = document.createElement('input'); c.type = 'checkbox'; c.value = b; c.checked = vg.boltok.includes(b); l.append(c, b); bl.appendChild(l); });
+}
+$('vg-mut-lista').addEventListener('change', e => {
+  const k = e.target.value, be = e.target.checked;
+  document.querySelectorAll('#vg-mut-lista input').forEach(i => { if (i.value === k) i.checked = be; });   /* a „Leggyakoribb” csoportban is ugyanaz */
+  const j = new Set(vg.mut); if (be) j.add(k); else j.delete(k); vg.mut = VG_MUT.map(x => x[0]).filter(x => j.has(x)); vgMent(); vgFeliratok();
+  if (vg.kesz && vg.mut.length) vgRajz();   /* az adat már megvan: azonnal frissül */
+});
+function vgBoltOlvas() { const o = vgOsszesBolt(), j = new Set([...document.querySelectorAll('#vg-bolt-lista input:checked')].map(i => i.value)); vg.boltok = o.filter(b => j.has(b)); vg.valtozott = true; vgFeliratok(); }
+$('vg-bolt-lista').addEventListener('change', vgBoltOlvas);
+$('vg-bolt-mind').addEventListener('click', () => { document.querySelectorAll('#vg-bolt-lista input').forEach(i => { i.checked = true; }); vgBoltOlvas(); });
+$('vg-bolt-semmi').addEventListener('click', () => { document.querySelectorAll('#vg-bolt-lista input').forEach(i => { i.checked = false; }); vgBoltOlvas(); });
+function vgIdoRajz() {
+  const l = $('vg-ido-lista'); l.textContent = '';
+  VG_IDO.forEach(([k, nev]) => { const g = vgElem('button', '', nev); g.type = 'button'; g.setAttribute('role', 'radio'); g.setAttribute('aria-checked', String(vg.ido === k)); g.dataset.ido = k; l.appendChild(g); });
+  $('vg-egyedi').hidden = vg.ido !== 'egyedi'; $('vg-naptar-hely').hidden = vg.ido !== 'napok';
+  $('vg-ido-lab').hidden = vg.ido !== 'egyedi' && vg.ido !== 'napok'; $('vg-napok-torol').hidden = vg.ido !== 'napok';
+  if (vg.ido === 'napok') vgNaptarRajz();
+}
+$('vg-ido-lista').addEventListener('click', e => {
+  const g = e.target.closest('[data-ido]'); if (!g) return;
+  vg.ido = g.dataset.ido; vg.valtozott = true;
+  if (vg.ido === 'egyedi' && (!vg.tol || !vg.ig)) { vg.ig = vgMa(); vg.tol = vgPlusz(vg.ig, -13); $('vg-tol').value = vg.tol; $('vg-ig').value = vg.ig; }
+  vgMent(); vgFeliratok(); vgIdoRajz();
+  if (vg.ido !== 'egyedi' && vg.ido !== 'napok') vgZarMind();
+});
+['vg-tol', 'vg-ig'].forEach(id => $(id).addEventListener('change', () => { vg.tol = $('vg-tol').value; vg.ig = $('vg-ig').value; vg.valtozott = true; vgFeliratok(); }));
+$('vg-ido-kesz').addEventListener('click', vgZarMind);
+$('vg-napok-torol').addEventListener('click', () => { vg.napok.clear(); vg.valtozott = true; vgNaptarRajz(); vgFeliratok(); });
+function vgNaptarRajz() {
+  const ma = vgMa(); if (!vg.ho) vg.ho = ma.slice(0, 7);
+  const [y, m] = vg.ho.split('-').map(Number), n = $('vg-naptar'); n.textContent = '';
+  $('vg-ho-cim').textContent = `${y}. ${VG_HONAP[m - 1]}`; $('vg-ho-kov').disabled = vg.ho >= ma.slice(0, 7);
+  ['H', 'K', 'Sze', 'Cs', 'P', 'Szo', 'V'].forEach(t => n.appendChild(vgElem('i', '', t)));
+  const elso = (new Date(y, m - 1, 1).getDay() + 6) % 7, db = new Date(y, m, 0).getDate();
+  for (let i = 0; i < elso; i++) n.appendChild(vgElem('span'));
+  for (let d = 1; d <= db; d++) {
+    const iso = `${vg.ho}-${String(d).padStart(2, '0')}`, g = vgElem('button', '', String(d)); g.type = 'button'; g.dataset.nap = iso;
+    g.setAttribute('aria-pressed', String(vg.napok.has(iso))); g.setAttribute('aria-label', `${vnPont(iso)} ${vnNap(iso)}`); g.disabled = iso > ma; n.appendChild(g);
+  }
+}
+$('vg-naptar').addEventListener('click', e => {
+  const g = e.target.closest('[data-nap]'); if (!g || g.disabled) return;
+  const d = g.dataset.nap; if (vg.napok.has(d)) vg.napok.delete(d); else vg.napok.add(d);
+  g.setAttribute('aria-pressed', String(vg.napok.has(d))); vg.valtozott = true; vgFeliratok();
+});
+$('vg-ho-elozo').addEventListener('click', () => { const [y, m] = vg.ho.split('-').map(Number); vg.ho = vnIso(new Date(y, m - 2, 1, 12)).slice(0, 7); vgNaptarRajz(); });
+$('vg-ho-kov').addEventListener('click', () => { const [y, m] = vg.ho.split('-').map(Number); vg.ho = vnIso(new Date(y, m, 1, 12)).slice(0, 7); vgNaptarRajz(); });
+document.querySelectorAll('.vg-tipus [data-t]').forEach(g => g.addEventListener('click', () => {
+  vg.tipus = g.dataset.t; vgMent();
+  document.querySelectorAll('.vg-tipus [data-t]').forEach(x => x.setAttribute('aria-pressed', String(x === g)));
+  if (vg.kesz) vgRajz();
+}));
+$('vg-mutat').addEventListener('click', vgMutat);
+let vgMeretIdo = 0; addEventListener('resize', () => { clearTimeout(vgMeretIdo); vgMeretIdo = setTimeout(() => { if (vg.kesz && !$('vn-ablak').hidden && !$('vg-resz').hidden) vgRajz(); }, 200); });
+function vgFul(graf) {
+  $('vg-ful-graf').setAttribute('aria-selected', String(graf)); $('vg-ful-lista').setAttribute('aria-selected', String(!graf));
+  $('vg-resz').hidden = !graf; document.querySelector('#vn-ablak .vn-szurok').hidden = graf; $('vn-gorget').hidden = graf;
+  if (!graf) vgZarMind();
+  try { localStorage.setItem('zarospapir:kimutatasFul', graf ? 'graf' : 'lista'); } catch (e) {}
+  if (graf && vg.kesz) vgRajz();
+}
+$('vg-ful-graf').addEventListener('click', () => vgFul(true));
+$('vg-ful-lista').addEventListener('click', () => vgFul(false));
+function vgNyit() {   /* a Kimutatások megnyitásakor: friss adat, a boltlista a mostani jogosultság szerint */
+  vgZ.clear(); vgNezett.clear(); vg.kesz = false; vg.valtozott = false;
+  const o = vgOsszesBolt(); vg.boltok = vg.boltok.filter(b => o.includes(b)); if (!vg.boltok.length) vg.boltok = o.slice();
+  $('vg-bolt-szuro').hidden = o.length < 2;
+  document.querySelectorAll('.vg-tipus [data-t]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.t === vg.tipus)));
+  vgListaRajz(); vgFeliratok(); vgHiba(''); vgRajz();
+  let ful = 'graf'; try { ful = localStorage.getItem('zarospapir:kimutatasFul') || 'graf'; } catch (e) {}
+  vgFul(ful !== 'lista');
 }
 /* --- a zárós papír képe (a szerverről, csak a látható boltokból) --- */
 let vkElozo = null; const vkTar = new Map();
@@ -11345,8 +11853,8 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261219161027';
-const VERZIO_SZAM = '413';   /* hányadik változat (pl. V369) */
+const VALTOZAT = '20261219162119';
+const VERZIO_SZAM = '414';   /* hányadik változat (pl. V369) */
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
