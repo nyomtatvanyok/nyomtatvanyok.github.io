@@ -124,6 +124,7 @@ input.elt-villog { border-color: var(--hiba) !important; color: var(--hiba) !imp
 .terminal .figy-narancs { grid-column: 1 / -1; margin-top: 6px; font-size: 15px; }
 #bb-hatar-blokk .hatar-sor { display: grid; grid-template-columns: 1fr minmax(110px, 150px); gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--morzsa); }
 #bb-hatar-blokk .hatar-sor:first-of-type { border-top: 0; }
+@media (max-width: 560px) { #bb-hatar-blokk .hatar-sor { grid-template-columns: 1fr; gap: 6px; } #bb-hatar-blokk .hatar-sor .bemenet { max-width: 220px; } }
 #bb-hatar-blokk .hatar-sor b { display: block; }
 #bb-hatar-blokk .hatar-sor small { display: block; color: var(--masodlagos); font-size: 14px; line-height: 1.3; }
 #bb-hatar-blokk .bemenet { display: flex; align-items: center; gap: 6px; }
@@ -1198,8 +1199,10 @@ body.zt-nem-admin #zt-lista .kuka, body.zt-nem-admin #zn-torol, body.zt-vezeto #
 .valaszto-panel .poz-lista li[aria-disabled="true"] { opacity: .45; cursor: default; }
 .hajnali-sor .valaszto { width: auto; min-width: 130px; }
 .atvetel-sor .sor2 .valaszto, .keplet-beszur .valaszto { flex: 1 1 220px; width: auto; }
-.bolt-valaszto-sor .valaszto { display: inline-block; width: auto; max-width: 100%; vertical-align: middle; }
-.bolt-valaszto-sor .valaszto-gomb { min-height: 42px; padding: 4px 12px 4px 16px; border-radius: 999px; background: var(--liszt); color: var(--gomb); font-size: 17px; }
+.bolt-valaszto-sor { display: grid !important; gap: 6px !important; }
+.bolt-valaszto-sor > span:first-child { font: 700 16px var(--szoveg); color: var(--kakao); }
+.bolt-valaszto-sor .valaszto { display: block; width: 100%; }
+.bolt-valaszto-sor .bb-csak { font-size: 14px; color: var(--masodlagos); }
 .jog-lista li { flex-direction: column; align-items: flex-start; gap: 2px; }
 .jog-lista li small { background: none; padding: 0; font-size: 14px; font-weight: 600; white-space: normal; }
 .jog-lista li[aria-selected="true"] small { background: none; color: #9b6a3f; }
@@ -1557,6 +1560,11 @@ html.napsugar .iroda, html.napsugar .bevezeto { box-shadow: 0 0 0 3px rgba(255,1
 .bk-valaszto button.be-aktiv { background: var(--barna); color: #fff; }
 .bk-valaszto button.be-hamarosan { background: var(--krem); color: var(--kakao); }
 .bk-valaszto button.be-rejtett { background: #6b6b6b; color: #fff; }
+#bolt-ablak .bk-valaszto { border-radius: 12px; }
+#bolt-ablak .bk-valaszto button { font-size: 15px; min-height: 44px; padding: 8px 16px; }
+.dolgozo-szerk .jelszo-sor { flex-wrap: wrap; }
+.dolgozo-szerk .jelszo-sor > input { flex: 1 1 100%; min-width: 0; }
+.dolgozo-szerk .jelszo-sor > button { flex: 1 1 100%; }
 .bk-lista .bk-allapot { display: none; }
 @media (max-width: 560px) {   /* telefonon a bolt neve külön sorba kerül, a gombok alatta: nem lóg ki jobbra */
   .bk-lista li:not(.bk-csoport) { flex-wrap: wrap; row-gap: 6px; }
@@ -2449,7 +2457,7 @@ html.bill-nyitva .telepito-golyo, html.gorgetve .telepito-golyo, body:has(#nev-p
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
     </button>
     <div class="belepo-fej"><h3 id="bolt-ablak-cim">Üzletbeállítások</h3></div>
-    <p class="tipp bolt-valaszto-sor"><span>Üzlet:</span> <select id="bolt-ablak-valaszto" aria-label="Melyik üzlet beállításait szerkeszted"></select> <span class="bb-csak">Csak ennél az üzletnél érvényes.</span></p>
+    <p class="tipp bolt-valaszto-sor"><span>Üzlet</span> <select id="bolt-ablak-valaszto" aria-label="Melyik üzlet beállításait szerkeszted"></select> <span class="bb-csak">Csak ennél az üzletnél érvényes.</span></p>
     <p class="tipp bb-valassz">Előbb válaszd ki fent, melyik üzlet beállításait szeretnéd megnézni vagy módosítani.</p>
     <details class="bb-csoport" data-csop="forras">
       <summary><span class="bb-cs-cim">Beállítások forrása</span><span class="bb-cs-osszeg" data-osszeg="forras"></span></summary>
@@ -11000,8 +11008,8 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261219122902';
-const VERZIO_SZAM = '400';   /* hányadik változat (pl. V369) */
+const VALTOZAT = '20261219123227';
+const VERZIO_SZAM = '401';   /* hányadik változat (pl. V369) */
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
