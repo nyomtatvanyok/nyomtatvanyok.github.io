@@ -674,6 +674,7 @@ textarea:focus-visible { outline: 3px solid var(--gomb); outline-offset: 2px; }
 .belepes { display: inline-flex; align-items: center; gap: 12px; background: var(--feher); border: 2px solid var(--morzsa); border-radius: 14px;
   min-height: 58px; padding: 8px 18px 8px 10px; text-align: left; color: var(--kakao); }
 .belepes:hover { border-color: var(--gomb); }
+.belepes[hidden] { display: none; }
 .belepes .kor { width: 40px; height: 40px; border-radius: 50%; background: var(--barna); color: var(--feher); display: grid; place-items: center; }
 .belepes .kor svg { width: 20px; height: 20px; }
 .belepes b { display: block; font-size: 18px; }
@@ -1575,6 +1576,10 @@ html.bill-nyitva .telepito-golyo, html.gorgetve .telepito-golyo, body:has(#nev-p
     <button type="button" class="belepes" id="belepes">
       <span class="kor" aria-hidden="true"><svg viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="11" x="4" y="11" rx="2.5"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/><path d="M12 15.5v2"/></g></svg></span>
       <span><b>Vezetői belépés</b></span>
+    </button>
+    <button type="button" class="belepes" id="kilep-fent" hidden>
+      <span class="kor" aria-hidden="true"><svg viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></g></svg></span>
+      <span><b>Kijelentkezés</b></span>
     </button>
   </footer>
   <header class="fejlec">
@@ -9277,7 +9282,7 @@ function vezetoBe(nev) {   // vezető: nincs szerkesztés, a zárás mezői sem 
   $('szerk-zarasok').querySelector('small').textContent = 'Képek, hiányzók';
   $('szerk-jelszo').hidden = !gasMod; $('szerk-visszanez').hidden = !gasMod;
   $('szerk-nev').textContent = nev || 'Vezető'; savFej();
-  $('szerk-sav').hidden = false; $('lablec').hidden = true; infoFrissit();
+  $('szerk-sav').hidden = false; lablecBelepve(true); infoFrissit();
   try { clearTimeout(elsoIdozito); $('elso-ablak').hidden = true; } catch (e) {}
   window.scrollTo({ top: 0, behavior: 'smooth' });
   vfBe();   /* a vezető csak a korábbi zárásokat látja, a kitöltő részt nem */
@@ -9293,7 +9298,7 @@ function szerkesztoBe(nev, admin) {
   $('szerk-jelszo').hidden = !gasMod; $('szerk-visszanez').hidden = !gasMod;
   szerkMod = true; $('szerk-nev').textContent = nev || 'Vezetői felület'; savFej();
   if (window.__kepletKesz) setTimeout(kepletekFrissit, 0);
-  $('szerk-sav').hidden = false; $('lablec').hidden = true; infoFrissit();
+  $('szerk-sav').hidden = false; lablecBelepve(true); infoFrissit();
   szerkZarasTiltas(true);
   try { clearTimeout(elsoIdozito); $('elso-ablak').hidden = true; if (!$('cimlet-ablak').hidden && !String(allapot.ertek.teljesKp || '').trim()) cimletZar(); } catch (e) {}   // szerkesztőként nem kell a „Kezdd ezzel” / címletezés
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -9301,7 +9306,7 @@ function szerkesztoBe(nev, admin) {
 }
 function szerkesztoKi() {
   szerkSzerep = ''; vezetoBoltok = []; try { vnZar(); vkZar(); qrnZar(); vfKi(); } catch (e) {}
-  szerkMod = false; $('szerk-sav').hidden = true; $('lablec').hidden = false; infoFrissit();
+  szerkMod = false; $('szerk-sav').hidden = true; lablecBelepve(false); infoFrissit();
   szerkZarasTiltas(false);
   elsoMutatva = ''; elsoLepes(true);   // kilépés után, ha zárni akar, jön a „Kezdd ezzel”
   if (gasMod) { gasToken = ''; tarol('zarospapir:token', ''); }
@@ -9321,6 +9326,8 @@ $('belepes').addEventListener('click', async () => {
   if (!lehet || !dbRef) { belepesHiba('Ehhez szerkesztői jog kell. Kérd meg a felület gazdáját, hogy adjon neked „Szerkesztő” hozzáférést a Megosztás menüben.'); return; }
   szerkSzerep = 'admin'; vezetoBoltok = BOLTOK.slice(); szerkesztoBe('Vezetői felület');
 });
+function lablecBelepve(be) { $('lablec').hidden = false; $('belepes').hidden = be; $('kilep-fent').hidden = !be; }   /* belépve: a Vezetői belépés helyén a Kijelentkezés */
+$('kilep-fent').addEventListener('click', () => $('szerk-ki').click());
 $('szerk-ki').addEventListener('click', () => {
   if (gasMod && gasToken) gasHivas('kilepes', {}).catch(() => {});
   szerkesztoKi();
@@ -10739,8 +10746,8 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261219103202';
-const VERZIO_SZAM = '379';   /* hányadik változat (pl. V369) */
+const VALTOZAT = '20261219103345';
+const VERZIO_SZAM = '380';   /* hányadik változat (pl. V369) */
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
