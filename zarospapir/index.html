@@ -1204,8 +1204,8 @@ body.zt-nem-admin #zt-lista .kuka, body.zt-nem-admin #zn-torol, body.zt-vezeto #
 .poz-gomb[aria-expanded="true"] svg { transform: rotate(180deg); }
 .poz-panel { margin-top: 6px; padding: 6px; background: #fff; border: 1.5px solid var(--morzsa); border-radius: 16px; box-shadow: 0 10px 26px rgba(74,40,16,.16); }
 .poz-panel[hidden] { display: none; }
-.poz-doboz > .poz-gomb[aria-expanded="true"] { border-bottom-color: #fff; border-radius: 14px 14px 0 0; }   /* lenyitva a gomb és a lista egy keretben */
-.poz-doboz > .poz-gomb[aria-expanded="true"] + .poz-panel { margin-top: 0; border: 2px solid var(--barna); border-top: 0; border-radius: 0 0 14px 14px; box-shadow: 0 16px 20px -12px rgba(74,40,16,.18); }
+.poz-doboz > .poz-gomb[aria-expanded="true"] { border-bottom-width: 0; padding-bottom: 12px; border-radius: 14px 14px 0 0; }   /* lenyitva a gomb és a lista egy keretben */
+.poz-doboz > .poz-gomb[aria-expanded="true"] + .poz-panel { margin-top: 0; border: 2px solid var(--barna); border-top: 0; border-radius: 0 0 14px 14px; box-shadow: none; }
 .poz-lista { margin: 0; padding: 0; list-style: none; max-height: 250px; overflow-y: auto; overscroll-behavior: contain; }
 .poz-lista li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px; border-radius: 11px; cursor: pointer; font-weight: 700; font-size: 16.5px; color: var(--kakao); }
 .poz-lista li small { flex: none; font-size: 13px; font-weight: 700; color: #9b6a3f; background: var(--liszt); padding: 2px 8px; border-radius: 999px; }
@@ -10450,7 +10450,7 @@ function urlapNyit(sz) {
   $('ku-hiba').hidden = true;
   $('kezelo-cim').textContent = sz ? `${sz.nev || sz.email} módosítása` : 'Új felhasználó felvétele';
   kezeloNezet('urlap');
-  (sz ? $('ku-nev') : $('ku-email')).focus();
+  if (!sz && !SAJAT_BILL) $('ku-email').focus();   /* módosításnál nem ugrik fel a billentyűzet; csak új felhasználónál, asztali gépen áll a kurzor az e-mailben */
 }
 $('ku-megse').addEventListener('click', () => { $('kezelo-cim').textContent = 'Felhasználók'; kezeloNezet('lista'); });
 $('ku-mutat').addEventListener('click', () => { const j = $('ku-jelszo'); szemValt($('ku-mutat'), j.type === 'password'); j.type = j.type === 'password' ? 'text' : 'password'; });
@@ -11345,8 +11345,8 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261219160601';
-const VERZIO_SZAM = '412';   /* hányadik változat (pl. V369) */
+const VALTOZAT = '20261219161027';
+const VERZIO_SZAM = '413';   /* hányadik változat (pl. V369) */
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
