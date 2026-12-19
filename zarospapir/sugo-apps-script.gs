@@ -314,7 +314,7 @@ function szerkesztokLista(admin) {
     var email = String(adat[i][0] || '').trim();
     if (!email) continue;
     var szr = szerepOlvas(adat[i][3]);
-    ki.push({ email: email, nev: String(adat[i][1] || ''), szerep: szr, boltok: szr === 'vezető' ? boltokOlvas(adat[i][4]) : [], vanJelszo: !!String(adat[i][2] || ''), en: email.toLowerCase() === admin.email });
+    ki.push({ email: email, nev: String(adat[i][1] || ''), szerep: szr, boltok: szr === 'vezető' ? boltokOlvas(adat[i][4]) : [], pozicio: String(adat[i][5] || '').trim(), vanJelszo: !!String(adat[i][2] || ''), en: email.toLowerCase() === admin.email });
   }
   ki.sort(function (a, b) { return a.nev.localeCompare(b.nev, 'hu') || a.email.localeCompare(b.email); });
   return ki;
@@ -335,22 +335,26 @@ function szerkesztoMent(admin, p) {
   var szerep = p.szerep === 'admin' ? 'admin' : p.szerep === 'vezető' ? 'vezető' : 'szerkesztő';
   var boltok = szerep === 'vezető' ? boltokOlvas((Array.isArray(p.boltok) ? p.boltok : []).join('\n')) : [];
   if (szerep === 'vezető' && !boltok.length) dob('Jelölj be legalább egy boltot, amit a vezető láthat.', 'BAD');
+  /* pozíció / megnevezés, pl. „Területi vezető” (régi program nem küldi: ilyenkor nem változik) */
+  var vanPoz = typeof p.pozicio === 'string', pozicio = String(p.pozicio || '').replace(/\s+/g, ' ').trim().slice(0, 60);
   var zar = LockService.getScriptLock(); zar.waitLock(20000);
   try {
     var lap = lapKell(LAP_SZERK);
     if (!lap.getRange(1, 4).getValue()) lap.getRange(1, 4).setValue('Szerep');
     if (!lap.getRange(1, 5).getValue()) lap.getRange(1, 5).setValue('Boltok (vezető)');
+    if (!lap.getRange(1, 6).getValue()) lap.getRange(1, 6).setValue('Pozíció');
     var adat = lap.getDataRange().getValues(), sor = -1;
     for (var i = 1; i < adat.length; i++) if (String(adat[i][0] || '').trim().toLowerCase() === email) { sor = i + 1; break; }
     if (sor < 0) {
       var j = jelszoEllenoriz(p.jelszo);
-      lap.appendRow([email, nev, jelszoHash(j), szerep, boltok.join('\n')]);
+      lap.appendRow([email, nev, jelszoHash(j), szerep, boltok.join('\n'), pozicio]);
       formaz(lap);
     } else {
       if (email === admin.email && szerep !== 'admin') dob('Saját magadtól nem veheted el az admin jogot.', 'BAD');
       lap.getRange(sor, 2).setValue(nev);
       lap.getRange(sor, 4).setValue(szerep);
       lap.getRange(sor, 5).setValue(boltok.join('\n'));
+      if (vanPoz) lap.getRange(sor, 6).setValue(pozicio);
       if (email !== admin.email) tokenekTorlese(email);   // a jogosultság változása azonnal érvényes: újra be kell lépnie
       if (p.jelszo) { lap.getRange(sor, 3).setValue(jelszoHash(jelszoEllenoriz(p.jelszo))); tokenekTorlese(email); }
     }
