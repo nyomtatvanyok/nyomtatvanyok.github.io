@@ -299,7 +299,7 @@ details.sugo ol { margin: 4px 0 0; padding-left: 22px; }
 .betolto { position: fixed; inset: 0; z-index: 900; display: grid; place-items: center; padding: 16px; background: rgba(251,246,236,.78);
   backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); opacity: 0; visibility: hidden; transition: opacity .18s, visibility .18s; }
 .betolto.lathato { opacity: 1; visibility: visible; touch-action: none; }
-html.betolto-nyitva, html.betolto-nyitva body { overflow: hidden !important; overscroll-behavior: none; }   /* a töltő alatt a háttér nem görgethető */
+html.betolto-nyitva, html.betolto-nyitva body, html.indito-nyitva, html.indito-nyitva body { overflow: hidden !important; overscroll-behavior: none; }   /* a töltő alatt a háttér nem görgethető */
 .betolto-kartya { width: min(360px, 100%); display: grid; justify-items: center; gap: 14px; text-align: center; background: var(--feher);
   border: 4px solid var(--barna); border-radius: 16px; padding: 22px 30px 24px; box-shadow: 0 18px 50px rgba(74,40,16,.22); }
 .betolto-kartya .logo { width: 110px; height: 54px; }
@@ -1744,7 +1744,106 @@ html.bill-nyitva .telepito-golyo, html.gorgetve .telepito-golyo, body:has(#nev-p
 }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* ---------- indító töltő: a ceruza kitölti a zárós papírt (a telefon nyitóképe után jön, ugyanazon a háttéren) ---------- */
+#indito { position: fixed; inset: 0; z-index: 5000; background: var(--liszt); display: grid; place-items: center; padding: 16px; touch-action: none; transition: opacity .25s; }
+#indito.megy { opacity: 0; pointer-events: none; }
+#indito .ind-k { display: grid; justify-items: center; gap: 16px; text-align: center; }
+#indito .logo { width: 190px; height: 94px; }
+#indito .ind-cimke { background: var(--barna); color: #fff; font: 700 19px var(--szoveg); letter-spacing: .02em; padding: 6px 18px; border-radius: 999px; margin-top: -6px; }
+#indito .ind-lap { position: relative; width: 240px; background: var(--feher); border: 2px solid var(--morzsa); border-radius: 8px; box-shadow: 0 8px 22px rgba(74,40,16,.16); padding: 14px 16px 10px; text-align: left; }
+#indito .ind-lap::before { content: ''; position: absolute; right: -2px; top: -2px; width: 26px; height: 26px; background: linear-gradient(225deg, var(--liszt) 50%, #efe0c4 50%); border-bottom-left-radius: 6px; }
+#indito .ind-fej { margin: 0 0 10px; font: 700 11px var(--szoveg); letter-spacing: .12em; color: var(--barna); border-bottom: 2px solid var(--barna); padding-bottom: 5px; width: 84%; }
+#indito .ind-sor { display: flex; align-items: flex-end; gap: 10px; height: 31px; border-bottom: 1px dashed #e3d3b8; }
+#indito .ind-sor i { flex: none; width: 82px; font: 700 12px/1.05 var(--szoveg); font-style: normal; color: var(--kakao); margin-bottom: 5px; }
+#indito .ind-ir { display: inline-block; font: 700 20px Kalam, var(--szoveg); color: #3b5bb5; line-height: 1; white-space: nowrap; padding-bottom: 3px; clip-path: inset(-4px 100% -4px 0); }
+#indito .ind-alair { margin: 4px 0 0 22px; width: 176px; }
+#indito .ind-alairas { display: block; width: 176px; height: 60px; overflow: visible; border-bottom: 1.5px solid #8a6a4e; }
+#indito .ind-alairas path { fill: none; stroke: #3b5bb5; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+#indito .ind-alair span { display: block; text-align: center; font: 400 11px var(--szoveg); color: var(--masodlagos); letter-spacing: .06em; margin-top: 2px; }
+#indito .ind-ceruza { position: absolute; left: 0; top: 0; width: 84px; height: 84px; pointer-events: none; filter: drop-shadow(2px 4px 3px rgba(74,40,16,.25)); will-change: transform; }
+#indito .ind-sz { font: 800 34px var(--cim); color: var(--barna); line-height: 1; }
+#indito .ind-sz small { font-size: 17px; margin-left: 2px; }
+#indito .ind-csik { width: 250px; height: 12px; border-radius: 999px; background: var(--gyuru-ures); overflow: hidden; }
+#indito .ind-csik i { display: block; width: 0; height: 100%; background: var(--barna); border-radius: 999px; }
+#indito .ind-szoveg { margin: 0; font: 700 19px var(--szoveg); color: var(--kakao); }
+@media (max-height: 640px) { #indito .logo { width: 140px; height: 69px; } #indito .ind-k { gap: 10px; } }
 </style>
+
+<div id="indito" role="status" aria-live="polite" aria-label="Betöltés">
+  <div class="ind-k">
+    <div class="logo" role="img" aria-label="Lipóti"></div>
+    <div class="ind-cimke">ZÁRÓS PAPÍR</div>
+    <div class="ind-lap" aria-hidden="true"><div class="ind-fej">ZÁRÓS PAPÍR</div>
+      <div class="ind-sor"><i>NAV</i><b class="ind-ir">128 450</b></div><div class="ind-sor"><i>R_keeper</i><b class="ind-ir">128 450</b></div>
+      <div class="ind-sor"><i>Bankkártya</i><b class="ind-ir">64 210</b></div><div class="ind-sor"><i>Munkaóra</i><b class="ind-ir">16,5</b></div>
+      <div class="ind-sor"><i>Borítékba<br>rakott kp</i><b class="ind-ir">58 300</b></div><div class="ind-alair"><svg class="ind-alairas" viewBox="0 0 170 58"><path d="M8 44 C14 30 22 6 30 4 C36 3 32 24 24 34 C20 40 16 40 18 36 C22 28 40 22 46 26 C50 29 48 38 52 38 C56 38 58 28 62 28 C66 28 63 38 68 38 C73 38 75 26 80 27 C84 28 80 38 86 37 C92 36 96 24 101 25 C105 26 102 37 108 36 C115 35 120 20 126 16 C130 14 129 24 124 32 C120 40 128 40 134 34 C140 28 146 26 150 30 C156 36 150 48 128 50 C96 53 52 46 30 50 C22 51 20 54 28 54 C60 54 120 50 162 44"/></svg><span>aláírás</span></div>
+      <svg class="ind-ceruza" viewBox="0 0 64 64"><g transform="rotate(45 32 32)"><rect x="26" y="-2" width="12" height="9" rx="2.5" fill="#e79aa4"/><rect x="26" y="6" width="12" height="7" fill="#b9b2a6"/><rect x="26" y="13" width="12" height="32" fill="#8a4513"/><rect x="30" y="13" width="4" height="32" fill="#a85a1f"/><path d="M26 45h12l-6 15z" fill="#f2cf9b"/><path d="M30 55.3h4L32 60z" fill="#3a3a3a"/></g></svg>
+    </div>
+    <div class="ind-sz"><span id="ind-szazalek">0</span><small>%</small></div>
+    <div class="ind-csik"><i id="ind-csik"></i></div>
+    <p class="ind-szoveg" id="ind-szoveg">Indítás</p>
+  </div>
+</div>
+<script>
+/* Indító töltő: a ceruza hegye balról jobbra, soronként fentről lefelé kitölti a zárós papírt.
+   A százalék a valódi betöltést követi (oldal → súgók); amíg az nincs kész, a ceruza nem írhat tovább a célnál. */
+(function () {
+  var el = document.getElementById('indito'); if (!el) return;
+  document.documentElement.classList.add('indito-nyitva');
+  var lap = el.querySelector('.ind-lap'), pen = el.querySelector('.ind-ceruza'), irasok = [].slice.call(el.querySelectorAll('.ind-ir'));
+  var SEB = 95, UGRAS = 0.28, ELEJE = 0.35, sz = null, ossz = 0, t = 0, cel = 20, elozo = 0, kesz = false;
+  var ut = el.querySelector('.ind-alairas path'), utH = ut.getTotalLength();
+  function mer() {
+    var L = lap.getBoundingClientRect(); sz = []; ossz = ELEJE;
+    irasok.forEach(function (b) { var r = b.getBoundingClientRect(); sz.push({ b: b, x: r.left - L.left, y: r.bottom - L.top - 5, w: r.width, ir: r.width / SEB }); ossz += r.width / SEB + UGRAS; });
+    var R = ut.ownerSVGElement.getBoundingClientRect(), k = R.width / 170, p0 = ut.getPointAtLength(0);
+    sz.push({ ut: true, ox: R.left - L.left, oy: R.top - L.top, k: k, x: R.left - L.left + p0.x * k, y: R.top - L.top + p0.y * k, w: 0, ir: utH * k / (SEB * 1.25) }); ossz += utH * k / (SEB * 1.25);
+    ut.style.strokeDasharray = utH; ut.style.strokeDashoffset = utH;
+  }
+  function rajz() {
+    if (!sz) mer();
+    var hol = null, ido = ELEJE, s0 = sz[0], u = sz[sz.length - 1];
+    if (t < ELEJE) { var a = t / ELEJE; hol = { x: s0.x - 30 + 30 * a, y: s0.y - 26 + 26 * a }; }
+    sz.forEach(function (s, i) {
+      var f = Math.max(0, Math.min(1, (t - ido) / s.ir)), veg = ido + s.ir;
+      if (s.ut) {   /* aláírás: a ceruza hegye végigrajzolja a vonalat */
+        ut.style.strokeDashoffset = (utH * (1 - f)).toFixed(1);
+        if (t >= ido && t < veg) { var q = ut.getPointAtLength(utH * f); hol = { x: s.ox + q.x * s.k, y: s.oy + q.y * s.k }; }
+        ido = veg + UGRAS; return;
+      }
+      s.b.style.clipPath = 'inset(-4px ' + ((1 - f) * 100).toFixed(1) + '% -4px 0)';
+      if (t >= ido && t < veg) hol = { x: s.x + s.w * f, y: s.y + Math.sin(t * 38) * 1.6 };
+      if (t >= veg && t < veg + UGRAS) {   /* a ceruza egy kis ívvel a következő sor elejére ugrik */
+        var g = (t - veg) / UGRAS, e = g * g * (3 - 2 * g), n = sz[i + 1], nx = n ? n.x : s.x + s.w + 20, ny = n ? n.y : s.y - 30;
+        hol = { x: s.x + s.w + (nx - s.x - s.w) * e, y: s.y + (ny - s.y) * e - Math.sin(g * Math.PI) * 10 };
+      }
+      ido = veg + UGRAS;
+    });
+    if (!hol) hol = { x: u.ox + 172 * u.k, y: u.oy + 22 * u.k };   /* kész: a ceruza az aláírás mellett pihen */
+    pen.style.transform = 'translate(' + (hol.x - 16) + 'px,' + (hol.y - 68) + 'px)';
+    var p = Math.min(100, Math.round(t / ossz * 100));
+    document.getElementById('ind-szazalek').textContent = p; document.getElementById('ind-csik').style.width = p + '%';
+    return p;
+  }
+  function lep(most) {
+    if (kesz) return;
+    var dt = elozo ? Math.min(0.1, (most - elozo) / 1000) : 0; elozo = most;
+    if (!sz) mer();
+    var hatar = cel >= 100 ? ossz : ossz * cel / 100;
+    if (t < hatar) t = Math.min(hatar, t + dt * (cel >= 100 ? 3.2 : 1));   /* ha minden betöltött, a végét gyorsabban írja be */
+    var p = rajz();
+    if (cel >= 100 && p >= 100) { kesz = true; setTimeout(function () { el.classList.add('megy'); document.documentElement.classList.remove('indito-nyitva'); setTimeout(function () { el.remove(); }, 300); }, 250); return; }
+    requestAnimationFrame(lep);
+  }
+  window.inditoAllapot = function (c, szoveg) { if (c < cel) return; cel = c; if (szoveg && !kesz) document.getElementById('ind-szoveg').textContent = szoveg; };
+  window.inditoRajzT = function (x) { kesz = true; t = x; return [rajz(), ossz]; };   /* csak a tesztképekhez */
+  window.inditoKesz = function () { window.inditoAllapot(100, 'Kész'); };
+  requestAnimationFrame(lep);
+  setTimeout(function () { window.inditoAllapot(45, 'Az alkalmazás betöltése'); }, 300);
+  setTimeout(window.inditoKesz, 15000);   /* biztonsági határ: semmiképp ne ragadjon be */
+})();
+</script>
 
 </head>
 <body>
@@ -6926,7 +7025,7 @@ function szazalek(p) {
 }
 /* a töltő alatt a háttér nem görgethető (telefonon az ujjal húzás és számítógépen a görgő sem mozgatja) */
 new MutationObserver(() => document.documentElement.classList.toggle('betolto-nyitva', $('betolto').classList.contains('lathato'))).observe($('betolto'), { attributes: true, attributeFilter: ['class'] });
-['touchmove', 'wheel'].forEach(t => document.addEventListener(t, e => { if (document.documentElement.classList.contains('betolto-nyitva') && e.cancelable) e.preventDefault(); }, { passive: false, capture: true }));
+['touchmove', 'wheel'].forEach(t => document.addEventListener(t, e => { if (/\b(betolto|indito)-nyitva\b/.test(document.documentElement.className) && e.cancelable) e.preventDefault(); }, { passive: false, capture: true }));
 function betoltoMutat(szoveg) { $('betolto-szoveg').textContent = szoveg; szazalek(0); $('betolto').classList.add('lathato'); }
 function merfold(cel) {
   clearInterval(kuszIdozito);
@@ -10905,14 +11004,15 @@ if (gasMod) {
   const elozo = olvas('zarospapir:sugok');
   if (elozo && typeof elozo === 'object') { Object.assign(sugok, sugoEgysegesit(elozo)); infoFrissit(); }
   katRajz();
+  try { inditoAllapot(70, 'Súgók betöltése'); setTimeout(inditoKesz, 4000); } catch (e) {}   /* lassú internetnél sem vár tovább (a tárolt súgók már megvannak) */
   window.__sugokKesz = gasHivas('sugok', {}).catch(() => varj(2500 + Math.random() * 2000).then(() => gasHivas('sugok', {}))).then(d => {
     for (const k of Object.keys(sugok)) delete sugok[k];
     Object.assign(sugok, sugoEgysegesit(d || {}));
     tarol('zarospapir:sugok', sugok); infoFrissit(); katRajz();
     kesobb(kepekElore, 1500);
-  }).catch(() => {});
+  }).catch(() => {}).then(() => { try { inditoKesz(); } catch (e) {} });
   kesobb(kepekElore, 800);
-}
+} else { try { inditoKesz(); } catch (e) {} }
 
 /* --- közös tárhely: súgók betöltése mindenkinek --- */
 if (claudeFelulet) {
@@ -11174,8 +11274,8 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261219150106';
-const VERZIO_SZAM = '410';   /* hányadik változat (pl. V369) */
+const VALTOZAT = '20261219151754';
+const VERZIO_SZAM = '411';   /* hányadik változat (pl. V369) */
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
