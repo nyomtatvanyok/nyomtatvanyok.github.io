@@ -1338,7 +1338,8 @@ html.vezeto-mod .telepito-golyo, html.szerk-mod .telepito-golyo { display: none 
 .kereso-gomb.hianyzik { border-color: var(--hiba); background: #fdf0f0; }
 /* felső haladássáv: hány lépés van kész, és ugrás a következő hiányzó adatra */
 .haladas { position: sticky; top: 0; z-index: 40; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 12px; margin: 0 -4px; padding: 10px 14px 12px; background: var(--feher); border: 2px solid var(--morzsa); border-radius: 14px; box-shadow: 0 6px 16px rgba(74, 40, 16, .14); }
-.haladas[hidden], html.bill-nyitva .haladas, html.vezeto-mod .haladas, html.szerk-mod .haladas { display: none !important; }
+.haladas[hidden], html.vezeto-mod .haladas, html.szerk-mod .haladas { display: none !important; }
+html.bill-nyitva .haladas { visibility: hidden; pointer-events: none; }   /* a helye megmarad, így a lap nem ugrik */
 .haladas-szoveg { display: grid; gap: 1px; min-width: 0; }
 .haladas-szoveg b { font-size: 18px; color: var(--barna); }
 .haladas-szoveg small { font-size: 14px; font-weight: 700; color: var(--masodlagos); }
@@ -1353,9 +1354,8 @@ html.vezeto-mod .telepito-golyo, html.szerk-mod .telepito-golyo { display: none 
 .mezo.szamolt > * { grid-column: 1 / -1; }
 .mezo.szamolt:not(.van-ossz) > .mezo-fej, .mezo.szamolt > .ossz-cim { grid-column: 1; margin-top: 0; }
 .mezo.szamolt > .bemenet { grid-column: 2; justify-content: flex-end; }
-.mezo.szamolt > .bemenet > input.auto { width: 8.6em; height: auto; min-height: 0; padding: 2px 0; border: 0; border-radius: 0; background: none; box-shadow: none; text-align: right; font-size: 19px; font-weight: 800; color: var(--barna); -webkit-text-fill-color: var(--barna); opacity: 1; }
+.mezo.szamolt > .bemenet > input.auto { width: 7.4em; height: auto; min-height: 0; padding: 2px 0; border: 0; border-radius: 0; background: none; box-shadow: none; text-align: right; font-size: 19px; font-weight: 800; color: var(--barna); -webkit-text-fill-color: var(--barna); opacity: 1; }
 .mezo.szamolt > .bemenet > input.auto.vanme { padding-right: 1.6em; }
-@supports (field-sizing: content) { .mezo.szamolt > .bemenet > input.auto { width: auto; min-width: 2.2em; field-sizing: content; } }
 .mezo.szamolt > .bemenet > input.auto:placeholder-shown { padding: 2px 0; text-align: right; }
 .mezo.szamolt > .bemenet > input.auto::placeholder { font-size: 19px; color: var(--masodlagos); opacity: .7; }
 .mezo.szamolt > .bemenet > .me { right: 0; color: var(--barna); font-size: 19px; font-weight: 800; }
@@ -6367,7 +6367,31 @@ function mentesMost() {
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden && mentesIdozito) mentesMost(); });
 window.addEventListener('pagehide', () => { if (mentesIdozito) mentesMost(); });
-function frissitMost() {
+/* Gépelés közben a mező, amibe írnak, ne mozduljon el a képernyőn. iPhone-on (Safari) nincs automatikus görgetés-rögzítés:
+   ha a mező fölött valami magasabb vagy alacsonyabb lesz (üzenet, számolt sor), a lapot (vagy az ablakot) annyival visszagörgetjük. */
+function gorgetoSzulo(el) {
+  for (let g = el.parentElement; g && g !== document.body && g !== document.documentElement; g = g.parentElement) {
+    const o = getComputedStyle(g).overflowY; if ((o === 'auto' || o === 'scroll') && g.scrollHeight > g.clientHeight + 1) return g;
+  }
+  return null;
+}
+function horgonyMezo() {
+  let a = null; try { a = billMezo; } catch (e) {}
+  a = a || document.activeElement;
+  return a && a !== document.body && a.isConnected && a.matches && a.matches('input, textarea, select') ? a : null;
+}
+function horgonnyal(fn) {
+  const el = horgonyMezo(); if (!el) return fn();
+  const y0 = el.getBoundingClientRect().top;
+  const igazit = () => {
+    if (!el.isConnected || !el.getClientRects().length) return;
+    const d = el.getBoundingClientRect().top - y0; if (Math.abs(d) < 1) return;
+    const g = gorgetoSzulo(el); if (g) g.scrollTop += d; else window.scrollBy(0, d);
+  };
+  try { return fn(); } finally { igazit(); requestAnimationFrame(igazit); }
+}
+function frissitMost() { return horgonnyal(frissitMostBelso); }
+function frissitMostBelso() {
   cancelAnimationFrame(szamokIgazit.r); szamokIgazit.r = requestAnimationFrame(() => { szamokIgazit(); autoCimkeIgazit(); leirasIgazit(); });   // a kiszámolt (automata) értékek is férjenek ki
   try { if (allapot.bolt && reszesE('navVevo')) reszOssz('navVevo'); } catch (er) {}   // a számla / MUNCH nyugtaszám változása a Vevőszám NAV-ba
   const e = szamol();
@@ -8296,7 +8320,13 @@ function leirasIgazit() {
     while (sp.scrollWidth > hely() && f > 12) { f -= .5; sp.style.fontSize = f + 'px'; }
   });
 }
-addEventListener('resize', () => { leirasIgazit(); autoCimkeIgazit(); });
+/* Méretigazítás csak akkor, ha a képernyő SZÉLESSÉGE változik (iPhone-on a Safari sávja görgetéskor és gépeléskor a magasságot
+   folyton változtatja: ettől nem szabad újraméretezni, mert ugrálna a lap); közben a beírt mező a helyén marad */
+function szelesAtmeretez(fn, kesl) {
+  let w = innerWidth, t = 0;
+  addEventListener('resize', () => { if (innerWidth === w) return; w = innerWidth; clearTimeout(t); const f = () => horgonnyal(fn); if (kesl) t = setTimeout(f, kesl); else f(); });
+}
+szelesAtmeretez(() => { leirasIgazit(); autoCimkeIgazit(); });
 // automata mezőbe nem lehet belekattintani: ha mégis fókuszt kapna (pl. a feliratára koppintva), elengedjük
 document.addEventListener('focusin', e => { const t = e.target; if (t && t.matches && t.matches('input.auto')) t.blur(); }, true);
 document.addEventListener('click', e => {
@@ -8326,10 +8356,10 @@ function egySorIgazit() {   // a munkaóra-feliratok mindig egy sorba férjenek:
     while (sp.scrollWidth > sp.clientWidth + 0.5 && f > 11) { f -= 0.5; sp.style.fontSize = f + 'px'; }
   }
 }
-window.addEventListener('resize', () => { clearTimeout(egySorIgazit.t); egySorIgazit.t = setTimeout(egySorIgazit, 150); });
-window.addEventListener('resize', () => { clearTimeout(szamokIgazit.t); szamokIgazit.t = setTimeout(szamokIgazit, 150); });
+szelesAtmeretez(() => egySorIgazit(), 150);
+szelesAtmeretez(() => szamokIgazit(), 150);
 try { document.fonts.ready.then(() => szamokIgazit()); } catch (e) {}
-window.addEventListener('resize', () => { clearTimeout(autoFeliratIgazit.t); autoFeliratIgazit.t = setTimeout(autoFeliratIgazit, 150); });
+szelesAtmeretez(() => autoFeliratIgazit(), 150);
 try { document.fonts.ready.then(() => autoFeliratIgazit()); } catch (e) {}
 /* Kártyás forgalom terminálonként: Kábeles terminál – 1, 2…, Tartalék terminál – 1…; mindegyikben Bankkártya és SZÉP kártya.
    A gép adja össze: Bankkártya összesen, Szépkártya összesen, SZÉP + Bankkártya összesen (a papír sorrendje nem változik). */
@@ -11126,8 +11156,8 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261219141710';
-const VERZIO_SZAM = '407';   /* hányadik változat (pl. V369) */
+const VALTOZAT = '20261219142545';
+const VERZIO_SZAM = '408';   /* hányadik változat (pl. V369) */
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
