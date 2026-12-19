@@ -658,11 +658,23 @@ textarea:focus-visible { outline: 3px solid var(--gomb); outline-offset: 2px; }
 
 .szerk-sav .szerk-qr { flex: 1 1 100%; color: var(--szoveg, #3b2a1a); margin: 0; padding: 10px 14px; border-radius: 10px; background: #fff4d6; border: 2px solid #e0b84a; font-weight: 700; }
 .szerk-sav .szerk-qr.kesz { background: #e3f4e1; border-color: #5aa05a; }
-.szerk-sav { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; background: var(--feher); border: 2px solid var(--morzsa); border-radius: 14px; padding: 14px 18px; }
+.szerk-sav { display: grid; gap: 4px; }
+.szerk-sav[hidden] { display: none; }
+.menu-hero { position: relative; overflow: hidden; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; color: #fff; border-radius: 24px; padding: 18px;
+  background: radial-gradient(120% 140% at 0% 0%, #a0521a 0%, #7a3a0e 45%, #3d1d07 100%); box-shadow: 0 12px 30px rgba(74,40,16,.28); }
+.menu-hero::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(115deg, rgba(255,255,255,.05) 0 2px, transparent 2px 22px); pointer-events: none; }
+.menu-hero > * { position: relative; }
+.szerk-sav .menu-hero .monogram { width: 52px; height: 52px; background: rgba(255,255,255,.14); border: 1.5px solid rgba(255,255,255,.35); font-size: 19px; }
+.szerk-sav .menu-hero .nev { font: 800 22px var(--cim); color: #fff; }
+.szerk-sav .menu-hero .szerep { background: rgba(255,255,255,.14); border-color: rgba(255,255,255,.3); color: #fff; margin-top: 3px; }
+.szerk-sav .menu-hero p { flex: 1 1 100%; color: rgba(255,255,255,.86); font-size: 15px; }
+.szerk-sav .szerk-qr { margin-top: 10px; }
+.menu-blokk:not(:has(.menu-kartya:not([hidden]))) { display: none; }
+.menu-csoport { margin: 18px 4px 8px; font-size: 13px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; color: #9b6a3f; }
 .szerk-sav .monogram { width: 46px; height: 46px; border-radius: 50%; background: var(--barna); color: var(--feher); display: grid; place-items: center; font: 800 18px var(--cim); flex: none; }
 .szerk-sav .nev { font-weight: 700; }
 .szerk-sav .szerep { display: inline-block; background: var(--liszt); border: 1px solid var(--morzsa); border-radius: 999px; font: 700 13px var(--szoveg); color: var(--gomb); padding: 2px 10px; }
-.szerk-sav p { margin: 0; font-size: 16px; color: var(--tipp); flex: 1 1 260px; }
+.szerk-sav p { margin: 0; font-size: 16px; color: var(--tipp); }
 .lablec { display: flex; justify-content: flex-end; }
 /* a Vezetői belépés bal felül, kis gombként (a Kilépés gomb párja a jobb felső sarokban) */
 .oldal > .lablec { position: absolute; top: calc(10px + var(--felso-sav)); left: max(12px, env(safe-area-inset-left, 0px)); z-index: 40; }
@@ -1128,9 +1140,11 @@ body.zt-nem-admin #zt-lista .kuka, body.zt-nem-admin #zn-torol, body.zt-vezeto #
 .szerk-sav .gombsor { flex: 1 1 100%; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 @media (min-width: 560px) { .szerk-sav .gombsor { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 980px) { .szerk-sav .gombsor { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-.szerk-sav .menu-kartya { display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: 12px; min-height: 68px; padding: 10px 14px; text-align: left; line-height: 1.2; border-radius: 14px; }
-.szerk-sav .menu-ikon { width: 42px; height: 42px; border-radius: 12px; background: var(--liszt); border: 1px solid var(--morzsa); display: grid; place-items: center; flex: none; }
-.szerk-sav .menu-kartya svg { width: 22px; height: 22px; color: var(--barna); flex: none; }
+.szerk-sav .menu-kartya { display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: 13px; min-height: 72px; padding: 10px 12px 10px 12px; text-align: left; line-height: 1.2; border-radius: 18px; background: #fff; border: 1.5px solid var(--morzsa); box-shadow: 0 4px 14px rgba(74,40,16,.07); transition: transform .12s, box-shadow .12s, border-color .12s; }
+.szerk-sav .menu-kartya:hover { border-color: var(--barna); box-shadow: 0 8px 22px rgba(74,40,16,.14); transform: translateY(-1px); }
+.szerk-sav .menu-kartya .menu-nyil { width: 20px; height: 20px; margin-left: auto; color: #c9a27a; flex: none; }
+.szerk-sav .menu-ikon { width: 46px; height: 46px; border-radius: 14px; background: linear-gradient(145deg, #a0521a, #5a2a0a); box-shadow: 0 4px 10px rgba(122,58,14,.28); display: grid; place-items: center; flex: none; }
+.szerk-sav .menu-ikon svg { width: 23px; height: 23px; color: #fff; flex: none; }
 .szerk-sav .menu-szoveg { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .szerk-sav .menu-szoveg b { font-size: 17px; }
 .szerk-sav .menu-szoveg small { font-size: 14px; font-weight: 400; color: var(--masodlagos); }
@@ -1593,22 +1607,29 @@ html.bill-nyitva .telepito-golyo, html.gorgetve .telepito-golyo, body:has(#nev-p
   </section>
 
   <div class="szerk-sav" id="szerk-sav" hidden>
+    <div class="menu-hero">
     <div class="monogram" aria-hidden="true">SZ</div>
     <div><div class="nev" id="szerk-nev">Vezetői felület</div><span class="szerep">Szerkesztő</span></div>
     <p id="szerk-sav-leiras">A sárga „Honnan tudod leírni?” gombokkal írhatod meg a súgókat. Szaggatott szél: még üres; szürke: a dolgozók nem látják.</p>
-    <p class="szerk-qr" id="szerk-qr" role="status" hidden></p>
-    <div class="gombsor">
-      <button type="button" class="gomb-2 menu-kartya" id="szerk-zarasok" hidden><span class="menu-ikon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2zM6 9V7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2M11 17.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM5.5 15h.01M16.5 15h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="menu-szoveg"><b>Beérkezett zárások</b><small>Képek, hiányzók, nyitvatartás</small></span></button>
-      <button type="button" class="gomb-2 menu-kartya" id="szerk-visszanez"><span class="menu-ikon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7zM14 2v4a2 2 0 0 0 2 2h4M8 13h2M14 13h2M8 17h2M14 17h2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="menu-szoveg"><b>Zárásjelentések</b><small>Adatok, készpénz, Excel</small></span></button>
-      <button type="button" class="gomb-2 menu-kartya" id="szerk-bolt"><span class="menu-ikon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="menu-szoveg"><b>Üzletbeállítások</b><small>Kassza, váltópénz, dolgozók</small></span></button>
-      <button type="button" class="gomb-2 menu-kartya" id="szerk-boltok"><span class="menu-ikon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9 4.5 4h15L21 9M3 9v1a3 3 0 0 0 6 0V9M9 9v1a3 3 0 0 0 6 0V9M15 9v1a3 3 0 0 0 6 0V9M5 12.5V21h14v-8.5M10 21v-5h4v5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="menu-szoveg"><b>Üzletek kezelése</b><small>Aktív üzletek, QR-kódok</small></span></button>
-      <button type="button" class="gomb-2 menu-kartya" id="szerk-qrnyomt"><span class="menu-ikon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6M6 14h12v8H6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="menu-szoveg"><b>QR-nyomtatás</b><small>8 kód egy A/4-es lapon</small></span></button>
-      <button type="button" class="gomb-2 menu-kartya" id="szerk-kategoria"><span class="menu-ikon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="menu-szoveg"><b>Kitöltési útmutató</b><small>Súgók a dolgozóknak</small></span></button>
-      <button type="button" class="gomb-2 menu-kartya" id="szerk-kezeles" hidden><span class="menu-ikon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="menu-szoveg"><b>Felhasználók</b><small>Vezetők, jogosultságok</small></span></button>
-      <button type="button" class="gomb-2 menu-kartya" id="szerk-riport" hidden><span class="menu-ikon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.27 21a2 2 0 0 0 3.46 0M3.26 15.33A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.67C19.41 13.96 18 12.5 18 8A6 6 0 0 0 6 8c0 4.5-1.41 5.96-2.74 7.33" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="menu-szoveg"><b>Értesítések</b><small>Napi riport e-mailben</small></span></button>
-      <button type="button" class="gomb-2 menu-kartya" id="szerk-jelszo" hidden><span class="menu-ikon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.59 18.59A2 2 0 0 0 2 20v2a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.17a2 2 0 0 0 1.42-.59l.81-.81a6.5 6.5 0 1 0-4.24-4.24zM16.5 7.5h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="menu-szoveg"><b>Jelszócsere</b><small>Saját jelszó módosítása</small></span></button>
-      <button type="button" class="gomb-2 menu-kartya menu-ki" id="szerk-ki"><span class="menu-ikon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="menu-szoveg"><b>Kijelentkezés</b></span></button>
     </div>
+    <p class="szerk-qr" id="szerk-qr" role="status" hidden></p>
+    <div class="menu-blokk"><p class="menu-csoport">Zárások</p><div class="gombsor">
+        <button type="button" class="gomb-2 menu-kartya" id="szerk-zarasok" hidden><span class="menu-ikon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2zM6 9V7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2M11 17.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM5.5 15h.01M16.5 15h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="menu-szoveg"><b>Beérkezett zárások</b><small>Papírok, hiányzó zárások</small></span><svg class="menu-nyil" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button type="button" class="gomb-2 menu-kartya" id="szerk-visszanez"><span class="menu-ikon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7zM14 2v4a2 2 0 0 0 2 2h4M8 13h2M14 13h2M8 17h2M14 17h2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="menu-szoveg"><b>Kimutatások</b><small>Időszak, készpénz, Excel</small></span><svg class="menu-nyil" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button type="button" class="gomb-2 menu-kartya" id="szerk-nyitva" hidden><span class="menu-ikon"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M8 2.5v4M16 2.5v4M3 10h18"/><path d="M8 14.5h.01M12 14.5h.01M16 14.5h.01M8 18h.01M12 18h.01"/></g></svg></span><span class="menu-szoveg"><b>Nyitvatartás</b><small>Zárva tartó napok, ünnepek</small></span><svg class="menu-nyil" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div></div>
+    <div class="menu-blokk"><p class="menu-csoport">Üzletek és dolgozók</p><div class="gombsor">
+        <button type="button" class="gomb-2 menu-kartya" id="szerk-bolt"><span class="menu-ikon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="menu-szoveg"><b>Üzletbeállítások</b><small>Kassza, váltópénz, dolgozók</small></span><svg class="menu-nyil" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button type="button" class="gomb-2 menu-kartya" id="szerk-boltok"><span class="menu-ikon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9 4.5 4h15L21 9M3 9v1a3 3 0 0 0 6 0V9M9 9v1a3 3 0 0 0 6 0V9M15 9v1a3 3 0 0 0 6 0V9M5 12.5V21h14v-8.5M10 21v-5h4v5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="menu-szoveg"><b>Üzletlista</b><small>Aktív, hamarosan nyíló, rejtett</small></span><svg class="menu-nyil" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button type="button" class="gomb-2 menu-kartya" id="szerk-qrnyomt"><span class="menu-ikon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6M6 14h12v8H6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="menu-szoveg"><b>QR-kódok nyomtatása</b><small>8 kód egy A/4-es lapon</small></span><svg class="menu-nyil" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button type="button" class="gomb-2 menu-kartya" id="szerk-kategoria"><span class="menu-ikon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="menu-szoveg"><b>Kitöltési útmutató</b><small>Súgók a dolgozóknak</small></span><svg class="menu-nyil" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div></div>
+    <div class="menu-blokk"><p class="menu-csoport">Beállítások</p><div class="gombsor">
+        <button type="button" class="gomb-2 menu-kartya" id="szerk-kezeles" hidden><span class="menu-ikon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="menu-szoveg"><b>Felhasználók</b><small>Vezetők, pozíciók, jogosultságok</small></span><svg class="menu-nyil" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button type="button" class="gomb-2 menu-kartya" id="szerk-riport" hidden><span class="menu-ikon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.27 21a2 2 0 0 0 3.46 0M3.26 15.33A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.67C19.41 13.96 18 12.5 18 8A6 6 0 0 0 6 8c0 4.5-1.41 5.96-2.74 7.33" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="menu-szoveg"><b>Értesítések</b><small>Napi riport e-mailben</small></span><svg class="menu-nyil" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button type="button" class="gomb-2 menu-kartya" id="szerk-jelszo" hidden><span class="menu-ikon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.59 18.59A2 2 0 0 0 2 20v2a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.17a2 2 0 0 0 1.42-.59l.81-.81a6.5 6.5 0 1 0-4.24-4.24zM16.5 7.5h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="menu-szoveg"><b>Jelszócsere</b><small>Saját jelszó módosítása</small></span><svg class="menu-nyil" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div></div>
+      <button type="button" class="gomb-2 menu-kartya menu-ki" id="szerk-ki" hidden><span class="menu-ikon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="menu-szoveg"><b>Kijelentkezés</b></span></button>
   </div>
 
   <section class="vf" id="vf" hidden aria-label="Korábbi zárások">
@@ -9279,7 +9300,7 @@ function vezetoBe(nev) {   // vezető: nincs szerkesztés, a zárás mezői sem 
   szerkAdmin = false; szerkMod = false; savGombok(true);
   ['szerk-kezeles', 'szerk-riport'].forEach(i => { $(i).hidden = true; });
   $('szerk-zarasok').hidden = !gasMod;   /* a vezető is látja (csak a saját üzleteit, törlés nélkül) */
-  $('szerk-zarasok').querySelector('small').textContent = 'Képek, hiányzók';
+  $('szerk-nyitva').hidden = true;
   $('szerk-jelszo').hidden = !gasMod; $('szerk-visszanez').hidden = !gasMod;
   $('szerk-nev').textContent = nev || 'Vezető'; savFej();
   $('szerk-sav').hidden = false; lablecBelepve(true); infoFrissit();
@@ -9294,7 +9315,7 @@ function szerkesztoBe(nev, admin) {
   $('szerk-kezeles').hidden = !(gasMod && szerkAdmin);
   $('szerk-riport').hidden = !(gasMod && szerkAdmin);
   $('szerk-zarasok').hidden = !gasMod;   /* mindenki látja; törölni csak az admin tud */
-  $('szerk-zarasok').querySelector('small').textContent = 'Képek, hiányzók, nyitvatartás';
+  $('szerk-nyitva').hidden = !gasMod;
   $('szerk-jelszo').hidden = !gasMod; $('szerk-visszanez').hidden = !gasMod;
   szerkMod = true; $('szerk-nev').textContent = nev || 'Vezetői felület'; savFej();
   if (window.__kepletKesz) setTimeout(kepletekFrissit, 0);
@@ -9851,6 +9872,13 @@ function ztSor(ul, z, i) {
     li.append(ki, a, k); ul.appendChild(li);
   }
 }
+$('szerk-nyitva').addEventListener('click', () => {   /* a Beérkezett zárások ablaka, a nyitvatartás kinyitva */
+  $('szerk-zarasok').click(); const t0 = Date.now();
+  const v = setInterval(() => {
+    if (!$('zt-ablak').hidden && $('zt-nyt-fej').offsetParent) { clearInterval(v); if ($('zt-nyt-fej').getAttribute('aria-expanded') !== 'true') $('zt-nyt-fej').click(); $('zt-nyt').scrollIntoView({ block: 'start' }); }
+    else if (Date.now() - t0 > 20000) clearInterval(v);
+  }, 150);
+});
 $('szerk-zarasok').addEventListener('click', async () => {
   document.body.classList.toggle('zt-nem-admin', !szerkAdmin); document.body.classList.toggle('zt-vezeto', szerkSzerep === 'vezető');
   let d;
@@ -10746,8 +10774,8 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261219103345';
-const VERZIO_SZAM = '380';   /* hányadik változat (pl. V369) */
+const VALTOZAT = '20261219103542';
+const VERZIO_SZAM = '381';   /* hányadik változat (pl. V369) */
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
