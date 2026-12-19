@@ -1063,10 +1063,9 @@ html.bill-nyitva .kezelo-kartya.ku-mod .ku-gorgo { overflow: visible; }
 .vg-naptar button:disabled { opacity: .3; cursor: default; }
 .vg-panel-lab { display: flex; gap: 8px; justify-content: space-between; }
 .vg-panel-lab .gomb-2, .vg-panel-lab .gomb-fo { min-height: 44px; padding: 6px 16px; }
-.vg-tipus { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
-.vg-tipus button { font-size: 13.5px !important; line-height: 1.1; }
-.vg-tipus button { display: grid; justify-items: center; gap: 2px; min-height: 58px; padding: 6px 2px; border: 2px solid var(--morzsa); border-radius: 12px; background: #fff; font: 700 14.5px var(--szoveg); color: var(--kakao); cursor: pointer; }
-.vg-tipus svg { width: 26px; height: 22px; }
+.vg-tipus { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.vg-tipus button { display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 50px; padding: 6px 12px; text-align: left; line-height: 1.1; white-space: nowrap; overflow: hidden; border: 2px solid var(--morzsa); border-radius: 12px; background: #fff; font: 700 14.5px var(--szoveg); color: var(--kakao); cursor: pointer; }
+.vg-tipus svg { width: 26px; height: 22px; flex: none; }
 .vg-tipus button[aria-pressed="true"] { background: var(--gomb); border-color: var(--gomb); color: #fff; }
 #vg-eredmeny { display: grid; gap: 16px; min-width: 0; }
 .vg-blokk { display: grid; gap: 10px; padding-top: 12px; border-top: 2px solid var(--morzsa); min-width: 0; }
@@ -11454,14 +11453,22 @@ function vgFul(graf) {
   try { localStorage.setItem('zarospapir:kimutatasFul', graf ? 'graf' : 'lista'); } catch (e) {}
   if (graf && vg.kesz) vgRajz();
 }
-$('vg-ful-graf').addEventListener('click', () => vgFul(true));
+$('vg-ful-graf').addEventListener('click', () => { vgFul(true); vgGombIllesz(); });
 $('vg-ful-lista').addEventListener('click', () => vgFul(false));
+function vgGombIllesz() {   /* nagy betűméretű telefonon a gombfelirat kisebb lesz, hogy ne lógjon ki */
+  document.querySelectorAll('.vg-tipus button').forEach(g => {
+    g.style.fontSize = ''; let m = parseFloat(getComputedStyle(g).fontSize);
+    while (g.scrollWidth > g.clientWidth + 0.5 && m > 10) { m -= 0.5; g.style.fontSize = m + 'px'; }
+  });
+}
+addEventListener('resize', () => { if (!$('vg-resz').hidden) vgGombIllesz(); });
 function vgNyit() {   /* a Kimutatások megnyitásakor: friss adat, a boltlista a mostani jogosultság szerint */
   vgZ.clear(); vgNezett.clear(); vgMaKerve.clear(); vg.kesz = false; vg.valtozott = false;
   const o = vgOsszesBolt(); vg.boltok = vg.boltok.filter(b => o.includes(b)); if (!vg.boltok.length) vg.boltok = o.slice();
   $('vg-bolt-szuro').hidden = o.length < 2;
   document.querySelectorAll('.vg-tipus [data-t]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.t === vg.tipus)));
   vgListaRajz(); vgFeliratok(); vgHiba(''); vgRajz();
+  requestAnimationFrame(vgGombIllesz);
   let ful = 'graf'; try { ful = localStorage.getItem('zarospapir:kimutatasFul') || 'graf'; } catch (e) {}
   vgFul(ful !== 'lista');
 }
@@ -12079,8 +12086,8 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261219164232';
-const VERZIO_SZAM = '417';   /* hányadik változat (pl. V369) */
+const VALTOZAT = '20261219172948';
+const VERZIO_SZAM = '418';   /* hányadik változat (pl. V369) */
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
