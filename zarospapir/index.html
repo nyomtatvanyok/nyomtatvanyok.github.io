@@ -1411,6 +1411,13 @@ input.bill-jelzes, .ide-jelzes { box-shadow: 0 0 0 4px rgba(122,58,14,.35) !impo
 .billentyuzet .billentyuzet-betu button.fn { font: 700 14px/1 var(--szoveg); }
 .billentyuzet .billentyuzet-betu button.ket { grid-column: span 4; }
 .billentyuzet .billentyuzet-betu button.kukac { font: 700 24px/1 var(--szoveg); }
+.datum-doboz { position: relative; display: block; min-width: 0; }
+.zt-szuro:has(.datum-doboz) { min-width: 0; }
+.datum-gomb { width: 100%; min-width: 0; }
+@media (max-width: 380px) { .datum-gomb { padding-left: 10px !important; padding-right: 10px !important; } .datum-gomb svg { display: none; } #vn-mutat, #vn-excel { font-size: 16px; padding-left: 8px; padding-right: 8px; } }
+.datum-doboz > input[type="date"] { position: absolute; left: 0; bottom: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
+.datum-gomb .datum-szoveg { flex: 1 1 auto; min-width: 0; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.datum-gomb svg { flex: none; }
 .bill-javaslat { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px 0 4px; }
 .bill-javaslat[hidden] { display: none; }
 .billentyuzet .bill-javaslat button { flex: none; min-height: 44px; padding: 0 16px; border-radius: 22px; border: 2px solid var(--morzsa); background: linear-gradient(180deg, #fff, #fbf3e6); color: var(--barna); font: 700 17px/1 var(--szoveg); box-shadow: 0 2px 6px rgba(74,40,16,.08); }
@@ -9472,10 +9479,12 @@ function riportLista() {
     const hz = d.hianyzoBeall;
     if (b === HIANYZO) { const m = document.createElement('span'); m.textContent = !d.hianyzo ? 'Ehhez előbb frissíteni kell a szerver programot (új verzió telepítése).' : (hz && !hz.be ? 'A figyelés KI van kapcsolva.' : `Minden nap ${hz ? hz.ora : 22}:00 körül megnézi, melyik aktív boltból nem jött még aznapi zárás, és levelet küld róla.`); ki.appendChild(m); }
     const c = document.createElement('span'); c.textContent = cimek.length ? cimek.join(', ') : 'Senki nem kap levelet.'; if (!cimek.length) c.classList.add('nincs'); ki.appendChild(c);
-    const m = document.createElement('button'); m.type = 'button'; m.className = 'gomb-2'; m.textContent = 'Módosítás';
-    m.setAttribute('aria-label', `${b === MINDEN_BOLT ? 'Minden bolt' : b === HAJNALI ? 'Hajnali Excel jelentés' : b === HIANYZO ? 'Hiányzó zárás figyelés' : b}: címzettek módosítása`);
-    m.addEventListener('click', () => riportUrlap(b)); if ((b === HAJNALI && !d.hajnali) || (b === HIANYZO && !d.hianyzo)) m.disabled = true;
-    li.append(ki, m); ul.appendChild(li);
+    const tiltva = (b === HAJNALI && !d.hajnali) || (b === HIANYZO && !d.hianyzo);
+    const nevSz = nev.firstChild.textContent;
+    const uj = listaElem({ nev: nevSz, pirulak: [p.textContent], reszlet: [...ki.querySelectorAll(':scope > span')],
+      ceruza: tiltva ? null : { cimke: `${nevSz}: címzettek módosítása`, fn: () => riportUrlap(b) } });
+    if (li.className) uj.classList.add(li.className);
+    ul.appendChild(uj);
   });
   const a = $('riport-archiv'); a.hidden = !d.archiv; if (d.archiv) a.href = d.archiv;
 }
@@ -10003,6 +10012,7 @@ function kezeloNezet(melyik) {
   $('kezelo-urlap').hidden = melyik !== 'urlap';
   document.querySelector('#kezelo-ablak .kezelo-kartya').classList.toggle('ku-mod', melyik === 'urlap');
   $('jelszo-urlap').hidden = melyik !== 'jelszo';
+  if (melyik === 'jelszo' && typeof szemAlap === 'function') szemAlap($('jelszo-urlap'));
 }
 function kezeloNyit(cim) { kezeloElozo = document.activeElement; $('kezelo-cim').textContent = cim; $('kezelo-ablak').hidden = false; $('kezelo-x').focus(); }
 function kezeloZar() { $('kezelo-ablak').hidden = true; if (kezeloElozo && kezeloElozo.isConnected) kezeloElozo.focus(); }
@@ -10042,6 +10052,25 @@ async function kezeloHivas(action, payload, szoveg) {
   betoltoMutat(szoveg); merfold(90);
   try { const d = await gasHivas(action, payload); await betoltoKesz(); return d; }
   catch (e) { await betoltoKesz(); if (e.code === 'AUTH') { kezeloZar(); riportZar(); ztZar(true); vnZar(); vkZar(); szerkesztoKi(); belepesHiba('Lejárt a belépésed. Lépj be újra.'); } throw e; }
+}
+function listaElem(o) {   /* egységes, lenyitható listasor: 1. sor név, 2. sor címkék + leírás; kinyitva ceruza (és kuka) és a részletek */
+  const li = document.createElement('li'); li.className = 'ku-elem';
+  const fej = document.createElement('div'); fej.className = 'ku-elem-fej';
+  const ki = document.createElement('button'); ki.type = 'button'; ki.className = 'ki'; ki.setAttribute('aria-expanded', 'false');
+  const bb = document.createElement('b'); const nv = document.createElement('span'); nv.className = 'ku-nev-sz'; nv.textContent = o.nev; bb.appendChild(nv); ki.appendChild(bb);
+  const po = document.createElement('div'); po.className = 'ku-sor2';
+  (o.pirulak || []).forEach(t => { const x = document.createElement('span'); x.className = 'pirula-kicsi'; x.textContent = t; po.appendChild(x); });
+  if (o.poz) { const pz = document.createElement('span'); pz.className = 'ku-poz-sz'; pz.textContent = o.poz; po.appendChild(pz); }
+  const ny = document.createElement('i'); ny.className = 'ku-nyil'; ny.setAttribute('aria-hidden', 'true'); ny.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const gb = document.createElement('div'); gb.className = 'ku-elem-gombok';
+  if (o.ceruza) { const m = document.createElement('button'); m.type = 'button'; m.className = 'ceruza'; m.innerHTML = CERUZA; m.dataset.tipp = 'Módosítás'; m.setAttribute('aria-label', o.ceruza.cimke); m.addEventListener('click', o.ceruza.fn); gb.appendChild(m); }
+  if (o.kuka) { const k = document.createElement('button'); k.type = 'button'; k.className = 'kuka'; k.innerHTML = KUKA; k.dataset.tipp = 'Törlés'; k.setAttribute('aria-label', o.kuka.cimke); k.addEventListener('click', o.kuka.fn); gb.appendChild(k); }
+  fej.append(ki, po, ny, gb);
+  const r = document.createElement('div'); r.className = 'ku-elem-reszlet'; r.hidden = true; (o.reszlet || []).forEach(x => r.appendChild(x));
+  const valt = () => { const nyit = r.hidden; r.hidden = !nyit; li.classList.toggle('nyitva', nyit); ki.setAttribute('aria-expanded', String(nyit)); };
+  ki.addEventListener('click', valt); ny.addEventListener('click', valt); po.addEventListener('click', valt);
+  li.append(fej, r);
+  return li;
 }
 function kezeloRajz() {
   const ul = $('kezelo-lista'); ul.textContent = '';
@@ -10147,6 +10176,24 @@ $('ku-poz-gomb').addEventListener('click', jogZar);
 /* a többi legördülő lista is ugyanilyen: a rejtett <select> tárolja az értéket, a program változatlanul azt használja */
 const VAL_NYIL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 let valNyitott = null;
+function datumSzep(inp) {   /* dátummező: a többi választóhoz hasonló gomb, magyar dátummal; koppintásra a telefon naptára nyílik */
+  if (!inp || inp.dataset.szep) return; inp.dataset.szep = '1';
+  const d = document.createElement('span'); d.className = 'datum-doboz'; inp.parentNode.insertBefore(d, inp); d.appendChild(inp);
+  const g = document.createElement('button'); g.type = 'button'; g.className = 'poz-gomb valaszto-gomb datum-gomb'; g.id = inp.id + '-gomb';
+  g.innerHTML = '<span class="datum-szoveg"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  d.appendChild(g); inp.tabIndex = -1;
+  const NAP = ['vasárnap', 'hétfő', 'kedd', 'szerda', 'csütörtök', 'péntek', 'szombat'];
+  const sync = () => { const v = inp.value, t = g.querySelector('.datum-szoveg');
+    if (/^\d{4}-\d{2}-\d{2}$/.test(v)) { const dt = new Date(v + 'T12:00:00'); t.textContent = v.replace(/-/g, '.') + '.'; g.title = NAP[dt.getDay()]; g.classList.remove('ures'); }
+    else { t.textContent = 'Válassz'; g.classList.add('ures'); } };
+  const dv = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+  Object.defineProperty(inp, 'value', { configurable: true, get() { return dv.get.call(this); }, set(v) { dv.set.call(this, v); sync(); } });
+  inp.addEventListener('input', sync); inp.addEventListener('change', sync);
+  g.addEventListener('click', () => { try { inp.showPicker(); } catch (e) { inp.focus(); inp.click(); } });
+  const lb = inp.closest('label'); if (lb) lb.addEventListener('click', e => { if (e.target === lb || e.target.tagName === 'SPAN' && !g.contains(e.target)) e.preventDefault(); });
+  sync();
+}
+['vn-tol', 'vn-ig', 'nyt-datum'].forEach(id => datumSzep($(id)));
 function valasztoSzep(sel) {
   if (sel.dataset.szep || sel.classList.contains('rejtett-valaszto')) return; sel.dataset.szep = '1';
   const P = HTMLSelectElement.prototype, dv = Object.getOwnPropertyDescriptor(P, 'value'), di = Object.getOwnPropertyDescriptor(P, 'selectedIndex');
@@ -10644,6 +10691,13 @@ $('belepo-megse').addEventListener('click', belepoZar);
 $('belepo-ablak').addEventListener('mousedown', e => { if (e.target === $('belepo-ablak')) belepoZar(); });
 $('belepo-ablak').addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); belepoZar(); } });
 const SZEM_NYIT = '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0"/><circle cx="12" cy="12" r="3"/></g></svg>', SZEM_CSUK = '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c4.86 0 8.72 3.1 9.94 6.65a1 1 0 0 1 0 .7 10.75 10.75 0 0 1-1.44 2.49"/><path d="M14.08 14.16a3 3 0 0 1-4.24-4.24"/><path d="M17.48 17.5A10.75 10.75 0 0 1 2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 4.45-5.14"/><path d="M2 2l20 20"/></g></svg>';
+['jsz-regi', 'jsz-uj', 'jsz-uj2'].forEach(id => {   /* jelszócsere: ugyanaz a szem gomb, mint a többi jelszómezőnél */
+  const j = $(id), sor = document.createElement('div'); sor.className = 'jelszo-sor'; j.parentNode.insertBefore(sor, j); sor.appendChild(j);
+  const g = document.createElement('button'); g.type = 'button'; g.className = 'szem-gomb'; sor.appendChild(g);
+  szemValt(g, false);
+  g.addEventListener('click', () => { szemValt(g, j.type === 'password'); j.type = j.type === 'password' ? 'text' : 'password'; });
+});
+function szemAlap(gy) { gy.querySelectorAll('.jelszo-sor').forEach(s => { const j = s.querySelector('input'), g = s.querySelector('.szem-gomb'); if (j && g) { j.type = 'password'; szemValt(g, false); } }); }
 function szemValt(g, latszik) {   /* szem ikon: áthúzott szem, ha a jelszó látszik (megnyomva elrejti) */
   g.innerHTML = latszik ? SZEM_CSUK : SZEM_NYIT; g.setAttribute('aria-pressed', String(latszik));
   const t = latszik ? 'Jelszó elrejtése' : 'Jelszó megjelenítése'; g.setAttribute('aria-label', t); g.dataset.tipp = t;
@@ -10946,8 +11000,8 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261219122156';
-const VERZIO_SZAM = '399';   /* hányadik változat (pl. V369) */
+const VALTOZAT = '20261219122902';
+const VERZIO_SZAM = '400';   /* hányadik változat (pl. V369) */
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
