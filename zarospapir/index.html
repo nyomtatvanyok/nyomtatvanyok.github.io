@@ -619,7 +619,7 @@ html.szerk-mod .mezo-fej > span { flex: 1 1 140px; }
   display: grid; gap: 14px; background: var(--feher); border: 4px solid var(--barna); border-radius: 16px; padding: 22px 24px 24px;
   box-shadow: 0 18px 50px rgba(74,40,16,.25); }
 .sugo-kartya .alcim { margin: 0; padding-right: 56px; font-size: 15px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--masodlagos); }
-.sugo-kartya h3 { margin: -8px 0 0; padding-right: 56px; font-size: 26px; line-height: 1.2; color: var(--barna); }
+.sugo-kartya h3 { margin: -8px 0 0; padding-right: 56px; font-size: 24px; line-height: 1.2; color: var(--barna); }
 .sugo-szoveg { margin: 0; font-size: 21px; line-height: 1.5; overflow-wrap: anywhere; }
 .sugo-szoveg ul, .sugo-szoveg ol, .formazott ul, .formazott ol { margin: 6px 0; padding-left: 28px; }
 .sugo-szoveg li, .formazott li { margin: 3px 0; }
@@ -1122,7 +1122,7 @@ body.zt-nem-admin #zt-lista .kuka, body.zt-nem-admin #zn-torol, body.zt-vezeto #
 .tz-folyamat .betolto-szazalek small { font-size: .5em; margin-left: 2px; }
 .tz-folyamat .betolto-csik { height: 12px; }
 .zn-kartya { width: min(900px, 100%); height: calc(100dvh - 32px); display: flex; flex-direction: column; }
-.zn-kartya > .belepo-fej h3 { font-size: 20px; }
+.zn-kartya > .belepo-fej h3 { font-size: 24px; padding-right: 56px; }
 .zn-kartya .parban { flex: none; }
 .zn-al { margin: -6px 0 0; color: var(--masodlagos); font-size: 16px; }
 .zn-keret { position: relative; flex: 1 1 auto; min-height: 160px; border: 2px solid var(--morzsa); border-radius: 12px; overflow: hidden; background: #f4f1ec; }
@@ -11013,8 +11013,8 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261219123453';
-const VERZIO_SZAM = '402';   /* hányadik változat (pl. V369) */
+const VALTOZAT = '20261219123831';
+const VERZIO_SZAM = '403';   /* hányadik változat (pl. V369) */
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
