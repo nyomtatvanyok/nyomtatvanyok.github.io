@@ -696,9 +696,11 @@ textarea:focus-visible { outline: 3px solid var(--gomb); outline-offset: 2px; }
 .oldal > .lablec .belepes .kor { width: 32px; height: 32px; background: linear-gradient(180deg, #fff, #fbf3e6); border: 1.5px solid var(--morzsa); color: var(--barna); }
 .oldal > .lablec .belepes .kor svg { width: 18px; height: 18px; }
 .oldal > .lablec .belepes b { font-size: 15px; color: var(--barna); }
-#kilep-fent .kor { overflow: hidden; }
 .kilep-nyil { transform-box: view-box; }
-#kilep-fent.megy .kilep-nyil, #szerk-ki.megy .kilep-nyil { animation: kilepNyil .48s ease-in forwards; }
+#szerk-ki.megy .kilep-nyil { animation: kilepNyil .48s ease-in forwards; }
+#kilep-fent.megy .kor { animation: kilepKor .42s cubic-bezier(.45,0,.4,1) forwards; position: relative; z-index: 1; }   /* a kör az ikonnal balról jobbra végigcsúszik a gombon */
+#kilep-fent.megy > span:not(.kor) { transition: opacity .2s; opacity: 0; }
+@keyframes kilepKor { 0% { transform: translateX(0); } 100% { transform: translateX(var(--kx, 120px)); } }
 @keyframes kilepNyil { 0% { transform: translateX(-4px); opacity: 1; } 45% { transform: translateX(3px); opacity: 1; } 100% { transform: translateX(16px); opacity: 0; } }
 .belepes { display: inline-flex; align-items: center; gap: 12px; background: var(--feher); border: 2px solid var(--morzsa); border-radius: 14px;
   min-height: 58px; padding: 8px 18px 8px 10px; text-align: left; color: var(--kakao); }
@@ -752,6 +754,8 @@ input.cimletes { cursor: pointer; background: var(--feher); }
 /* belépő ablak */
 .belepo-ablak { position: fixed; inset: 0; z-index: 88; display: flex; padding: 16px 16px calc(16px + var(--billentyu-h, 0px)); background: rgba(74,40,16,.35); overflow-y: auto; overscroll-behavior: contain; }
 .belepo-ablak > * { margin: auto; flex: none; }   /* középen, de ha nem fér ki (pl. nyitott billentyűzet), görgethető */
+html.bill-nyitva .belepo-ablak { padding-bottom: var(--billentyu-h, 0px); }   /* nyitott billentyűzetnél az ablak rásimul a billentyűzetre, nincs rés */
+html.bill-nyitva .belepo-ablak > * { margin-bottom: 0; max-height: calc(100dvh - 16px - var(--billentyu-h, 0px)) !important; border-bottom-left-radius: 0; border-bottom-right-radius: 0; border-bottom-width: 0; }
 .belepo-kartya { position: relative; width: min(460px, 100%); display: grid; gap: 14px; background: var(--feher); border: 4px solid var(--barna);
   border-radius: 16px; padding: 22px 24px calc(22px + var(--also-sav)); box-shadow: 0 18px 50px rgba(74,40,16,.25); }
 .belepo-fej { display: flex; gap: 12px; align-items: center; padding-right: 56px; }
@@ -1007,8 +1011,12 @@ html.bill-nyitva .kezelo-kartya.ku-mod .ku-gorgo { overflow: visible; }
 .vn-penz-hely > b { font-size: 15px; color: var(--kakao); }
 @supports (grid-template-rows: subgrid) { .vn-penz-hely { grid-row: span 2; grid-template-rows: subgrid; } .vn-penz-hely > b { align-self: end; } }   /* a táblák fejléce egy sorba kerül, akármilyen hosszú a cím */
 #vk-kep { width: 100%; height: auto; display: block; border: 2px solid var(--morzsa); border-radius: 8px; background: #fff; min-height: 200px; }
-.ku-boltok { border: 2px solid var(--morzsa); border-radius: 12px; padding: 10px 12px 12px; margin: 0; display: grid; gap: 10px; }
-.ku-boltok legend { font-size: 17px; font-weight: 700; padding: 0 6px; }
+.ku-boltok { display: grid; gap: 6px; }
+.ku-bolt-panel { display: grid; gap: 8px; padding: 10px; }
+.ku-bolt-panel .ku-boltok-lista { grid-template-columns: 1fr; max-height: 300px; overflow-y: auto; overscroll-behavior: contain; }
+#ku-bolt-felirat { display: flex; flex-wrap: wrap; gap: 6px; text-align: left; min-width: 0; }
+#ku-bolt-felirat .bolt-chip { font-size: 15px; font-weight: 700; color: var(--kakao); background: var(--krem); border: 1px solid var(--morzsa); border-radius: 999px; padding: 3px 10px; }
+.poz-gomb.ures #ku-bolt-felirat { font-weight: 600; }
 .ku-boltok-gombok { display: flex; gap: 8px; }
 .ku-boltok-gombok .gomb-2 { min-height: 40px; padding: 4px 14px; }
 .ku-boltok-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 6px; }
@@ -1196,6 +1204,8 @@ body.zt-nem-admin #zt-lista .kuka, body.zt-nem-admin #zn-torol, body.zt-vezeto #
 .poz-gomb[aria-expanded="true"] svg { transform: rotate(180deg); }
 .poz-panel { margin-top: 6px; padding: 6px; background: #fff; border: 1.5px solid var(--morzsa); border-radius: 16px; box-shadow: 0 10px 26px rgba(74,40,16,.16); }
 .poz-panel[hidden] { display: none; }
+.poz-doboz > .poz-gomb[aria-expanded="true"] { border-bottom-color: #fff; border-radius: 14px 14px 0 0; }   /* lenyitva a gomb és a lista egy keretben */
+.poz-doboz > .poz-gomb[aria-expanded="true"] + .poz-panel { margin-top: 0; border: 2px solid var(--barna); border-top: 0; border-radius: 0 0 14px 14px; box-shadow: 0 16px 20px -12px rgba(74,40,16,.18); }
 .poz-lista { margin: 0; padding: 0; list-style: none; max-height: 250px; overflow-y: auto; overscroll-behavior: contain; }
 .poz-lista li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px; border-radius: 11px; cursor: pointer; font-weight: 700; font-size: 16.5px; color: var(--kakao); }
 .poz-lista li small { flex: none; font-size: 13px; font-weight: 700; color: #9b6a3f; background: var(--liszt); padding: 2px 8px; border-radius: 999px; }
@@ -1859,7 +1869,9 @@ window.ceruzaLap = function (keret) {
     requestAnimationFrame(lep);
   }
   requestAnimationFrame(lep);
+  var indult = Date.now(), MIN = 900;   /* villámgyors, de mindig látszik (legalább ennyi ms) */
   window.inditoKesz = function () {
+    var hatra = MIN - (Date.now() - indult); if (hatra > 0) { cel = 100; setTimeout(window.inditoKesz, hatra); return; }
     if (kesz) return; kesz = true;
     document.getElementById('ind-szazalek').textContent = 100; document.getElementById('ind-csik').style.width = '100%'; document.getElementById('ind-szoveg').textContent = 'Kész';
     el.classList.add('megy'); document.documentElement.classList.remove('indito-nyitva');
@@ -2433,10 +2445,16 @@ window.ceruzaLap = function (keret) {
       <select id="ku-szerep" class="rejtett-valaszto" tabindex="-1" aria-hidden="true"><option value="vezető">Vezető – a kiválasztott boltok zárásait nézi meg</option><option value="szerkesztő">Szerkesztő – magyarázatokat és beállításokat ír</option><option value="admin">Admin – mindenhez hozzáfér</option></select>
       </div>
       <div class="ku-gorgo">
-      <fieldset class="ku-boltok" id="ku-boltok" hidden><legend>Melyik boltokat láthatja?</legend>
-        <div class="ku-boltok-gombok"><button type="button" class="gomb-2" id="ku-mind">Mind</button><button type="button" class="gomb-2" id="ku-semmi">Egyik sem</button></div>
-        <div class="ku-boltok-lista" id="ku-boltok-lista"></div>
-      </fieldset>
+      <div class="ku-boltok" id="ku-boltok" hidden>
+        <label for="ku-bolt-gomb">Melyik boltokat láthatja?</label>
+        <div class="poz-doboz">
+          <button type="button" class="poz-gomb" id="ku-bolt-gomb" aria-expanded="false"><span id="ku-bolt-felirat"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <div class="poz-panel ku-bolt-panel" id="ku-bolt-panel" hidden>
+            <div class="ku-boltok-gombok"><button type="button" class="gomb-2" id="ku-mind">Mind</button><button type="button" class="gomb-2" id="ku-semmi">Egyik sem</button></div>
+            <div class="ku-boltok-lista" id="ku-boltok-lista"></div>
+          </div>
+        </div>
+      </div>
       <label for="ku-jelszo" id="ku-jelszo-cim">Jelszó</label>
       <div class="jelszo-sor"><input type="password" id="ku-jelszo" autocomplete="new-password"><button type="button" class="szem-gomb" id="ku-mutat" aria-label="Jelszó megjelenítése" data-tipp="Jelszó megjelenítése"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0"/><circle cx="12" cy="12" r="3"/></g></svg></button></div>
       <p class="tipp" id="ku-jelszo-tipp">Legalább 6 karakter. Ezt a jelszót add át neki személyesen.</p>
@@ -6743,6 +6761,12 @@ document.addEventListener('click', e => { if (!$('naptar').hidden && !e.target.c
 $('datum').addEventListener('blur', () => { const d = datumOlvas($('datum').value); if (d) { $('datum').value = allapot.datum = d.szoveg; frissit(); } });
 $('ma-gomb').addEventListener('click', () => { $('datum').value = allapot.datum = maiDatum(); datumFrissit(); frissit(); });
 // Tegnapi zárás javítása: csak a dátumot állítja a tegnapi napra; a mentéskor a szerver „…_javítás” néven teszi a felhőbe, és ez lesz az érvényes
+function tegnapFelirat() {   /* pl. „Tegnapi (12.18.) zárás javítása” */
+  const p = new Intl.DateTimeFormat('en-CA', { timeZone: tz, month: '2-digit', day: '2-digit' }).formatToParts(new Date(Date.now() - 864e5));
+  const ho = (p.find(x => x.type === 'month') || {}).value, nap = (p.find(x => x.type === 'day') || {}).value;
+  $('tegnap-javit-gomb').textContent = ho && nap ? `Tegnapi (${ho}.${nap}.) zárás javítása` : 'Tegnapi zárás javítása';
+}
+tegnapFelirat(); setInterval(tegnapFelirat, 60000); document.addEventListener('visibilitychange', () => { if (!document.hidden) tegnapFelirat(); });
 $('tegnap-javit-gomb').addEventListener('click', () => {
   const t = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(Date.now() - 864e5)).replace(/-/g, '.') + '.';
   $('datum').value = allapot.datum = t; datumFrissit(); frissit();
@@ -9739,11 +9763,13 @@ document.addEventListener('click', e => {   /* a menü Kijelentkezés csempéje 
 }, true);
 $('kilep-fent').addEventListener('click', () => {   /* a kilépés nyila balról jobbra kicsúszik, utána kijelentkezés */
   const g = $('kilep-fent'); if (g.classList.contains('megy')) return;
-  g.classList.add('megy'); setTimeout(() => { g.classList.remove('megy'); $('szerk-ki').click(); }, 480);
+  const gr = g.getBoundingClientRect(), kr = g.querySelector('.kor').getBoundingClientRect(); g.style.setProperty('--kx', Math.max(0, gr.right - kr.right - (kr.left - gr.left)) + 'px');
+  g.classList.add('megy'); setTimeout(() => { $('szerk-ki').click(); setTimeout(() => g.classList.remove('megy'), 400); }, 540);
 });
-$('szerk-ki').addEventListener('click', () => {
+$('szerk-ki').addEventListener('click', async () => {   /* villámgyors töltő: Kijelentkezés */
+  betoltoMutat('Kijelentkezés'); merfold(95);
   if (gasMod && gasToken) gasHivas('kilepes', {}).catch(() => {});
-  szerkesztoKi();
+  try { szerkesztoKi(); } finally { await varj(350); await betoltoKesz(); }
 });
 
 /* --- riport e-mailek (admin): boltonként a címzettek --- */
@@ -10454,7 +10480,24 @@ function kuBoltokRajz(jelolt) {
     const t = document.createElement('span'); t.textContent = b; lb.append(cb, t); l.appendChild(lb);
   });
   $('ku-boltok').hidden = $('ku-szerep').value !== 'vezető';
+  kuBoltFelirat(); kuBoltZar();
 }
+/* összecsukva: a kijelölt boltok felsorolva (kis címkékként) */
+function kuBoltFelirat() {
+  const f = $('ku-bolt-felirat'), osszes = [...document.querySelectorAll('#ku-boltok-lista input')], jelolt = osszes.filter(i => i.checked).map(i => i.value);
+  f.textContent = ''; $('ku-bolt-gomb').classList.toggle('ures', !jelolt.length);
+  if (!jelolt.length) { f.textContent = 'Nincs kiválasztva bolt'; return; }
+  if (jelolt.length === osszes.length && osszes.length > 1) { const c = document.createElement('span'); c.className = 'bolt-chip'; c.textContent = `Minden bolt (${jelolt.length})`; f.appendChild(c); return; }
+  jelolt.forEach(b => { const c = document.createElement('span'); c.className = 'bolt-chip'; c.textContent = b; f.appendChild(c); });
+}
+function kuBoltZar() { $('ku-bolt-panel').hidden = true; $('ku-bolt-gomb').setAttribute('aria-expanded', 'false'); }
+$('ku-bolt-gomb').addEventListener('click', () => {
+  if (!$('ku-bolt-panel').hidden) { kuBoltZar(); return; }
+  try { jogZar(); } catch (e) {}
+  $('ku-bolt-panel').hidden = false; $('ku-bolt-gomb').setAttribute('aria-expanded', 'true');
+});
+$('ku-boltok-lista').addEventListener('change', kuBoltFelirat);
+document.addEventListener('click', e => { if (!$('ku-bolt-panel').hidden && !e.target.closest('#ku-boltok .poz-doboz')) kuBoltZar(); });
 $('ku-szerep').addEventListener('change', () => { $('ku-boltok').hidden = $('ku-szerep').value !== 'vezető'; });
 /* jogosultság: ugyanolyan gombbal nyíló lista, mint a pozíció (a rejtett select tárolja az értéket) */
 function jogReszek(o) { const t = o.textContent.split(' – '), le = t.slice(1).join(' – '); return [t[0], le ? le[0].toUpperCase() + le.slice(1) : '']; }
@@ -10551,8 +10594,8 @@ function valasztoSzep(sel) {
 document.addEventListener('click', e => { if (valNyitott && !e.target.closest('.valaszto')) valNyitott(); }, true);
 document.querySelectorAll('.belepo-ablak select, .sugo-ablak select').forEach(valasztoSzep);
 jogFrissit();
-$('ku-mind').addEventListener('click', () => document.querySelectorAll('#ku-boltok-lista input').forEach(i => { i.checked = true; }));
-$('ku-semmi').addEventListener('click', () => document.querySelectorAll('#ku-boltok-lista input').forEach(i => { i.checked = false; }));
+$('ku-mind').addEventListener('click', () => { document.querySelectorAll('#ku-boltok-lista input').forEach(i => { i.checked = true; }); kuBoltFelirat(); });
+$('ku-semmi').addEventListener('click', () => { document.querySelectorAll('#ku-boltok-lista input').forEach(i => { i.checked = false; }); kuBoltFelirat(); });
 $('szerk-kezeles').addEventListener('click', async () => {
   try { kezeloLista = await kezeloHivas('szerkesztok', {}, 'A felhasználók betöltése'); } catch (er) { belepesHiba(er.message); return; }
   kezeloRajz(); kezeloNezet('lista'); kezeloNyit('Felhasználók');
@@ -11302,8 +11345,8 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261219153320';
-const VERZIO_SZAM = '413';   /* hányadik változat (pl. V369) */
+const VALTOZAT = '20261219160601';
+const VERZIO_SZAM = '412';   /* hányadik változat (pl. V369) */
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
