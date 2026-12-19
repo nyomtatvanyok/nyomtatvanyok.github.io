@@ -11033,15 +11033,14 @@ if (gasMod) {
   const elozo = olvas('zarospapir:sugok');
   if (elozo && typeof elozo === 'object') { Object.assign(sugok, sugoEgysegesit(elozo)); infoFrissit(); }
   katRajz();
-  try { inditoAllapot(70, 'Súgók betöltése'); setTimeout(inditoKesz, 4000); } catch (e) {}   /* lassú internetnél sem vár tovább (a tárolt súgók már megvannak) */
   window.__sugokKesz = gasHivas('sugok', {}).catch(() => varj(2500 + Math.random() * 2000).then(() => gasHivas('sugok', {}))).then(d => {
     for (const k of Object.keys(sugok)) delete sugok[k];
     Object.assign(sugok, sugoEgysegesit(d || {}));
     tarol('zarospapir:sugok', sugok); infoFrissit(); katRajz();
     kesobb(kepekElore, 1500);
-  }).catch(() => {}).then(() => { try { inditoKesz(); } catch (e) {} });
+  }).catch(() => {});
   kesobb(kepekElore, 800);
-} else { try { inditoKesz(); } catch (e) {} }
+}
 
 /* --- közös tárhely: súgók betöltése mindenkinek --- */
 if (claudeFelulet) {
@@ -11303,8 +11302,8 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261219152506';
-const VERZIO_SZAM = '411';   /* hányadik változat (pl. V369) */
+const VALTOZAT = '20261219153320';
+const VERZIO_SZAM = '413';   /* hányadik változat (pl. V369) */
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
