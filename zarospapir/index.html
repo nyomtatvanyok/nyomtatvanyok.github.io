@@ -298,7 +298,8 @@ details.sugo ol { margin: 4px 0 0; padding-left: 22px; }
 /* 4.8 betöltő */
 .betolto { position: fixed; inset: 0; z-index: 900; display: grid; place-items: center; padding: 16px; background: rgba(251,246,236,.78);
   backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); opacity: 0; visibility: hidden; transition: opacity .18s, visibility .18s; }
-.betolto.lathato { opacity: 1; visibility: visible; }
+.betolto.lathato { opacity: 1; visibility: visible; touch-action: none; }
+html.betolto-nyitva, html.betolto-nyitva body { overflow: hidden !important; overscroll-behavior: none; }   /* a töltő alatt a háttér nem görgethető */
 .betolto-kartya { width: min(360px, 100%); display: grid; justify-items: center; gap: 14px; text-align: center; background: var(--feher);
   border: 4px solid var(--barna); border-radius: 16px; padding: 22px 30px 24px; box-shadow: 0 18px 50px rgba(74,40,16,.22); }
 .betolto-kartya .logo { width: 110px; height: 54px; }
@@ -6387,7 +6388,7 @@ function horgonnyal(fn) {
   const el = horgonyMezo(); if (!el) return fn();
   const y0 = el.getBoundingClientRect().top;
   const igazit = () => {
-    if (!el.isConnected || !el.getClientRects().length) return;
+    if (!el.isConnected || !el.getClientRects().length || horgonyMezo() !== el) return;   /* közben másik mezőre lépett (pl. Következő): azt már a billentyűzet igazítja, nem húzzuk vissza */
     const d = el.getBoundingClientRect().top - y0; if (Math.abs(d) < 1) return;
     const g = gorgetoSzulo(el); if (g) g.scrollTop += d; else window.scrollBy(0, d);
   };
@@ -6923,6 +6924,9 @@ function szazalek(p) {
   $('csik').style.width = p + '%';
   try { if (typeof kepLap !== 'undefined' && kepLap && !kepLap.closed && kepLap.kepSzazalek) kepLap.kepSzazalek(p); } catch (e) {}   // az új lap töltője is lássa
 }
+/* a töltő alatt a háttér nem görgethető (telefonon az ujjal húzás és számítógépen a görgő sem mozgatja) */
+new MutationObserver(() => document.documentElement.classList.toggle('betolto-nyitva', $('betolto').classList.contains('lathato'))).observe($('betolto'), { attributes: true, attributeFilter: ['class'] });
+['touchmove', 'wheel'].forEach(t => document.addEventListener(t, e => { if (document.documentElement.classList.contains('betolto-nyitva') && e.cancelable) e.preventDefault(); }, { passive: false, capture: true }));
 function betoltoMutat(szoveg) { $('betolto-szoveg').textContent = szoveg; szazalek(0); $('betolto').classList.add('lathato'); }
 function merfold(cel) {
   clearInterval(kuszIdozito);
@@ -11170,8 +11174,8 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261219144139';
-const VERZIO_SZAM = '409';   /* hányadik változat (pl. V369) */
+const VALTOZAT = '20261219150106';
+const VERZIO_SZAM = '410';   /* hányadik változat (pl. V369) */
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
