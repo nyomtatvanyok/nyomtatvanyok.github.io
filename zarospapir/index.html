@@ -888,7 +888,20 @@ html.bill-nyitva .kezelo-kartya.ku-mod .ku-gorgo { overflow: visible; }
 @media (max-height: 620px) { .kezelo-kartya.ku-mod { display: block; overflow-y: auto; } .kezelo-kartya.ku-mod .ku-gorgo { overflow: visible; } }
 .ku-latja { display: block; }
 .kezelo-lista li.ku-elem { display: block; padding: 0; }
-.ku-elem-fej { display: flex; align-items: center; gap: 8px; padding: 10px 10px 10px 14px; }
+.ku-elem-fej { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 10px 10px 14px; }
+.ku-elem-fej { display: grid !important; grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "nev nev nyil" "poz gomb gomb"; align-items: center; column-gap: 10px; row-gap: 2px; }
+.ku-elem-fej .ki { grid-area: nev; padding: 2px 0; }
+.ku-elem-fej .ki b { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kezelo-lista .ku-elem-fej .ki .ku-nev-sz { display: inline; font-size: 20px; color: inherit; }
+.ku-sor2 { grid-area: poz; display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 42px; cursor: pointer; }
+.ku-sor2 .pirula-kicsi { flex: none; margin: 0; }
+.ku-poz-sz { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16px; font-weight: 700; color: var(--masodlagos); }
+.ku-elem-fej .ku-nyil { grid-area: nyil; justify-self: end; }
+.ku-elem-gombok { grid-area: gomb; display: none; gap: 8px; justify-self: end; }
+.ku-elem.nyitva .ku-elem-gombok { display: flex; }
+.ku-elem-gombok .ceruza, .ku-elem-gombok .kuka { display: inline-grid; }
+.kezelo-lista li.ku-elem:not(.nyitva) .ku-elem-fej { grid-template-areas: "nev nev nyil" "poz poz nyil"; }
+.ik { width: 1.15em; height: 1.15em; vertical-align: -0.2em; margin-right: .4em; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 .ku-elem-fej .ki { flex: 1 1 auto; min-width: 0; text-align: left; background: none; border: 0; padding: 4px 0; font: inherit; color: inherit; cursor: pointer; }
 .ku-elem-fej .ki span { display: block; }
 .ku-elem-fej .ki b .pirula-kicsi { display: inline-block; }
@@ -1837,10 +1850,10 @@ html.bill-nyitva .telepito-golyo, html.gorgetve .telepito-golyo, body:has(#nev-p
           <div class="mezo-fej"><span>Aláírás rögzítése</span><span data-info="alairas" data-cim="Aláírás"></span></div>
           <button type="button" class="alairas-doboz" id="alairas-doboz" aria-haspopup="dialog">
             <img id="alairas-kep" alt="Az aláírásod" hidden>
-            <span id="alairas-ures">✍ Kattints ide, és rögzítsd az aláírásod</span>
+            <span id="alairas-ures"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4zM13.5 6.5l4 4"/></svg>Kattints ide, és rögzítsd az aláírásod</span>
           </button>
           <div class="alairas-gombok" id="alairas-gombok" hidden>
-            <button type="button" class="gomb-2" id="alairas-ujrair">✍ Újra aláírom</button>
+            <button type="button" class="gomb-2" id="alairas-ujrair"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4zM13.5 6.5l4 4"/></svg>Újra aláírom</button>
             <button type="button" class="gomb-2 veszely" id="alairas-torol">
               <svg viewBox="0 0 24 24" aria-hidden="true" style="width:20px;height:20px;vertical-align:-4px;margin-right:6px"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4.5A1.5 1.5 0 0 1 10.5 3h3A1.5 1.5 0 0 1 15 4.5V7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Aláírás törlése</button>
           </div>
@@ -2262,7 +2275,7 @@ html.bill-nyitva .telepito-golyo, html.gorgetve .telepito-golyo, body:has(#nev-p
   <button type="button" class="telepito-x" id="telepito-x" aria-label="Bezárás"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
   <img class="telepito-ikon" src="ikon/ikon-192.png" alt="">
   <div><h3 id="telepito-cim">Töltsd le az alkalmazást!</h3><p>Így egy kattintással megnyílik, mint bármelyik app a telefonodon.</p></div>
-  <button type="button" class="gomb-fo" id="telepito-gomb">📲 Letöltés az eszközre</button>
+  <button type="button" class="gomb-fo" id="telepito-gomb"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Letöltés az eszközre</button>
   <ol class="telepito-utmutato" id="telepito-utmutato" hidden></ol>
 </div>
 <button type="button" class="telepito-golyo" id="telepito-golyo" hidden aria-label="Alkalmazás letöltése" title="Alkalmazás letöltése">
@@ -2325,19 +2338,19 @@ html.bill-nyitva .telepito-golyo, html.gorgetve .telepito-golyo, body:has(#nev-p
     <p class="uzenet" id="kesz-archiv" hidden></p>
     <button type="button" class="gomb-2" id="kesz-ujra-archiv" hidden>Újrapróbálom a felhőbe mentést</button>
     <div class="kesz-gombok">
-      <button type="button" class="gomb-fo" id="kesz-megoszt" hidden>📤 Küldés a forgalmas csoportba (Messenger)</button>
+      <button type="button" class="gomb-fo" id="kesz-megoszt" hidden><span><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4 18-7z"/></svg>Küldés a forgalmas csoportba (Messenger)</span></button>
       <button type="button" class="gomb-fo" id="kesz-letolt">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 19h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         <span id="kesz-letolt-felirat">Letöltés az eszközre</span>
       </button>
-      <button type="button" class="gomb-2" id="kesz-uj-lap">🖼 Kép megnyitása új lapon</button>
+      <button type="button" class="gomb-2" id="kesz-uj-lap"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5M15.5 9.5h.01"/></svg>Kép megnyitása új lapon</button>
     </div>
     <p class="uzenet ok" id="kesz-uzenet" hidden></p>
     <ol class="tipp" id="kesz-lepesek-telefon" hidden>
       <li>A kép <b>már letöltődött</b> a telefonra<span class="kesz-lap-nyitva">, és <b>külön lapon is megnyílt</b></span>.</li>
-      <li id="kesz-lepes-megoszt">Kattints a <b>„📤 Küldés a forgalmas csoportba”</b> gombra, válaszd a <b>Messenger</b>t, majd a <b>forgalmas csoportot</b>, és nyomd meg a <b>Küldés</b> gombot.</li>
+      <li id="kesz-lepes-megoszt">Kattints a <b>„<svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4 18-7z"/></svg>Küldés a forgalmas csoportba”</b> gombra, válaszd a <b>Messenger</b>t, majd a <b>forgalmas csoportot</b>, és nyomd meg a <b>Küldés</b> gombot.</li>
       <li id="kesz-lepes-messenger">Ha fent megjelent: <b>✓ A zárás sikeresen elmentve</b>, nyisd meg a <b>Messengert</b>, és küldd el a képet a <b>forgalmas csoportba</b>.</li>
-      <li>Kattints a <b>„🖼 Kép megnyitása új lapon”</b> gombra, és <b>nyomd hosszan a képet → <span class="kesz-mentes-pont">„Kép letöltése”</span></b>, vagy fotózd le a képernyőt.</li>
+      <li>Kattints a <b>„<svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5M15.5 9.5h.01"/></svg>Kép megnyitása új lapon”</b> gombra, és <b>nyomd hosszan a képet → <span class="kesz-mentes-pont">„Kép letöltése”</span></b>, vagy fotózd le a képernyőt.</li>
     </ol>
     <ol class="tipp" id="kesz-lepesek-gep" hidden>
       <li>A kép <b>már letöltődött</b> a <b>Letöltések</b> mappába<span class="kesz-lap-nyitva">, és <b>külön lapon is megnyílt</b></span>.</li>
@@ -7073,8 +7086,8 @@ async function kimenoAllapot() {
   kimenoElozo = ossz; kimenoDb = db;
   if (!$('kesz-oldal').hidden || kepLapNyitva()) archivAllapot();   // a kész oldalon / a képoldalon: amíg tart a feltöltés, figyelmeztet; utána „✓ Feltöltve”
   p.hidden = !db || !$('kesz-oldal').hidden;   // a kész oldalon a sárga doboz mutatja (csíkkal), ott nem kell a kék sáv is
-  if (db) p.innerHTML = navigator.onLine ? `<b>📤 ${db > 1 ? db + ' zárás' : 'A zárás'} feltöltése a háttérben…</b><br>Ne zárd be az alkalmazást, és ne zárd le a telefont, amíg be nem fejeződik.`
-    : `<b>📤 ${db} zárás vár feltöltésre a felhőbe.</b><br>Nincs internet. Kapcsold be a mobilnetet vagy a wifit, és ne lépj ki, amíg fel nem töltődik.`;
+  if (db) p.innerHTML = navigator.onLine ? `<b><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4.5 4.5 0 0 1-.6-9A6 6 0 0 1 18 8.5a4 4 0 0 1-.5 9.5M12 12v8M9 15l3-3 3 3"/></svg>${db > 1 ? db + ' zárás' : 'A zárás'} feltöltése a háttérben…</b><br>Ne zárd be az alkalmazást, és ne zárd le a telefont, amíg be nem fejeződik.`
+    : `<b><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4.5 4.5 0 0 1-.6-9A6 6 0 0 1 18 8.5a4 4 0 0 1-.5 9.5M12 12v8M9 15l3-3 3 3"/></svg>${db} zárás vár feltöltésre a felhőbe.</b><br>Nincs internet. Kapcsold be a mobilnetet vagy a wifit, és ne lépj ki, amíg fel nem töltődik.`;
 }
 function hatterSzinkron() {   // Androidon az alkalmazás bezárása után is feltöltődik, amint lesz internet
   try { if ('serviceWorker' in navigator) navigator.serviceWorker.ready.then(r => r.sync && r.sync.register('kimeno')).catch(() => {}); } catch (e) {}
@@ -7192,8 +7205,8 @@ function archivAllapot() {
   const folyik = keszArchivHatter && kimenoDb > 0;   // a zárás még a telefonon vár: ha most bezárják az alkalmazást, nem jut el az archívumba
   a.hidden = !gasMod; a.className = 'uzenet ' + (folyik ? 'feltolt' : keszArchivOk ? 'ok' : 'hiba');
   if (folyik) { a.innerHTML = keszArchivSorban || !navigator.onLine
-      ? '📤 <b>Nincs internet.</b> Kapcsold be a mobilnetet vagy a wifit. <b>Ne lépj ki</b>, várd meg, amíg itt megjelenik: <b>✓ A zárás sikeresen elmentve</b>.'
-      : '⏳ <b>Mentés a felhőbe…</b><br>Ne zárd be az alkalmazást, és ne zárd le a telefont, amíg itt meg nem jelenik: <b>✓ A zárás sikeresen elmentve</b>. Általában néhány másodperc.<br><b>Utána</b> küldd el a képet a csoportba.'
+      ? '<svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4.5 4.5 0 0 1-.6-9A6 6 0 0 1 18 8.5a4 4 0 0 1-.5 9.5M12 12v8M9 15l3-3 3 3"/></svg><b>Nincs internet.</b> Kapcsold be a mobilnetet vagy a wifit. <b>Ne lépj ki</b>, várd meg, amíg itt megjelenik: <b>✓ A zárás sikeresen elmentve</b>.'
+      : '<svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9"/></svg><b>Mentés a felhőbe…</b><br>Ne zárd be az alkalmazást, és ne zárd le a telefont, amíg itt meg nem jelenik: <b>✓ A zárás sikeresen elmentve</b>. Általában néhány másodperc.<br><b>Utána</b> küldd el a képet a csoportba.'
         + '<span class="feltolt-sor"><span class="feltolt-csik"><i></i></span><span class="feltolt-szaz">0%</span></span><small class="feltolt-info" hidden></small>';
     feltoltInfo(feltoltInfoSzoveg);
     feltoltCsik();
@@ -7208,8 +7221,8 @@ function archivAllapot() {
   $('kesz-ujra-archiv').hidden = !gasMod || keszArchivOk;
   kepLapJelez();
   const mg = $('kesz-megoszt');   // a képet csak a feltöltés után lehet elküldeni
-  if (!mg.dataset.felirat) mg.dataset.felirat = mg.textContent;
-  mg.disabled = folyik; mg.textContent = folyik ? '⏳ Küldés a feltöltés után…' : mg.dataset.felirat;
+  if (!mg.dataset.felirat) mg.dataset.felirat = mg.innerHTML;
+  mg.disabled = folyik; mg.innerHTML = folyik ? '<span><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9"/></svg>Küldés a feltöltés után…</span>' : mg.dataset.felirat;
 }
 function keszOldalMutat() {
   tarol('zarospapir:zarasVolt', 1);   // az első zárás után már jöhet a nagy „Töltsd le az alkalmazást!” ablak
@@ -10029,16 +10042,17 @@ function kezeloRajz() {
     const li = document.createElement('li'); li.className = 'ku-elem';
     const fej = document.createElement('div'); fej.className = 'ku-elem-fej';
     const ki = document.createElement('button'); ki.type = 'button'; ki.className = 'ki'; ki.setAttribute('aria-expanded', 'false');
-    const b = document.createElement('b'); b.textContent = sz.nev || sz.email;
-    const p = document.createElement('span'); p.className = 'pirula-kicsi'; p.textContent = sz.szerep === 'admin' ? 'Admin' : sz.szerep === 'vezető' ? 'Vezető' : 'Szerkesztő'; b.appendChild(p);
-    if (sz.en) { const en = document.createElement('span'); en.className = 'pirula-kicsi'; en.textContent = 'Te'; b.appendChild(en); }
-    ki.append(b);
-    if (sz.pozicio) { const po = document.createElement('span'); po.className = 'ku-pozicio'; po.textContent = sz.pozicio; ki.appendChild(po); }
+    const b = document.createElement('b'); const nv = document.createElement('span'); nv.className = 'ku-nev-sz'; nv.textContent = sz.nev || sz.email; b.appendChild(nv);
+    const p = document.createElement('span'); p.className = 'pirula-kicsi'; p.textContent = sz.szerep === 'admin' ? 'Admin' : sz.szerep === 'vezető' ? 'Vezető' : 'Szerkesztő';     ki.append(b);
+    const po = document.createElement('div'); po.className = 'ku-sor2'; po.appendChild(p);
+    if (sz.en) { const en = document.createElement('span'); en.className = 'pirula-kicsi'; en.textContent = 'Te'; po.appendChild(en); }
+    if (sz.pozicio) { const pz = document.createElement('span'); pz.className = 'ku-poz-sz'; pz.textContent = sz.pozicio; po.appendChild(pz); }
     const ny = document.createElement('i'); ny.className = 'ku-nyil'; ny.setAttribute('aria-hidden', 'true'); ny.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     const m = document.createElement('button'); m.type = 'button'; m.className = 'ceruza'; m.innerHTML = CERUZA; m.dataset.tipp = 'Módosítás';
     m.setAttribute('aria-label', `${sz.nev || sz.email} módosítása`);
     m.addEventListener('click', () => urlapNyit(sz));
-    fej.append(ki, m);
+    const gb = document.createElement('div'); gb.className = 'ku-elem-gombok'; gb.appendChild(m);
+    fej.append(ki, po);
     if (!sz.en) {
       const k = document.createElement('button'); k.type = 'button'; k.className = 'kuka'; k.dataset.tipp = 'Törlés'; k.innerHTML = KUKA;
       k.setAttribute('aria-label', `${sz.nev || sz.email} törlése`);
@@ -10047,14 +10061,14 @@ function kezeloRajz() {
          'Ha nem akarod törölni, kattints a „Mégse, megtartom” gombra.'], 'Igen, törlöm', async () => {
           try { kezeloLista = await kezeloHivas('szerkesztoTorol', { email: sz.email }, 'Törlés…'); kezeloRajz(); } catch (er) { alert0(er.message); }
         }));
-      fej.appendChild(k);
+      gb.appendChild(k);
     }
-    fej.appendChild(ny);
+    fej.append(ny, gb);
     const r = document.createElement('div'); r.className = 'ku-elem-reszlet'; r.hidden = true;
     const e = document.createElement('span'); e.textContent = sz.email; r.appendChild(e);
     if (sz.szerep === 'vezető') { const bl = document.createElement('span'); bl.className = 'ku-latja'; const l = sz.boltok || []; bl.textContent = 'Látja: ' + (l.length ? l.join(' | ') : 'még nincs bolt'); r.appendChild(bl); }
     const valt = () => { const nyit = r.hidden; r.hidden = !nyit; li.classList.toggle('nyitva', nyit); ki.setAttribute('aria-expanded', String(nyit)); };
-    ki.addEventListener('click', valt); ny.addEventListener('click', valt);
+    ki.addEventListener('click', valt); ny.addEventListener('click', valt); po.addEventListener('click', valt);
     li.append(fej, r);
     ul.appendChild(li);
   });
@@ -10925,8 +10939,8 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261219114616';
-const VERZIO_SZAM = '394';   /* hányadik változat (pl. V369) */
+const VALTOZAT = '20261219115107';
+const VERZIO_SZAM = '395';   /* hányadik változat (pl. V369) */
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
