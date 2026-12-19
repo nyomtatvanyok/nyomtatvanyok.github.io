@@ -887,6 +887,18 @@ html.bill-nyitva .kezelo-kartya.ku-mod { display: block; overflow-y: auto; }
 html.bill-nyitva .kezelo-kartya.ku-mod .ku-gorgo { overflow: visible; }
 @media (max-height: 620px) { .kezelo-kartya.ku-mod { display: block; overflow-y: auto; } .kezelo-kartya.ku-mod .ku-gorgo { overflow: visible; } }
 .ku-latja { display: block; }
+.kezelo-lista li.ku-elem { display: block; padding: 0; }
+.ku-elem-fej { display: flex; align-items: center; gap: 8px; padding: 10px 10px 10px 14px; }
+.ku-elem-fej .ki { flex: 1 1 auto; min-width: 0; text-align: left; background: none; border: 0; padding: 4px 0; font: inherit; color: inherit; cursor: pointer; }
+.ku-elem-fej .ki span { display: block; }
+.ku-elem-fej .ki b .pirula-kicsi { display: inline-block; }
+.ku-elem-fej .ceruza, .ku-elem-fej .kuka { display: none; flex: none; }
+.ku-elem.nyitva .ku-elem-fej .ceruza, .ku-elem.nyitva .ku-elem-fej .kuka { display: inline-grid; }
+.ku-nyil { flex: none; display: grid; place-items: center; width: 36px; height: 42px; color: var(--barna, #7a3e12); cursor: pointer; }
+.ku-nyil svg { width: 24px; height: 24px; transition: transform .2s; }
+.ku-elem.nyitva .ku-nyil svg { transform: rotate(180deg); }
+.ku-elem-reszlet { padding: 0 14px 14px; }
+.ku-elem-reszlet span { display: block; font-size: 16px; color: var(--masodlagos); overflow-wrap: anywhere; }
 .ku-pozicio { display: block; font-size: 15px; font-weight: 700; color: var(--barna); }
 .riport-info { margin: 0; font-size: 16px; color: var(--tipp); }
 .riport-info b { color: var(--kakao); }
@@ -10014,30 +10026,36 @@ async function kezeloHivas(action, payload, szoveg) {
 function kezeloRajz() {
   const ul = $('kezelo-lista'); ul.textContent = '';
   kezeloLista.forEach(sz => {
-    const li = document.createElement('li');
-    const ki = document.createElement('div'); ki.className = 'ki';
+    const li = document.createElement('li'); li.className = 'ku-elem';
+    const fej = document.createElement('div'); fej.className = 'ku-elem-fej';
+    const ki = document.createElement('button'); ki.type = 'button'; ki.className = 'ki'; ki.setAttribute('aria-expanded', 'false');
     const b = document.createElement('b'); b.textContent = sz.nev || sz.email;
     const p = document.createElement('span'); p.className = 'pirula-kicsi'; p.textContent = sz.szerep === 'admin' ? 'Admin' : sz.szerep === 'vezető' ? 'Vezető' : 'Szerkesztő'; b.appendChild(p);
     if (sz.en) { const en = document.createElement('span'); en.className = 'pirula-kicsi'; en.textContent = 'Te'; b.appendChild(en); }
-    const e = document.createElement('span'); e.textContent = sz.email;
     ki.append(b);
     if (sz.pozicio) { const po = document.createElement('span'); po.className = 'ku-pozicio'; po.textContent = sz.pozicio; ki.appendChild(po); }
-    ki.appendChild(e);
-    if (sz.szerep === 'vezető') { const bl = document.createElement('span'); bl.className = 'ku-latja'; const l = sz.boltok || []; bl.textContent = 'Látja: ' + (l.length ? l.join(' | ') : 'még nincs bolt'); ki.appendChild(bl); }
-    const m = document.createElement('button'); m.type = 'button'; m.className = 'gomb-2'; m.textContent = 'Módosítás / új jelszó';
+    const ny = document.createElement('i'); ny.className = 'ku-nyil'; ny.setAttribute('aria-hidden', 'true'); ny.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    const m = document.createElement('button'); m.type = 'button'; m.className = 'ceruza'; m.innerHTML = CERUZA; m.dataset.tipp = 'Módosítás';
     m.setAttribute('aria-label', `${sz.nev || sz.email} módosítása`);
     m.addEventListener('click', () => urlapNyit(sz));
-    li.append(ki, m);
+    fej.append(ki, m);
     if (!sz.en) {
       const k = document.createElement('button'); k.type = 'button'; k.className = 'kuka'; k.dataset.tipp = 'Törlés'; k.innerHTML = KUKA;
       k.setAttribute('aria-label', `${sz.nev || sz.email} törlése`);
-      k.addEventListener('click', () => kerdez('Biztosan törölni akarod ezt a szerkesztőt?', 'Ezt a szerkesztőt törlöd:', `${sz.nev} (${sz.email})`,
+      k.addEventListener('click', () => kerdez('Biztosan törölni akarod ezt a felhasználót?', 'Ezt a felhasználót törlöd:', `${sz.nev} (${sz.email})`,
         ['Ha az „Igen, törlöm” gombra kattintasz, ő többé nem tud belépni, és minden eszközén kijelentkezik.', 'Az általa írt magyarázatok megmaradnak.',
          'Ha nem akarod törölni, kattints a „Mégse, megtartom” gombra.'], 'Igen, törlöm', async () => {
           try { kezeloLista = await kezeloHivas('szerkesztoTorol', { email: sz.email }, 'Törlés…'); kezeloRajz(); } catch (er) { alert0(er.message); }
         }));
-      li.appendChild(k);
+      fej.appendChild(k);
     }
+    fej.appendChild(ny);
+    const r = document.createElement('div'); r.className = 'ku-elem-reszlet'; r.hidden = true;
+    const e = document.createElement('span'); e.textContent = sz.email; r.appendChild(e);
+    if (sz.szerep === 'vezető') { const bl = document.createElement('span'); bl.className = 'ku-latja'; const l = sz.boltok || []; bl.textContent = 'Látja: ' + (l.length ? l.join(' | ') : 'még nincs bolt'); r.appendChild(bl); }
+    const valt = () => { const nyit = r.hidden; r.hidden = !nyit; li.classList.toggle('nyitva', nyit); ki.setAttribute('aria-expanded', String(nyit)); };
+    ki.addEventListener('click', valt); ny.addEventListener('click', valt);
+    li.append(fej, r);
     ul.appendChild(li);
   });
 }
@@ -10907,8 +10925,8 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261219114059';
-const VERZIO_SZAM = '392';   /* hányadik változat (pl. V369) */
+const VALTOZAT = '20261219114452';
+const VERZIO_SZAM = '393';   /* hányadik változat (pl. V369) */
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
