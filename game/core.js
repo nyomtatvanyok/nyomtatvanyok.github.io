@@ -139,7 +139,7 @@ function kill(S, e) {
   const r = rnd(S); if (e.bx !== undefined && !e.sum) { const it = r < .1 ? 'w_' + WP[1 + Math.floor(rnd(S) * 6)].k : r < .115 ? 'w_arany' : r < .2 ? 'w_energia' : r < .55 ? 'kifli' : 0; if (it) S.it.push({ k: it, x: e.x + e.w / 2, y: Math.min(e.y + e.h - 9, H * T - 60) }); }
 }
 function dmg(S, e, d, x, y, o) { /* sebzés lövedéktől; o: {bl, bu, nocrit} */
-  if (e.dead) return 0; o = o || {}; const boss = e.ai !== undefined; if (boss && e.ai !== S.ar) return 0;
+  if (e.dead) return 0; o = o || {}; const boss = e.ai !== undefined; if (boss && (e.ai !== S.ar || e.hp === undefined)) return 0;
   const crit = !o.nocrit && rnd(S) < .1 + (S.own.gumi ? .06 : 0); if (crit) { d *= 2; S.st.crit++; } if (S.half) d *= .5; d = Math.max(1, Math.round(d));
   if (boss) {
     const cls = e.k.length === 2; if (e.shield || e.st === 'intro' || e.st === 'init' || e.st === 'roar' || e.st === 'fake' || (cls && (e.inv > 0 || e.hot))) { if (S.t - (e.ck || 0) > 24) { e.ck = S.t; S.ev.push([e.shield ? 'clank' : 'block', x, y]); } return 1; }
@@ -284,7 +284,7 @@ function enemy(S, e, h, t) {
   if (h.vy > 0 && h.y + h.h - h.vy <= e.y + Math.max(9, e.h * .4) && !(boss && e.hot) && !(D && D.nostomp)) {
     h.vy = -4.4; h.g = 0; h.on = -1; h.spr = 0; h.coy = 0; h.y = Math.min(h.y, e.y - h.h);
     if (!boss) { if (D && D.stomp) D.stomp(S, e); if (e.hh === undefined) e.hh = HPS[e.k] || D.hp; if (e.hh <= 65) return kill(S, e); return void dmg(S, e, 60, cx, e.y, { nocrit: 1 }); }
-    if (e.inv > 0) return;
+    if (e.inv > 0 || e.hp === undefined) return;
     if (e.shield) { h.vx = (dx < 0 ? -1 : 1) * 1.6; e.inv = 30; S.ev.push(['clank', cx, e.y]); return; }
     h.vx = (dx < 0 ? -1 : 1) * 1.8; if (e.k.length === 2) return classicHit(S, e, cx);
     if (e.st === 'intro' || e.st === 'roar' || e.st === 'fake') return; e.inv = 40; const d = Math.round(e.mh * .06); e.hp = Math.max(0, e.hp - d); S.ev.push(['dmg', cx, e.y, d, 1], ['bosshit', cx, e.y + 8, e.hp]);
@@ -370,24 +370,40 @@ function inspector(S, e, h, dx, cx) {
   }
   phys(S, e);
 }
+/* ---------- automatikus célzás: egyenes, ferde vagy a perem fölött átívelő lövés ---------- */
+function aim(S, h, x, y, v, o) {
+  const V = S.view || 200, L = []; for (const e of S.en) { if (e.dead || e.hid || (e.ai !== undefined && e.ai !== S.ar)) continue; const dx = e.x + e.w / 2 - x, dy = e.y + e.h / 2 - y; if (dx * h.d < -16 || Math.abs(dx) > V || Math.abs(dy) > 150) continue; L.push([Math.abs(dx) + Math.abs(dy) * 1.2, e, dx, dy]); }
+  L.sort((a, b) => a[0] - b[0]);
+  const free = (vx, vy, g, n) => { let a = x, b = y; for (let i = 0; i < n; i++) { vy += g; a += vx; b += vy; if (solid(tile(S, Math.floor(a / T), Math.floor(b / T)))) return 0; } return 1; };
+  for (const [, e, dx, dy] of L.slice(0, 5)) {
+    if (!o.lob && Math.abs(dy) < e.h / 2 + 4) { const n = Math.max(1, Math.ceil((Math.abs(dx) - e.w / 2) / v)); if (o.gh || free(h.d * v, 0, 0, n)) return { e, vx: v, vy: 0, g: 0 }; }
+    const m = Math.hypot(dx, dy) || 1, t = m / v, ex = dx + (e.vx || 0) * t, q = Math.hypot(ex, dy) || 1; if (!o.lob && (o.gh || free(ex / q * v, dy / q * v, 0, Math.max(1, Math.floor((q - Math.min(e.w, e.h) / 2) / v))))) return { e, vx: ex / q * v * h.d, vy: dy / q * v, g: 0 };
+    if (o.dir) continue; for (const n of [18, 26, 34, 44, 56]) { const g = .24, vx = (dx + (e.vx || 0) * n) / n, vy = (dy - g * n * (n + 1) / 2) / n; if (Math.abs(vx) > v * 1.2 || vy < -10.5) continue; if (free(vx, vy, g, n - 2)) return { e, vx: vx * h.d, vy, g, l: n + 30 }; }
+  }
+  /* ha semmi sem fér oda, a közeli célpontot akkor is eléri */
+  if (!o.lob && L.length && L[0][0] < 150) { const [, e, dx, dy] = L[0], m = Math.hypot(dx, dy) || 1; return { e, vx: dx / m * v * h.d, vy: dy / m * v, g: 0, gh: 1 }; }
+  return null;
+}
 /* ---------- lövés, különleges képesség ---------- */
 function weapons(S, I, h) {
   if (I.w && !S.pw) { let n = S.wp; do n = (n + 1) % 8; while (n && !S.am[n]); S.wp = n; S.ev.push(['switch', n]); } S.pw = I.w;
   if (S.cd > 0) S.cd--; h.sh = Math.max(0, (h.sh || 0) - 1);
   if (I.s && !S.ps) { if (S.nosp > 0) S.ev.push(['nospec', h.x, h.y]); else if (S.sp >= 100) { S.sp = 0; if (S.own.ceges) { S.multi = 420; S.ev.push(['multi']); } else { S.ev.push(['roham', h.x + 6, h.y + 14]); S.pr.length = 0; for (const e of S.en) if (Math.abs(e.x - h.x) < 230 && !e.dead) { dmg(S, e, 45, e.x + e.w / 2, e.y, { bl: 150, nocrit: 1 }); } } } else S.ev.push(['nocharge', h.x, h.y]); } S.ps = I.s;
   if (!I.f || S.cd > 0 || h.stun > 0) return; let i = S.wp; if (i && S.am[i] <= 0) { i = S.wp = 0; S.ev.push(['switch', 0]); }
-  const W = WP[i], l = S.wl[i], d = W.d * (1 + l * .35), x = h.x + 6 + h.d * 13, y = h.y + 13; S.cd = Math.round(W.cd * (1 - l * .09)); h.sh = 16; if (i) S.am[i] = Math.max(0, S.am[i] - (S.half ? 2 : 1)); S.st.shots++; S.ev.push(['shot', i, x, y, h.d]);
+  const W = WP[i], l = S.wl[i], d = W.d * (1 + l * .35), y = h.y + 13; let x = h.x + 6 + h.d * 13; if (solid(tile(S, Math.floor(x / T), Math.floor(y / T)))) x = h.x + 6; /* falhoz állva a cső ne a falban legyen */
+  const spd = [5, 6.5, 4.4, 4, 3, 4, 4.6, 5.5][i], A = aim(S, h, x, y, spd, { lob: i === 3, gh: i > 5 || i === 4, dir: i === 4 || i > 5 }); S.tg = A ? { id: A.e.id, t: 26 } : null; S.aa = A ? Math.atan2(A.vy, Math.max(.01, Math.abs(A.vx))) : 0; S.cd = Math.round(W.cd * (1 - l * .09)); h.sh = 16; if (i) S.am[i] = Math.max(0, S.am[i] - (S.half ? 2 : 1)); S.st.shots++; S.ev.push(['shot', i, x, y, h.d]);
   const n = S.multi > 0 && i !== 6 ? 3 : 1;
-  for (let k = 0; k < n; k++) { const a = n > 1 ? (k - 1) * .8 : 0, B = (vx, vy, g, s, L, o) => S.bl.push(Object.assign({ i, x: x - s / 2, y: y - s / 2 + a, vx: vx * h.d, vy: vy + a, g, s, l: L, d, ht: [] }, o || {}));
+  for (let k = 0; k < n; k++) { const a = n > 1 ? (k - 1) * .8 : 0, B = (vx, vy, g, s, L, o) => S.bl.push(Object.assign({ i, x: x - s / 2, y: y - s / 2 + a, vx: vx * h.d, vy: vy + a, g, s, w: s, h: s, l: L, d, ht: [] }, o || {}));
+    if (A && (A.vy || A.g) && i !== 4) { B(A.vx, A.vy, A.g, [10, 7, 14, 12, 0, 9, 16, 18][i], A.l || (i === 6 ? 150 : 70), i === 2 ? { kb: 5 } : i === 3 ? { ex: 1 } : i === 5 ? { bu: 110 + l * 25, pud: 1 } : i === 6 ? { pc: 1, bo: 1 } : i === 7 ? { pc: 1, gh: 1 } : {}); if (A.gh) S.bl[S.bl.length - 1].gh = 1; continue; }
     if (i === 0) B(5, 0, 0, 10, 60); else if (i === 1) B(6.5, (rnd(S) - .5) * .8, 0, 6, 46); else if (i === 2) { B(4.4, -1.1, .06, 14, 90, { kb: 5 }); h.vx -= h.d * .9; } else if (i === 3) B(3 + Math.abs(h.vx) * .4, -3, .16, 12, 120, { ex: 1 });
-    else if (i === 4) for (let q = 0; q < 5; q++) B(2.2 + q * .5, (q - 2) * .42, 0, 16, 24, { pc: 1, bl: 170 + l * 30 }); else if (i === 5) B(3.6, -1 + (rnd(S) - .5) * .5, .12, 8, 60, { bu: 110 + l * 25, pud: 1 }); else if (i === 6) B(4.6, 0, 0, 16, 150, { pc: 1, bo: 1 }); else B(5.5, 0, 0, 18, 80, { pc: 1, gh: 1 }); }
+    else if (i === 4) for (let q = 0; q < 5; q++) B((2.2 + q * .5) * Math.cos(S.aa), (q - 2) * .42 + (2.2 + q * .5) * Math.sin(S.aa), 0, 16, 24, { pc: 1, gh: 1, bl: 170 + l * 30 }); else if (i === 5) B(3.6, -1 + (rnd(S) - .5) * .5, .12, 8, 60, { bu: 110 + l * 25, pud: 1 }); else if (i === 6) B(4.6, 0, 0, 16, 150, { pc: 1, bo: 1 }); else B(5.5, 0, 0, 18, 80, { pc: 1, gh: 1 }); }
 }
 function boom(S, b) { const x = b.x + b.s / 2, y = b.y + b.s / 2, r = 46 + S.wl[3] * 6; S.ev.push(['boom', x, y, r]); for (const e of S.en) if (!e.dead && !e.hid && Math.hypot(Math.max(e.x - x, 0, x - e.x - e.w), Math.max(e.y - y, 0, y - e.y - e.h)) < r) dmg(S, e, b.d, e.x + e.w / 2, e.y); S.fz.push({ k: 'ragacs', x: x - 24, y: y - 6, w: 48, h: 14, l: 150, d: 4 }); }
 function bullets(S, h) {
   for (const b of S.bl) {
     b.l--; b.vy += b.g; if (b.bo && b.l < 122) { const a = Math.atan2(h.y + 14 - b.y - 8, h.x + 6 - b.x - 8), v = 5.4; b.vx += (Math.cos(a) * v - b.vx) * .14; b.vy += (Math.sin(a) * v - b.vy) * .14; if (!b.rt) { b.rt = 1; b.ht.length = 0; } if (Math.hypot(h.x + 6 - b.x - 8, h.y + 14 - b.y - 8) < 16) { b.l = 0; S.am[6]++; S.ev.push(['catch', h.x, h.y]); continue; } }
     b.x += b.vx; b.y += b.vy; if (!b.gh && !b.bo && solid(tile(S, Math.floor((b.x + b.s / 2) / T), Math.floor((b.y + b.s / 2) / T)))) { b.l = 0; if (b.ex) boom(S, b); else { if (b.pud) S.fz.push({ k: 'kave', x: b.x - 8, y: Math.floor((b.y + 4) / T) * T - 5, w: 22, h: 6, l: 80, d: 3 }); S.ev.push(['splat', b.i, b.x + b.s / 2, b.y + b.s / 2]); } continue; }
-    for (const e of S.en) if (!e.dead && !(e.hid > 1) && hit(b, e) && !b.ht.includes(e.id)) { if (e.ai !== undefined && e.ai !== S.ar) continue; b.ht.push(e.id); if (b.ex) { b.l = 0; boom(S, b); break; } dmg(S, e, b.d, b.x + b.s / 2, b.y, { bl: b.bl, bu: b.bu }); if (b.kb && !e.dead && e.ai === undefined) moveX(S, e, Math.sign(b.vx) * b.kb); if (!b.pc) { b.l = 0; S.ev.push(['splat', b.i, b.x + b.s / 2, b.y + b.s / 2]); break; } }
+    for (const e of S.en) if (!e.dead && !(e.hid > 1) && hit(b, { x: e.x - 2, y: e.y - 5, w: e.w + 4, h: e.h + 6 }) && !b.ht.includes(e.id)) { if (e.ai !== undefined && e.ai !== S.ar) continue; b.ht.push(e.id); if (b.ex) { b.l = 0; boom(S, b); break; } dmg(S, e, b.d, b.x + b.s / 2, b.y, { bl: b.bl, bu: b.bu }); if (b.kb && !e.dead && e.ai === undefined) moveX(S, e, Math.sign(b.vx) * b.kb); if (!b.pc) { b.l = 0; S.ev.push(['splat', b.i, b.x + b.s / 2, b.y + b.s / 2]); break; } }
     for (const p of S.pr) if (b.l > 0 && p.l > 0 && !p.gh && hit(b, { x: p.x, y: p.y, w: p.s, h: p.s })) { p.l = 0; if (!b.pc) b.l = 0; S.ev.push(['puff', p.x + p.s / 2, p.y + p.s / 2, p.k]); S.score += 20; break; }
   }
   if (S.bl.length) S.bl = S.bl.filter(b => b.l > 0);
