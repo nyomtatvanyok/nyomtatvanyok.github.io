@@ -690,6 +690,11 @@ textarea:focus-visible { outline: 3px solid var(--gomb); outline-offset: 2px; }
 
 .szerk-sav .szerk-qr { flex: 1 1 100%; color: var(--szoveg, #3b2a1a); margin: 0; padding: 10px 14px; border-radius: 10px; background: #fff4d6; border: 2px solid #e0b84a; font-weight: 700; }
 .szerk-sav .szerk-qr.kesz { background: #e3f4e1; border-color: #5aa05a; }
+.szerk-qr .qr-sor { display: flex; gap: 10px; align-items: baseline; }
+.szerk-qr .qr-sor > span:first-child { flex: 1 1 auto; min-width: 0; }
+.szerk-qr .qr-szazalek { flex: none; font-variant-numeric: tabular-nums; font-size: 1.05em; }
+.szerk-qr .qr-csik { height: 8px; margin-top: 8px; border-radius: 99px; background: rgba(122, 58, 14, .12); overflow: hidden; }
+.szerk-qr .qr-csik > i { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, #b5651d, #7a3a0e); transition: width .4s ease; }
 .szerk-sav { display: grid; gap: 4px; }
 .szerk-sav[hidden] { display: none; }
 .menu-hero { position: relative; overflow: hidden; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; color: #fff; border-radius: 24px; padding: 18px;
@@ -9072,7 +9077,7 @@ async function qrPdf(b) {
 const QR_OSSZES = 'Összes bolt';
 /* A hiányzó QR-kódok pótlása: a szerkesztő belépésekor a háttérben elkészül a Drive-on minden aktív bolt QR-kódja
    (a kódból indított boltoké is) és az „Összes bolt” PDF, ha bővült a lista. */
-let qrPotolIgeret = null, qrPotolLatszik = false;
+let qrPotolIgeret = null, qrPotolLatszik = false, qrPotolSzoveg = '';
 function qrPotol() {
   if (!gasMod || !gasToken || qrPotolIgeret) return qrPotolIgeret;
   qrPotolIgeret = qrPotolFut().catch(() => {}).finally(() => { qrPotolIgeret = null; });
@@ -9087,26 +9092,33 @@ async function qrPotolFut() {
   const keszul = boltok.filter(b => !qr.includes(b)).sort((a, b) => a.localeCompare(b, 'hu'));
   const osszesKell = JSON.stringify(aktivAdat.qrOsszes) !== JSON.stringify(qrOsszesBoltok(boltok));
   if (!keszul.length && !osszesKell) return;
-  const sav = $('szerk-qr'), db = keszul.length + (osszesKell ? 1 : 0); let n = 0, hiba = false;
+  const sav = $('szerk-qr'), db = keszul.length + (osszesKell ? 1 : 0); let n = 0, hiba = false, lassu = 0, fut = 0;
+  sav.classList.remove('kesz'); sav.textContent = ''; sav.hidden = false;
+  const sor = vgElem('div', 'qr-sor'), felirat = vgElem('span'), szaz = vgElem('b', 'qr-szazalek'), csik = vgElem('div', 'qr-csik'), toltes = vgElem('i');
+  sor.append(felirat, szaz); csik.appendChild(toltes); sav.append(sor, csik);
+  /* százalék: a kész darabok aránya, közben lassan kúszik a következő lépés felé (de el nem éri), hogy látszódjon, hogy dolgozik */
   const jelez = () => {
-    const t = `QR-kódok készítése a Drive-ra: ${n} / ${db}`;
-    sav.classList.remove('kesz'); sav.textContent = '⏳ ' + t; sav.hidden = false;
-    if (qrPotolLatszik) { $('betolto-szoveg').textContent = t; szazalek(Math.round(95 * n / db)); }   // ha közben a mentésre vár, a töltőablak is mutatja
+    const t = `QR-kódok készítése a Drive-ra: ${n} / ${db}`, p = Math.min(99, Math.round(100 * (n + lassu) / db));
+    qrPotolSzoveg = t; felirat.textContent = '⏳ ' + t; szaz.textContent = p + '%'; toltes.style.width = p + '%';
+    if (qrPotolLatszik) { $('betolto-szoveg').textContent = t; szazalek(Math.round(95 * (n + lassu) / db)); }   // ha közben a mentésre vár, a töltőablak is mutatja
   };
+  const kuszik = setInterval(() => { const cel = 0.9 * fut; lassu = Math.min(cel, lassu + Math.max(0, cel - lassu) * 0.1); jelez(); }, 400);   /* fut: épp készülő darabok */
+  const lep = () => { n++; fut--; lassu = Math.max(0, Math.min(lassu - 0.9, 0.9 * fut)); jelez(); };
   jelez();
   let qi = 0;   // egyszerre 3 bolt, hogy gyorsabb legyen
   const munkas = async () => {
     while (qi < keszul.length) {
-      const b = keszul[qi++];
+      const b = keszul[qi++]; fut++;
       try { await gasHivas('qrMentes', { bolt: b, link: boltLink(b), pdf: bajtBase64(await qrPdf(b)) }); qr.push(b); } catch (e) { hiba = true; }
-      n++; jelez();
+      lep();
     }
   };
   await Promise.all([munkas(), munkas(), munkas()]);
   let qrOsszes = aktivAdat.qrOsszes;
   if (osszesKell) {
+    fut++;
     try { await gasHivas('qrMentes', { bolt: QR_OSSZES, link: QR_ALAP, pdf: bajtBase64(await qrPdfOsszes(boltok)) }); qrOsszes = qrOsszesBoltok(boltok); } catch (e) { hiba = true; }
-    n++; jelez();
+    lep();
   }
   const szoveg = JSON.stringify(Object.assign({}, j, { boltok, qr3: qr, qrOsszes }));
   try {
@@ -9114,6 +9126,7 @@ async function qrPotolFut() {
     sugok['aktiv-boltok'] = Object.assign({}, t, { szoveg }); tarol('zarospapir:sugok', sugok);
     aktivAdat.qr3 = qr; aktivAdat.qrOsszes = qrOsszes;
   } catch (e) { hiba = true; }
+  clearInterval(kuszik);
   sav.textContent = hiba ? '⚠ Néhány QR-kód nem készült el. A következő belépéskor újra megpróbálja.' : '✓ A hiányzó QR-kódok elkészültek a Drive-on (Zárós papír - QR kódok mappa).';
   sav.classList.toggle('kesz', !hiba);
   setTimeout(() => { sav.hidden = true; }, hiba ? 10000 : 5000);
@@ -9381,7 +9394,7 @@ $('boltok-urlap').addEventListener('submit', async e => {
   const hiba = t => { $('bk-hiba').textContent = t; $('bk-hiba').hidden = false; };
   const boltok = BOLTOK.filter(b => bkUj.get(b) === 'aktiv'), rejtett = BOLTOK.filter(b => bkUj.get(b) === 'rejtett'), torolt = BOLTOK.filter(b => bkUj.get(b) === 'torolt');
   if (!boltok.length) return hiba('Legalább egy boltnak aktívnak kell lennie.');
-  if (qrPotolIgeret) { betoltoMutat($('szerk-qr').textContent.replace(/^⏳ |…$/g, '') || 'QR-kódok készítése'); qrPotolLatszik = true; await qrPotolIgeret; qrPotolLatszik = false; await betoltoKesz(); }   // a háttérben futó pótlás előbb befejeződik
+  if (qrPotolIgeret) { betoltoMutat(qrPotolSzoveg || 'QR-kódok készítése'); qrPotolLatszik = true; await qrPotolIgeret; qrPotolLatszik = false; await betoltoKesz(); }   // a háttérben futó pótlás előbb befejeződik
   const qr = (aktivAdat.qr3 || []).filter(b => boltok.includes(b));   // qr2: A/4-es PDF 2 db feliratos A/7-es kártyával (a régi, 8 kártyás „qr4” mind újra elkészül)
   try { await valtozatOr(); } catch (er) { return hiba(er.message); }   // régi változatból nem mentünk
   const keszul = gasMod ? boltok.filter(b => !qr.includes(b)) : [];
@@ -12262,8 +12275,8 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261221120358';
-const VERZIO_SZAM = '424';   /* hányadik változat (pl. V369) */
+const VALTOZAT = '20261221121111';
+const VERZIO_SZAM = '425';   /* hányadik változat (pl. V369) */
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
