@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Lipóti Game">
 <meta property="og:title" content="Lipóti Bakery Adventure">
-<meta property="og:description" content="8 bites retro platformjáték a pékségből. Játssz azonnal, telepítés és regisztráció nélkül!">
+<meta property="og:description" content="Túlélés próbaidő után. 35 üzlet. 14 megválaszolatlan hívás. 1 szabadnap. Az is kérdéses.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://nyomtatvanyok.github.io/game/">
 <meta property="og:image" content="https://nyomtatvanyok.github.io/game/icons/og.png">
@@ -28,7 +28,7 @@ html,body{margin:0;height:100%;background:#2b140a;overflow:hidden;overscroll-beh
 .k{position:absolute;pointer-events:none;display:grid;place-items:center;background:#943902;border:4px solid #1a0c03;box-shadow:inset 0 5px 0 #c4622a,inset 0 -7px 0 #6d2a06,0 0 0 3px #f7e3b6}
 .k.d{background:#c97f22;box-shadow:inset 0 5px 0 #6d2a06,0 0 0 3px #ffe88a;transform:translateY(3px)}
 .k svg{width:52%;height:52%;display:block}
-.land .k{opacity:.62}.land .k.d{opacity:.85}
+.k.y{background:#e0a830;box-shadow:inset 0 5px 0 #ffe88a,inset 0 -6px 0 #a87318,0 0 0 3px #f7e3b6}.k.g{background:#5a5264;box-shadow:inset 0 5px 0 #8a8296,inset 0 -6px 0 #3a3444,0 0 0 3px #f7e3b6}.k.d{opacity:1!important}
 #sa{position:absolute;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 </style>
 </head>
@@ -37,15 +37,24 @@ html,body{margin:0;height:100%;background:#2b140a;overflow:hidden;overscroll-beh
 <div id="pad">
   <div class="k" id="kl"><svg viewBox="0 0 8 8" shape-rendering="crispEdges"><path fill="#fcf8e8" d="M5 0h1v8H5zM4 1h1v6H4zM3 2h1v4H3zM2 3h1v2H2z"/></svg></div>
   <div class="k" id="kr"><svg viewBox="0 0 8 8" shape-rendering="crispEdges"><path fill="#fcf8e8" d="M2 0h1v8H2zM3 1h1v6H3zM4 2h1v4H4zM5 3h1v2H5z"/></svg></div>
+  <div class="k" id="kf"><img alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA8AAAALCAYAAACgR9dcAAABXElEQVR4Xo2Sz0oCURTGv3tnTMYaQ6WSECpwV5uCQAiil3DVI/QKbeoV2tS2RS3auAihjbTp3yKCFm3E1FKRqAFHmYmrMyfuFa0Ri77lOfzO/c53LsMvWo3rNGiFJ3y0BcEVDM8dnw3q+jg2k+R0eTDVb7kuigUP6XUNxzkPh/c6PVg9NWA4RWprUaOVacL+NhBJhhBKp0DVOuxXofqyBsPA2o6NpzefBV7e2wAy2Sicdwf1G4FYswxjksOq+qjUgLmYQMQQYL2+qSEsX81kTeizCZjuJx5tjvKVh6V5Ajiwe8fV3jNRDlJx0Dcs7d6etZGKtrCwGUa346HkMOSuGfKlH0FZ3jAmtXMiolHjxFTF2kULjgscPUgIgXRHpWybYYBsF06zi3KDkKtwnL8wVDpeINCx8EAyGAmeFhk+nL/BQGDFgoDV1ZAv0b/AwJ2X44xI77uUNxz3eUb1BW9njbI7PxN9AAAAAElFTkSuQmCC" style="width:58%;image-rendering:pixelated"></div>
+  <div class="k y" id="ks"><svg viewBox="0 0 8 8" shape-rendering="crispEdges"><path fill="#1a0c03" d="M4 0h2v1H4zM3 1h2v1H3zM2 2h2v1H2zM1 3h6v1H1zM4 4h2v1H4zM3 5h2v1H3zM2 6h2v1H2zM2 7h1v1H2z"/></svg></div>
+  <div class="k g" id="kw"><svg viewBox="0 0 10 8" shape-rendering="crispEdges"><path fill="#fcf8e8" d="M6 0h1v1H6zM1 1h7v1H1zM6 2h1v1H6zM3 5h1v1H3zM2 6h7v1H2zM3 7h1v1H3z"/></svg></div>
   <div class="k" id="kj"><svg viewBox="0 0 8 8" shape-rendering="crispEdges"><path fill="#fcf8e8" d="M3 0h2v1H3zM2 1h4v1H2zM1 2h6v1H1zM0 3h8v1H0zM3 4h2v4H3z"/></svg></div>
 </div>
 <div id="sa"></div>
 <noscript><p style="color:#fcf8e8;padding:2em;font:18px sans-serif">A játékhoz engedélyezd a JavaScriptet.</p></noscript>
 <script src="atlas.js"></script>
 <script src="core.js"></script>
+<script src="enemies.js"></script>
+<script src="bosses.js"></script>
 <script src="levels.js"></script>
+<script src="levels3.js"></script>
+<script src="content.js"></script>
+<script src="online.js"></script>
 <script src="audio.js"></script>
 <script src="bg.js"></script>
+<script src="bg3.js"></script>
 <script src="main.js"></script>
 </body>
 </html>

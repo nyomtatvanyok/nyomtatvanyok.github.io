@@ -1,9 +1,9 @@
 {
   "name": "Lipóti Bakery Adventure",
   "short_name": "Lipóti Game",
-  "description": "8 bites retro platformjáték a pékségből.",
+  "description": "Túlélés próbaidő után – 8 bites retro platformjáték a pékségből.",
   "id": "./", "start_url": "./", "scope": "./",
-  "display": "fullscreen", "display_override": ["fullscreen", "standalone"], "orientation": "any", "lang": "hu",
+  "display": "fullscreen", "display_override": ["fullscreen", "standalone"], "orientation": "landscape", "lang": "hu",
   "background_color": "#2b140a", "theme_color": "#2b140a", "categories": ["games"],
   "icons": [
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },

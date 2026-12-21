@@ -1,19 +1,20 @@
-LIPÓTI BAKERY ADVENTURE 1.0.0
-==============================
-8 bites retro platformjáték (HTML5, CSS, JavaScript). Külső könyvtárat nem használ.
+LIPÓTI BAKERY ADVENTURE 3.0 - Túlélés próbaidő után
+====================================================
+35 üzlet. 14 megválaszolatlan hívás. 1 szabadnap. Az is kérdéses.
 
 INDÍTÁS GÉPEN: nyisd meg az index.html fájlt egy böngészőben.
-FELTÖLTÉS SAJÁT TÁRHELYRE: másold fel a mappa teljes tartalmát egy https címre.
+GITHUB PAGES: másold a mappa teljes tartalmát a tárhely egy mappájába (pl. /game).
 A telepítés és az internet nélküli működés csak https címről érhető el.
 
 IRÁNYÍTÁS
-Telefon: bal/jobb gomb = futás, nagy gomb = ugrás (nyomva tartva magasabb).
-Gép: nyilak vagy A/D = futás, szóköz = ugrás, Esc = szünet.
+Telefon: bal/jobb = futás, nagy nyíl = ugrás, kifli = lövés (tartsd nyomva), villám = képesség, kis gomb = fegyverváltás.
+Gép: nyilak vagy A/D, szóköz = ugrás, X = lövés, C = képesség, Q = fegyver, E = válasz az üzenetre, Esc = szünet.
 
 FÁJLOK
-core.js    játékmotor (fizika, ellenfelek, ellenőrök, üzleti események)
-levels.js  a hat pálya
-audio.js   zene és hangeffektek
-bg.js      hátterek
-main.js    megjelenítés, menük, irányítás, mentés
-sw.js      internet nélküli működés (új kiadásnál növeld a VERZIO értékét)
+core.js      játékmotor: fizika, fegyverek, küldetések, események
+enemies.js   ellenfelek viselkedése          bosses.js   főellenségek fázisai és támadásai
+levels3.js   a tíz új pálya, titkos pálya, végtelen és napi mód     levels.js  a hat klasszikus pálya
+content.js   üzenetek, párbeszédek, átvezetők, bolt, rangok, teljesítmények
+bg.js bg3.js hátterek      audio.js  zenék és hangok      main.js  megjelenítés, menük, irányítás, mentés
+sw.js        internet nélküli működés (új kiadásnál növeld a VERZIO értékét)
+online.js + ranglista-apps-script.gs   online ranglista bekapcsolása (leírás a fájlok elején)

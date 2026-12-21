@@ -1,0 +1,82 @@
+/* A 3.0 tíz pályája + az otthoni titkos pálya. A pályaelemek (K.*) közös, tesztelt építőkövek,
+   de minden pályának saját sorrendje, ellenfelei, különleges szakaszai és szabályai vannak. */
+(function (G) {
+'use strict';
+const C = G.Core, B = C.Builder;
+function kit(b, seed, P) {
+  let s = seed; const r = () => (s = (s * 16807) % 2147483647) / 2147483647, ri = (a, z) => a + Math.floor(r() * (z - a + 1)), of = a => a[Math.floor(r() * a.length)];
+  const IT = ['kifli', 'kifli', 'pogacsa', 'bagett', 'kenyer', 'csiga']; let ei = 0, fi = 0, di = 0;
+  const K = {
+    b, r, ri, of, hard: P.hard || 0,
+    e(dx, up) { b.e(P.e[ei++ % P.e.length], dx, up || 1); return K; }, f(dx, up) { if (P.f && P.f.length) b.e(P.f[fi++ % P.f.length], dx, up || 5); return K; }, d(dx) { b.d(P.d[di++ % P.d.length], dx); return K; },
+    flat(n, m) { b.g(n, b.h); K.d(ri(0, 3)); b.c(ri(3, 5), 1, 3, of(IT)); if (n > 11) K.d(n - ri(5, 7)); K.e(n - 3); if ((m || 1) > 1) K.e(n - 7); if ((m || 1) > 2) K.f(n - 5, 5); return K; },
+    step(n, dh) { b.g(n, Math.max(3, Math.min(7, b.h + dh))); K.d(2); b.c(3, 1, 3, of(IT)); K.e(n - 2); return K; },
+    gap(w, n) { b.gap(w).g(n || 7, b.h).arc(-w, 3, w); return K; },
+    isl(n) { b.gap(4 * n + 2); for (let i = 0; i < n; i++) b.p(-(4 * n + 2) + 2 + i * 4, i % 2 ? 2 : 1, 2).c(-(4 * n + 2) + 2 + i * 4, i % 2 ? 3 : 2, 2, of(IT)); b.g(7, b.h); K.f(-6, 6).e(5); return K; },
+    mpx(n) { b.gap(4 * n + 4); for (let i = 0; i < n; i++) b.mp(-(4 * n + 4) + 2 + i * 4, 0, 2, 'x', 2, 220, i * .5); b.c(-(4 * n + 4) + 3, 3, 3 * n, of(IT)).g(7, b.h); K.e(5); return K; },
+    mpy(n) { b.gap(4 * n + 2); for (let i = 0; i < n; i++) b.mp(-(4 * n + 2) + 1 + i * 4, 1, 2, 'y', 3, 210, i * .5); b.g(7, b.h); K.f(-4, 6); return K; },
+    crumb(w) { b.gap(w).cr(-w, 0, w).c(-w, 1, w, of(IT)).g(6, b.h); K.e(4); return K; },
+    plats(g) { b.g(16, b.h).p(2, 3, 4).c(2, 4, 4, of(IT)).p(8, 5, 4).c(8, 6, 3, of(IT)); K.e(12).e(9, 6); if (g) b.p(3, 8, 3).gold(4, 9); else b.p(3, 8, 3).c(3, 9, 3, 'csiga'); return K; },
+    tunnel(g) { b.g(15, b.h).s(3, 3, 9, 3); if (g) b.fake(3, 2, 6, 2).gold(8, 1).c(4, 1, 3, 'bagett'); else b.c(4, 1, 6, of(IT)); b.c(4, 4, 6, of(IT)); K.e(9, 4).e(13); return K; },
+    spring(g) { b.g(13, b.h).spr(3).p(5, 7, 5).c(5, 8, 3, 'csiga'); if (g) b.gold(9, 8); K.e(9).d(11); return K; },
+    crates(c) { b.g(12, b.h).q(3, 4, of(IT)).q(4, 4, c || 'w_' + of(['ropi', 'zsemle', 'kovasz', 'liszt', 'kave', 'bagett'])).q(5, 4, of(IT)).hid(8, 4, 'heart'); K.e(9).d(1); return K; },
+    pit(n) { b.g(10 + n, b.h).spk(5, n).arc(4, 2, n + 2, of(IT)); K.e(8 + n); return K; },
+    jets(n) { b.g(8 + n * 4, b.h); for (let i = 0; i < n; i++) b.jet(4 + i * 4, 170, i * 80); b.c(5, 1, 2, of(IT)); K.e(6 + n * 4); return K; },
+    pin(n) { b.g(12, b.h).pin(3, 1, n || 5, 180).c(4, 3, 4, of(IT)); K.e(10); return K; },
+    conv(n, d) { b.g(n + 6, b.h).conv(3, n, d).c(5, 1, 3, of(IT)); K.e(3 + (n >> 1)).e(n + 4); return K; },
+    ice(n) { b.g(n + 4, b.h).ice(1, n).c(4, 1, 4, of(IT)); K.e(n - 2); return K; },
+    esc(rise, n) { const h = b.h; b.gap(n + 2).esc(-(n + 3), 0, n, rise, 1).c(-(n >> 1), 4, 2, of(IT)); b.g(9, Math.min(8, h + rise)); K.e(6).d(2); return K; },
+    down(n) { b.g(n || 8, 3); K.d(1); b.c(2, 1, 3, of(IT)); return K; },
+    cp(w, h) { b.g(8, b.h).cp(4).c(1, 1, 2, 'kenyer'); if (w) b.wep(w, 6); if (h) b.heart(2, 1); return K; },
+    npc(ks, n) { n = n || ks.length * 4 + 4; b.g(n, b.h); ks.forEach((k, i) => b.npc(k, 2 + i * 4)); K.d(n - 2); b.c(3, 1, 3, of(IT)); return K; },
+    boss(k, o) { o = o || {}; b.g(9, Math.min(b.h, 5)).cp(4).heart(2, 1).wep(o.w || 'zsemle', 6).wep(o.w2 || 'energia', 7); const n = o.n || 24; b.g(n, b.h).boss(k, n); if (!o.flat) b.p(4, 3, 4).p(n - 8, 3, 4); if (o.top) b.p((n >> 1) - 2, 6, 4); return K; },
+    end(o) { b.g(26, b.h).c(2, 1, 5, 'csiga').end(15); K.d(5); if (!(o && o.nod)) K.d(23); return K; }
+  };
+  return K;
+}
+const L = [];
+const add = (n, s, sub, f) => L.push({ n, s, sub, f });
+/* 1. LIPÓT: szállítószalagok, kemencék, dagasztógépek */
+add('LIPÓT', 'A KOVÁSZ SZÜLETÉSE', 'BÚZAMEZŐK ÉS FELBŐSZÜLT TÉSZTÁK', () => { const b = B('lipot'); b.h = 3; const K = kit(b, 11, { e: ['dough', 'zsemle', 'flour', 'kovasz', 'zsemle'], f: ['evil'], d: ['wheat', 'oven', 'bush', 'sacks', 'tree', 'wheat'] });
+  b.g(18, 3).d('tree', 0).d('wheat', 6).c(8, 1, 4).e('zsemle', 15).wep('ropi', 12); K.flat(14).npc(['dolgozo', 'dolgozo2']).conv(8, 1).gap(3).crates().cp('zsemle').plats(1).conv(9, -1); b.g(14, 4).pin(3, 1, 7, 170).d('oven', 1).c(4, 3, 5); K.gap(4).tunnel(1).spring(0).cp('kovasz', 1).mpx(1).step(9, 1).conv(10, 1).pit(2).spring(1).isl(2).flat(12, 2).cp('kave').crumb(4).jets(2).down(9); K.boss('b_oskov', { n: 26, w: 'zsemle' }).end(); return b.build(); });
+/* 2. GYŐR: mozgólépcsők, autók, reggeli tömeg */
+add('GYŐR, ETO PARK', 'A REGGELI ROHAM', 'A VÁLTÓPÉNZ MÁR 7:04-KOR ELFOGYOTT', () => { const b = B('gyor'); b.h = 3; const K = kit(b, 23, { e: ['vasarlo', 'kavegep', 'mouse', 'vasarlo', 'zsemle'], f: ['galamb'], d: ['automata', 'kavauto', 'bush', 'shelf'] });
+  b.g(20, 3).c(8, 1, 4).e('auto', 15).d('tree', 1); K.npc(['vevo1', 'vevo2', 'vevo3']).flat(14, 2); b.g(22, 3).e('auto', 6).e('auto', 16).p(5, 3, 3).p(11, 4, 3).c(5, 4, 3, 'kenyer').c(11, 5, 3, 'csiga'); K.esc(4, 8).cp('liszt').crates().plats(1).gap(4).down(8).npc(['vevo2', 'dolgozo', 'vevo1']); b.mini('quiz', 6); K.esc(3, 7).tunnel(1).flat(12, 2).cp('bagett', 1); b.g(20, 3).e('auto', 12).c(4, 1, 4); K.spring(1).mpy(2).step(9, 1).flat(13, 2).esc(3, 7).pit(2).cp('ropi').down(10); K.boss('b_turelm', { w: 'liszt' }).end(); return b.build(); });
+/* 3. BÉKÁSMEGYER: guruló kocsik, csúszós padló, standok teteje */
+add('BÉKÁSMEGYERI PIAC', 'A PIACI APOKALIPSZIS', 'VIGYÁZAT, CSÚSZIK A KÁPOSZTALÉ', () => { const b = B('piac'); b.h = 3; const K = kit(b, 37, { e: ['kosarg', 'kofa', 'mouse', 'vasarlo'], f: ['galamb', 'galamb'], d: ['piacstand', 'stand', 'piacstand', 'sacks'] });
+  b.g(20, 3).d('piacstand', 2).c(9, 1, 4).e('kosarg', 17); K.ice(12).npc(['vevo3', 'vevo1', 'arus']).flat(14, 3); b.g(24, 3).d('piacstand', 2).d('piacstand', 9).d('piacstand', 16).p(2, 3, 4).p(9, 4, 4).p(16, 3, 4).c(2, 4, 4, 'pogacsa').c(9, 5, 4, 'bagett').c(16, 4, 4, 'pogacsa').e('kofa', 21).e('kosarg', 13); K.gap(3).ice(14).cp('kave').plats(1).tunnel(1); K.boss('b_torzs', { w: 'bagett', n: 22 }); K.flat(12, 3).isl(2).ice(12).crates().spring(1).cp('kovasz', 1); b.g(20, 3).e('kosarg', 5).e('kosarg', 12).e('kofa', 17).p(7, 3, 5).c(7, 4, 5, 'kenyer'); b.mini('photo', 3); K.mpx(2).flat(13, 3).down(8); K.boss('b_ia', { w: 'zsemle', n: 24 }).end(); return b.build(); });
+/* 4. NYUGATI: a legsűrűbb pálya – járókelők, metró, mozgólépcső, villogó fények */
+add('NYUGATI TÉRI ALULJÁRÓ', 'ÜDVÖZÖLLEK A MAGYAR VALÓSÁGBAN', 'A BLAHÁRA MERRE KELL MENNI?', () => { const b = B('nyugati', 1); b.h = 3; const K = kit(b, 41, { e: ['patkany', 'reszeg', 'tolvaj', 'jegy', 'patkany', 'kozter'], f: ['galamb'], d: ['kavauto', 'automata', 'stand', 'lampx'] });
+  b.g(22, 3).npc('zenesz', 6).npc('hajlek', 13).c(8, 1, 3).d('automata', 2).e('patkany', 19); K.npc(['turista', 'holgy', 'arus']).flat(14, 2).gap(3).npc(['hajlek', 'vevo1', 'turista']); b.e('reszeg', 13); K.esc(4, 8).flat(12, 2).crates('w_liszt').cp('ropi').down(9); b.g(24, 3).npc('holgy', 3).npc('zenesz', 8).npc('arus', 14).npc('turista', 19).e('tolvaj', 22).p(6, 3, 4).c(6, 4, 4, 'kenyer'); K.tunnel(1).pit(3).flat(13, 2).esc(3, 7).plats(1).cp('bagett', 1); b.e('strici', 7); K.down(8); K.boss('b_kiraly', { w: 'kovasz', n: 24 }); b.g(22, 3).npc('hajlek', 4).npc('vevo3', 9).npc('holgy', 15).e('jegy', 19).c(5, 1, 4); K.mpx(2).npc(['turista', 'zenesz', 'hajlek']).flat(12, 2).cp('zsemle'); b.g(18, 3).e('biztonsagi', 9).e('strici', 14).p(5, 3, 5).c(5, 4, 5, 'csiga').d('kavauto', 2); K.esc(3, 7).spring(1).crumb(5).flat(13, 2).cp('kave', 1).down(10); K.boss('b_fokoz', { w: 'zsemle', w2: 'kovasz', n: 26, top: 1 }).end(); return b.build(); });
+/* 5. TESCO: rohanó akcióvadászok, bemondó; a kijárat előtt megszólal a telefon */
+add('SZOMBATHELY, TESCO', 'A VASÁRNAPI MŰSZAK', 'MA NEM TUDOK BEMENNI, BOCSI.', () => { const b = B('tesco'); b.h = 3; b.o = { fake: 1 }; const K = kit(b, 53, { e: ['akcios', 'kosarg', 'kasszas', 'akcios', 'hangos', 'vasarlo'], f: ['evil'], d: ['shelf', 'automata', 'shelf', 'kavauto'] });
+  b.g(20, 3).d('shelf', 3).c(8, 1, 4).e('kosarg', 16); K.npc(['vevo1', 'vevo3']).flat(14, 2).conv(10, -1).cp('ropi'); b.g(26, 3).s(4, 3, 3, 3).s(11, 4, 3, 4).s(18, 3, 3, 3).c(4, 4, 3, 'pogacsa').c(11, 5, 3, 'csiga').c(18, 4, 3, 'pogacsa').e('akcios', 9).e('akcios', 16).e('hangos', 23); K.gap(4).plats(1).conv(12, 1).crates().cp('liszt', 1); K.boss('b_proba', { w: 'kave', n: 22 }); K.flat(14, 2).tunnel(1).mpy(2).step(9, 1).conv(10, -1).flat(13, 2).cp('kovasz').isl(2).pin(6).spring(1).flat(12, 2).conv(10, 1).down(9); K.boss('b_munka', { w: 'zsemle', n: 24 }).end(); return b.build(); });
+/* 6. SOPRON: félkész üzlet, visszaszámlálás, hat kötelező feladat */
+add('SOPRON, ÁGFALVI ÚT', 'AZ ÜZLETNYITÁS', 'HOLNAP NYITUNK, MINDEN RENDBEN LESZ.', () => { const b = B('sopron'); b.h = 3; b.o = { timer: 200 }; const K = kit(b, 67, { e: ['kabel', 'router', 'dobozs', 'kabel', 'mouse'], f: ['uzenet'], d: ['shelf', 'automata', 'sacks', 'letra'] });
+  b.g(20, 3).c(8, 1, 4).e('dobozs', 15).d('sacks', 2); K.npc(['dolgozo', 'dolgozo2']); b.need('dolgozo', 10); K.flat(14, 2).crumb(5).plats(0); b.need('halo', 4, 9); K.cp('bagett').tunnel(1); b.need('gep', 7, 1); K.mpy(2).crates().spring(1).cp('zsemle', 1); b.g(20, 4).e('router', 9).e('dobozs', 14).p(3, 3, 3).p(8, 5, 3).p(13, 7, 3).c(3, 4, 3).c(8, 6, 3).need('artabla', 14, 8); K.pit(3); K.boss('b_terulet', { w: 'liszt', n: 22 }); K.flat(13, 2).isl(2); b.need('hutol', -4, 3); K.crumb(5).cp('kave').plats(1).flat(12, 2); b.need('terminal', 8); K.mpx(2).tunnel(0).step(9, 1).down(9); K.boss('b_info', { w: 'ropi', n: 24 }).end(); return b.build(); });
+/* 7. BALATON: napon csökken az életerő, árnyék kell */
+add('BALATONFÜRED', 'A NYÁRI POKOL', 'KERESS ÁRNYÉKOT, MERT MEGSÜLSZ!', () => { const b = B('balaton'); b.h = 3; b.o = { sun: 1 }; const K = kit(b, 71, { e: ['fagyi', 'strando', 'bicikl', 'fagyi'], f: ['siraly', 'szunyog', 'siraly'], d: ['bush', 'stand', 'tree'] });
+  const sh = () => { b.shade(3); return K; };
+  b.g(20, 3).c(8, 1, 4).shade(13).e('fagyi', 17); K.npc(['furdo', 'turista']); sh(); K.flat(14, 3); sh(); K.gap(4).isl(2); sh(); K.cp('kave'); sh(); b.g(24, 3).e('bicikl', 20).e('bicikl', 12).shade(8).p(4, 3, 3).p(14, 3, 3).c(4, 4, 3, 'kenyer').c(14, 4, 3, 'kenyer'); K.mpx(2); sh(); K.spring(1).flat(14, 3); sh(); K.crumb(5).cp('bagett', 1); sh(); K.tunnel(1).npc(['furdo', 'vevo1', 'turista']); sh(); K.mpy(3); sh(); K.flat(13, 2); sh(); K.cp('ropi').isl(3); sh(); K.crates(); sh(); K.plats(1).flat(12, 3); sh(); K.down(9); sh(); K.boss('b_nyar', { w: 'kovasz', n: 26 }).end(); return b.build(); });
+/* 8. EXCEL: cellaplatformok, eltűnő cellák, körkörös hivatkozások */
+add('A KÖNYVELÉS', 'AZ EXCEL LABIRINTUSA', '=HA(ALSZOL;"NEM";"AKKOR SEM")', () => { const b = B('excel'); b.h = 3; const K = kit(b, 83, { e: ['ertek', 'nulla', 'ertek', 'iratr'], f: ['hiv', 'fkeres', 'korkor', 'hiv'], d: ['asztal', 'kavauto', 'asztal'] });
+  b.g(18, 3).c(8, 1, 4).e('ertek', 14); K.crumb(6).flat(14, 3).isl(3).cp('bagett'); b.gap(17).cr(-17, 0, 3).cr(-12, 1, 3).cr(-7, 2, 3).p(-3, 1, 2).c(-17, 1, 3).c(-12, 2, 3).c(-7, 3, 3).g(9, 4); K.f(-5, 6).f(3, 5).plats(1).mpy(3).crates('w_kovasz').cp('zsemle', 1); K.boss('b_nav', { w: 'liszt', n: 22 }); K.flat(14, 3).crumb(5).tunnel(1).mpx(2); b.g(16, 4).p(2, 3, 3).p(7, 6, 3).p(12, 3, 3).c(7, 7, 3, 'csiga').e('nulla', 13); K.f(5, 5).f(11, 7).cp('ropi').isl(3).spring(1).crumb(7).flat(13, 3).step(9, 1).down(9); K.boss('b_konyv', { w: 'kave', n: 24, top: 1 }).end(); return b.build(); });
+/* 9. DECEMBER 23. */
+add('DUNAKESZI – DECEMBER 23.', 'A BEJGLI APOKALIPSZIS', 'NEM RENDELTEM ELŐRE, DE KELLENE...', () => { const b = B('dec'); b.h = 3; const K = kit(b, 97, { e: ['csomagos', 'hoember', 'telefons', 'suto', 'csomagos', 'kosarg'], f: ['bejglis', 'bejglis'], d: ['karacsonyfa', 'piacstand', 'oven', 'karacsonyfa'] });
+  b.g(20, 3).d('karacsonyfa', 2).c(8, 1, 4).e('csomagos', 16); K.npc(['mikulas', 'vevo2', 'vevo3']).ice(12).flat(14, 3).cp('kave').gap(4).plats(1).ice(14); K.boss('b_sanyi', { w: 'bagett', n: 22 }); K.flat(14, 2).isl(2).jets(2).tunnel(1).cp('zsemle', 1); K.boss('b_tuz', { w: 'liszt', n: 22 }); K.ice(12).crates('w_arany').mpx(2).flat(14, 3).spring(1).cp('kovasz').npc(['vevo1', 'dolgozo', 'vevo2']); b.mini('quiz', 5); K.pit(3).flat(13, 3).crumb(5).down(9); K.boss('b_hads', { w: 'ropi', w2: 'kovasz', n: 28 }).end(); return b.build(); });
+/* 10. KÖZPONT: 14 bolt problémái, Norbi, a Lipóti Ellenőr és Bálint */
+add('A KÖZPONT', 'A TERÜLETI VEZETŐK POKLA', 'CSAK NÉGY BOLTOD LESZ. MAXIMUM.', () => { const b = B('iroda', 1); b.h = 3; const K = kit(b, 101, { e: ['nyomtato', 'iratr', 'hatarido', 'telefons', 'iratr'], f: ['uzenet', 'uzenet'], d: ['asztal', 'kavauto', 'asztal', 'automata', 'shelf'] });
+  b.g(18, 3).c(8, 1, 4).d('asztal', 3).e('iratr', 15); b.mini('bolt14', 9); K.npc(['iroda', 'iroda', 'dolgozo']).flat(14, 2).conv(10, -1).cp('ropi').plats(1).gap(4).flat(13, 3).tunnel(1).cp('bagett', 1); b.mini('quiz', 2); K.mpy(2).crates('w_arany').step(9, 1).flat(13, 2).down(8); K.boss('b_norbi', { w: 'liszt', w2: 'kovasz', n: 24 }); K.flat(12, 2).spring(1).isl(2).flat(12, 3).down(9); K.cp('arany', 1); K.boss('b_la', { w: 'ropi', w2: 'zsemle', n: 26, top: 1 }); b.g(12, 3).cp(5).heart(3, 1).heart(4, 1).wep('kovasz', 7).wep('kave', 8).wep('arany', 9); b.g(28, 3).boss('b_balint', 28).p(4, 3, 4).p(20, 3, 4).p(12, 6, 4); K.end({ nod: 1 }); return b.build(); });
+/* titkos: OTTHON */
+add('OTTHON, ÉDES OTTHON', 'A LOS SOSEM ALSZIK', 'TITKOS FŐELLENSÉG', () => { const b = B('halo', 1); b.h = 3; b.o = { nomsg: 1 }; b.g(16, 3).d('agy', 1).c(8, 1, 4, 'csiga').wep('ropi', 10).wep('zsemle', 12).wep('kovasz', 13).cp(7).heart(9, 1); b.g(30, 3).boss('b_los', 30).p(4, 3, 4).p(22, 3, 4).p(12, 4, 6); b.g(24, 3).end(12).d('agy', 17); return b.build(); });
+G.L3 = L;
+/* végtelen műszak és napi kihívás: ugyanazokból az építőkövekből, magból számolva */
+const TH = [['lipot', 0, ['dough', 'zsemle', 'flour', 'kovasz'], ['evil'], ['wheat', 'oven', 'tree', 'bush']], ['gyor', 0, ['vasarlo', 'kavegep', 'mouse', 'zsemle'], ['galamb'], ['automata', 'kavauto', 'shelf']], ['piac', 0, ['kosarg', 'kofa', 'patkany'], ['galamb'], ['piacstand', 'stand']], ['nyugati', 1, ['patkany', 'reszeg', 'tolvaj', 'jegy', 'kozter', 'strici'], ['galamb'], ['kavauto', 'automata']], ['tesco', 0, ['akcios', 'kosarg', 'kasszas', 'hangos'], ['evil'], ['shelf', 'automata']], ['sopron', 0, ['kabel', 'router', 'dobozs'], ['uzenet'], ['shelf', 'sacks']], ['balaton', 0, ['fagyi', 'strando', 'bicikl'], ['siraly', 'szunyog'], ['bush', 'tree']], ['excel', 0, ['ertek', 'nulla', 'iratr'], ['hiv', 'fkeres', 'korkor'], ['asztal']], ['dec', 0, ['csomagos', 'hoember', 'telefons', 'suto'], ['bejglis'], ['karacsonyfa', 'oven']], ['iroda', 1, ['nyomtato', 'iratr', 'hatarido', 'telefons'], ['uzenet'], ['asztal', 'kavauto']]];
+const BS = ['b_torzs', 'b_proba', 'b_terulet', 'b_kiraly', 'b_sanyi', 'b_tuz', 'b_nav', 'b_norbi', 'b_turelm', 'b_munka', 'b_info', 'b_fokoz'];
+G.genLevel = function (seed, wave, boss) {
+  seed = seed % 2147483646 + 1; let q = seed; const r = () => (q = (q * 16807) % 2147483647) / 2147483647; for (let i = 0; i < 5; i++) r(); const t = TH[Math.floor(r() * TH.length)], b = B(t[0], t[1]); b.h = 3; const K = kit(b, 1 + Math.floor(r() * 1e9), { e: t[2], f: t[3], d: t[4] });
+  b.g(16, 3).c(8, 1, 4); const M = [() => K.flat(13, 2), () => K.gap(3 + Math.floor(r() * 2)), () => K.isl(2), () => K.mpx(1 + Math.floor(r() * 2)), () => K.mpy(2), () => K.crumb(5), () => K.plats(0), () => K.tunnel(0), () => K.spring(0), () => K.crates(), () => K.pit(2), () => K.jets(2), () => K.pin(5), () => K.conv(10, r() < .5 ? 1 : -1), () => K.ice(12), () => K.step(9, r() < .5 ? 1 : -1), () => K.flat(14, 3)];
+  const n = Math.min(14, 7 + wave); let l = -1; for (let i = 0; i < n; i++) { let k; do k = Math.floor(r() * M.length); while (k === l); l = k; M[k](); if (i === (n >> 1)) K.cp(K.of(['ropi', 'zsemle', 'kovasz', 'liszt', 'kave', 'bagett']), 1); }
+  K.down(8); if (boss) K.boss(BS[Math.floor(r() * BS.length)], { n: 24, w: 'zsemle' }); K.end(); return b.build();
+};
+})(typeof window !== 'undefined' ? window : globalThis);

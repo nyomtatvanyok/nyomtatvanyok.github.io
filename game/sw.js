@@ -1,6 +1,6 @@
 // Lipóti Bakery Adventure – offline működés. Új kiadásnál a VERZIO értékét kell növelni.
-const VERZIO = 'lipoti-game-v1';
-const FAJLOK = ['./', './index.html', './atlas.js', './core.js', './levels.js', './audio.js', './bg.js', './main.js', './atlas.png', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/maskable-192.png', './icons/maskable-512.png'];
+const VERZIO = 'lipoti-game-v3';
+const FAJLOK = ['./', './index.html', './atlas.js', './core.js', './enemies.js', './bosses.js', './levels.js', './levels3.js', './content.js', './online.js', './audio.js', './bg.js', './bg3.js', './main.js', './atlas.png', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/maskable-192.png', './icons/maskable-512.png'];
 const tolt = async () => { const c = await caches.open(VERZIO); await c.addAll(FAJLOK.map(u => new Request(u, { cache: 'reload' }))); };
 self.addEventListener('install', e => e.waitUntil(tolt().then(() => self.skipWaiting())));
 // csak a játék saját régi tárolóit töröljük, a webhely többi alkalmazásáét nem
