@@ -9399,15 +9399,19 @@ $('boltok-urlap').addEventListener('submit', async e => {
   try { await valtozatOr(); } catch (er) { return hiba(er.message); }   // régi változatból nem mentünk
   const keszul = gasMod ? boltok.filter(b => !qr.includes(b)) : [];
   const osszesKell = gasMod && JSON.stringify(aktivAdat.qrOsszes) !== JSON.stringify(qrOsszesBoltok(boltok));
-  const lepesek = keszul.length + (osszesKell ? 1 : 0) + 1; let kesz_db = 0;
-  const halad = () => { kesz_db++; $('betolto-szoveg').textContent = `QR-kódok készítése: ${Math.min(kesz_db, lepesek - 1)} / ${lepesek - 1}`; merfold(Math.round(95 * (kesz_db + 1) / lepesek)); };
-  betoltoMutat(keszul.length || osszesKell ? `QR-kódok készítése: 0 / ${lepesek - 1}` : 'Boltok mentése'); merfold(Math.round(95 / lepesek));
+  const lepesek = keszul.length + (osszesKell ? 1 : 0) + 1; let kesz_db = 0, fut = 0, lassu = 0;
+  /* a csík folyamatosan halad: a kész QR-kódok aránya, közben lassan kúszik az épp készülők felé (de el nem éri őket) */
+  const csikAllit = () => szazalek(Math.max(aktSzazalek, 95 * (kesz_db + lassu) / lepesek));
+  const halad = () => { kesz_db++; fut--; lassu = Math.max(0, Math.min(lassu - 0.9, 0.9 * fut)); $('betolto-szoveg').textContent = `QR-kódok készítése: ${Math.min(kesz_db, lepesek - 1)} / ${lepesek - 1}`; csikAllit(); };
+  betoltoMutat(keszul.length || osszesKell ? `QR-kódok készítése: 0 / ${lepesek - 1}` : 'Boltok mentése');
+  if (lepesek > 1) { clearInterval(kuszIdozito); kuszIdozito = setInterval(() => { const cel = 0.9 * fut; lassu = Math.min(cel, lassu + Math.max(0, cel - lassu) * 0.1); csikAllit(); }, 200); }
+  else merfold(90);
   let qrHiba = '';
   // az új aktív boltok QR-kódja a Drive-ra kerül: egyszerre 3 bolt, hogy gyorsabb legyen
   let qi = 0;
   const qrMunkas = async () => {
     while (qi < keszul.length) {
-      const b = keszul[qi++];
+      const b = keszul[qi++]; fut++;
       try { await gasHivas('qrMentes', { bolt: b, link: boltLink(b), pdf: bajtBase64(await qrPdf(b)) }); qr.push(b); }
     catch (er) { qrHiba = er && er.code === 'BAD' && /Ismeretlen kérés/.test(er.message) ? 'A boltok elmentve, de a QR-kódok Drive-ba mentéséhez frissíteni kell a szerverkódot (Apps Script). Utána mentsd el újra ezt az ablakot.' : 'A boltok elmentve, de néhány QR-kódot nem sikerült a Drive-ra menteni. Mentsd el újra az ablakot.'; break; }
       halad();
@@ -9416,10 +9420,12 @@ $('boltok-urlap').addEventListener('submit', async e => {
   await Promise.all([qrMunkas(), qrMunkas(), qrMunkas()]);
   let qrOsszes = aktivAdat.qrOsszes;   // az összes aktív bolt egy PDF-ben: ha bővült vagy szűkült a lista, újra elkészül
   if (osszesKell) {
+    fut++;
     try { await gasHivas('qrMentes', { bolt: QR_OSSZES, link: QR_ALAP, pdf: bajtBase64(await qrPdfOsszes(boltok)) }); qrOsszes = qrOsszesBoltok(boltok); }
     catch (er) { if (!qrHiba) qrHiba = er && er.code === 'BAD' && /Ismeretlen/.test(er.message) ? 'A boltok elmentve, de az „Összes bolt” QR-nyomtatványhoz frissíteni kell a szerverkódot (Apps Script). Utána mentsd el újra ezt az ablakot.' : 'A boltok elmentve, de az „Összes bolt” QR-nyomtatványt nem sikerült a Drive-ra menteni. Mentsd el újra ezt az ablakot.'; }
   }
   if (osszesKell) halad();
+  if (lepesek > 1) { $('betolto-szoveg').textContent = 'Boltok mentése'; merfold(99); }   /* utolsó lépés: a lista mentése */
   const kulcs = 'aktiv-boltok'; sugoCimek[kulcs] = 'Aktív boltok';
   const szoveg = JSON.stringify({ t: 'aktiv', boltok, rejtett, torolt, qr3: qr, qrOsszes, ell: KODBOL_LISTAK.length });   // rövid: a szerver 5000 karakterig ment
   try {
@@ -12275,8 +12281,8 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261221121111';
-const VERZIO_SZAM = '425';   /* hányadik változat (pl. V369) */
+const VALTOZAT = '20261221121511';
+const VERZIO_SZAM = '426';   /* hányadik változat (pl. V369) */
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
