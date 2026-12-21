@@ -1555,13 +1555,12 @@ html.vezeto-mod .telepito-golyo, html.szerk-mod .telepito-golyo { display: none 
 .kesz-oldal { position: fixed; inset: 0; z-index: 95; overflow-y: auto; background: var(--liszt); }
 .kesz-belso { max-width: 900px; margin: 0 auto; padding-block: calc(20px + var(--felso-sav)) calc(40px + var(--also-sav));
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 16px; }
-.kesz-gombok { display: flex; flex-wrap: wrap; gap: 12px; }
-.kesz-gombok button { flex: 1 1 260px; }
+.kesz-gombok { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.kesz-gombok button { flex: 0 1 auto; }
+.kesz-gombok .kartya-gomb { width: fit-content; max-width: 100%; padding-right: 20px; }
 .kesz-kep { width: 100%; height: auto; background: var(--feher); border-radius: 6px; box-shadow: 0 1px 2px rgba(74,40,16,.25), 0 6px 18px rgba(74,40,16,.12);
   -webkit-touch-callout: default; user-select: auto; }
 #kesz-vissza { justify-self: center; min-width: 240px; }
-#kesz-letolt { display: inline-flex; align-items: center; justify-content: center; gap: 10px; }
-#kesz-letolt svg { width: 26px; height: 26px; flex: none; }
 
 /* aláírás */
 .nev-alairas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }   /* a név és az aláírás egymás mellett */
@@ -1870,6 +1869,23 @@ html.bill-nyitva .telepito-golyo, html.gorgetve .telepito-golyo, body:has(#nev-p
 .kk-mod { display: flex; gap: 7px; align-items: center; }
 .kk-ik { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--barna); color: #fff; box-shadow: 0 2px 0 rgba(74,40,16,.25); }
 .kk-ik.zold { background: #2e7d32; }
+/* a kész oldal gombjai: a menüpontok kinézete (barna ikon-csempe, fehér kártya) */
+.kartya-gomb { display: flex; align-items: center; gap: 13px; width: 100%; min-height: 72px; padding: 10px 12px; text-align: left; line-height: 1.2; border-radius: 18px; background: #fff; border: 1.5px solid var(--morzsa); box-shadow: 0 4px 14px rgba(74,40,16,.07); color: var(--kakao); font: inherit; cursor: pointer; transition: transform .12s, box-shadow .12s, border-color .12s; }
+.kartya-gomb:hover { border-color: var(--barna); box-shadow: 0 8px 22px rgba(74,40,16,.14); transform: translateY(-1px); }
+.kartya-gomb:active { transform: translateY(1px); }
+.kartya-gomb[hidden] { display: none; }
+.kartya-gomb.kg-fo { border: 2px solid var(--barna); box-shadow: 0 6px 18px rgba(122,58,14,.18); }
+.kg-ikon { width: 46px; height: 46px; border-radius: 14px; background: linear-gradient(145deg, #a0521a, #5a2a0a); box-shadow: 0 4px 10px rgba(122,58,14,.28); display: grid; place-items: center; flex: none; }
+.kg-ikon svg { width: 23px; height: 23px; color: #fff; }
+.kg-szoveg { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.kg-szoveg b { font-size: 17px; color: var(--kakao); }
+.kg-szoveg small { font-size: 14px; font-weight: 400; color: var(--masodlagos); }
+.kartya-gomb.kg-kicsi { width: fit-content; min-height: 0; margin: 0 0 6px auto; padding: 6px 14px 6px 6px; gap: 9px; border-radius: 16px; }
+.kg-kicsi .kg-ikon { width: 36px; height: 36px; border-radius: 11px; }
+.kg-kicsi .kg-ikon svg { width: 19px; height: 19px; }
+.kg-kicsi b { font-size: 16px; }
+.kesz-oldal.nincs-mentve .kesz-gombok, .kesz-oldal.nincs-mentve #kesz-uzenet, .kesz-oldal.nincs-mentve #kesz-lepesek-telefon,
+.kesz-oldal.nincs-mentve #kesz-lepesek-gep, .kesz-oldal.nincs-mentve #kesz-kep, .kesz-oldal.nincs-mentve #kesz-vissza { display: none !important; }
 .kk-ik svg { width: 14px; height: 14px; }
 .kk-vagy { margin: 0 0 0 29px; line-height: 1.1; font-size: .72em; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #8a6a4e; }
 .kk-fej b { color: var(--barna); }
@@ -2806,27 +2822,24 @@ window.ceruzaLap = function (keret) {
 
 <section class="kesz-oldal" id="kesz-oldal" hidden aria-labelledby="kesz-cim">
   <div class="kesz-belso">
+    <button type="button" class="kartya-gomb kg-kicsi" id="kesz-ujra-archiv" hidden><span class="kg-ikon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>Újrapróbálom</b></button>
     <header class="fejlec">
       <div class="logo" role="img" aria-label="Lipóti"></div>
       <h1 id="kesz-cim">Elkészült a zárás</h1>
     </header>
     <p class="uzenet" id="kesz-archiv" hidden></p>
-    <button type="button" class="gomb-2" id="kesz-ujra-archiv" hidden>Újrapróbálom a felhőbe mentést</button>
     <div class="kesz-gombok">
       <button type="button" class="gomb-fo" id="kesz-megoszt" hidden><span><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4 18-7z"/></svg>Küldés a forgalmas csoportba (Messenger)</span></button>
-      <button type="button" class="gomb-fo" id="kesz-letolt">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 19h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <span id="kesz-letolt-felirat">Letöltés az eszközre</span>
-      </button>
-      <button type="button" class="gomb-2" id="kesz-uj-lap"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5M15.5 9.5h.01"/></svg>Kép megnyitása új lapon</button>
+      <button type="button" class="kartya-gomb kg-fo" id="kesz-letolt"><span class="kg-ikon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 19h16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="kg-szoveg"><b id="kesz-letolt-felirat">Letöltés az eszközre</b><small id="kesz-letolt-al">A kép a Letöltések mappába kerül</small></span></button>
+      <button type="button" class="kartya-gomb" id="kesz-uj-lap"><span class="kg-ikon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5M15.5 9.5h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="kg-szoveg"><b>Kép megnyitása új lapon</b><small>Ott hosszan nyomva is letöltheted</small></span></button>
     </div>
     <p class="uzenet ok" id="kesz-uzenet" hidden></p>
     <ol class="tipp" id="kesz-lepesek-telefon" hidden>
-      <li>A kép <b>már letöltődött</b> a telefonra<span class="kesz-lap-nyitva">, és <b>külön lapon is megnyílt</b></span>.</li>
-      <li id="kesz-lepes-megoszt">Kattints a <b>„<svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4 18-7z"/></svg>Küldés a forgalmas csoportba”</b> gombra, válaszd a <b>Messenger</b>t, majd a <b>forgalmas csoportot</b>, és nyomd meg a <b>Küldés</b> gombot.</li>
-      <li id="kesz-lepes-messenger">Ha fent megjelent: <b>✓ A zárás sikeresen elmentve</b>, nyisd meg a <b>Messengert</b>, és küldd el a képet a <b>forgalmas csoportba</b>.</li>
-      <li>Kattints a <b>„<svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5M15.5 9.5h.01"/></svg>Kép megnyitása új lapon”</b> gombra, és <b>nyomd hosszan a képet → <span class="kesz-mentes-pont">„Kép letöltése”</span></b>, vagy fotózd le a képernyőt.</li>
+      <li>A kép <b>már letöltődött</b> a telefonra (<b>galéria</b> / <b>Letöltések</b>)<span class="kesz-lap-nyitva">, és <b>külön lapon is megnyílt</b></span>.</li>
+      <li>Nyisd meg a <b>Messengert</b>, a <b>forgalmas csoportban</b> nyomd meg a <b>kép</b> gombot, és válaszd ki a letöltött képet.</li>
+      <li>Ha nem találod: kattints a <b>„<svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5M15.5 9.5h.01"/></svg>Kép megnyitása új lapon”</b> gombra, és <b>nyomd hosszan a képet → <span class="kesz-mentes-pont">„Kép letöltése”</span></b>, vagy fotózd le a képernyőt.</li>
     </ol>
+
     <ol class="tipp" id="kesz-lepesek-gep" hidden>
       <li>A kép <b>már letöltődött</b> a <b>Letöltések</b> mappába<span class="kesz-lap-nyitva">, és <b>külön lapon is megnyílt</b></span>.</li>
       <li>Nyisd meg a Messengert, és a forgalmas csoportba húzd be (vagy csatold) a letöltött képet.</li>
@@ -7568,6 +7581,13 @@ function autoLetoltes() {
   } catch (e) { return false; }
 }
 // letöltött alkalmazásban és iPhone-on (ott a háttérbe tett lap leáll) a képoldal ugyanezen a lapon, teljes képernyőn nyílik meg
+let kepKeretZar = null, kepKeretHatter = false;
+document.addEventListener('visibilitychange', () => {
+  const d = document.getElementById('kep-keret');
+  if (!d || !d.classList.contains('kesz')) { kepKeretHatter = false; return; }
+  if (document.hidden) { kepKeretHatter = true; return; }
+  if (kepKeretHatter && kepKeretZar) { kepKeretHatter = false; kepKeretZar(); }
+});
 window.kepKeretKesz = () => { const d = document.getElementById('kep-keret'); if (d) d.classList.add('kesz'); };   // a kep.html hívja, amikor a kép megjelent   // a kep.html hívja, amikor a kép megjelent (a sikeres mentés után)
 function kepKeretNyit() {
   const regi = document.getElementById('kep-keret'); if (regi) regi.remove();
@@ -7576,23 +7596,12 @@ function kepKeretNyit() {
   const zar = () => { d.remove(); document.body.style.overflow = ''; const kk = $('kesz-kep'); if (kk.dataset.kesobb) { delete kk.dataset.kesobb; kk.src = keszDataUrl; } };
   // nincs „Bezárás” gomb: ne lehessen véletlenül megszakítani a folyamatot (a „Kattints ide” visz tovább)
   const fej = document.createElement('div'); fej.className = 'kk-fej'; fej.setAttribute('role', 'note');
-  // két külön lehetőség (nem egymás utáni lépések): elmenti a képet, VAGY rögtön megosztja
+  // nincs megosztás gomb (a Messenger a képoldal linkjét küldte el a kép helyett): csak a mentés leírása
   fej.innerHTML = '<div class="kk-mod"><span class="kk-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.3-2h6.4l1.3 2h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><circle cx="12" cy="12.8" r="3.4" fill="none" stroke="currentColor" stroke-width="1.9"/></svg></span><span>' + (IOS
     ? 'Készíts <b>képernyőfotót</b>, és <b>vágd körbe a fekete keret mentén</b> (vagy tartsd az ujjad a képen → <b>Kép mentése</b>)'
-    : 'A kép <b>letöltődött</b>. Ha mégsem: készíts <b>képernyőfotót</b>, és <b>vágd körbe a fekete keret mentén</b>') + '</span></div>'
-    + '<div class="kk-vagy">vagy</div>'
-    + '<div class="kk-mod"><span class="kk-ik zold"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v11M8 7.5l4-4 4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8.5 10.5H7A1.5 1.5 0 0 0 5.5 12v7A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5v-7a1.5 1.5 0 0 0-1.5-1.5h-1.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span><button type="button" class="kk-tovabb">Kattints ide</button> a kép megosztásához</span></div>';
-  // „Kattints ide”: bezárja a képnézetet, és megnyitja a telefon megosztás menüjét (Messenger)
-  // Sikeres megosztás után nincs „Elkészült a zárás” oldal: rögtön a kezdőoldalra kerül (az űrlap már üres, jöhet az új zárás).
-  // Ha a megosztást visszavonja, a képnél marad; ha a telefon nem tud megosztani, a kész oldal marad (ott le tudja tölteni).
-  fej.querySelector('.kk-tovabb').addEventListener('click', async () => {
-    const mg = document.getElementById('kesz-megoszt');
-    if (!keszBlob || !mg || mg.hidden || mg.disabled) { zar(); return; }
-    try { await navigator.share({ files: [new File([keszBlob], keszFajlNev, { type: 'image/png' })] }); }
-    catch (e) { if (e && e.name === 'AbortError') return; zar(); keszUzenet('Nem nyílt meg a megosztás. Töltsd le a képet, és küldd el a Messengerben.', false); return; }
-    zar(); document.getElementById('kesz-vissza').click();
-    try { window.scrollTo({ top: 0, behavior: 'instant' }); } catch (e) { window.scrollTo(0, 0); }   // azonnal a lap tetejére (új zárás eleje)
-  });
+    : 'Készíts <b>képernyőfotót</b>, és <b>vágd körbe a fekete keret mentén</b> (vagy tartsd az ujjad a képen → <b>Kép letöltése</b>)') + '</span></div>';
+  // nincs gomb: Androidon a telefon Vissza gombja zárja be; ha a dolgozó átmegy a Messengerbe és visszajön, a képnézet magától bezárul (a kész oldal marad)
+  kepKeretZar = zar;
   d.append(fej, f); document.body.appendChild(d); document.body.style.overflow = 'hidden';
   return f.contentWindow;
 }
@@ -7695,6 +7704,11 @@ async function kimenoKuld() {
 window.addEventListener('online', () => { const t = Date.now(); kimenoAllapot(); setTimeout(() => { if ([...archivFutok].some(c => (c.__indult || 0) < t)) window.feltoltesUjra(); else kimenoKuld(); }, 1500); });   // visszajött az internet: a közben beragadt küldést elölről kezdi
 // „Feltöltés újraindítása” (a képoldal jobb felső gombja): ha a kapcsolat közben megszakadt, és a feltöltés beragadt,
 // a félbemaradt küldést megszakítjuk, és elölről kezdjük. A szerver a zárás azonosítójáról felismeri, ha már megkapta (nem lesz belőle dupla).
+window.hibasUjra = async function () {   // „Újrapróbálom”: a szerver által elutasított zárást most rögtön újraküldjük (nem várunk fél órát)
+  let l = []; try { l = (await kimeno.mind()) || []; } catch (e) {}
+  for (const x of l) if (x.hibas) { const y = Object.assign({}, x); delete y.hibas; delete y.hibasIdo; try { await kimeno.frissit(y); } catch (e) {} }
+  await window.feltoltesUjra();
+};
 window.feltoltesUjra = async function () {
   archivFutok.forEach(c => { try { c.abort(); } catch (e) {} });
   for (let i = 0; i < 40 && kimenoFut; i++) await varj(100);
@@ -7789,14 +7803,23 @@ function archivAllapot() {
     feltoltInfo(feltoltInfoSzoveg);
     feltoltCsik();
     if (!feltoltIdozito) feltoltIdozito = setInterval(feltoltCsik, 400);
-  } else if (keszArchivHatter && kimenoHibas > 0) {
-    a.className = 'uzenet hiba';
-    a.textContent = `⚠ A szerver nem fogadta el a zárást (${kimenoHibaSzoveg}). A képet küldd el a Messenger forgalmas csoportba, és szólj a vezetődnek. A zárás a telefonon marad, és később magától újra próbálkozik.`;
+  } else if (keszArchivHatter && kimenoHibas > 0) {   /* ugyanaz a sárga „Mentés a felhőbe” doboz marad, a hibával és az „Újrapróbálom” gombbal */
+    a.className = 'uzenet feltolt';
+    a.innerHTML = '<b>⚠ A szerver nem fogadta el a zárást</b><br>Nyomd meg jobb fent az <b>„Újrapróbálom”</b> gombot. Ha most sem sikerül, szólj a vezetődnek. Ne lépj ki!<small class="feltolt-info"></small>';
+    a.querySelector('small').textContent = '(' + kimenoHibaSzoveg + ')';
   } else if (keszArchivHatter) {
     a.innerHTML = '✓ A zárás sikeresen elmentve, most már elküldheted a zárást a Messenger forgalmas csoportba.'
       + '<span class="feltolt-sor"><span class="feltolt-csik kesz"><i style="width:100%"></i></span><span class="feltolt-szaz">100%</span></span>';
-  } else a.textContent = keszArchivHatter ? '' : keszArchivOk ? '✓ A zárás elmentve a felhőbe.' : '⚠ A felhőbe mentés most nem sikerült. Töltsd le a képet, és próbáld újra az alábbi gombbal.';
-  $('kesz-ujra-archiv').hidden = !gasMod || keszArchivOk;
+  } else if (gasMod && !keszArchivHatter && !keszArchivOk) {
+    a.className = 'uzenet feltolt';
+    a.innerHTML = '<b>⚠ A felhőbe mentés most nem sikerült</b><br>Nyomd meg jobb fent az <b>„Újrapróbálom”</b> gombot. Ne lépj ki!';
+  } else a.textContent = keszArchivHatter ? '' : keszArchivOk ? '✓ A zárás elmentve a felhőbe.' : '';
+  const szerverHiba = keszArchivHatter && !folyik && kimenoHibas > 0;
+  $('kesz-ujra-archiv').hidden = !gasMod || (keszArchivOk && !szerverHiba);
+  /* amíg a zárás nincs a felhőben, nincs „Elkészült a zárás” oldal: se kép, se mentés gomb, csak a mentés állapota */
+  const mentve = !gasMod || (keszArchivHatter ? (!folyik && kimenoHibas === 0) : keszArchivOk);
+  $('kesz-oldal').classList.toggle('nincs-mentve', !mentve);
+    $('kesz-cim').textContent = mentve ? 'Elkészült a zárás' : 'Mentés a felhőbe';   /* amíg nincs fent: a mentés felülete marad, „Újrapróbálom” gombbal */
   kepLapJelez();
   const mg = $('kesz-megoszt');   // a képet csak a feltöltés után lehet elküldeni
   if (!mg.dataset.felirat) mg.dataset.felirat = mg.innerHTML;
@@ -7812,18 +7835,17 @@ function keszOldalMutat() {
   if (keszAutoLetoltve) keszUzenet('✓ A kép letöltődött: ' + keszFajlNev, true);
   const lapNyitva = !!(kepLap && !kepLap.closed && !document.getElementById('kep-keret'));   // a beágyazott képnézet nem külön lap
   document.querySelectorAll('.kesz-lap-nyitva').forEach(x => { x.hidden = !lapNyitva; });
-  const telefon = telefonE(), tel = telefon && megosztasLehet();   // tel: van „Küldés” (megosztás) gomb
-  $('kesz-megoszt').hidden = !tel;
-  $('kesz-letolt').className = tel ? 'gomb-2' : 'gomb-fo';
+  const telefon = telefonE();
+  $('kesz-megoszt').hidden = true;   // megosztás gomb nincs: a Messengerbe a link ment be a kép helyett
+  $('kesz-letolt-al').textContent = telefon ? 'A kép a galériába kerül' : 'A kép a Letöltések mappába kerül';
   $('kesz-letolt-felirat').textContent = telefon ? 'Mentés a telefonra (galéria)' : 'Letöltés az eszközre';
   $('kesz-lepesek-telefon').hidden = !telefon; $('kesz-lepesek-gep').hidden = telefon;
-  $('kesz-lepes-megoszt').hidden = !tel; $('kesz-lepes-messenger').hidden = tel;
   const iosK = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
   document.querySelectorAll('.kesz-mentes-pont').forEach(x => { x.textContent = iosK ? '„Hozzáadás a Fotókhoz”' : '„Kép letöltése”'; });
   archivAllapot();
   $('kesz-oldal').hidden = false; $('kesz-oldal').scrollTop = 0;
   document.body.style.overflow = 'hidden';
-  (tel ? $('kesz-megoszt') : $('kesz-letolt')).focus();
+  $('kesz-letolt').focus();
 }
 function megosztasLehet() {
   try { return !!(navigator.canShare && navigator.canShare({ files: [new File([keszBlob], keszFajlNev, { type: 'image/png' })] })); } catch (e) { return false; }
@@ -7850,12 +7872,8 @@ $('kesz-letolt').addEventListener('click', async () => {
     keszUzenet('Nem sikerült a letöltés. Tartsd az ujjad a képen (számítógépen jobb klikk), és válaszd a „Kép mentése” pontot.', false);
   }
 });
-$('kesz-megoszt').addEventListener('click', async () => {
-  try { await navigator.share({ files: [new File([keszBlob], keszFajlNev, { type: 'image/png' })] }); keszUzenet('✓ Elküldve. Ha a Messengerben kiválasztottad a forgalmas csoportot, kész is vagy!', true); }
-  catch (e) { if (!e || e.name !== 'AbortError') keszUzenet('Nem nyílt meg a megosztás. Töltsd le a képet, és küldd el a Messengerben.', false); }
-});
 $('kesz-uj-lap').addEventListener('click', kepLapNyit);
-$('kesz-ujra-archiv').addEventListener('click', async () => { await archivMentes(); archivAllapot(); });
+$('kesz-ujra-archiv').addEventListener('click', async () => { if (keszArchivHatter) { await window.hibasUjra(); return; } await archivMentes(); archivAllapot(); });
 $('kesz-vissza').addEventListener('click', () => {
   elsoMutatva = '';   // új zárás: a bolt kiválasztásakor újra jön a „Kezdd ezzel”
   $('kesz-oldal').hidden = true; document.body.style.overflow = ''; kimenoAllapot();
@@ -12431,8 +12449,8 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261221151442';
-const VERZIO_SZAM = '427';   /* hányadik változat (pl. V369) */
+const VALTOZAT = '20261221192605';
+const VERZIO_SZAM = '428';   /* hányadik változat (pl. V369) */
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
