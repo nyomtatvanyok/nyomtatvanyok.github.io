@@ -1,13 +1,19 @@
-// Lipóti Bakery Adventure – offline működés. Új kiadásnál a VERZIO értékét kell növelni.
-const VERZIO = 'lipoti-game-v3';
+// Lipóti Bakery Adventure – offline működés. Új kiadásnál a VERZIO értékét, a main.js VERSION értékét és a version.json fájlt kell növelni.
+const VERZIO = 'lipoti-game-v3.1';
 const FAJLOK = ['./', './index.html', './atlas.js', './core.js', './enemies.js', './bosses.js', './levels.js', './levels3.js', './content.js', './online.js', './audio.js', './bg.js', './bg3.js', './main.js', './atlas.png', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/maskable-192.png', './icons/maskable-512.png'];
 const tolt = async () => { const c = await caches.open(VERZIO); await c.addAll(FAJLOK.map(u => new Request(u, { cache: 'reload' }))); };
-self.addEventListener('install', e => e.waitUntil(tolt().then(() => self.skipWaiting())));
+// az új kiadás letöltés után megvárja, hogy a játékos a játékban jóváhagyja; csak a verziófigyelő nélküli régi kiadásokat (1.0, 3.0) váltja azonnal
+self.addEventListener('install', e => e.waitUntil(tolt().then(() => caches.keys()).then(k => { if (k.includes('lipoti-game-v1') || k.includes('lipoti-game-v3')) return self.skipWaiting(); })));
 // csak a játék saját régi tárolóit töröljük, a webhely többi alkalmazásáét nem
-self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('lipoti-game-') && n !== VERZIO).map(n => caches.delete(n)))).then(() => self.clients.claim())));
+self.addEventListener('activate', e => e.waitUntil((async () => {
+  const k = await caches.keys(), regi = k.includes('lipoti-game-v1');
+  await Promise.all(k.filter(n => n.startsWith('lipoti-game-') && n !== VERZIO).map(n => caches.delete(n))); await self.clients.claim();
+  // az 1.0 még nem tudta magát újratölteni: helyette a háttérszolgáltatás tölti be az új változatot
+  if (regi) for (const a of await self.clients.matchAll({ type: 'window' })) a.navigate(a.url).catch(() => {});
+})()));
 // a webhely másik alkalmazása kiürítheti a közös tárolót: indításkor ellenőrizzük és pótoljuk
-self.addEventListener('message', e => { if (e.data === 'ellenoriz') e.waitUntil((async () => { const c = await caches.open(VERZIO); if ((await c.keys()).length < FAJLOK.length) await tolt(); })().catch(() => {})); });
+self.addEventListener('message', e => { if (e.data === 'frissites') self.skipWaiting(); if (e.data === 'ellenoriz') e.waitUntil((async () => { const c = await caches.open(VERZIO); if ((await c.keys()).length < FAJLOK.length) await tolt(); })().catch(() => {})); });
 self.addEventListener('fetch', e => {
-  const u = new URL(e.request.url); if (e.request.method !== 'GET' || u.origin !== location.origin || u.pathname.endsWith('.zip')) return;
+  const u = new URL(e.request.url); if (e.request.method !== 'GET' || u.origin !== location.origin || u.pathname.endsWith('.zip') || u.pathname.endsWith('/version.json')) return;
   e.respondWith((async () => { const c = await caches.open(VERZIO); const t = await c.match(e.request, { ignoreSearch: true }) || (e.request.mode === 'navigate' ? await c.match('./index.html') : null); return t || fetch(e.request); })());
 });

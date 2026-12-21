@@ -1,7 +1,7 @@
 /* Lipóti Bakery Adventure – megjelenítés, menük, irányítás, mentés */
 (function () {
 'use strict';
-const VERSION = '3.0.0', ZIP = 'lipoti-bakery-adventure.zip';
+const VERSION = '3.1.0', ZIP = 'lipoti-bakery-adventure.zip';
 const { T, H, tile, solid, WP, EN, BO } = Core, DT = DATA, A = ATLAS, KEY = 'lipoti-bakery-adventure';
 const cv = document.getElementById('c'), X = cv.getContext('2d'), pad = document.getElementById('pad');
 const KB = {}; for (const k of ['l', 'r', 'j', 'f', 's', 'w']) KB[k] = document.getElementById('k' + k); const kl = KB.l, kr = KB.r;
@@ -59,7 +59,7 @@ const pad6 = n => String(Math.max(0, n | 0)).padStart(6, '0');
 /* ---------- állapotok ---------- */
 let scr = 'title', S = null, lv = 0, fr = 0, st = 0, btns = [], focus = 0, kbd = false, parts = [], pops = [], bumps = {}, shake = 0, flash = 0, flashC = '#e01818', banner = null, camX = 0, camY = 0, fakeA = 1, bossCard = 0, bossBar = 0, demo = 0, entry = null, lastRes = null, prevScr = 'title', runScore = 0, mode = 'c3', wave = 0, daySeed = 0, cu = null, mini = null, says = [], msgP = null, comboP = 0, bossSay = null, toast = [], sel = 0, tab = 0, later = null, online = null, killT = 0;
 const inp = { l: 0, r: 0, j: 0, f: 0, s: 0, w: 0, e: 0 }, keys = {}, ptr = new Map();
-function go(s) { scr = s; st = 0; focus = 0; ptr.clear(); for (const k in inp) inp[k] = 0; Object.keys(keys).forEach(k => delete keys[k]); layout(); if (/^(title|select|classic|scores|opts|info|final|shop|ach|chall)$/.test(s) && !(s === 'opts' && prevScr === 'pause')) { Snd.rate = 1; Snd.song('menu'); } if (s === 'play' && S) Snd.song(S.ar >= 0 ? bossSong(S.arenas[S.ar].k) : S.theme); }
+function go(s) { scr = s; st = 0; focus = 0; ptr.clear(); for (const k in inp) inp[k] = 0; Object.keys(keys).forEach(k => delete keys[k]); layout(); if (/^(title|update|select|classic|scores|opts|info|final|shop|ach|chall)$/.test(s) && !(s === 'opts' && prevScr === 'pause')) { Snd.rate = 1; Snd.song('menu'); } if (s === 'play' && S) Snd.song(S.ar >= 0 ? bossSong(S.arenas[S.ar].k) : S.theme); }
 const bossSong = k => BO[k] ? BO[k].song : k[0] === 'i' ? 'inspector' : 'boss';
 const LV = () => mode === 'cl' ? LEVELS : L3, prog = () => mode === 'cl' ? save : save.c3;
 function defOf(n) { return mode === 'end' ? genLevel(777 + wave * 7919 + daySeed, wave, wave % 3 === 2) : mode === 'day' ? genLevel(daySeed, 4, true) : LV()[n].f(); }
@@ -310,6 +310,7 @@ function scene() { /* menü-dioráma a csatolt kép mintájára */
 }
 function logo(cx, y) { sp('logobg', cx - 75, y); sp('logo', cx - 64, y + 10); }
 function panel(title, h, mw) { X.fillStyle = 'rgba(43,20,10,.72)'; X.fillRect(0, 0, VW, VH); const w = Math.min(VW - 10 - ins.l - ins.r, mw || 300); h = Math.min(h, VH - ins.t - ins.b - 8); const x = (VW - w) / 2 | 0, y = Math.max(ins.t + 4, (VH - h) / 2 | 0); box(x, y, w, h); txt(title, VW / 2, y + 5, COL.go, 2, 1, COL.ou); return { x, y, w, h, y2: y + h }; }
+const upd = { st: 'ok', v: '', uj: [], later: false };
 let deferred = null; const standalone = () => installed || ['standalone', 'fullscreen', 'minimal-ui', 'window-controls-overlay'].some(m => window.matchMedia && matchMedia('(display-mode: ' + m + ')').matches && !(m === 'fullscreen' && document.fullscreenElement)) || navigator.standalone === true || /^android-app:/.test(document.referrer);
 let installed = false; window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; installed = false; }); window.addEventListener('appinstalled', () => { deferred = null; installed = true; });
 const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
@@ -332,7 +333,7 @@ const SCREENS = {
   title() {
     scene(); const land = !port, cx = land ? VW * .26 | 0 : VW / 2 | 0, ly = land ? Math.max(3, VH * .03 | 0) : ins.t + Math.max(4, VH * .02 | 0), bob = Math.round(Math.sin(fr / 40) * 1.5); logo(cx, ly + bob); txt('BAKERY ADVENTURE', cx, ly + 84, COL.go, land && VW < 420 ? 1 : 2, 1, COL.ou); const ty = ly + (land && VW < 420 ? 97 : 107); txt('TÚLÉLÉS PRÓBAIDŐ UTÁN', cx, ty, COL.wh, 1, 1, COL.br);
     const TG = ['35 ÜZLET.', '14 MEGVÁLASZOLATLAN HÍVÁS.', '1 SZABADNAP.', 'AZ IS KÉRDÉSES.']; if (land) TG.forEach((s, i) => txt(s, cx, ty + 15 + i * 12, i === 3 ? COL.go : COL.cr, 1, 1, COL.ou)); else { txt('35 ÜZLET. 14 MEGVÁLASZOLATLAN HÍVÁS.', cx, ty + 13, COL.cr, 1, 1, COL.ou); txt('1 SZABADNAP. AZ IS KÉRDÉSES.', cx, ty + 24, COL.go, 1, 1, COL.ou); }
-    const L = [], r = save.run; if (r && (r.lv > 0 || r.cpi >= 0)) L.push(['FOLYTATÁS: ' + (r.m === 'c3' ? DT.CITY[r.lv][0] : 'KLASSZIKUS ' + (r.lv + 1)), resume, 1]); L.push(['ÚJ JÁTÉK', () => campaign(0, 0), !L.length], ['TÉRKÉP', () => { sel = Math.min(save.c3.unl, L3.length) - 1; go('select'); }], ['KIHÍVÁSOK', () => go('chall')], ['BOLT', () => go('shop')], ['REKORDOK', () => go('scores')], ['TELJESÍTMÉNYEK', () => go('ach')], ['BEÁLLÍTÁSOK', () => go('opts')], ['SÚGÓ', () => go('info')]); if (!standalone()) L.push(['TELEPÍTÉS TELEFONRA', doInstall]);
+    if (upd.st === 'kesz' && standalone() && !upd.later) return go('update'); const L = [], r = save.run; if (upd.st === 'kesz' && standalone()) L.push(['ÚJ VERZIÓ! FRISSÍTÉS', () => go('update'), 1]); if (r && (r.lv > 0 || r.cpi >= 0)) L.push(['FOLYTATÁS: ' + (r.m === 'c3' ? DT.CITY[r.lv][0] : 'KLASSZIKUS ' + (r.lv + 1)), resume, 1]); L.push(['ÚJ JÁTÉK', () => campaign(0, 0), !L.length], ['TÉRKÉP', () => { sel = Math.min(save.c3.unl, L3.length) - 1; go('select'); }], ['KIHÍVÁSOK', () => go('chall')], ['BOLT', () => go('shop')], ['REKORDOK', () => go('scores')], ['TELJESÍTMÉNYEK', () => go('ach')], ['BEÁLLÍTÁSOK', () => go('opts')], ['SÚGÓ', () => go('info')]); if (!standalone()) L.push(['TELEPÍTÉS TELEFONRA', doInstall]);
     /* az első gomb teljes széles, a többi kéthasábos: a rács mindig magától rendeződik, nem marad üres hely */
     const W = land ? Math.min(236, VW * .5 | 0) : Math.min(224, VW - 16), x0 = land ? VW - W - 8 - ins.r : (VW - W) / 2 | 0, first = L.length % 2 ? 1 : 2, rows = first + (L.length - first) / 2, top = land ? 0 : ty + 42, room = land ? VH - 24 : VH - top - 104, bh = Math.max(20, Math.min(30, room / rows - 3 | 0)); let y = land ? (VH - rows * (bh + 3)) / 2 | 0 : top; L.forEach(([s, f, h], i) => { if (i < first) { btn(s, x0, y, W, bh, f, { hot: h }); y += bh + 3; } else { const k = (i - first) % 2, w = (W - 3) / 2 | 0; btn(s.length * 6 > w - 6 ? s.replace(' TELEFONRA', '') : s, x0 + k * (w + 3), y, w, bh, f); if (k) y += bh + 3; } });
     const rk = DT.RANK[rank()][0]; txt(rk, land ? cx : VW / 2, land ? VH - 14 - ins.b : y + 2, COL.go, 1, 1, COL.ou);
@@ -373,7 +374,13 @@ const SCREENS = {
   },
   info() {
     scene(); const p = panel('SÚGÓ', port ? 400 : VH), P2 = [['* BAL-JOBB: FUTÁS. NAGY NYÍL: UGRÁS, NYOMVA TARTVA MAGASABB.', '* KIFLI GOMB: LÖVÉS, NYOMVA TARTVA SOROZAT. A KIS GOMB VÁLT FEGYVERT.', '* VILLÁM: KÜLÖNLEGES KÉPESSÉG, HA FELTÖLTŐDÖTT.', '* GÉPEN: NYILAK, SZÓKÖZ, X LÖVÉS, C KÉPESSÉG, Q FEGYVER, E VÁLASZ, ESC SZÜNET.'], ['* KÉK PAJZSOS BOSSNÁL ELŐBB A FELADAT, UTÁNA LŐHETSZ.', '* AZ ÜZENETRE KOPPINTVA VÁLASZOLSZ: A SEBZÉS FELÉT VISSZAKAPOD.', '* PÉKÁRU: +1 HP ÉS PÉNZ A BOLTBAN. SZÍV: +1 ÉLET.', '* PÁLYÁNKÉNT 3 ARANYKENYÉR REJTŐZIK, ÁLFALAK MÖGÖTT IS.', '* MINDEN AUTOMATIKUSAN MENTŐDIK.']], L = port ? P2[0].concat(P2[1]) : P2[tab & 1]; let y = p.y + 27; for (const q of L) { for (const l of wrap(q, 1, p.w - 14)) { txt(l, p.x + 7, y, l[0] === '*' ? COL.wh : COL.cr); y += 11; } y += 2; }
-    const B = []; if (!port) B.push([tab & 1 ? 'ELŐZŐ' : 'TOVÁBB', () => { tab ^= 1; }]); if (!standalone()) B.push(['ZIP LETÖLTÉS', dl]); B.push(['VISSZA', () => go('title')]); const w = (p.w - 12 - (B.length - 1) * 4) / B.length | 0; B.forEach((b, i) => btn(b[0], p.x + 6 + i * (w + 4), p.y2 - 30, w, 25, b[1])); if (port) txt('V' + VERSION, VW / 2, p.y2 - 44, COL.mu, 1, 1);
+    const B = []; if (!port) B.push([tab & 1 ? 'ELŐZŐ' : 'TOVÁBB', () => { tab ^= 1; }]); B.push(standalone() ? ['FRISSÍTÉS', () => { go('update'); checkUpd(); }] : ['ZIP LETÖLTÉS', dl]); B.push(['VISSZA', () => go('title')]); const w = (p.w - 12 - (B.length - 1) * 4) / B.length | 0; B.forEach((b, i) => btn(b[0], p.x + 6 + i * (w + 4), p.y2 - 30, w, 25, b[1])); if (port) txt('V' + VERSION, VW / 2, p.y2 - 44, COL.mu, 1, 1);
+  },
+  update() {
+    scene(); const p = panel('FRISSÍTÉS', port ? 260 : 206), rd = upd.st === 'kesz', mid = VW / 2; let y = p.y + 32; const ln = (t, c) => { for (const l of wrap(t, 1, p.w - 18)) { txt(l, mid, y, c, 1, 1); y += 12; } y += 3; };
+    ln('TELEPÍTETT VERZIÓ: ' + VERSION, COL.cr); ln(rd ? 'ÚJ VERZIÓ ÉRKEZETT' + (upd.v ? ': ' + upd.v : '!') : { ok: 'A JÁTÉK NAPRAKÉSZ.', keres: 'KERESÉS...', letolt: 'ÚJ VERZIÓ LETÖLTÉSE...', csere: 'FRISSÍTÉS FOLYAMATBAN...', offline: 'NINCS INTERNETKAPCSOLAT.', hiba: 'MÉG NEM TÖLTHETŐ LE. PRÓBÁLD PÁR PERC MÚLVA!' }[upd.st], rd ? COL.go : upd.st === 'ok' ? COL.gr : COL.wh);
+    if (rd) { upd.uj.slice(0, port ? 5 : 3).forEach(t => ln('* ' + t, COL.wh)); ln('A MENTÉSED MEGMARAD.', COL.gr); } if (upd.st === 'keres' || upd.st === 'letolt' || upd.st === 'csere') spc('h_tray' + ((fr >> 3) & 3), mid, y + 46);
+    const w = (p.w - 16) / 2 | 0; if (upd.st === 'csere') return; if (rd) { btn('FRISSÍTÉS MOST', p.x + 6, p.y2 - 34, w, 29, applyUpd, { hot: 1 }); btn('KÉSŐBB', p.x + 10 + w, p.y2 - 34, w, 29, () => { upd.later = true; go('title'); }); } else { btn('KERESÉS', p.x + 6, p.y2 - 34, w, 29, checkUpd, { hot: 1 }); btn('VISSZA', p.x + 10 + w, p.y2 - 34, w, 29, () => go('title')); }
   },
   install() {
     scene(); const p = panel('TELEPÍTÉS', port ? 250 : 200), L = isIOS ? ['1. NYISD MEG EZT AZ OLDALT A SAFARIBAN.', '2. KOPPINTS A MEGOSZTÁS GOMBRA (NÉGYZET, FELFELÉ NYÍLLAL).', "3. VÁLASZD: 'FŐKÉPERNYŐHÖZ ADÁS', MAJD 'HOZZÁADÁS'."] : ['1. NYISD MEG A BÖNGÉSZŐ MENÜJÉT (HÁROM PONT).', "2. VÁLASZD: 'TELEPÍTÉS' VAGY 'HOZZÁADÁS A KEZDŐKÉPERNYŐHÖZ'.", '3. ERŐSÍTSD MEG.']; L.push('EZUTÁN INTERNET NÉLKÜL IS MŰKÖDIK!'); let y = p.y + 32; L.forEach((q, i) => { for (const l of wrap(q, 1, p.w - 16)) { txt(l, p.x + 8, y, i === 3 ? COL.go : COL.wh); y += 12; } y += 6; }); btn('VISSZA', p.x + 6, p.y2 - 30, p.w - 12, 25, () => go('title'));
@@ -427,7 +434,7 @@ function nextLevel() {
   const o = { am: S.am, wp: S.wp }; if (mode === 'cl') { if (lv + 1 < LEVELS.length) return startLevel(lv + 1, r.score, o); lv = LEVELS.length; return finishRun({ scr: 'final' }); }
   if (lv < 9) { const i = lv; return startCut(DT.SC.uton(i), () => startLevel(i + 1, r.score, o)); } if (lv === 9) return startCut(DT.SC.haza, () => startLevel(10, r.score, o)); startCut(DT.SC.vege, () => { save.won3 = 1; save.ng++; store(); finishRun({ scr: 'final' }); });
 }
-function back() { if (scr === 'opts' && prevScr === 'pause' && S) { prevScr = 'title'; go('pause'); } else go('title'); }
+function back() { if (scr === 'update') upd.later = true; if (scr === 'opts' && prevScr === 'pause' && S) { prevScr = 'title'; go('pause'); } else go('title'); }
 
 /* ---------- egy lépés ---------- */
 function tick() {
@@ -480,13 +487,31 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { if 
 addEventListener('blur', () => { ptr.clear(); for (const k in inp) inp[k] = 0; for (const k in keys) delete keys[k]; });
 addEventListener('resize', () => { layout(); if (S && playing()) camSnap(); }); addEventListener('orientationchange', () => setTimeout(layout, 250));
 
-/* ---------- offline működés ---------- */
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) addEventListener('load', () => { navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(r => { if (navigator.onLine && r.active) r.active.postMessage('ellenoriz'); setInterval(() => r.update().catch(() => {}), 1800000); document.addEventListener('visibilitychange', () => { if (!document.hidden) r.update().catch(() => {}); }); }).catch(() => {}); let had = !!navigator.serviceWorker.controller, want = false; const tryR = () => { if (want && scr === 'title') { store(); location.reload(); } }; navigator.serviceWorker.addEventListener('controllerchange', () => { if (!had) { had = true; return; } want = true; tryR(); }); setInterval(tryR, 1500); });
+/* ---------- offline működés és verziófigyelő ----------
+   Induláskor, az alkalmazásba visszatéréskor és 20 percenként megnézi a version.json fájlt.
+   Az új kiadás a háttérben letöltődik; a telepített játék ablakban szól, a böngészős magától vált a menüben. */
+let reg = null, applying = false, want = false, lastChk = 0;
+const newer = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
+function updReady() { if (upd.st === 'kesz') return; upd.st = 'kesz'; if (!standalone()) return; if (scr === 'title') go('update'); else if (scr !== 'update') { toast.push({ a: 'ÚJ VERZIÓ ÉRKEZETT!', b: 'A MENÜBEN FRISSÍTHETSZ', t: 0, i: 'i_arany' }); Snd.play('pling'); } }
+function watch(r) { if (r.waiting && navigator.serviceWorker.controller) return updReady(); const w = r.installing; if (w) w.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) updReady(); }); }
+async function checkUpd() {
+  if (!reg || upd.st === 'keres' || upd.st === 'letolt') return; lastChk = Date.now(); if (upd.st !== 'kesz') upd.st = 'keres';
+  let j; try { const v = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' }); if (!v.ok) throw 0; j = await v.json(); } catch (e) { if (upd.st === 'keres') upd.st = 'offline'; return; }
+  if (!newer(j.v, VERSION)) { if (upd.st === 'keres') upd.st = 'ok'; return; } upd.v = String(j.v); upd.uj = (j.uj || []).map(String); if (upd.st === 'kesz') return;
+  upd.st = 'letolt'; try { await reg.update(); } catch (e) {} watch(reg); setTimeout(() => { if (upd.st === 'letolt') upd.st = 'hiba'; }, 30000);
+}
+function applyUpd() { store(); applying = true; upd.st = 'csere'; if (reg && reg.waiting) reg.waiting.postMessage('frissites'); setTimeout(() => location.reload(), 5000); }
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) addEventListener('load', () => {
+  let had = !!navigator.serviceWorker.controller; navigator.serviceWorker.addEventListener('controllerchange', () => { if (!had) { had = true; return; } want = true; if (applying) location.reload(); });
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(() => navigator.serviceWorker.ready).then(r => { reg = r; if (navigator.onLine && r.active) r.active.postMessage('ellenoriz'); r.addEventListener('updatefound', () => watch(r)); watch(r); checkUpd(); }).catch(() => {});
+  setInterval(checkUpd, 1200000); addEventListener('online', checkUpd); document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - lastChk > 60000) checkUpd(); });
+  setInterval(() => { if (scr !== 'title' || applying) return; if (want) { store(); location.reload(); } else if (upd.st === 'kesz' && !standalone()) applyUpd(); }, 1500);
+});
 const lock = () => { if (standalone() && screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {}); }; addEventListener('pointerup', lock, { once: true });
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 
 Bg.txt = (c, t, x, y, col, z) => { const f = font(col); z = z || 1; for (let i = 0; i < t.length; i++) { const k = FONTCH.indexOf(t[i]); if (k >= 0) c.drawImage(f, k * 6, 0, 5, 10, Math.round(x + i * 6 * z), Math.round(y), 5 * z, 10 * z); } };
-img.onload = () => { layout(); go('title'); requestAnimationFrame(t => { lt = t; loop(t); }); };
+img.onload = () => { layout(); go('title'); if (save.ver !== VERSION) { if (save.ver || save.seen) toast.push({ a: 'FRISSÍTVE!', b: 'VERZIÓ: ' + VERSION, t: 0, i: 'i_arany' }); save.ver = VERSION; store(); } requestAnimationFrame(t => { lt = t; loop(t); }); };
 img.src = 'atlas.png';
-window.__game = { get mode() { return mode; }, set mode(v) { mode = v; }, get cu() { return cu; }, startCut, startMini, campaign, setWave(v) { wave = v; }, set touch(v) { touch = v; layout(); }, get events() { return events; }, get scr() { return scr; }, get S() { return S; }, get btns() { return btns; }, get size() { return { VW, VH, SC, dpr, port, padH, ins }; }, save, startLevel, go, tick, draw, inp, set lvl(v) { lv = v; }, get lvl() { return lv; }, get parts() { return parts.length; } };
+window.__game = { get mode() { return mode; }, set mode(v) { mode = v; }, get cu() { return cu; }, upd, checkUpd, startCut, startMini, campaign, setWave(v) { wave = v; }, set touch(v) { touch = v; layout(); }, get events() { return events; }, get scr() { return scr; }, get S() { return S; }, get btns() { return btns; }, get size() { return { VW, VH, SC, dpr, port, padH, ins }; }, save, startLevel, go, tick, draw, inp, set lvl(v) { lv = v; }, get lvl() { return lv; }, get parts() { return parts.length; } };
 })();

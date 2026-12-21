@@ -1,4 +1,4 @@
-LIPÓTI BAKERY ADVENTURE 3.0 - Túlélés próbaidő után
+LIPÓTI BAKERY ADVENTURE 3.1 - Túlélés próbaidő után
 ====================================================
 35 üzlet. 14 megválaszolatlan hívás. 1 szabadnap. Az is kérdéses.
 
@@ -16,5 +16,6 @@ enemies.js   ellenfelek viselkedése          bosses.js   főellenségek fázisa
 levels3.js   a tíz új pálya, titkos pálya, végtelen és napi mód     levels.js  a hat klasszikus pálya
 content.js   üzenetek, párbeszédek, átvezetők, bolt, rangok, teljesítmények
 bg.js bg3.js hátterek      audio.js  zenék és hangok      main.js  megjelenítés, menük, irányítás, mentés
-sw.js        internet nélküli működés (új kiadásnál növeld a VERZIO értékét)
+sw.js        internet nélküli működés és frissítés
+ÚJ KIADÁS: növeld a számot a sw.js (VERZIO), a main.js (VERSION) és a version.json fájlban.
 online.js + ranglista-apps-script.gs   online ranglista bekapcsolása (leírás a fájlok elején)
