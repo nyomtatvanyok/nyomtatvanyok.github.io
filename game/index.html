@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Lipóti Bakery Adventure</title>
+<meta name="description" content="8 bites retro platformjáték: gyűjtsd össze a pékárut, állj helyt az ellenőrökkel szemben, és győzd le a Kiégett Kenyérkirályt!">
+<meta name="theme-color" content="#2b140a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Lipóti Game">
+<meta property="og:title" content="Lipóti Bakery Adventure">
+<meta property="og:description" content="8 bites retro platformjáték a pékségből. Játssz azonnal, telepítés és regisztráció nélkül!">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://nyomtatvanyok.github.io/game/">
+<meta property="og:image" content="https://nyomtatvanyok.github.io/game/icons/og.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#2b140a;overflow:hidden;overscroll-behavior:none;position:fixed;inset:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+#c{position:absolute;left:0;top:0;image-rendering:pixelated;image-rendering:crisp-edges;image-rendering:pixelated;display:block;touch-action:none}
+#pad{position:absolute;left:0;right:0;bottom:0;display:none;touch-action:none}
+#pad.on{display:block}
+#pad.port{height:var(--ph);background:#3a1a0a;border-top:4px solid #f7e3b6;box-shadow:inset 0 6px 0 #1a0c03}
+.k{position:absolute;pointer-events:none;display:grid;place-items:center;background:#943902;border:4px solid #1a0c03;box-shadow:inset 0 5px 0 #c4622a,inset 0 -7px 0 #6d2a06,0 0 0 3px #f7e3b6}
+.k.d{background:#c97f22;box-shadow:inset 0 5px 0 #6d2a06,0 0 0 3px #ffe88a;transform:translateY(3px)}
+.k svg{width:52%;height:52%;display:block}
+.land .k{opacity:.62}.land .k.d{opacity:.85}
+#sa{position:absolute;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+</style>
+</head>
+<body>
+<canvas id="c" role="img" aria-label="Lipóti Bakery Adventure – 8 bites platformjáték"></canvas>
+<div id="pad">
+  <div class="k" id="kl"><svg viewBox="0 0 8 8" shape-rendering="crispEdges"><path fill="#fcf8e8" d="M5 0h1v8H5zM4 1h1v6H4zM3 2h1v4H3zM2 3h1v2H2z"/></svg></div>
+  <div class="k" id="kr"><svg viewBox="0 0 8 8" shape-rendering="crispEdges"><path fill="#fcf8e8" d="M2 0h1v8H2zM3 1h1v6H3zM4 2h1v4H4zM5 3h1v2H5z"/></svg></div>
+  <div class="k" id="kj"><svg viewBox="0 0 8 8" shape-rendering="crispEdges"><path fill="#fcf8e8" d="M3 0h2v1H3zM2 1h4v1H2zM1 2h6v1H1zM0 3h8v1H0zM3 4h2v4H3z"/></svg></div>
+</div>
+<div id="sa"></div>
+<noscript><p style="color:#fcf8e8;padding:2em;font:18px sans-serif">A játékhoz engedélyezd a JavaScriptet.</p></noscript>
+<script src="atlas.js"></script>
+<script src="core.js"></script>
+<script src="levels.js"></script>
+<script src="audio.js"></script>
+<script src="bg.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

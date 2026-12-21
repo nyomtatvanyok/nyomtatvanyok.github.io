@@ -1,0 +1,19 @@
+LIPÓTI BAKERY ADVENTURE 1.0.0
+==============================
+8 bites retro platformjáték (HTML5, CSS, JavaScript). Külső könyvtárat nem használ.
+
+INDÍTÁS GÉPEN: nyisd meg az index.html fájlt egy böngészőben.
+FELTÖLTÉS SAJÁT TÁRHELYRE: másold fel a mappa teljes tartalmát egy https címre.
+A telepítés és az internet nélküli működés csak https címről érhető el.
+
+IRÁNYÍTÁS
+Telefon: bal/jobb gomb = futás, nagy gomb = ugrás (nyomva tartva magasabb).
+Gép: nyilak vagy A/D = futás, szóköz = ugrás, Esc = szünet.
+
+FÁJLOK
+core.js    játékmotor (fizika, ellenfelek, ellenőrök, üzleti események)
+levels.js  a hat pálya
+audio.js   zene és hangeffektek
+bg.js      hátterek
+main.js    megjelenítés, menük, irányítás, mentés
+sw.js      internet nélküli működés (új kiadásnál növeld a VERZIO értékét)
