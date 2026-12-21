@@ -5419,7 +5419,9 @@ const KODBOL_INDITVA12 = ['Győr, Vásárcsarnok'];
 const KODBOL_INDITVA13 = ['Győr, Pláza'];
 // 2026.12.17.: Bp, Újpest központ – a Bp, Thököly út mintájára (2 kassza, 2 × 40 000 Ft váltó, 2 tartalék terminál, 2 kávégép: jobb és bal oldali) – külön jelölővel („ellenorzott14”)
 const KODBOL_INDITVA14 = ['Bp, Újpest központ'];
-const KODBOL_LISTAK = [KODBOL_INDITVA, KODBOL_INDITVA2, KODBOL_INDITVA3, KODBOL_INDITVA4, KODBOL_INDITVA5, KODBOL_INDITVA6, KODBOL_INDITVA7, KODBOL_INDITVA8, KODBOL_INDITVA9, KODBOL_INDITVA10, KODBOL_INDITVA11, KODBOL_INDITVA12, KODBOL_INDITVA13, KODBOL_INDITVA14];
+// 2026.12.21.: Szhely, Tesco – a Bp, Bécsi út mintájára (1 kassza, 1 tartalék terminál, 1 kávégép, 50 000 Ft váltó) – külön jelölővel („ellenorzott15”)
+const KODBOL_INDITVA15 = ['Szhely, Tesco'];
+const KODBOL_LISTAK = [KODBOL_INDITVA, KODBOL_INDITVA2, KODBOL_INDITVA3, KODBOL_INDITVA4, KODBOL_INDITVA5, KODBOL_INDITVA6, KODBOL_INDITVA7, KODBOL_INDITVA8, KODBOL_INDITVA9, KODBOL_INDITVA10, KODBOL_INDITVA11, KODBOL_INDITVA12, KODBOL_INDITVA13, KODBOL_INDITVA14, KODBOL_INDITVA15];
 // a mentésben „ell”: hány listáról döntött már a szerkesztő (régen minden listához egy teljes bolt-lista tartozott: „ellenorzott”, „ellenorzott2”…)
 const ellNev = i => i ? 'ellenorzott' + (i + 1) : 'ellenorzott';
 const KESZ = new Set(['Bp, Békásmegyeri Piac', ...KODBOL_INDITVA, ...KODBOL_INDITVA2, ...KODBOL_INDITVA3, ...KODBOL_INDITVA4, ...KODBOL_INDITVA5, ...KODBOL_INDITVA6, ...KODBOL_INDITVA7, ...KODBOL_INDITVA8, ...KODBOL_LISTAK.flat()]);   // alapértelmezés; a szerkesztő a „Boltok és QR-kódok” ablakban állítja (a szerveren tárolva)
@@ -7985,7 +7987,7 @@ function sugoKulcsa(k, bolt) { return 's-' + boltSlug(bolt || allapot.bolt) + '-
 // Új bolt mintaboltja: amíg a szerkesztő a saját magyarázatát/képletét/beállítását el nem menti, a mintaboltét használja.
 const BOLT_MAX = 20;   // ennyinél több kassza / terminál / gép a gyakorlatban nincs (csak a felület védelme)
 const BOLT_MINTA = { 'Bp, Római tér': 'Bp, Békásmegyeri Piac', 'Bp, Csillag Center': 'Bp, Békásmegyeri Piac', 'Bp, Rózsakert': 'Bp, Békásmegyeri Piac', 'Bp, Gazdagrét': 'Bp, Békásmegyeri Piac',
-  'Dunakeszi, Auchan': 'Bp, Bécsi út', 'Dunakeszi, Fő út': 'Bp, Bécsi út', 'Bp, Kőris utca': 'Bp, Bécsi út', 'Tahitótfalu': 'Bp, Bécsi út', 'Balatonfüred': 'Bp, Békásmegyeri Piac', 'Bp, Nyugati tér': 'Szentendre', 'Bp, Thököly út': 'Szentendre', 'Győr, Bercsényi Liget': 'Bp, Csillag Center', 'Győr, Vásárcsarnok': 'Bp, Bécsi út', 'Győr, Pláza': 'Győr, Vásárcsarnok', 'Bp, Újpest központ': 'Szentendre' };   /* Újpest: ugyanaz az alap, mint a Thököly úté (a Thököly út a Szentendre beállításaira épül) */
+  'Dunakeszi, Auchan': 'Bp, Bécsi út', 'Dunakeszi, Fő út': 'Bp, Bécsi út', 'Bp, Kőris utca': 'Bp, Bécsi út', 'Tahitótfalu': 'Bp, Bécsi út', 'Balatonfüred': 'Bp, Békásmegyeri Piac', 'Bp, Nyugati tér': 'Szentendre', 'Bp, Thököly út': 'Szentendre', 'Győr, Bercsényi Liget': 'Bp, Csillag Center', 'Győr, Vásárcsarnok': 'Bp, Bécsi út', 'Szhely, Tesco': 'Bp, Bécsi út', 'Győr, Pláza': 'Győr, Vásárcsarnok', 'Bp, Újpest központ': 'Szentendre' };   /* Újpest: ugyanaz az alap, mint a Thököly úté (a Thököly út a Szentendre beállításaira épül) */
 function sugoAdat(k, bolt) { const b = bolt || allapot.bolt; return sugok[sugoKulcsa(k, b)] || (b === SUGO_REGI_BOLT ? sugok[k] : undefined) || (BOLT_MINTA[b] ? sugoAdat(k, BOLT_MINTA[b]) : undefined); }
 function sugoMentesKulcs(k) { const sk = sugoKulcsa(k); return sugok[sk] ? sk : (allapot.bolt === SUGO_REGI_BOLT && sugok[k] ? k : sk); }
 const vanTartalom = k => { const a = sugoAdat(k); return !!(a && (!szovegUres(a.szoveg) || a.kepId)); };
@@ -8342,12 +8344,13 @@ const BOLT_INDULO = { 'Bp, Római tér': { navKassza: 2, tartalek: 1, navTipus: 
   'Bp, Újpest központ': { navKassza: 2, tartalek: 2, kavegep: 2, kavegepNevek: ['Jobb oldali Kávégép/daráló mérő óraállás', 'Bal oldali Kávégép/daráló mérő óraállás'], dolgozok: ['Balaton Bernadett', 'Bóka Abigél Veronika', 'Nagy Réka', 'Oláh Krisztiánné', 'Oravecz Anna', 'Szoták Mária', 'Tóth-Róma Erika'], mod: 'atvetel', sablon: 'Szentendre', valto: [40000, 40000], kasszaNevek: [] },
   'Győr, Bercsényi Liget': { navKassza: 2, tartalek: 1, kavegep: 1, kavegepNevek: [], dolgozok: ['Bak Szonja Rebeka', 'Bánhalmi Dorina', 'Burger Nóra Gabriella', 'Dulicz Timea', 'Dulicz Viktória', 'Heller Viktória', 'Szabó Bettina'], mod: 'atvetel', sablon: 'Bp, Csillag Center', valto: [200000, 0],
     kasszaNevek: ['Jobb oldali kassza', 'Bal oldali kassza'], szendvics: true, cashlink: true, kezikassza: true },
+  'Szhely, Tesco': { navKassza: 1, tartalek: 1, kavegep: 1, kavegepNevek: [], dolgozok: ['Tóth Imre', 'Vitéz Rebeka Dorina', 'Nyirvári Melissza', 'Balogh Katalin', 'Laurenczi Szimonetta', 'Kakuszi Boglárka'], mod: 'atvetel', sablon: 'Bp, Bécsi út', valto: [50000] },
   'Győr, Vásárcsarnok': { navKassza: 1, tartalek: 1, kavegep: 1, kavegepNevek: [], dolgozok: ['Csöndes Norbertné', 'Sipos Dorina Anna'], mod: 'atvetel', sablon: 'Bp, Bécsi út', valto: [50000] },
   'Győr, Pláza': { navKassza: 2, tartalek: 1, navTipus: 'kulon', kavegep: 1, kavegepNevek: [], kasszaNevek: [], dolgozok: ['Tóth Andrea', 'Toma-Vég-Dóra Márta', 'Szabó Kornélia Etelka', 'Puruczkai Klaudia', 'Limpek Rita', 'Kovács Cintia', 'Kalmár Anikó', 'Ivánkovics Tamara', 'Hegedűs Nikolett'], mod: 'atvetel', sablon: 'Bp, Bécsi út', valto: [30000, 30000] },
   'Tatabánya': { navKassza: 1, tartalek: 0, mod: 'onallo', sablon: '', valto: [100000], kasszaNevek: [], szendvics: false, cashlink: false, tipus: 'enterprise',
     dolgozok: ['Csánó Zsoltné', 'Csizsek Nóra', 'Farkas-Járomi Zsuzsanna', 'Hegedüs Bernadett', 'Kovács Veronika', 'Merhaut-Hanzli Krisztina', 'Nagy Noémi', 'Simon Franciska'] } };
 // ha a bolt beállítását még üres dolgozó-listával mentették el, ezek a nevek jelennek meg (amíg a szerkesztő el nem menti a névsort)
-const DOLGOZO_POTLAS = { 'Győr, Bercsényi Liget': BOLT_INDULO['Győr, Bercsényi Liget'].dolgozok, 'Győr, Vásárcsarnok': BOLT_INDULO['Győr, Vásárcsarnok'].dolgozok, 'Győr, Pláza': BOLT_INDULO['Győr, Pláza'].dolgozok, 'Bp, Újpest központ': BOLT_INDULO['Bp, Újpest központ'].dolgozok };
+const DOLGOZO_POTLAS = { 'Győr, Bercsényi Liget': BOLT_INDULO['Győr, Bercsényi Liget'].dolgozok, 'Győr, Vásárcsarnok': BOLT_INDULO['Győr, Vásárcsarnok'].dolgozok, 'Győr, Pláza': BOLT_INDULO['Győr, Pláza'].dolgozok, 'Bp, Újpest központ': BOLT_INDULO['Bp, Újpest központ'].dolgozok, 'Szhely, Tesco': BOLT_INDULO['Szhely, Tesco'].dolgozok };
 function boltBeall(bolt) {
   const ki = { navKassza: 1, tartalek: 0, kavegep: 1, fagyigep: 1 };
   let dolgozok = [];
@@ -12259,8 +12262,8 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261220091421';
-const VERZIO_SZAM = '423';   /* hányadik változat (pl. V369) */
+const VALTOZAT = '20261221120358';
+const VERZIO_SZAM = '424';   /* hányadik változat (pl. V369) */
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
