@@ -1,4 +1,4 @@
-LIPÓTI BAKERY ADVENTURE 7.2 - Egy nagy kampány, a Lipóti Üzemmel indul
+LIPÓTI BAKERY ADVENTURE 8.0 - A birodalom felemelkedése
 By: Jacsó József
 ====================================================
 35 üzlet. 14 megválaszolatlan hívás. 1 szabadnap. Az is kérdéses.
@@ -23,6 +23,8 @@ parbeszed.js a párbeszédek szövegei: itt lehet őket átírni
 uzem.js      a Lipóti Üzem, a tárgyak fizikája, a 25 üzleti helyzet, A Sofőr és Az Üzemvezető
 uzemszov.js  az üzemi párbeszédek és kitüntetések szövege: itt lehet őket átírni
 uzemkep.js   az üzem háttere, a gépek és a tárgyak rajza
+birodalom.js a hét új karakter (8.0) képességei és a LIPÓT, 1792 pálya    birkep.js  a rajzuk
+birszov.js   a 8.0 karakterlapjai és párbeszédei: itt lehet őket átírni
 mitkep.js    az új karakterek, a párbeszédjelenet, az értekezlet és az oklevél rajza
 levels3.js   a 13 különleges pálya, végtelen és napi mód     levels.js  a hat klasszikus pálya
 content.js   üzenetek, párbeszédek, átvezetők, bolt, rangok, teljesítmények
