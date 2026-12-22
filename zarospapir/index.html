@@ -12479,8 +12479,8 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261222051742';
-const VERZIO_SZAM = '430';   /* hányadik változat (pl. V369) */
+const VALTOZAT = '20261222054429';
+const VERZIO_SZAM = '431';   /* hányadik változat (pl. V369) */
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
@@ -13089,6 +13089,51 @@ try {
       }, { megse: 'Nem, új zárást kezdek', megseFn: mentoTorol, igenOsztaly: 'visszaallit', megseOsztaly: 'rozsa-gomb', folytat: true }), 600);
   }
 } catch (e) {}
+})();
+</script>
+<script>
+/* Karácsonyi mini hóesés: csak 2026.12.26. végéig, utána magától nem indul el. Nem fogja meg a kattintást, a papírra nem kerül rá. */
+(function () {
+  const VEGE = new Date(2026, 11, 27, 0, 0, 0).getTime();
+  if (Date.now() >= VEGE) return;
+  try { if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; } catch (e) {}
+  const c = document.createElement('canvas'); c.id = 'hoeses'; c.setAttribute('aria-hidden', 'true');
+  c.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:2147483000';
+  document.body.appendChild(c);
+  const x = c.getContext('2d'); let W = 0, H = 0;
+  const meret = () => { const dpr = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight; c.width = W * dpr; c.height = H * dpr; x.setTransform(dpr, 0, 0, dpr, 0, 0); };
+  meret(); addEventListener('resize', meret);
+  const DB = Math.round(Math.min(45, Math.max(22, innerWidth / 14)));
+  const uj = fent => ({ x: Math.random() * W, y: fent ? -10 - Math.random() * 40 : Math.random() * H, r: 1.6 + Math.random() * 2.6,
+    v: 0.35 + Math.random() * 0.6, l: Math.random() * Math.PI * 2, lv: 0.008 + Math.random() * 0.015, a: 0.55 + Math.random() * 0.4, csillag: Math.random() < 0.35 });
+  const pelyhek = Array.from({ length: DB }, () => uj(false));
+  function rajzPehely(p) {
+    x.globalAlpha = p.a;
+    if (!p.csillag) { x.beginPath(); x.arc(p.x, p.y, p.r, 0, Math.PI * 2); x.fill(); return; }
+    x.save(); x.translate(p.x, p.y); x.rotate(p.l); x.beginPath();
+    for (let i = 0; i < 3; i++) { x.rotate(Math.PI / 3); x.moveTo(-p.r * 1.7, 0); x.lineTo(p.r * 1.7, 0); }
+    x.stroke(); x.restore();
+  }
+  let fut = !document.hidden, utolso = 0, kert = false;
+  function lep(t) {
+    kert = false;
+    if (Date.now() >= VEGE) { c.remove(); return; }   /* 26. éjfélkor megáll, akkor is, ha a program nyitva maradt */
+    if (!fut) return;
+    const dt = utolso ? Math.min(3, (t - utolso) / 16.7) : 1; utolso = t;
+    x.clearRect(0, 0, W, H);
+    x.fillStyle = '#a9cbe4'; x.strokeStyle = '#a9cbe4'; x.lineWidth = 1.1; x.lineCap = 'round';
+    x.shadowColor = 'rgba(70,120,170,.35)'; x.shadowBlur = 2;
+    for (const p of pelyhek) {
+      p.y += p.v * dt; p.l += p.lv * dt; p.x += Math.sin(p.l) * 0.35 * dt;
+      if (p.y > H + 10) Object.assign(p, uj(true));
+      if (p.x < -10) p.x = W + 10; else if (p.x > W + 10) p.x = -10;
+      rajzPehely(p);
+    }
+    x.globalAlpha = 1;
+    kert = true; requestAnimationFrame(lep);
+  }
+  document.addEventListener('visibilitychange', () => { fut = !document.hidden; utolso = 0; if (fut && !kert) { kert = true; requestAnimationFrame(lep); } });
+  kert = true; requestAnimationFrame(lep);
 })();
 </script>
 
