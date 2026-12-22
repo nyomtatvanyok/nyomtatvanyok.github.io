@@ -154,7 +154,7 @@ function kill(S, e) {
 }
 function dmg(S, e, d, x, y, o) { /* sebzés lövedéktől; o: {bl, bu, nocrit} */
   if (e.dead || S.inFake && !S.kil) return 0; o = o || {}; /* a búvóhelyről semmi sem sebez */ const boss = e.ai !== undefined; if (boss && (e.ai !== S.ar || e.hp === undefined)) return 0;
-  const lgd = LEG[S.ch]; if (lgd && lgd.dmg) d *= lgd.dmg(S); const crit = o.krit || !o.nocrit && rnd(S) < .1 + (S.own.gumi ? .06 : 0); if (crit) { d *= 2; S.st.crit++; } if (S.half) d *= .5; d *= S.cc.at * (S.l2 ? 1.4 : 1) * (1 + S.lvb * .04) * (S.oven > 0 ? 1.5 : 1); const kb = !o.nocrit && ((e.bl > 0 && e.bu > 0) || e.frz > 0 && (o.bu || o.ex)); if (kb) { d *= 1.6; if (S.t - S.mbo > 20) { S.mbo = S.t; S.ev.push(['kombi', x, y]); } } d = Math.max(1, Math.round(d));
+  const lgd = LEG[S.ch]; if (lgd && lgd.dmg) d *= lgd.dmg(S); const crit = o.krit || !o.nocrit && rnd(S) < .1 + (S.own.gumi ? .06 : 0); if (crit) { d *= 2; S.st.crit++; } if (S.half) d *= .5; d *= S.cc.at * (S.l2 ? 1.15 : 1) * (1 + S.lvb * .04) * (S.oven > 0 ? 1.5 : 1); const kb = !o.nocrit && ((e.bl > 0 && e.bu > 0) || e.frz > 0 && (o.bu || o.ex)); if (kb) { d *= 1.6; if (S.t - S.mbo > 20) { S.mbo = S.t; S.ev.push(['kombi', x, y]); } } d = Math.max(1, Math.round(d));
   if (boss) {
     const cls = e.k.length === 2; if (e.shield || e.st === 'intro' || e.st === 'init' || e.st === 'roar' || e.st === 'fake' || (cls && (e.inv > 0 || e.hot))) { if (S.t - (e.ck || 0) > 24) { e.ck = S.t; S.ev.push([e.shield ? 'clank' : 'block', x, y]); } return 1; }
     e.fl = 5; addSp(S, .5);

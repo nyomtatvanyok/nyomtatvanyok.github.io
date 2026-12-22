@@ -24,6 +24,18 @@ const E = {
   klon(S, h, t, q) { S.l2k = q.db || 3; if (t % 16) return; const i = F(t / 16) % S.l2k, a = S.t / 26 + i / S.l2k * 6.283, x = h.x + 6 + Math.cos(a) * 34, y = h.y - 6 + Math.sin(a) * 20, L = el(S, 270).sort((a, b) => Math.abs(kx(a) - x) - Math.abs(kx(b) - x)); if (!L.length) return; const e = L[0], m = Math.hypot(kx(e) - x, ky(e) - y) || 1; lov(S, { x: x - 6, y: y - 6, vx: (kx(e) - x) / m * 6, vy: (ky(e) - y) / m * 6, s: 12, w: 12, h: 12, d: q.e || 18, gh: 1, l: 60 }); },
   /* forgószél: végigsöpör a pályán */
   tornado(S, h, t, q) { if (t % (q.n || 110) !== 1) return; for (const d of [-1, 1]) S.l2o.push({ k: 'tor', x: h.x + 6 + d * 20, y: h.y + 28, d, l: 130, t: 0, e: q.e || 15 }); },
+  /* óriási tárgy zuhan az égből a legerősebb ellenfélre */
+  oriasi(S, h, t, q) { if (t % (q.n || 130) !== 20) return; const L = el(S, 270).sort((a, b) => (b.hp || b.hh || 0) - (a.hp || a.hh || 0)), x = L.length ? kx(L[0]) : h.x + 6 + h.d * 80; lov(S, { x: x - 28, y: Math.max(2, h.y - 170), vy: 2, g: .2, s: 56, w: 56, h: 56, d: q.e || 95, ex: 1, r: 86, nagy: 1, gh: 0, l: 130 }); ev(S, 'l2hull', x, h.y); },
+  /* spirál: körbeforduló lövések minden irányba */
+  spiral(S, h, t, q) { if (t % (q.n || 6)) return; for (const k of [0, 3.1416]) { const a = t * .11 + k; lov(S, { x: h.x - 1, y: h.y, vx: Math.cos(a) * 5, vy: Math.sin(a) * 5, gh: 1, pc: 1, l: 46, d: q.e || 13 }); } },
+  /* cikázó gömbök: falról falra pattannak */
+  cikaz(S, h, t, q) { if (t % (q.n || 40) !== 1) return; for (const a of [-.9, -.3, .3]) lov(S, { x: h.x, y: h.y - 4, vx: h.d * Math.cos(a) * 5.4, vy: Math.sin(a) * 5.4, pt9: 6, pc: 1, l: 150, d: q.e || 16 }); },
+  /* fal: ember magas sor indul mindkét irányba */
+  fal(S, h, t, q) { if (t % (q.n || 80) !== 1) return; for (const d of [-1, 1]) for (let i = 0; i < 4; i++) lov(S, { x: h.x + d * 12, y: h.y + 12 - i * 16, vx: d * 3.6, gh: 1, pc: 1, l: 78, d: q.e || 17 }); },
+  /* fagy: megdermed, aki közel van */
+  fagy(S, h, t, q) { if (t % (q.n || 110) !== 1) return; ev(S, 'l2gyuru', h.x + 6, h.y + 14, 190); for (const e of el(S, 190)) { ut(S, e, q.e || 20); if (!e.dead && e.ai === undefined) e.frz = Math.max(e.frz || 0, 75); } },
+  /* roham: gyorsul, és mindent legázol, amihez hozzáér */
+  roham(S, h, t, q) { S.fast = Math.max(S.fast, 3); h.inv = Math.max(h.inv, 2); if (t % 10) return; const B = { x: h.x - 34, y: h.y - 34, w: 80, h: 66 }; for (const e of el(S, 120)) if (hit(B, e)) { ut(S, e, q.e || 26); if (!e.dead && e.ai === undefined) { C.moveX(S, e, sg(kx(e) - h.x - 6) * 18); e.vy = -3; e.g = 0; } } },
   gyogy(S, h, t, q) { if (t % 20 === 0) S.hp = Math.min(S.mhp, S.hp + 2); }, pajzs(S, h, t) { if (t === 1) { S.shd += 3; ev(S, 'shield', h.x + 6, h.y); } }
 };
 C.L2E = E;
@@ -40,9 +52,15 @@ C.cipo = S => { S.cip = Math.min(3, (S.cip || 0) + 1); ev(S, 'cipo', S.cip); if 
 C.cipoVed = (S, es) => { if (!S.l2) return 0; C.essvissza(S); if (es) return 1; S.hp = Math.round(S.mhp * .6); S.h.inv = 150; S.h.stun = 0; S.h.vy = -3; S.pr.length = 0; return 1; };
 C.l2spec = (S, h) => { const q = C.L2[S.ch]; if (!q) return; S.l2s = 1; S.l2st = 0; ev(S, 'l2spec', h.x + 6, h.y); };
 { const uz = C.uz, re = C.uzRe, be = C.uzInit;
-  C.uz = (S, h, I) => { uz(S, h, I); if (S.l2t > 0) S.l2t--; if (S.l2 && S.l2s) { const q = C.L2[S.ch]; S.l2st++; if (S.spc && S.l2 && !S.inFake) for (const [k, o] of q.e) E[k](S, h, S.l2st, o || {}); if (!S.spc || S.l2st > 600) { S.l2s = 0; S.l2k = S.l2z = 0; } } else if (S.l2s) S.l2s = S.l2k = S.l2z = 0; if (S.l2o.length) targyak(S, h);
-    /* minden negyedik alaptámadás lökéshullámot is indít */
-    if (S.l2 && !S.wp && S.st.shots !== S.l2n) { S.l2n = S.st.shots; if (S.st.shots % 4 === 0 && !S.inFake && !(S.lyk > 0)) { lov(S, { gl: 0, hl: 1, x: h.x + 6 + h.d * 14 - 11, y: h.y - 2, vx: h.d * 6.4, s: 22, w: 22, h: 30, l: 40, d: 20, pc: 1 }); ev(S, 'l2hull', h.x + 6, h.y + 10); } } };
+  C.uz = (S, h, I) => { uz(S, h, I); if (S.l2t > 0) S.l2t--; if (S.l2 && S.l2s) { const q = C.L2[S.ch]; S.l2st++; if (S.spc && S.l2 && !S.inFake) for (const [k, o] of q.e) E[k](S, h, S.l2st, o || {}); if (!S.spc || S.l2st > 600) { if (S.l2 && !S.inFake) { /* záró robbanás */ ev(S, 'boom', h.x + 6, h.y + 6, 150, 1); ev(S, 'l2gyuru', h.x + 6, h.y + 14, 230); for (const e of el(S, 230)) ut(S, e, 70); } S.l2s = 0; S.l2k = S.l2z = 0; } } else if (S.l2s) S.l2s = S.l2k = S.l2z = 0; if (S.l2o.length) targyak(S, h);
+    /* minden hatodik alaptámadás lökéshullámot is indít */
+    if (S.l2 && !S.wp && S.st.shots !== S.l2n) { S.l2n = S.st.shots; if (S.st.shots % 6 === 0 && !S.inFake && !(S.lyk > 0)) { lov(S, { gl: 0, hl: 1, x: h.x + 6 + h.d * 14 - 11, y: h.y - 2, vx: h.d * 6.4, s: 22, w: 22, h: 30, l: 40, d: 9, pc: 1 }); ev(S, 'l2hull', h.x + 6, h.y + 10); } } };
+  /* a 2. szint alaplövése: saját kinézet (l9) és egy apró sajátosság; az ereje +15% */
+  { const u0 = C.uz; C.uz = (S, h, I) => { u0(S, h, I); if (!S.l2 || S.lyk > 0) return; const q = C.L2[S.ch], f = q.f;
+    if (!S.wp && S.st.shots !== S.l2m) { if (S.l2m !== undefined && !S.bl.some(b => !b.q9 && !b.gl && !b.hl && b.i === 0) && !S.inFake) lov(S, { gl: 0, q9: 1, l9: 1, x: h.x + 6 + h.d * 12 - 7, y: h.y + 2, vx: h.d * 5.6, l: 30, d: 5, pc: 1 }); S.l2m = S.st.shots; }
+    let uj = 0; for (const b of S.bl) { if (!b.q9) { b.q9 = 1; if (b.i !== 0 || b.gl || b.hl || S.spc && S.ch !== 'sheriff' && b.mg && b.vy > 2) continue; b.l9 = 1; if (f[1] === 'at') b.pc = 1; else if (f[1] === 'patt') b.pt9 = Math.max(b.pt9 || 0, 2); else if (f[1] === 'kov') b.kov = 1; else if (f[1] === 'rob' && !b.vp) { b.ex = 1; b.r = Math.max(b.r || 0, 24); } else if (f[1] === 'lok') b.kb = Math.max(b.kb || 0, 14); else if (f[1] === 'fagy') b.fz = Math.max(b.fz || 0, 30); else if (f[1] === 'hul') b.hul = 1; else if (f[1] === 'nagy') { b.x -= 3; b.y -= 3; b.s += 6; b.w += 6; b.h += 6; } else if (f[1] === 'ket' && !b.mg) { b.d *= .62; uj = b; } }
+      if (b.kov && b.l9) { const L = el(S, 210).filter(e => sg(kx(e) - b.x) === sg(b.vx)); if (L.length) { const e = L.sort((a, c) => Math.abs(kx(a) - b.x) - Math.abs(kx(c) - b.x))[0]; b.vy += Math.max(-.32, Math.min(.32, (ky(e) - b.y - 5) * .02)); b.vy *= .93; } } if (b.hul) b.y += Math.sin(b.l * .45) * 2.2; }
+    if (uj) S.bl.push(Object.assign({}, uj, { y: uj.y - 9, vy: uj.vy - .5, ht: [], mg: 1 })); }; }
   C.uzRe = S => { re(S); S.l2o.length = 0; S.l2s = S.l2k = S.l2z = 0; };
   C.uzInit = (S, d, o) => { S.l2o = []; S.l2s = S.l2k = S.l2z = S.l2t = 0; S.l2n = -1; S.cip = o.cip || 0; S.l2 = o.l2 || S.cip >= 2 ? 1 : 0; be(S, d, o); if (o.cipok) szor(S); }; }
 /* három további aranycipó egymástól messze, nehezebb helyen, és egy a főellenség arénájában */
@@ -54,30 +72,30 @@ function szor(S) {
 }
 /* ================= A 25 FEJLŐDÉS: név, a képesség új neve, leírása, elemei, színei, a hulló/lőtt tárgy képe ================= */
 C.L2 = {
-  gabor: { n: 'GÁBOR, A GÉPEMBER', s: 'TELJES NAGYGENERÁL', d: 'KITÖRŐ CSÖVEK ÉS ÁRAMÜTÉS MINDEN GÉPHIBÁRA', e: [['gejzir'], ['lanc', { n: 46 }]], c: ['#ff8a2a', '#8fa8c0', '#3a4654'], g: 'g_term', o: 'gep' },
-  bnorbi: { n: 'B NORBI, A HÍVÁSKÖZPONT', s: 'VÉGTELEN KONFERENCIA', d: 'HÁROM ÖNJÁRÓ TELEFON KERING ÉS LŐ', e: [['klon', { db: 3 }], ['gyuru', { n: 90 }]], c: ['#4ad8ff', '#2a6ab8', '#10284a'], g: 'telefons0', o: 'szarny' },
-  nnorbi: { n: 'N NORBI, AZ ELNÖK', s: 'TÖMEGES DELEGÁLÁS', d: 'FELADATLAPOK ZÁPORA. SENKI SEM ÚSSZA MEG', e: [['zapor', { n: 9, e: 22 }], ['pajzs']], c: ['#ffd84a', '#5a4ab0', '#1c1838'], g: 'q_beszam', o: 'palast' },
-  joci: { n: 'JOCI, A RENDSZERGAZDA', s: 'ROOT JOGOSULTSÁG', d: 'ZÖLD LÉZER ÉS TÚLTERHELT ÁRAMKÖRÖK', e: [['lezer'], ['lanc', { n: 40 }]], c: ['#5affa0', '#1a7a4a', '#04261a'], g: 'w_excel', o: 'gep' },
-  pek: { n: 'A TŰZPÉK', s: 'HÁROMEZER FOK', d: 'IZZÓ KENYEREK HULLANAK, TŰZGYŰRŰ KÖRÜLÖTTE', e: [['zapor', { n: 11, e: 30 }], ['gyuru', { n: 70 }]], c: ['#ff5a1a', '#ffd84a', '#7a1a08'], g: 'i_kenyer', o: 'lang' },
-  magus: { n: 'A FŐMÁGUS', s: 'PROJEKTHEGY', d: 'FEKETE LYUK NYELI EL A HATÁRIDŐKET', e: [['orveny'], ['zapor', { n: 16 }]], c: ['#d08aff', '#7a2ad8', '#1a0838'], g: 'lg_t1', o: 'csillag' },
-  lipot: { n: 'SZENT LIPÓT, A MENNYEI', s: 'AZ UTOLSÓ VACSORA', d: 'SZENT CIPÓK HULLANAK, ÉS FOLYAMATOSAN GYÓGYUL', e: [['zapor', { n: 12, e: 28 }], ['gyogy'], ['gyuru', { n: 100 }]], c: ['#fff3a0', '#ffffff', '#c89a2c'], g: 'lg_cipo', o: 'angyal' },
-  teknos: { n: 'AZ ŐSTEKNŐS', s: 'FÖLDRENGETŐ ÁSÍTÁS', d: 'LÖKÉSHULLÁMOK ÉS HÁROM PAJZS', e: [['gyuru', { n: 44, e: 40 }], ['gejzir', { n: 100 }], ['pajzs']], c: ['#b8f06a', '#4a7a2a', '#1c3010'], g: 'lg_orb', o: 'tuske' },
-  sheriff: { n: 'A MARSALL', s: 'DÉLI TIZENKÉT ÓRA', d: 'MINDENKIT ELTALÁL, AKI LÁTSZIK', e: [['lanc', { n: 24, e: 30 }], ['tornado']], c: ['#ffb03a', '#a8501c', '#2e1408'], g: 'lg_kifli', o: 'palast' },
-  elek: { n: 'ELEK, A FŐREVIZOR', s: 'TELJES KÖRŰ REVÍZIÓ', d: 'JEGYZŐKÖNYVEK ZÁPORA ÉS LÉZERES LELTÁR', e: [['zapor', { n: 13 }], ['lezer']], c: ['#8fd0ff', '#2a5ab8', '#0c1c3c'], g: 'lg_jk', o: 'szarny' },
-  hos: { n: 'AZ ACÉLHŐS', s: 'HARMADIK MŰSZAK', d: 'TŰZTORNÁDÓ ÉS KITÖRŐ KEMENCÉK', e: [['tornado', { n: 90, e: 20 }], ['gejzir', { n: 70 }]], c: ['#ff4a1a', '#8a8f9a', '#3a0c04'], g: 'i_bagett', o: 'lang' },
-  exec: { n: 'A VEZÉRIGAZGATÓ', s: 'ELLENSÉGES FELVÁSÁRLÁS', d: 'ARANYESŐ, AMI FÁJ', e: [['zapor', { n: 8, e: 22 }], ['klon', { db: 2 }]], c: ['#ffd84a', '#1c1a24', '#7a5410'], g: 'i_arany', o: 'palast' },
-  sun: { n: 'SUN TZU, A HALHATATLAN', s: 'TÍZEZER ÁRNYÉK', d: 'NÉGY ÁRNYÉK HARCOL HELYETTE. Ő PIHEN', e: [['klon', { db: 4 }], ['lanc', { n: 50 }]], c: ['#ff5a4a', '#2a2a34', '#0c0c14'], g: 'i_csiga', o: 'csillag' },
-  foldes: { n: 'A NAGYFEJEDELEM', s: 'A NAGY ARATÁS', d: 'KASZÁLÓ FORGÓSZÉL SÖPÖR VÉGIG A BIRTOKON', e: [['tornado', { n: 80, e: 18 }], ['zapor', { n: 20 }]], c: ['#ffd070', '#8c1f3c', '#30081a'], g: 'b8_rend', o: 'palast' },
-  hajdu: { n: 'A VILLÁMHAJDÚ', s: 'VILLÁMVÁGTA', d: 'VILLÁM CSAP MINDENBE, AMERRE JÁR', e: [['lanc', { n: 22, e: 24 }], ['gejzir', { n: 90 }]], c: ['#6ad8ff', '#c42a1a', '#2a0808'], g: 'lg_buza', o: 'szarny' },
-  croass: { n: 'CROASS TÁBORNAGY', s: 'VAJHÁBORÚ', d: 'SZŐNYEGBOMBÁZÁS FORRÓ VAJJAL', e: [['zapor', { n: 7, e: 24 }], ['gejzir', { n: 110 }]], c: ['#ffe070', '#5a7a3a', '#141c0c'], g: 'b8_vaj', o: 'tuske' },
-  akcio: { n: 'TURBÓ AKCIÓFIGURA', s: 'YES PO! TURBÓ', d: 'HÁROM TERMINÁL SEGÍT, ENERGIAGYŰRŰKKEL', e: [['klon', { db: 3, e: 20 }], ['gyuru', { n: 50, e: 26 }]], c: ['#8affd8', '#ff5a8a', '#3a0c30'], g: 'g_term', o: 'gep' },
-  kim: { n: 'A LEGFŐBB ROLL', s: 'ROLLAKÉTA', d: 'NEW YORK ROLLOK A SZTRATOSZFÉRÁBÓL', e: [['zapor', { n: 10, e: 36 }], ['gyuru', { n: 80 }]], c: ['#ff4a3a', '#ffd84a', '#3a0806'], g: 'i_nyr', o: 'csillag' },
-  kope: { n: 'KÓPÉ & TÜSI: ELSZABADULTAK', s: 'SÜNVIHAR', d: 'FORGÓ SÜNÖK KÉT IRÁNYBA. TÜSI TILTAKOZIK', e: [['tornado', { n: 60, e: 18 }], ['gejzir', { n: 80 }]], c: ['#ff8a3a', '#6a2a8a', '#180824'], g: 'tu_gomb', o: 'tuske' },
-  szabi: { n: 'SZABI, AZ ÖRÖK DECEMBER', s: 'ÖRÖK DECEMBER', d: 'FEKETE LYUK NYELI EL A SZABADNAPOKAT', e: [['orveny'], ['zapor', { n: 12 }]], c: ['#b06aff', '#3a1a6a', '#08040f'], g: 'u9_nap', o: 'demon' },
-  ragcsi: { n: 'RÁGCSI, A RÖVIDZÁRLAT', s: 'KIMEGYEK KETTŐRE', d: 'AZ EGÉSZ ÜZLET ÁRAMKÖRE KISÜL', e: [['lanc', { n: 18, e: 20 }]], c: ['#ffe83a', '#4a5a7a', '#10141e'], g: 'g_kabel', o: 'gep' },
-  lama: { n: 'A NIRVÁNA LÁMÁJA', s: 'A KÖVETKEZŐ MEGÁLLÓ: NIRVÁNA', d: 'BÉKEHULLÁMOK ÉS FOLYAMATOS GYÓGYULÁS', e: [['gyuru', { n: 36, e: 30 }], ['gyogy']], c: ['#8af0ff', '#ff9a3a', '#3a1c60'], g: 'q_e_lama', o: 'angyal' },
-  helyettes: { n: 'A LEGJOBB ZSARU', s: 'BEISMERŐ VALLOMÁS', d: 'BIZONYÍTÉKOK HULLANAK. MINDENKI VALL', e: [['zapor', { n: 11, e: 26 }], ['lanc', { n: 44 }]], c: ['#ffe070', '#c8782a', '#3a1c08'], g: 'q_e_helyettes', o: 'szarny' },
-  rkeeper: { n: 'R_KEEPER 2.0', s: 'KÉK HALÁL', d: 'KÉK LÉZER TÖRLI, AMI ELÉ KERÜL', e: [['lezer', { e: 15 }], ['gyuru', { n: 90 }]], c: ['#4a9aff', '#1a2a5a', '#04081c'], g: 'u9_blokk', o: 'gep' },
-  suni: { n: 'SÜNI PROFESSZOR', s: 'ÉRETTSÉGI TÉTEL', d: 'PIROS X-EK ZÁPORA. PÓTVIZSGA NINCS', e: [['zapor', { n: 9, e: 24 }], ['gyuru', { n: 100 }]], c: ['#ff4a3a', '#3a8a44', '#0c2410'], g: 'u9_x', o: 'tuske' }
+  gabor: { n: 'GÁBOR, A GÉPEMBER', s: 'TELJES NAGYGENERÁL', d: 'KITÖRŐ GŐZCSÖVEK, ÉS EGY KAZÁN ZUHAN AZ ÉGBŐL', e: [['gejzir'], ['oriasi']], f: ['GŐZSZEGECS', 'rob'], c: ['#ff8a2a', '#8fa8c0', '#3a4654'], g: 'g_term', o: 'gep' },
+  bnorbi: { n: 'B NORBI, A HÍVÁSKÖZPONT', s: 'VÉGTELEN KONFERENCIA', d: 'HÁROM TELEFON KERING, ÉS HÍVÁSOK SZÓRÓDNAK SPIRÁLBAN', e: [['klon', { db: 3 }], ['spiral', { n: 9 }]], f: ['HÍVÓHULLÁM', 'hul'], c: ['#4ad8ff', '#2a6ab8', '#10284a'], g: 'telefons0', o: 'szarny' },
+  nnorbi: { n: 'N NORBI, AZ ELNÖK', s: 'TÖMEGES DELEGÁLÁS', d: 'FELADATLAPOK FALA INDUL MINDKÉT IRÁNYBA', e: [['fal', { n: 60 }], ['pajzs'], ['zapor', { n: 24 }]], f: ['KITÜNTETÉS', 'ket'], c: ['#ffd84a', '#5a4ab0', '#1c1838'], g: 'q_beszam', o: 'palast' },
+  joci: { n: 'JOCI, A RENDSZERGAZDA', s: 'ROOT JOGOSULTSÁG', d: 'ZÖLD LÉZER, ÉS MINDENKI LEFAGY', e: [['lezer'], ['fagy']], f: ['ADATCSOMAG', 'at'], c: ['#5affa0', '#1a7a4a', '#04261a'], g: 'w_excel', o: 'gep' },
+  pek: { n: 'A TŰZPÉK', s: 'HÁROMEZER FOK', d: 'LÁNGOLVA ÁTGÁZOL MINDENKIN, IZZÓ KENYEREK HULLANAK', e: [['roham'], ['zapor', { n: 14, e: 28 }]], f: ['TŰZGOLYÓ', 'rob'], c: ['#ff5a1a', '#ffd84a', '#7a1a08'], g: 'i_kenyer', o: 'lang' },
+  magus: { n: 'A FŐMÁGUS', s: 'PROJEKTHEGY', d: 'FEKETE LYUK ÉS KAVARGÓ TERMÉKSPIRÁL', e: [['orveny'], ['spiral']], f: ['VARÁZSGÖMB', 'kov'], c: ['#d08aff', '#7a2ad8', '#1a0838'], g: 'lg_t1', o: 'csillag' },
+  lipot: { n: 'SZENT LIPÓT, A MENNYEI', s: 'AZ UTOLSÓ VACSORA', d: 'ÓRIÁSI SZENT CIPÓ ZUHAN, ÉS FOLYAMATOSAN GYÓGYUL', e: [['oriasi', { n: 100 }], ['gyogy'], ['gyuru', { n: 90 }]], f: ['FÉNYTOLL', 'at'], c: ['#fff3a0', '#ffffff', '#c89a2c'], g: 'lg_cipo', o: 'angyal' },
+  teknos: { n: 'AZ ŐSTEKNŐS', s: 'FÖLDRENGETŐ ÁSÍTÁS', d: 'LASSÚ ROHAM, KITÖRŐ KRISTÁLYOK, HÁROM PAJZS', e: [['roham', { e: 22 }], ['gejzir', { n: 90 }], ['pajzs']], f: ['KRISTÁLYSZILÁNK', 'nagy'], c: ['#b8f06a', '#4a7a2a', '#1c3010'], g: 'lg_orb', o: 'tuske' },
+  sheriff: { n: 'A MARSALL', s: 'DÉLI TIZENKÉT ÓRA', d: 'NÉGY KÉZZEL LŐ KÖRBE, SENKI NEM MENEKÜL', e: [['spiral', { n: 5, e: 12 }], ['lanc', { n: 50 }]], f: ['EZÜSTKIFLI', 'ket'], c: ['#ffb03a', '#a8501c', '#2e1408'], g: 'lg_kifli', o: 'palast' },
+  elek: { n: 'ELEK, A FŐREVIZOR', s: 'TELJES KÖRŰ REVÍZIÓ', d: 'IRATFALAK ÉS LÉZERES LELTÁR', e: [['fal'], ['lezer']], f: ['REVÍZIÓS PECSÉT', 'fagy'], c: ['#8fd0ff', '#2a5ab8', '#0c1c3c'], g: 'lg_jk', o: 'szarny' },
+  hos: { n: 'AZ ACÉLHŐS', s: 'HARMADIK MŰSZAK', d: 'TŰZTORNÁDÓ, ÉS EGY KOHÓ ZUHAN LE', e: [['tornado', { n: 90, e: 20 }], ['oriasi', { n: 150 }]], f: ['IZZÓ FOGASKERÉK', 'patt'], c: ['#ff4a1a', '#8a8f9a', '#3a0c04'], g: 'i_bagett', o: 'lang' },
+  exec: { n: 'A VEZÉRIGAZGATÓ', s: 'ELLENSÉGES FELVÁSÁRLÁS', d: 'BIKAROHAM ARANYESŐBEN', e: [['roham', { e: 32 }], ['zapor', { n: 12, e: 20 }]], f: ['ARANYÉRME', 'patt'], c: ['#ffd84a', '#1c1a24', '#7a5410'], g: 'i_arany', o: 'palast' },
+  sun: { n: 'SUN TZU, A HALHATATLAN', s: 'TÍZEZER ÁRNYÉK', d: 'NÉGY ÁRNYÉK HARCOL HELYETTE, KÖZBEN CIKÁZIK A SÁRKÁNYTŰZ', e: [['klon', { db: 4 }], ['cikaz', { n: 60 }]], f: ['SÁRKÁNYCSILLAG', 'kov'], c: ['#ff5a4a', '#2a2a34', '#0c0c14'], g: 'i_csiga', o: 'csillag' },
+  foldes: { n: 'A NAGYFEJEDELEM', s: 'A NAGY ARATÁS', d: 'KASZÁLÓ FORGÓSZÉL ÉS BÚZAFAL', e: [['tornado', { n: 80, e: 18 }], ['fal', { n: 100 }]], f: ['BÚZADÁRDA', 'at'], c: ['#ffd070', '#8c1f3c', '#30081a'], g: 'b8_rend', o: 'palast' },
+  hajdu: { n: 'A VILLÁMHAJDÚ', s: 'VILLÁMVÁGTA', d: 'VILLÁMVÁGTA: ÁTGÁZOL, ÉS VILLÁM CSAP MINDENBE', e: [['roham', { e: 28 }], ['lanc', { n: 26, e: 22 }]], f: ['VILLÁMNYÍL', 'kov'], c: ['#6ad8ff', '#c42a1a', '#2a0808'], g: 'lg_buza', o: 'szarny' },
+  croass: { n: 'CROASS TÁBORNAGY', s: 'VAJHÁBORÚ', d: 'VAJBOMBÁZÁS, A VÉGÉN EGY ÓRIÁSI BÁLÁVAL', e: [['zapor', { n: 9, e: 22 }], ['oriasi', { n: 140 }]], f: ['TANKLÖVEDÉK', 'rob'], c: ['#ffe070', '#5a7a3a', '#141c0c'], g: 'b8_vaj', o: 'tuske' },
+  akcio: { n: 'TURBÓ AKCIÓFIGURA', s: 'YES PO! TURBÓ', d: 'KÉT TERMINÁL REPÜL VELE, KÖZBEN LÉZEREZIK', e: [['klon', { db: 2, e: 18 }], ['lezer', { e: 9 }]], f: ['TURBÓGYŰRŰ', 'hul'], c: ['#8affd8', '#ff5a8a', '#3a0c30'], g: 'g_term', o: 'gep' },
+  kim: { n: 'A LEGFŐBB ROLL', s: 'ROLLAKÉTA', d: 'ÓRIÁSI NEW YORK ROLL ZUHAN LE, UTÁNA LEGÁZOL MINDENKIT', e: [['oriasi', { n: 100, e: 110 }], ['roham', { e: 24 }]], f: ['MINI ROLL', 'patt'], c: ['#ff4a3a', '#ffd84a', '#3a0806'], g: 'i_nyr', o: 'csillag' },
+  kope: { n: 'KÓPÉ & TÜSI: ELSZABADULTAK', s: 'SÜNVIHAR', d: 'AZ ÓRIÁS TÜSI ÁTGÁZOL MINDENKIN, SÜNÖK CIKÁZNAK', e: [['roham', { e: 30 }], ['cikaz']], f: ['TÜSKEGOLYÓ', 'patt'], c: ['#ff8a3a', '#6a2a8a', '#180824'], g: 'tu_gomb', o: 'tuske' },
+  szabi: { n: 'SZABI, AZ ÖRÖK DECEMBER', s: 'ÖRÖK DECEMBER', d: 'FEKETE LYUK, ÉS ELUTASÍTOTT KÉRVÉNYEK FALA', e: [['orveny'], ['fal', { n: 70 }]], f: ['LÉLEKLÁNG', 'kov'], c: ['#b06aff', '#3a1a6a', '#08040f'], g: 'u9_nap', o: 'demon' },
+  ragcsi: { n: 'RÁGCSI, A RÖVIDZÁRLAT', s: 'KIMEGYEK KETTŐRE', d: 'KISÜL AZ EGÉSZ ÜZLET, SZIKRÁK CIKÁZNAK', e: [['lanc', { n: 22, e: 18 }], ['cikaz', { n: 50, e: 14 }]], f: ['SZIKRACSOMÓ', 'fagy'], c: ['#ffe83a', '#4a5a7a', '#10141e'], g: 'g_kabel', o: 'gep' },
+  lama: { n: 'A NIRVÁNA LÁMÁJA', s: 'A KÖVETKEZŐ MEGÁLLÓ: NIRVÁNA', d: 'BÉKEHULLÁM: MINDENKI MEGÁLL, ÉS Ő FOLYAMATOSAN GYÓGYUL', e: [['fagy', { n: 70 }], ['gyogy'], ['spiral', { n: 12 }]], f: ['LÓTUSZSZIROM', 'hul'], c: ['#8af0ff', '#ff9a3a', '#3a1c60'], g: 'q_e_lama', o: 'angyal' },
+  helyettes: { n: 'A LEGJOBB ZSARU', s: 'BEISMERŐ VALLOMÁS', d: 'MEDVEROHAM, ÉS MINDENKI MEGDERMED IJEDTÉBEN', e: [['roham', { e: 34 }], ['fagy', { n: 90 }]], f: ['MEDVEKAROM', 'lok'], c: ['#ffe070', '#c8782a', '#3a1c08'], g: 'q_e_helyettes', o: 'szarny' },
+  rkeeper: { n: 'R_KEEPER 2.0', s: 'KÉK HALÁL', d: 'KÉK LÉZER ÉS HIBAÜZENETEK SPIRÁLJA', e: [['lezer', { e: 13 }], ['spiral', { n: 10 }]], f: ['HIBAÜZENET', 'nagy'], c: ['#4a9aff', '#1a2a5a', '#04081c'], g: 'u9_blokk', o: 'gep' },
+  suni: { n: 'SÜNI PROFESSZOR', s: 'ÉRETTSÉGI TÉTEL', d: 'ÓRIÁSI PIROS X ZUHAN LE, UTÁNA X-EK ZÁPORA', e: [['oriasi', { n: 110 }], ['zapor', { n: 12, e: 22 }]], f: ['CERUZADÁRDA', 'at'], c: ['#ff4a3a', '#3a8a44', '#0c2410'], g: 'u9_x', o: 'tuske' }
 };
 })(typeof window !== 'undefined' ? window : globalThis);

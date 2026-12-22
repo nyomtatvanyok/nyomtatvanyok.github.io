@@ -40,7 +40,42 @@ G.KiegKep = function (api) {
   };
   /* ================= LÖVEDÉKEK ================= */
   const GL = { 1: 0 }; let glc = 'pek';
+  /* a 2. szint alaplövései: minden karakternek saját lövedéke van */
+  const alapL = (c, x, y, d, fr, b) => {
+    const q = C.L2[c].c, K0 = '#1a0c03', t = fr, cs = (n, R1, r1, f, a) => { const L = []; for (let i = 0; i < n * 2; i++) { const g = i * PI / n + f, r = i & 1 ? r1 : R1; L.push([cos(g) * r, sin(g) * r]); } sok(L, a); };
+    X.save(); X.globalAlpha = .28; korr(x, y, 12 + (t & 2), q[0]); X.globalAlpha = 1; X.translate(Math.round(x), Math.round(y)); X.scale(d, 1); const csova = (n, w) => { for (let i = n; i > 0; i--) { X.globalAlpha = .6 - i / n * .45; rc(-6 - i * 5, -w / 2, 6, w, q[i & 1]); } X.globalAlpha = 1; };
+    switch (c) {
+      case 'gabor': csova(3, 4); rc(-7, -4, 12, 8, K0); rc(-6, -3, 10, 6, '#c8d2dc'); rc(4, -6, 4, 12, K0); rc(5, -5, 2, 10, '#ffb03a'); break;
+      case 'bnorbi': for (let i = 0; i < 3; i++) { X.strokeStyle = ['#fff', q[0], q[1]][i]; X.lineWidth = 3 - i * .6; X.beginPath(); X.arc(-8 - i * 2, 0, 7 + i * 5 + (t >> 2 & 1), -.8, .8); X.stroke(); } break;
+      case 'nnorbi': sok([[-5, -9], [5, -9], [2, -1], [-2, -1]], '#d8281a'); korr(0, 4, 7, K0); korr(0, 4, 6, '#ffd84a'); cs(5, 4, 1.8, t / 9, '#fff6c0'); break;
+      case 'joci': for (let i = 0; i < 4; i++) { rc(8 - i * 8, -4 + (i & 1) * 3, 6, 6, K0); rc(9 - i * 8, -3 + (i & 1) * 3, 4, 4, i ? '#5affa0' : '#fff'); } break;
+      case 'pek': for (let i = 4; i >= 0; i--) korr(-i * 5, sin(t / 2 + i) * 2, 9 - i * 1.6, ['#fff3a0', '#ffd84a', '#ff9a2a', '#e0501c', '#8a2a10'][i]); break;
+      case 'magus': for (let i = 0; i < 3; i++) { const a = t / 4 + i * 2.09; korr(cos(a) * 9, sin(a) * 6, 2.4, '#8af0ff'); } korr(0, 0, 7, '#4a1a9a'); korr(-1, -1, 5, '#b06aff'); korr(-2, -2, 2, '#fff'); break;
+      case 'lipot': sok([[14, 0], [2, -5], [-14, -3], [-10, 0], [-14, 3], [2, 5]], K0); sok([[12, 0], [2, -4], [-12, -2], [-9, 0], [-12, 2], [2, 4]], '#fffbe8'); von([[-10, 0], [11, 0]], '#ffd84a', 1.5); break;
+      case 'teknos': X.rotate(t / 9); sok([[0, -13], [7, -3], [4, 11], [-5, 10], [-7, -4]], K0); sok([[0, -11], [5, -3], [3, 9], [-3, 8], [-5, -3]], '#7ac83a'); sok([[0, -11], [1, 7], [-3, 8], [-5, -3]], '#d8ffa0'); break;
+      case 'sheriff': csova(4, 2); korr(0, 0, 6, K0); X.lineWidth = 4; X.strokeStyle = '#e8eef4'; X.beginPath(); X.arc(0, 2, 5, 3.3, 6.1); X.stroke(); korr(2, -3, 1.4, '#fff'); break;
+      case 'helyettes': for (let i = -1; i < 2; i++) { X.lineWidth = 4; X.strokeStyle = K0; X.beginPath(); X.arc(-9, i * 7, 17, -.55, .55); X.stroke(); X.lineWidth = 2; X.strokeStyle = i ? '#ffd8a0' : '#fff'; X.beginPath(); X.arc(-9, i * 7, 17, -.5, .5); X.stroke(); } break;
+      case 'elek': X.rotate(sin(t / 6) * .3); rc(-3, -12, 6, 8, '#8a5a2c'); korr(0, 2, 8, K0); korr(0, 2, 7, '#c4281a'); X.strokeStyle = '#fff'; X.lineWidth = 1; X.beginPath(); X.arc(0, 2, 5, 0, 7); X.stroke(); rc(-3, 1, 6, 2, '#fff'); break;
+      case 'hos': X.rotate(t / 5); cs(8, 11, 7, 0, K0); cs(8, 9.5, 6.5, 0, '#ff8a2a'); korr(0, 0, 5, '#ffd84a'); korr(0, 0, 2.4, K0); break;
+      case 'exec': { const w = Math.abs(cos(t / 4)) * 8 + 1.5; X.fillStyle = K0; X.beginPath(); X.ellipse(0, 0, w + 1, 10, 0, 0, 7); X.fill(); X.fillStyle = '#ffd84a'; X.beginPath(); X.ellipse(0, 0, w, 9, 0, 0, 7); X.fill(); if (w > 4) { rc(-1, -5, 2, 10, '#a8701a'); } break; }
+      case 'foldes': rc(-14, -1, 24, 3, '#a8742a'); for (let i = 0; i < 4; i++) { korr(10 - i * 5, -3, 3, '#ffd878'); korr(10 - i * 5, 4, 3, '#e8a83a'); } sok([[18, 0], [10, -3], [10, 4]], '#fff0b0'); break;
+      case 'hajdu': von([[-16, 0], [-8, -5], [-5, 4], [3, -5], [6, 3], [15, 0]], '#3a8aff', 5); von([[-16, 0], [-8, -5], [-5, 4], [3, -5], [6, 3], [15, 0]], '#e8faff', 2); break;
+      case 'croass': csova(3, 5); rc(-9, -5, 13, 10, K0); rc(-8, -4, 12, 8, '#c8a040'); rc(-8, -4, 3, 8, '#8a6420'); sok([[4, -5], [13, 0], [4, 5]], '#e8e0c0'); break;
+      case 'akcio': for (let i = 0; i < 3; i++) { X.strokeStyle = ['#8affd8', '#ff5a8a', '#fff'][i]; X.lineWidth = 2; X.beginPath(); X.ellipse(4 - i * 8, 0, 3, 10 - i * 2, 0, 0, 7); X.stroke(); } break;
+      case 'kim': X.rotate(t / 4); korr(0, 0, 10, K0); korr(0, 0, 9, '#e8a850'); X.strokeStyle = '#a86024'; X.lineWidth = 2; X.beginPath(); for (let i = 0; i < 26; i++) { const r = i * .33; X.lineTo(cos(i * .45) * r, sin(i * .45) * r); } X.stroke(); X.beginPath(); X.arc(0, 0, 8, 3.4, 5.6); X.strokeStyle = '#fff6e0'; X.lineWidth = 3; X.stroke(); break;
+      case 'sun': X.rotate(t / 3); cs(4, 12, 4, 0, K0); cs(4, 10.5, 3.4, 0, '#e0341c'); cs(4, 6, 2, .4, '#ffd84a'); korr(0, 0, 1.6, K0); break;
+      case 'kope': X.rotate(t / 4); cs(10, 12, 6, 0, K0); cs(10, 10.5, 5, .1, '#8a6a4a'); korr(0, 0, 5, '#4a3222'); break;
+      case 'szabi': for (let i = 4; i >= 0; i--) korr(-i * 5, sin(t / 3 + i) * 3, 8 - i * 1.4, ['#d8c0ff', '#b06aff', '#7a3ac0', '#4a1a8a', '#2a0c5a'][i]); rc(0, -3, 3, 3, K0); rc(4, -3, 3, 3, K0); rc(2, 2, 3, 2, K0); break;
+      case 'ragcsi': korr(0, 0, 5, '#fff'); for (let i = 0; i < 5; i++) { const a = i * 1.257 + t * .9; von([[0, 0], [cos(a) * 7, sin(a) * 7], [cos(a + .5) * 9, sin(a + .5) * 9], [cos(a) * 14, sin(a) * 14]], i & 1 ? '#ffe83a' : '#ffb03a', 2); } break;
+      case 'lama': X.rotate(t / 12); for (let i = 0; i < 6; i++) { X.save(); X.rotate(i * 1.047); X.fillStyle = i & 1 ? '#ffc0d4' : '#ff8ab0'; X.beginPath(); X.ellipse(7, 0, 6, 3, 0, 0, 7); X.fill(); X.restore(); } korr(0, 0, 3.5, '#ffd84a'); break;
+      case 'rkeeper': X.scale(d, 1); rc(-12, -9, 24, 18, K0); rc(-11, -8, 22, 16, '#ece9e0'); rc(-11, -8, 22, 5, '#2a5ab0'); rc(7, -7, 3, 3, '#ff4a3a'); korr(-5, 3, 3.6, '#d8281a'); rc(1, 0, 8, 2, '#5a5a6a'); rc(1, 4, 6, 2, '#9a9aa8'); break;
+      default: csova(2, 2); rc(-13, -4, 20, 8, K0); rc(-12, -3, 18, 6, '#e8b03a'); rc(-12, -1, 18, 2, '#ffd878'); rc(-14, -3, 4, 6, '#ff8a9a'); sok([[6, -4], [15, 0], [6, 4]], '#f0d0a0'); sok([[11, -2], [15, 0], [11, 2]], K0);
+    }
+    X.restore(); if (b.x > -900 && t % 3 === 0) P(b.x + 6, b.y + 6, -b.vx * .08, 0, q[t >> 1 & 1], 12, 0, 2);
+  };
   Lg.lo = (b, x, y, fr) => {
+    if (b.nagy) { /* az égből zuhanó óriás tárgy */ const q = C.L2[glc], r = A[q.g], z = 54 / Math.max(r[2], r[3]); for (let i = 1; i < 5; i++) { X.globalAlpha = .28 - i * .05; korr(x, y - i * 15, 27 - i * 4, q.c[i & 1]); } X.globalAlpha = .5; korr(x, y, 33 + (fr & 3), q.c[0]); X.globalAlpha = 1; kep(q.g, x, y, z, 0, 1, sin(fr / 5) * .25); return 1; }
+    if (b.l9) { alapL(b.l9 === 1 ? glc : b.l9, x, y, b.vx < 0 ? -1 : 1, fr, b); return 1; }
     if (b.hl) { const c = C.L2[glc].c, d = b.vx > 0 ? 1 : -1, a = Math.min(1, b.l / 12); for (let i = 0; i < 4; i++) { X.globalAlpha = a * (1 - i * .2); X.strokeStyle = [c[0], '#fff', c[0], c[1]][i]; X.lineWidth = 4 - i * .6; X.beginPath(); X.arc(x - d * (12 + i * 7), y, 21 - i, d > 0 ? -1.15 : PI - 1.15, d > 0 ? 1.15 : PI + 1.15); X.stroke(); } X.globalAlpha = 1; return 1; }
     if (b.gl) { const q = C.L2[glc]; X.globalAlpha = .35; korr(x, y, 13 + (fr & 2), q.c[0]); X.globalAlpha = 1; const r = A[q.g], z = r ? Math.min(1.3, 22 / Math.max(r[2], r[3])) : 1; kep(q.g, x, y, z, 0, 1, fr / 5); if (fr & 1) P(b.x + 8, b.y + 6, -b.vx * .1, -b.vy * .1, q.c[(fr >> 1) % 2], 18, 0, 3); return 1; }
     if (b.hu) { const d = b.vx > 0 ? 1 : -1, u = (46 - b.l) * .35; for (let i = 0; i < 4; i++) { X.globalAlpha = Math.min(1, b.l / 14) * (1 - i * .2); X.strokeStyle = ['#ffffff', '#8af0ff', '#ffb04a', '#8af0ff'][i]; X.lineWidth = 2; X.beginPath(); X.arc(x - d * (10 + i * 6), y, 11 + u, d > 0 ? -.95 : PI - .95, d > 0 ? .95 : PI + .95); X.stroke(); } X.globalAlpha = 1; return 1; }
