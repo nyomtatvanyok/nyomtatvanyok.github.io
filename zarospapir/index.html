@@ -6215,6 +6215,7 @@ function darabHiba([ok, dk, mezo, mi, fonev]) {
   const o = szamOlvas(allapot.ertek[ok]), db = szamOlvas(allapot.ertek[dk]);
   if (o == null || isNaN(o) || db == null || isNaN(db)) return '';
   if (o === 0 && db > 0) return `⚠ ${mezo} 0 Ft volt, ezért nem lehet ${fonev || 'nyugtaszám'}. Írj be 0-t, vagy ha volt ilyen nyugta, javítsd az összeget.`;
+  if (o > 0 && db > o) return `⚠ ${mezo} összege ${szamIr(o)} Ft, de ${mi} ${szamIr(db, true)} db. Ez nem lehet: valószínűleg felcserélted az összeget és a darabszámot. Az összeghez a forint, ide a nyugták száma kell (pl. 2 db).`;   /* pl. Nyugati tér 12.22.: 2 Ft és 9 535 db */
   if (o <= 0 || db > 0) return '';
   return `⚠ ${mezo} mezőben ${szamIr(o)} Ft van, ezért ${mi} nem lehet 0. Nézd meg a jelentésen, hány ilyen nyugta volt, és azt írd be.`;
 }
@@ -12484,8 +12485,8 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261222063757';
-const VERZIO_SZAM = '433';   /* hányadik változat (pl. V369) */
+const VALTOZAT = '20261222200749';
+const VERZIO_SZAM = '434';   /* hányadik változat (pl. V369) */
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
