@@ -64,17 +64,18 @@ G.BirKep = function (api) {
     return o.lo(b, x, y, fr);
   };
   /* ================= FEGYVER A KÉZBEN ================= */
-  const ostor = (x, y, d, q) => { /* q: 0..1 a csapás állása */
-    const L = 118 * (q < .45 ? q / .45 : 1), N = 16, P0 = []; for (let i = 0; i <= N; i++) { const u = i / N, k = q < .45 ? (1 - q / .45) : 0, h = sin(u * 5 - q * 9) * 13 * (1 - u * .4) * (q < .45 ? 1 : Math.max(.12, 1.5 - q * 1.6)) - k * u * 40; P0.push([x + d * (8 + u * L), y + h * (1 - k * .3)]); }
-    von(P0, '#2a1206', 4); von(P0, '#8a4a1c', 2); von(P0.slice(0, 4), '#5a2c10', 3); if (q > .4 && q < .7) { const [a, b] = P0[N]; for (let i = 0; i < 8; i++) { const w = i * .785; von([[a + cos(w) * 4, b + sin(w) * 4], [a + cos(w) * 12, b + sin(w) * 12]], i & 1 ? '#fff' : '#ffd84a', 2); } } };
   Mk.fegyver = (S, x, y, d, by, fr) => {
-    if (S.ch === 'kim' && !S.wp) return 1; if (S.ch === 'hajdu' && S.osl > 0) { ostor(x, y - 17 + by, d, 1 - S.osl / 16); return 1; }
+    if (S.ch === 'kim' && !S.wp) return 1;
     if (S.spc && !S.wp && (S.ch === 'foldes' || S.ch === 'akcio')) return 1; return o.feg(S, x, y, d, by, fr);
   };
+  /* a karakter saját fegyvere a kézben (a teknős botja lövéskor vízszintes, Elek csak lövéskor mutat igazolványt) */
+  const NEV = { magus: 'VARÁZSPÁLCA', lipot: 'IGAZSÁG MÉRLEGE', teknos: 'BÖLCSESSÉG BOTJA', sheriff: 'KIFLIREVOLVER', elek: 'IGAZOLVÁNY', hos: 'PÉKLAPÁT', exec: 'ARANYKEHELY', sun: 'SÜTEMÉNYDOBÁS', foldes: 'RENDELET', hajdu: 'KARIKÁS OSTOR', croass: 'VAJÁGYÚ', akcio: 'TERMINÁL', kim: 'NEW YORK ROLL' };
+  B.nev = (c, w) => !w && NEV[c] || C.WP[w].n;
+  B.gun = (c, w, lo) => w ? 0 : c === 'elek' ? lo ? 'g_igaz' : 0 : c === 'kim' ? 0 : c === 'hos' ? 'g_lapat' : Lg.gun(c, 0);
   /* testtartás a képesség alatt */
   B.tartas = (S, n0, fr) => S.ch === 'foldes' && S.spc && /idle/.test(n0) ? 'h_hatra' : S.ch === 'akcio' && S.spc && S.h.g && (/idle/.test(n0) || S.spc.l % 80 < 34) ? 'h_ketkez' : n0;
   /* a Hajdú lóháton: ágaskodás, vágta, ugrás, állás */
-  B.lovon = (S, x, y, fr) => { const h = S.h, n = S.agk > 0 && h.g ? 'ag' : !h.g ? 'ugr' : Math.abs(h.vx) > .3 ? 'fut' + (F(h.run / 13) & 3) : 'al' + (fr >> 5 & 1 ? 1 : 'l'); if (S.lov < 120 && fr & 4) X.globalAlpha = .6; all('lo_' + n, x, y + 3, 1, h.d < 0); X.globalAlpha = 1; if (S.osl > 0) ostor(x + h.d * 6, y - 52, h.d, 1 - S.osl / 16); if (n === 'ag' && fr % 6 === 0) P(h.x + 6 + h.d * 34, h.y - 14, h.d * .6, -.4, '#fff', 18, 0, 2); };
+  B.lovon = (S, x, y, fr) => { const h = S.h, n = S.agk > 0 && h.g ? 'ag' : !h.g ? 'ugr' : Math.abs(h.vx) > .3 ? 'fut' + (F(h.run / 13) & 3) : 'al' + (fr >> 5 & 1 ? 1 : 'l'); if (S.lov < 120 && fr & 4) X.globalAlpha = .6; B.Kz.rajz({ c: 'hajdu', po: 'idle0', lo: n, gun: B.gun('hajdu', S.wp) || 'g_' + C.WP[S.wp].k, x, y: y + 3, d: h.d, sh: h.sh, aa: S.aa, osl: S.osl, muz: S.muz, fr }); if (S.muz > 0) S.muz--; X.globalAlpha = 1; if (n === 'ag' && fr % 6 === 0) P(h.x + 6 + h.d * 34, h.y - 14, h.d * .6, -.4, '#fff', 18, 0, 2); };
   /* ================= A VILÁGBAN ================= */
   Mk.vilag = (S, cx, cy, VW, VH, fr, tile, TT, H) => {
     for (const v of S.vt) { const x = v.x - cx, y = v.y - cy; if (x < -60 || x > VW + 20) continue; X.globalAlpha = Math.min(.9, v.l / 40); rc(x + 4, y - 2, v.w - 8, 3, '#e8b830'); rc(x, y - 1, v.w, 2, '#ffd84a'); rc(x + 6 + (fr >> 3) % 20, y - 2, 6, 1, '#fffbd8'); X.globalAlpha = 1; }
@@ -227,7 +228,7 @@ G.BirKep = function (api) {
   /* színpad egy kis ablakba: a padlóhoz igazítva */
   const hatK = (c, x0, x1, y, g, fr) => { X.save(); X.beginPath(); X.rect(x0, y, x1 - x0, g - y + 60); X.clip(); X.translate(0, g - 150); B.szinpad(c, x0, x1, 150, fr); X.restore(); };
   /* a kipróbálható támadás a karakterválasztóban */
-  B.PROB = { exec: { kv: 1 }, sun: { su: 0, vp: 2 }, foldes: { rd: 1 }, croass: { vj: 1, vy: 0 }, akcio: { gyu: 1 }, kim: { ny: 1 } }; B.ostor = ostor;
+  B.PROB = { exec: { kv: 1 }, sun: { su: 0, vp: 2 }, foldes: { rd: 1 }, croass: { vj: 1, vy: 0 }, akcio: { gyu: 1 }, kim: { ny: 1 } };
   return B;
 };
 })(typeof window !== 'undefined' ? window : globalThis);
