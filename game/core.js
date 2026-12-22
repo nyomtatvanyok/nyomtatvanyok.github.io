@@ -6,7 +6,7 @@ const EN = {}, BO = {}; /* ellenfelek (enemies.js) és főellenségek (bosses.js
 const HPS = { mouse: 20, flour: 30, dough: 20, evil: 20, muffin: 40 };
 /* fegyverek: név, sebzés, két lövés közti idő, lőszer dobozonként */
 const WP = [{ k: 'kifli', n: 'KIFLIKILÖVŐ', d: 12, cd: 14, am: 0 }, { k: 'ropi', n: 'PÉKROPI GÉPPUSKA', d: 6, cd: 5, am: 90 }, { k: 'zsemle', n: 'ZSEMLEÁGYÚ', d: 42, cd: 36, am: 16 }, { k: 'kovasz', n: 'KOVÁSZBOMBA', d: 45, cd: 44, am: 8 }, { k: 'liszt', n: 'LISZTÁGYÚ', d: 5, cd: 28, am: 22 }, { k: 'kave', n: 'FORRÓ KÁVÉ', d: 5, cd: 8, am: 60 }, { k: 'bagett', n: 'BAGETTBUMERÁNG', d: 24, cd: 24, am: 14 }, { k: 'arany', n: 'ARANYKIFLI', d: 150, cd: 50, am: 3 }, { k: 'bejgli', n: 'BEJGLIVETŐ', d: 34, cd: 40, am: 12 }, { k: 'excel', n: 'EXCEL-TÁBLÁZAT', d: 9, cd: 24, am: 18 }];
-const TEAM = 760; /* a hálózati értekezlet hossza képkockában */
+const TEAM = 880; /* a hálózati értekezlet hossza képkockában */
 const LEG = {}; /* legendás karakterek képességei (legenda.js) */
 const NW = WP.length, wps = a => { a = (a || []).slice(); while (a.length < NW) a.push(0); return a; };
 const RW = [1, 2, 3, 4, 5, 6, 8, 9]; /* véletlenül eső fegyverek (az Aranykifli külön, ritkán) */

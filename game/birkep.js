@@ -211,12 +211,13 @@ G.BirKep = function (api) {
     else if (k === 'sor') { f('spec', -Math.min(18, w * .2)); for (let i = 0; i < 3; i++) all('e_crkat' + (t >> 3 & 1), x + 8 + i * 12, g + 3, .6, 1); }
     else if (k === 'zar') { f(t > 30 ? 'win' : 'ketkez'); rc(x + 14, g - 20, 22, 18, '#c4381e'); rc(x + 14, g - 20, 22, 5, '#ff8a6a'); txt('ZÁRVA', x + 25, g - 34, '#9af06a', 1, 1, COL.ou); }
     else if (k === 'nyr') { f('spec'); for (let i = 0; i < 4; i++) { const u = (t * 1.1 + i * 20) % 80; kep('i_nyr', x + (i - 1.5) * 18, g - 86 + u, .8, 0, 1 - u / 90, u / 9); } }
+    else if (k === 'kope') B.Kt.ertek(x, g, t, w, fr);
     else if (k === 'sut') { kep('o_khalk', x + 24, g - 16, .6); fig('pek', 'run' + (t >> 3 & 3), x - 10 + sin(t / 16) * 6, g, 1, cos(t / 16) < 0); X.globalAlpha = .14; korr(x + 24, g - 14, 20, '#ffb03a'); X.globalAlpha = 1; }
   };
   B.lapok = 3; Mk.csapat = (tm, VW, VH, fr, ins) => {
     const N = C.TEAM, t = N - tm, port = VH > VW, L = D.ERTEK, lap = 120, ns = 6, ossz = Math.ceil(L.length / ns); rc(0, 0, VW, VH, '#0a0610');
     if (t < lap * ossz) {
-      const p = t / lap | 0, u = t % lap, cc = port ? 2 : 3, rr = ns / cc, y0 = 26 + ins.t, cw = VW / cc, ch = (VH - y0 - 4 - ins.b) / rr; rc(0, 0, VW, y0 - 2, '#1a0c03'); const cim = 'TELJES HÁLÓZATI ÉRTEKEZLET'; txt(cim, VW / 2, ins.t + (cim.length * 12 < VW - 8 ? 1 : 6), '#ffd84a', cim.length * 12 < VW - 8 ? 2 : 1, 1, '#8c1010'); if (u === 1) Snd.play('w2');
+      const p = t / lap | 0, u = t % lap, egy = L.length - p * ns === 1, cc = egy ? 1 : port ? 2 : 3, rr = egy ? 1 : ns / cc, y0 = 26 + ins.t, cw = VW / cc, ch = (VH - y0 - 4 - ins.b) / rr; rc(0, 0, VW, y0 - 2, '#1a0c03'); const cim = 'TELJES HÁLÓZATI ÉRTEKEZLET'; txt(cim, VW / 2, ins.t + (cim.length * 12 < VW - 8 ? 1 : 6), '#ffd84a', cim.length * 12 < VW - 8 ? 2 : 1, 1, '#8c1010'); if (u === 1) Snd.play('w2');
       for (let i = 0; i < ns; i++) { const q = L[p * ns + i]; if (!q) break; const e = Math.max(0, 14 - u + i * 2), x = (i % cc) * cw - (i % cc < cc / 2 ? 1 : -1) * e * e * 1.2, y = y0 + (i / cc | 0) * ch, g = y + ch - (wrap(q[1], 1, cw - 8).length * 11 + 8), m = x + cw / 2; X.save(); X.beginPath(); X.rect(x + 1, y + 1, cw - 2, ch - 2); X.clip(); X.save(); X.translate(0, 0); hatK(q[0], x + 1, x + cw - 1, y, g, fr); X.restore(); moz(q[2], q[0], m, g, u, cw, fr); rc(x, g + 1, cw, ch, '#1a0c03'); wrap(q[1], 1, cw - 8).forEach((s, j) => txt(s, m, g + 4 + j * 11, '#fff', 1, 1)); X.restore(); const tier = (D.CHAR[q[0]] || {}).leg || 0, S0 = Mk.SZIN[tier]; X.strokeStyle = S0[1]; X.lineWidth = 2; X.strokeRect(x + 2, y + 2, cw - 4, ch - 4); }
       if (u > lap - 8) { X.globalAlpha = (u - lap + 8) / 8; rc(0, 0, VW, VH, '#fff'); X.globalAlpha = 1; }
     } else {

@@ -1,4 +1,4 @@
-LIPÓTI BAKERY ADVENTURE 8.1 - A birodalom felemelkedése
+LIPÓTI BAKERY ADVENTURE 8.2 - A birodalom felemelkedése
 By: Jacsó József
 ====================================================
 35 üzlet. 14 megválaszolatlan hívás. 1 szabadnap. Az is kérdéses.
@@ -9,7 +9,7 @@ A telepítés és az internet nélküli működés csak https címről érhető 
 
 IRÁNYÍTÁS
 Telefon: bal/jobb = futás, nagy nyíl = ugrás, kifli = lövés (tartsd nyomva), villám = képesség, kis gomb = fegyverváltás.
-Gép: nyilak vagy A/D, szóköz = ugrás, X = lövés, C = képesség, V = csapattámadás, Q = fegyver, E = válasz az üzenetre, Esc = szünet.
+Gép: nyilak vagy A/D, szóköz = ugrás, X = lövés, C = képesség, V = csapattámadás, Q = fegyver, F = Tüsi (Kópé és Tüsi karakterrel), E = válasz az üzenetre, Esc = szünet.
 
 FÁJLOK
 core.js      játékmotor: fizika, fegyverek, küldetések, események
@@ -24,6 +24,7 @@ uzem.js      a Lipóti Üzem, a tárgyak fizikája, a 25 üzleti helyzet, A Sof�
 uzemszov.js  az üzemi párbeszédek és kitüntetések szövege: itt lehet őket átírni
 uzemkep.js   az üzem háttere, a gépek és a tárgyak rajza
 birodalom.js a hét új karakter (8.0) képességei és a LIPÓT, 1792 pálya    birkep.js  a rajzuk
+kopetusi.js  Kópé és Tüsi: képességeik, párbeszédeik, beszólásaik és a rajzuk
 fegyver.js   a karok és a fegyverek fogása (hol fogja a kéz az egyes fegyvereket)
 birszov.js   a 8.0 karakterlapjai és párbeszédei: itt lehet őket átírni
 mitkep.js    az új karakterek, a párbeszédjelenet, az értekezlet és az oklevél rajza
