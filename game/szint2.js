@@ -96,6 +96,8 @@ C.L2 = {
   lama: { n: 'A NIRVÁNA LÁMÁJA', s: 'A KÖVETKEZŐ MEGÁLLÓ: NIRVÁNA', d: 'BÉKEHULLÁM: MINDENKI MEGÁLL, ÉS Ő FOLYAMATOSAN GYÓGYUL', e: [['fagy', { n: 70 }], ['gyogy'], ['spiral', { n: 12 }]], f: ['LÓTUSZSZIROM', 'hul'], c: ['#8af0ff', '#ff9a3a', '#3a1c60'], g: 'q_e_lama', o: 'angyal' },
   helyettes: { n: 'A LEGJOBB ZSARU', s: 'BEISMERŐ VALLOMÁS', d: 'MEDVEROHAM, ÉS MINDENKI MEGDERMED IJEDTÉBEN', e: [['roham', { e: 34 }], ['fagy', { n: 90 }]], f: ['MEDVEKAROM', 'lok'], c: ['#ffe070', '#c8782a', '#3a1c08'], g: 'q_e_helyettes', o: 'szarny' },
   rkeeper: { n: 'R_KEEPER 2.0', s: 'KÉK HALÁL', d: 'KÉK LÉZER ÉS HIBAÜZENETEK SPIRÁLJA', e: [['lezer', { e: 13 }], ['spiral', { n: 10 }]], f: ['HIBAÜZENET', 'nagy'], c: ['#4a9aff', '#1a2a5a', '#04081c'], g: 'u9_blokk', o: 'gep' },
+  sztal: { n: 'SZTÁLINZER EXPRESSZ', s: 'ÖTVENÉVES TERV', d: 'A PÁNCÉLMOZDONY ÁTGÁZOL MINDENKIN, KÖZBEN ÓRIÁSLINZEREK ZUHANNAK', e: [['roham', { e: 30 }], ['oriasi', { n: 120 }]], f: ['LEKVÁRBOMBA', 'rob'], c: ['#ff5a3a', '#ffd84a', '#3a0806'], g: 'u9_linz', o: 'lang' },
+  mao: { n: 'A NAGY KELT VEZÉR', s: 'TÚLKELT FORRADALOM', d: 'TÉSZTAFAL INDUL MINDKÉT IRÁNYBA, A FÖLDBŐL KOVÁSZ TÖR FEL', e: [['fal', { n: 70, e: 20 }], ['gejzir']], f: ['KELT GOMBÓC', 'nagy'], c: ['#ffe0a0', '#ff5a3a', '#4a1c08'], g: 'u9_teszta', o: 'kovek' },
   suni: { n: 'SÜNI PROFESSZOR', s: 'ÉRETTSÉGI TÉTEL', d: 'ÓRIÁSI PIROS X ZUHAN LE, UTÁNA X-EK ZÁPORA', e: [['oriasi', { n: 110 }], ['zapor', { n: 12, e: 22 }]], f: ['CERUZADÁRDA', 'at'], c: ['#ff4a3a', '#3a8a44', '#0c2410'], g: 'u9_x', o: 'tuske' }
 };
 })(typeof window !== 'undefined' ? window : globalThis);
