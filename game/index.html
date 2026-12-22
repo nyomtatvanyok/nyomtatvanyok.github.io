@@ -4,21 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="author" content="Jacsó József">
-<title>Bakery Adventure</title>
-<meta name="description" content="8 bites retro platformjáték: gyűjtsd össze a pékárut, állj helyt az ellenőrökkel szemben, 34 üzlet, 18 karakter, és győzd le a LOS-t!">
+<title>Pékpokol</title>
+<meta name="description" content="8 bites retro platformjáték: gyűjtsd össze a pékárut, állj helyt az ellenőrökkel szemben, 56 pálya, 25 karakter, hat területi vezető, és a LOS!">
 <meta name="theme-color" content="#2b140a">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Bakery Adventure">
-<meta property="og:title" content="Lipóti Bakery Adventure">
+<meta name="apple-mobile-web-app-title" content="Pékpokol">
+<meta property="og:title" content="Pékpokol – Bakery Adventure">
 <meta property="og:description" content="Túlélés próbaidő után. 35 üzlet. 14 megválaszolatlan hívás. 1 szabadnap. Az is kérdéses.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://nyomtatvanyok.github.io/game/">
 <meta property="og:image" content="https://nyomtatvanyok.github.io/game/icons/og.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/ba-192.png">
-<link rel="apple-touch-icon" href="icons/ba-apple.png">
+<link rel="icon" href="icons/pp-192.png">
+<link rel="apple-touch-icon" href="icons/pp-apple.png">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:#2b140a;overflow:hidden;overscroll-behavior:none;position:fixed;inset:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
@@ -30,8 +30,9 @@ html,body{margin:0;height:100%;background:#2b140a;overflow:hidden;overscroll-beh
 .k{position:absolute;pointer-events:none;display:grid;place-items:center;background:#943902;border:4px solid #1a0c03;box-shadow:inset 0 5px 0 #c4622a,inset 0 -7px 0 #6d2a06,0 0 0 3px #f7e3b6}
 .k.d{background:#c97f22;box-shadow:inset 0 5px 0 #6d2a06,0 0 0 3px #ffe88a;transform:translateY(3px)}
 .k svg{width:52%;height:52%;display:block}
-#kwc,#ktc{width:94%;height:94%;object-fit:contain;display:block;image-rendering:pixelated}
-.k.y{background:#e0a830;box-shadow:inset 0 5px 0 #ffe88a,inset 0 -6px 0 #a87318,0 0 0 3px #f7e3b6}.k.g{background:#5a5264;box-shadow:inset 0 5px 0 #8a8296,inset 0 -6px 0 #3a3444,0 0 0 3px #f7e3b6}.k.d{opacity:1!important}
+#kwc,#ksc{width:112%;height:112%;object-fit:contain;display:block;image-rendering:pixelated}
+#ktc{width:94%;height:94%;object-fit:contain;display:block;image-rendering:pixelated}
+.k.y{background:#e0a830;box-shadow:inset 0 5px 0 #ffe88a,inset 0 -6px 0 #a87318,0 0 0 3px #f7e3b6}.k.g{background:#5a5264;box-shadow:inset 0 5px 0 #8a8296,inset 0 -6px 0 #3a3444,0 0 0 3px #f7e3b6}.k.d{opacity:1!important}.k.o,.k.o.d{background:none;border:0;box-shadow:none}.k.o.d{filter:brightness(1.35)}
 #sa{position:absolute;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 </style>
 </head>
@@ -41,14 +42,15 @@ html,body{margin:0;height:100%;background:#2b140a;overflow:hidden;overscroll-beh
   <div class="k" id="kl"><svg viewBox="0 0 8 8" shape-rendering="crispEdges"><path fill="#fcf8e8" d="M5 0h1v8H5zM4 1h1v6H4zM3 2h1v4H3zM2 3h1v2H2z"/></svg></div>
   <div class="k" id="kr"><svg viewBox="0 0 8 8" shape-rendering="crispEdges"><path fill="#fcf8e8" d="M2 0h1v8H2zM3 1h1v6H3zM4 2h1v4H4zM5 3h1v2H5z"/></svg></div>
   <div class="k" id="kf"><img alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA8AAAALCAYAAACgR9dcAAABXElEQVR4Xo2Sz0oCURTGv3tnTMYaQ6WSECpwV5uCQAiil3DVI/QKbeoV2tS2RS3auAihjbTp3yKCFm3E1FKRqAFHmYmrMyfuFa0Ri77lOfzO/c53LsMvWo3rNGiFJ3y0BcEVDM8dnw3q+jg2k+R0eTDVb7kuigUP6XUNxzkPh/c6PVg9NWA4RWprUaOVacL+NhBJhhBKp0DVOuxXofqyBsPA2o6NpzefBV7e2wAy2Sicdwf1G4FYswxjksOq+qjUgLmYQMQQYL2+qSEsX81kTeizCZjuJx5tjvKVh6V5Ajiwe8fV3jNRDlJx0Dcs7d6etZGKtrCwGUa346HkMOSuGfKlH0FZ3jAmtXMiolHjxFTF2kULjgscPUgIgXRHpWybYYBsF06zi3KDkKtwnL8wVDpeINCx8EAyGAmeFhk+nL/BQGDFgoDV1ZAv0b/AwJ2X44xI77uUNxz3eUb1BW9njbI7PxN9AAAAAElFTkSuQmCC" style="width:58%;image-rendering:pixelated"></div>
-  <div class="k y" id="ks"><svg viewBox="0 0 8 8" shape-rendering="crispEdges"><path fill="#1a0c03" d="M4 0h2v1H4zM3 1h2v1H3zM2 2h2v1H2zM1 3h6v1H1zM4 4h2v1H4zM3 5h2v1H3zM2 6h2v1H2zM2 7h1v1H2z"/></svg></div>
-  <div class="k g" id="kw"><canvas id="kwc" width="46" height="40"></canvas></div>
+  <div class="k o" id="ks"><canvas id="ksc" width="60" height="60"></canvas></div>
+  <div class="k o" id="kw"><canvas id="kwc" width="60" height="60"></canvas></div>
   <div class="k g" id="kt"><canvas id="ktc" width="46" height="40"></canvas></div>
   <div class="k" id="kj"><svg viewBox="0 0 8 8" shape-rendering="crispEdges"><path fill="#fcf8e8" d="M3 0h2v1H3zM2 1h4v1H2zM1 2h6v1H1zM0 3h8v1H0zM3 4h2v4H3z"/></svg></div>
 </div>
 <div id="sa"></div>
 <noscript><p style="color:#fcf8e8;padding:2em;font:18px sans-serif">A játékhoz engedélyezd a JavaScriptet.</p></noscript>
 <script src="atlas.js"></script>
+<script src="l2lap.js"></script>
 <script src="core.js"></script>
 <script src="enemies.js"></script>
 <script src="bosses.js"></script>
@@ -67,10 +69,18 @@ html,body{margin:0;height:100%;background:#2b140a;overflow:hidden;overscroll-beh
 <script src="birodalom.js"></script>
 <script src="birszov.js"></script>
 <script src="kopetusi.js"></script>
+<script src="kieges.js"></script>
+<script src="kiegszov.js"></script>
+<script src="terulet.js"></script>
+<script src="szint2.js"></script>
+<script src="bolt.js"></script>
 <script src="mitkep.js"></script>
 <script src="uzemkep.js"></script>
 <script src="birkep.js"></script>
 <script src="fegyver.js"></script>
+<script src="kiegkep.js"></script>
+<script src="l2rajz.js"></script>
+<script src="menu.js"></script>
 <script src="online.js"></script>
 <script src="audio.js"></script>
 <script src="bg.js"></script>

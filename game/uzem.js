@@ -60,7 +60,7 @@ function obDie(S, o) {
   if (D.t === 'li') { S.lf.push({ x, y, r: 74, l: 300, m: 300 }); if (S.lf.length > 5) S.lf.shift(); }
   if (o.k === 'doboz' && rnd(S) < .5) S.it.push({ k: of(S, ['kifli', 'pogacsa', 'csiga', 'w_ropi']), x, y }); if (o.k === 'allv') for (const d of [-12, 0, 12]) S.it.push({ k: 'kenyer', x: x + d, y }); if (o.k === 'zsak' && rnd(S) < .3) S.it.push({ k: 'w_liszt', x, y });
 }
-function obDmg(S, o, d) { if (OB[o.k].hp > 1e8 || S.inFake) return 0; d = Math.max(1, Math.round(d * 2 * (rnd(S) < .1 ? 2 : 1) * S.cc.at)); o.hp -= d; o.fl = 5; ev(S, 'dmg', o.x + o.w / 2, Math.max(o.y, S.h.y - 30), d, 0); if (o.hp <= 0) obDie(S, o); return 1; }
+function obDmg(S, o, d) { if (OB[o.k].hp > 1e8 || S.inFake && !S.kil) return 0; d = Math.max(1, Math.round(d * 2 * (rnd(S) < .1 ? 2 : 1) * S.cc.at)); o.hp -= d; o.fl = 5; ev(S, 'dmg', o.x + o.w / 2, Math.max(o.y, S.h.y - 30), d, 0); if (o.hp <= 0) obDie(S, o); return 1; }
 C.obDmg = obDmg;
 /* lövedék tárgyat ér: igaz, ha elakadt benne */
 C.obLo = (S, b) => { if (b.gh && !b.ex) { if (b.i !== 4) return 0; } for (const o of S.ob) { if (!tomor(o) || !hit(b, o) || (b.ho || (b.ho = [])).includes(o.id)) continue; b.ho.push(o.id); if (b.ex) return 2; obDmg(S, o, b.d); if (o.g && OB[o.k].tol > 1 && !o.dead) o.vx += sg(b.vx) * .7; if (OB[o.k].hp > 1e8) return 1; if (!b.pc) return 1; } return 0; };

@@ -1,4 +1,4 @@
-LIPÓTI BAKERY ADVENTURE 8.2 - A birodalom felemelkedése
+PÉKPOKOL 9.0 (Bakery Adventure) - A kiégés új korszaka
 By: Jacsó József
 ====================================================
 35 üzlet. 14 megválaszolatlan hívás. 1 szabadnap. Az is kérdéses.
@@ -8,7 +8,8 @@ GITHUB PAGES: másold a mappa teljes tartalmát a tárhely egy mappájába (pl. 
 A telepítés és az internet nélküli működés csak https címről érhető el.
 
 IRÁNYÍTÁS
-Telefon: bal/jobb = futás, nagy nyíl = ugrás, kifli = lövés (tartsd nyomva), villám = képesség, kis gomb = fegyverváltás.
+Telefon: bal/jobb = futás, nagy nyíl = ugrás, kifli = lövés (tartsd nyomva), arckép a gyűrűben = képesség (ha a gyűrű megtelt), kék doboz = fegyverváltás. Ugrás közben még egyszer ugorhatsz. A táska a szünet gomb mellett van.
+2. SZINT: két aranycipó után a karakter átalakul. Ha elfogy az életerő, két aranycipó vész el szív helyett.
 Gép: nyilak vagy A/D, szóköz = ugrás, X = lövés, C = képesség, V = csapattámadás, Q = fegyver, F = Tüsi (Kópé és Tüsi karakterrel), E = válasz az üzenetre, Esc = szünet.
 
 FÁJLOK
@@ -27,6 +28,11 @@ birodalom.js a hét új karakter (8.0) képességei és a LIPÓT, 1792 pálya   
 kopetusi.js  Kópé és Tüsi: képességeik, párbeszédeik, beszólásaik és a rajzuk
 fegyver.js   a karok és a fegyverek fogása (hol fogja a kéz az egyes fegyvereket)
 birszov.js   a 8.0 karakterlapjai és párbeszédei: itt lehet őket átírni
+kieges.js    a hat 9.0-s karakter képességei         kiegszov.js  a szövegeik és Süni feladatai: itt lehet őket átírni
+terulet.js   a pályák sorrendje és a hat területi vezető: itt lehet átrendezni
+szint2.js    a 25 fejlődés neve, képessége         l2.png l2lap.js l2rajz.js  a 2. szintű alakok képei és mozgatása
+bolt.js      a bolt új árui és áraik               menu.js   az új főmenü
+kiegkep.js   az új látványok, az út, a frissítés képernyő
 mitkep.js    az új karakterek, a párbeszédjelenet, az értekezlet és az oklevél rajza
 levels3.js   a 13 különleges pálya, végtelen és napi mód     levels.js  a hat klasszikus pálya
 content.js   üzenetek, párbeszédek, átvezetők, bolt, rangok, teljesítmények

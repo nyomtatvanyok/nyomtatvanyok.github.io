@@ -50,7 +50,7 @@ L.hajdu = {
   /* karikás ostor: hosszú, több ellenfelet és tárgyat ér egyszerre, a falon nem megy át */
   sw(S, h, d) {
     const w = 124, B = { x: h.d > 0 ? h.x + 2 : h.x + 10 - w, y: h.y - 34, w, h: h.h + 40 }, y0 = h.y + 13; S.cd = Math.round(26 / (S.dup > 0 ? 3 : 1)); h.sh = 16; S.osl = 16; ev(S, 'ostor', h.x + 6, h.y + 12, h.d);
-    const szabad = x => { for (let q = h.x + 6; h.d > 0 ? q < x : q > x; q += h.d * 8) { const v = tile(S, Math.floor(q / T), Math.floor(y0 / T)); if (solid(v) || v === 7) return 0; } return 1; };
+    const szabad = x => { for (let q = h.x + 6; h.d > 0 ? q < x : q > x; q += h.d * 8) { const v = tile(S, Math.floor(q / T), Math.floor(y0 / T)); if (solid(v) || v === 7 && !S.kil) return 0; } return 1; };
     let n = 0; for (const e of S.en) { if (e.dead || e.hid > 1 || e.tars > 0 || (e.ai !== undefined && e.ai !== S.ar) || !hit(B, e) || !szabad(h.d > 0 ? Math.max(h.x + 6, e.x) : Math.min(h.x + 6, e.x + e.w))) continue; n++; const veg = Math.abs(e.x + e.w / 2 - h.x - 6) > 70; dmg(S, e, d * (veg ? 2.2 : 1.7), e.x + e.w / 2, e.y + 4, { krit: veg && rnd(S) < .25 }); if (!e.dead && e.ai === undefined) moveX(S, e, h.d * 9); }
     let m = 0; for (const o of S.ob) if (!o.dead && hit(B, o) && szabad(h.d > 0 ? Math.max(h.x + 6, o.x) : Math.min(h.x + 6, o.x + o.w)) && m++ < 5) C.obDmg(S, o, d * 1.8);
     for (const p of S.pr) if (!p.gh && hit(B, { x: p.x, y: p.y, w: p.s, h: p.s })) { p.l = 0; ev(S, 'puff', p.x + p.s / 2, p.y + p.s / 2, p.k); }

@@ -35,7 +35,7 @@ L.elek = {
 C.CHR.hos = { hp: 220, v: 1.95, at: 1.05, df: .78 };
 L.hos = {
   /* sütőlapát: széles, közeli csapás; falon nem üt át */
-  sw(S, h, d) { const w = 76, B = { x: h.d > 0 ? h.x + 2 : h.x + 10 - w, y: h.y - 44, w, h: h.h + 50 }, y0 = h.y + 13; S.cd = Math.round(24 / (S.dup > 0 ? 3 : 1)); h.sh = 14; S.lap = 14; S.ev.push(['lapat', h.x + 6, h.y + 12, h.d]); const szabad = x => { for (let q = h.x + 6; h.d > 0 ? q < x : q > x; q += h.d * 8) { const v = tile(S, Math.floor(q / T), Math.floor(y0 / T)); if (solid(v) || v === 7) return 0; } return 1; };
+  sw(S, h, d) { const w = 76, B = { x: h.d > 0 ? h.x + 2 : h.x + 10 - w, y: h.y - 44, w, h: h.h + 50 }, y0 = h.y + 13; S.cd = Math.round(24 / (S.dup > 0 ? 3 : 1)); h.sh = 14; S.lap = 14; S.ev.push(['lapat', h.x + 6, h.y + 12, h.d]); const szabad = x => { for (let q = h.x + 6; h.d > 0 ? q < x : q > x; q += h.d * 8) { const v = tile(S, Math.floor(q / T), Math.floor(y0 / T)); if (solid(v) || v === 7 && !S.kil) return 0; } return 1; };
     for (const e of S.en) { if (e.dead || e.hid > 1 || (e.ai !== undefined && e.ai !== S.ar) || !hit(B, e) || !szabad(h.d > 0 ? Math.max(h.x + 6, e.x) : Math.min(h.x + 6, e.x + e.w))) continue; dmg(S, e, d * 2.1, e.x + e.w / 2, e.y + 4, {}); if (!e.dead && e.ai === undefined && !e.inv) { moveX(S, e, h.d * 14); moveX(S, e, h.d * 12); e.vy = -2; } }
     for (const p of S.pr) if (!p.gh && hit(B, { x: p.x, y: p.y, w: p.s, h: p.s })) { p.l = 0; S.ev.push(['puff', p.x + p.s / 2, p.y + p.s / 2, p.k]); } },
   spec(S) { S.spc = { l: 1200, m: 1200 }; S.dup = 1200; S.plk = 150; }, tick() {}, allando(S) { if (S.plk > 0) S.plk--; if (S.dup > 0) S.dup--; if (S.lap > 0) S.lap--; },

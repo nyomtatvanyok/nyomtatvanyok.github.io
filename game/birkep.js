@@ -17,7 +17,7 @@ G.BirKep = function (api) {
   /* a figura állva; po: idle0, spec… */
   const fig = B.fig = (c, po, x, gy, z, fl, al) => { const n = c === 'pek' ? 'h_' + (po === 'spec' ? 'win' : po) : 'c_' + c + '_' + po; all(n, x, gy + (c === 'pek' ? 1 : 4) * (z || 1), z, fl, al); };
   /* új rangszínek: történelmi (bronz-bordó), különleges (zöld-vaj) */
-  Mk.SZIN.push(['#ffe8c8', '#e0a050', '#a84a24', '#4a1a10'], ['#fbffd8', '#c8e060', '#6a9a3a', '#24401a']);
+  Mk.SZIN.push(['#ffe8c8', '#e0a050', '#a84a24', '#4a1a10'], ['#fbffd8', '#c8e060', '#6a9a3a', '#24401a'], ['#e8c8ff', '#b06aff', '#5a2a9a', '#180828'], ['#f4f0e0', '#c8b898', '#7a6a54', '#2a2018'], ['#e8ffff', '#8af0ff', '#ff9a3a', '#2a3a7a'], ['#fff0e8', '#ff6a5a', '#3a8a44', '#0c2410']);
   const GUN = { exec: 'g_kehely', sun: 'g_sun', foldes: 'g_rend', hajdu: 'g_ostor', croass: 'g_vaj', akcio: 'g_term', kim: 'g_nyr' };
   const o = { gun: Lg.gun, hatul: Lg.hatul, kor: Lg.kor, belep: Lg.belep, lo: Lg.lo, feg: Mk.fegyver, vil: Mk.vilag, fole: Mk.fole, leir: Mk.leir, palo: Uz.palo };
   Lg.gun = (c, w) => o.gun(c, w) || (w ? 0 : GUN[c] || 0);
@@ -211,6 +211,7 @@ G.BirKep = function (api) {
     else if (k === 'sor') { f('spec', -Math.min(18, w * .2)); for (let i = 0; i < 3; i++) all('e_crkat' + (t >> 3 & 1), x + 8 + i * 12, g + 3, .6, 1); }
     else if (k === 'zar') { f(t > 30 ? 'win' : 'ketkez'); rc(x + 14, g - 20, 22, 18, '#c4381e'); rc(x + 14, g - 20, 22, 5, '#ff8a6a'); txt('ZÁRVA', x + 25, g - 34, '#9af06a', 1, 1, COL.ou); }
     else if (k === 'nyr') { f('spec'); for (let i = 0; i < 4; i++) { const u = (t * 1.1 + i * 20) % 80; kep('i_nyr', x + (i - 1.5) * 18, g - 86 + u, .8, 0, 1 - u / 90, u / 9); } }
+    else if (k === 'k9') B.Ki.ertek(id, x, g, t, w, fr);
     else if (k === 'kope') B.Kt.ertek(x, g, t, w, fr);
     else if (k === 'sut') { kep('o_khalk', x + 24, g - 16, .6); fig('pek', 'run' + (t >> 3 & 3), x - 10 + sin(t / 16) * 6, g, 1, cos(t / 16) < 0); X.globalAlpha = .14; korr(x + 24, g - 14, 20, '#ffb03a'); X.globalAlpha = 1; }
   };
