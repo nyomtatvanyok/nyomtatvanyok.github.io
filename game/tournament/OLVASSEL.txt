@@ -1,4 +1,4 @@
-LIPÓTI: THE LAST BAKERY - APOCALYPSE TOURNAMENT 1992 (1.0.0)
+LIPÓTI: THE LAST BAKERY - APOCALYPSE TOURNAMENT 1992 (2.0.0)
 By: Jacsó József
 ====================================================
 34 boltból csak egy maradhat.
@@ -11,6 +11,9 @@ IRÁNYÍTÁS
 Telefon: bal oldalt kar, jobb oldalt ÖKÖL, RÚGÁS, VÉD, SPEC, ULTI.
 Gép: nyilak vagy WASD, J ököl, K rúgás, L véd, I speciális, O ultimate, Esc szünet.
 Két játékos: WASD + F G H R T, illetve nyilak + J K L I O.
+Sorozat: ütés, ütés, erős ütés vagy rúgás. Előre+ütés horog, hátra+ütés erős ütés, le+ütés felütés.
+Előre+rúgás oldalrúgás, hátra+rúgás fordulórúgás, le+rúgás söprés, ugrás+rúgás repülőrúgás.
+Előre-előre kitörés, hátra-hátra kitérés. A döntő kiütés után ULTI = kivégzés.
 Az összes mozdulat: szünet, MOZDULATOK.
 
 FÁJLOK (t mappa)
@@ -18,7 +21,8 @@ karakterek.js  a 34 üzlet és a 20 különleges karakter: külső, képességek
 szoveg.js      párbeszédek, győztes mondatok, üzenetek: itt lehet őket átírni
 harc.js        harcszabályok, találatok, képességek, véletlen események, gépi ellenfél
 torna.js       sorsolás, ágrajz, főellenségek sorrendje
-rig.js mozgas.js fej.js test.png anyag.png   a mozgó harcosok csontváza, mozdulatai, feje
+rig.js mozgas.js fej.js ruha.js test.png anyag.png korvonal.png   csontváz, mozdulatok, fejek, ruhák
+vegzo.js       a kivégzőmozdulatok: cím, tárgy, zárómondat karakterenként
 szinter.js bolt.png kellek.png eredeti.png   helyszínek     targy.js  tárgyak, járművek
 rajz.js        a harc képe és a kijelzők        jelenet.js  nyitó, bombázás, LOS, befejezés, térkép
 hang.js        zene, hangok, bemondó            iranyit.js  érintés, billentyűzet, játékvezérlő
