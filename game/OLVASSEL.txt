@@ -15,7 +15,7 @@ FÁJLOK
 core.js      játékmotor: fizika, fegyverek, küldetések, események
 enemies.js   ellenfelek viselkedése          bosses.js   főellenségek fázisai és támadásai
 bosses4.js   üzleti és új minibossok
-los.js los.png   a LOS végső főellenség
+los.js los.png los_kez.png   a LOS végső főellenség
 levels4.js   a 34 üzlet pályái                  content4.js  karakterek, üzleti párbeszédek, stáblista
 levels3.js   a 13 különleges pálya, végtelen és napi mód     levels.js  a hat klasszikus pálya
 content.js   üzenetek, párbeszédek, átvezetők, bolt, rangok, teljesítmények
