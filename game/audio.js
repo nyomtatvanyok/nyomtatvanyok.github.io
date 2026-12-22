@@ -371,6 +371,47 @@ const FX = {
   spec_suni: t => { FX.csengo && FX.csengo(t); FX.pecset(t + .4); FX.pecset(t + .6); }, h_suni: t => osc('sawtooth', 420, 300, t, .16, .26, sg), bl_suni: t => { noise(t, .1, .3, 2400, sg); FX.pecset(t + .25); },
   ui: t => osc('square', 660, 0, t, .05, .2, sg), uiok: t => { osc('square', 660, 0, t, .05, .22, sg); osc('square', 990, 0, t + .05, .08, .22, sg); }
 };
+
+/* ---- 9.0.1: karakterhangok: formánsokkal képzett emberi (és állati) hang. Minden karakternek egy állandó hangja van, a 2. szinten mélyebb és hatalmasabb ---- */
+const MGH = { a: [760, 1180], e: [540, 1850], i: [290, 2300], o: [500, 880], u: [310, 800], m: [230, 950], r: [470, 1340], ö: [390, 1560] };
+/* o: f alaphang, dur érdesség (Hz), leh levegő, w hullám, vib rezgés; L: szótagok [kezdő mgh, záró mgh, hossz, magasság eleje, vége, szünet] */
+function szolal(t, o, L, m) {
+  m = m || 1; for (const [a, b, h, p0, p1, sz] of L) {
+    const H = h * (m < 1 ? 1.35 : 1), ki = ac.createGain(), F = [MGH[a], MGH[b]], k = m < 1 ? .82 : 1, gs = []; ki.gain.setValueAtTime(.0001, t); ki.gain.linearRampToValueAtTime((o.v || 1) * 1.5, t + Math.min(.03, H * .25)); ki.gain.setValueAtTime((o.v || 1) * 1.5, t + H * .6); ki.gain.exponentialRampToValueAtTime(.001, t + H); ki.connect(sg);
+    const be = ac.createGain(); be.gain.value = 1; for (let i = 0; i < 3; i++) { const q = ac.createBiquadFilter(), g = ac.createGain(); q.type = i === 2 ? 'lowpass' : 'bandpass'; q.Q.value = i === 2 ? .7 : 5; const f0 = i === 2 ? 420 : F[0][i] * k * (o.fej || 1), f1 = i === 2 ? 420 : F[1][i] * k * (o.fej || 1); q.frequency.setValueAtTime(f0, t); q.frequency.linearRampToValueAtTime(f1, t + H * .7); g.gain.value = [1.5, .9, .35][i]; be.connect(q); q.connect(g); g.connect(ki); }
+    for (const [sk, v] of m < 1 ? [[1, .5], [.5, .5], [1.012, .35]] : [[1, .6]].concat(o.kar ? [[1.5, .35], [2.01, .25]] : [])) { const s = ac.createOscillator(), g = ac.createGain(); s.type = o.w || 'sawtooth'; const q = o.f * m * sk; s.frequency.setValueAtTime(q * p0, t); s.frequency.exponentialRampToValueAtTime(Math.max(20, q * p1), t + H); if (o.vib) { const l = ac.createOscillator(), lg = ac.createGain(); l.frequency.value = o.vib; lg.gain.value = q * .035; l.connect(lg); lg.connect(s.frequency); l.start(t); l.stop(t + H); } g.gain.value = v; const er = o.erd || (m < 1 ? 26 : 0); if (er) { const l = ac.createOscillator(), lg = ac.createGain(); l.type = 'square'; l.frequency.value = er * (m < 1 ? .8 : 1); lg.gain.value = v * .55; l.connect(lg); lg.connect(g.gain); l.start(t); l.stop(t + H); } s.connect(g); g.connect(be); s.start(t); s.stop(t + H + .02); }
+    if (o.leh || m < 1) { const n = ac.createBufferSource(), g = ac.createGain(); n.buffer = nb; n.loop = true; g.gain.value = (o.leh || 0) + (m < 1 ? .12 : 0); n.connect(g); g.connect(be); n.start(t, Math.random() * .4); n.stop(t + H); } t += H + (sz || 0);
+  } return t;
+}
+const HANG = {
+  gabor: [{ f: 92, erd: 34 }, [['m', 'r', .34, 1, .86, .06], ['ö', 'r', .3, .95, .7, 0]], t => { osc('square', 1900, 1500, t + .72, .04, .22, sg); osc('square', 1500, 1900, t + .8, .05, .22, sg); }],
+  bnorbi: [{ f: 142 }, [['a', 'o', .16, 1, 1.25, .03], ['o', 'o', .2, 1.3, 1.1, .1], ['a', 'o', .14, 1.05, 1.35, .02], ['o', 'u', .22, 1.4, 1.2, 0]], t => { for (let i = 0; i < 5; i++) osc('square', i & 1 ? 1480 : 1760, 0, t + .95 + i * .04, .035, .13, sg); }],
+  nnorbi: [{ f: 116 }, [['a', 'a', .13, .9, 1, .07], ['a', 'a', .34, 1.3, .92, 0]], t => { osc('p25', 523, 523, t + .62, .1, .2, sg); osc('p25', 784, 784, t + .72, .24, .2, sg); }],
+  joci: [{ f: 124, w: 'square', leh: .04 }, [['m', 'm', .16, 1, 1, .05], ['m', 'e', .24, 1.12, .96, 0]], t => { for (let i = 0; i < 6; i++) noise(t + .55 + i * .055, .018, .32, 5200, sg, 'highpass'); osc('square', 1320, 1320, t + .92, .07, .16, sg); }],
+  pek: [{ f: 158, fej: 1.08 }, [['m', 'a', .15, 1, 1.18, .02], ['m', 'a', .15, 1.2, 1.05, .02], ['m', 'i', .2, 1.45, 1.6, .01], ['a', 'a', .36, 1.4, .86, 0]], 0],
+  magus: [{ f: 84, vib: 5, leh: .1 }, [['u', 'o', .5, .9, 1.15, 0], ['o', 'a', .55, 1.2, .8, 0]], t => { for (let i = 0; i < 6; i++) osc('sine', 1300 + i * 260, 1500 + i * 260, t + .75 + i * .06, .16, .13, sg); }],
+  lipot: [{ f: 146, kar: 1, vib: 5 }, [['a', 'a', 1.15, 1, 1, 0]], t => { for (const m of [1, 2.76]) osc('sine', 784 * m, 780 * m, t + .1, 1.2, .16 / m, sg); }],
+  teknos: [{ f: 56, erd: 15, vib: 3 }, [['o', 'o', .6, .9, 1, .12], ['o', 'm', .75, .95, .66, 0]], t => noise(t + .2, .7, .1, 500, sg)],
+  sheriff: [{ f: 88, erd: 44, leh: .12 }, [['h', 'ö', .01, 1, 1, 0], ['ö', 'r', .17, 1, .82, .09], ['ö', 'r', .3, .92, .66, 0]], t => { noise(t + .68, .025, .7, 3600, sg, 'highpass'); osc('triangle', 380, 180, t + .68, .04, .5, sg); noise(t + .82, .03, .8, 2600, sg); }],
+  helyettes: [{ f: 122, leh: .06 }, [['e', 'e', .11, 1.15, 1, .05], ['e', 'e', .11, 1.1, .95, .05], ['e', 'e', .11, 1.04, .9, .05], ['e', 'ö', .3, 1, .7, 0]], t => osc('sine', 2640, 2640, t + .78, .3, .16, sg)],
+  elek: [{ f: 168, fej: 1.12 }, [['m', 'm', .09, 1.2, 1.3, .12], ['m', 'm', .1, .95, .9, .05], ['m', 'm', .22, 1.12, .8, 0]], t => FX.pecset(t + .72)],
+  exec: [{ f: 82, leh: .05 }, [['o', 'o', .15, 1.1, .96, .07], ['o', 'o', .15, 1, .88, .07], ['o', 'ö', .42, .94, .62, 0]], t => { for (let i = 0; i < 4; i++) osc('sine', 2300 + i * 330, 0, t + .9 + i * .05, .09, .2, sg); }],
+  foldes: [{ f: 112, vib: 6 }, [['a', 'i', .4, 1.2, 1.42, .03], ['a', 'i', .55, 1.3, .8, 0]], t => { osc('p25', 392, 392, t + 1, .12, .18, sg); osc('p25', 587, 587, t + 1.12, .26, .18, sg); }],
+  hajdu: [{ f: 134, erd: 20 }, [['e', 'i', .12, 1, 1.25, .05], ['e', 'i', .12, 1.1, 1.4, .05], ['e', 'i', .36, 1.3, 1.75, 0]], t => { noise(t + .76, .05, 1, 6200, sg, 'highpass'); osc('square', 1500, 300, t + .76, .05, .34, sg); }],
+  croass: [{ f: 104, erd: 52, leh: .16 }, [['u', 'a', .11, 1, .9, .08], ['a', 'a', .11, 1.15, 1, .08], ['u', 'a', .28, 1.05, .66, 0]], t => { for (let i = 0; i < 3; i++) noise(t + .72 + i * .09, .05, .5, 900, sg); }],
+  kim: [{ f: 150, erd: 30 }, [['a', 'a', .16, 1, 1.3, .02], ['r', 'a', .1, 1.35, 1.25, .02], ['r', 'a', .1, 1.35, 1.2, .02], ['a', 'a', .4, 1.55, .8, 0]], t => osc('triangle', 90, 38, t + .86, .34, 1, sg)],
+  sun: [{ f: 78, vib: 2.4 }, [['m', 'm', .85, .92, 1.04, 0], ['m', 'o', .25, 1.04, .8, 0]], t => { for (const m of [1, 2.76, 5.1]) osc('sine', 196 * m, 195 * m, t + .1, 1.5, .2 / m, sg); }],
+  hos: [{ f: 118, erd: 38, leh: .1 }, [['m', 'ö', .36, .8, 1.2, .02], ['a', 'a', .46, 1.45, .78, 0]], t => { osc('triangle', 520, 480, t + .9, .3, .5, sg); osc('sine', 1370, 1340, t + .9, .34, .16, sg); }],
+  akcio: [{ f: 262, fej: 1.2 }, [['i', 'u', .16, 1, 1.3, .02], ['u', 'u', .36, 1.55, 1.9, 0]], t => { osc('square', 1318, 0, t + .6, .07, .16, sg); osc('square', 1760, 0, t + .68, .14, .16, sg); }],
+  rkeeper: [{ f: 110, w: 'square', fej: .95 }, [['e', 'e', .08, 1, 1, .05], ['e', 'e', .08, 1, 1, .05], ['e', 'r', .14, 1, 1, .03], ['o', 'r', .34, .75, .75, 0]], t => { osc('square', 392, 0, t + .85, .1, .2, sg); osc('square', 262, 0, t + .97, .2, .2, sg); }],
+  szabi: [{ f: 58, leh: .5, erd: 11 }, [['a', 'o', .7, 1, .8, .04], ['a', 'ö', .5, .92, .6, 0]], t => osc('sine', 1560, 1540, t + .2, .9, .05, sg)],
+  kope: [{ f: 212, fej: 1.12, leh: .05 }, [['i', 'i', .08, 1.15, 1.05, .05], ['i', 'i', .08, 1.2, 1.1, .05], ['i', 'e', .2, 1.3, .95, .12]], t => { for (let i = 0; i < 2; i++) { noise(t + .68 + i * .16, .11, .55, 700, sg); osc('sawtooth', 96, 62, t + .68 + i * .16, .12, .5, sg); } }],
+  ragcsi: [{ f: 560, fej: 1.5 }, [['i', 'i', .08, 1, 1.4, .04], ['i', 'e', .12, 1.3, .8, .12]], t => { for (let i = 0; i < 3; i++) { noise(t + .42 + i * .17, .1, .7, 1100, sg); osc('sawtooth', 130, 80, t + .42 + i * .17, .08, .4, sg); } }],
+  lama: [{ f: 74, kar: 1, vib: 3 }, [['a', 'o', .25, 1, 1, 0], ['o', 'm', 1.15, 1, .98, 0]], t => { osc('sine', 1046, 1040, t + .2, 1.2, .1, sg); }],
+  suni: [{ f: 138, leh: .3 }, [['e', 'e', .16, 1.2, 1.1, .06], ['e', 'ö', .7, 1.1, .55, 0]], t => { for (let i = 0; i < 2; i++) noise(t + 1.02 + i * .14, .03, .6, 4200, sg, 'highpass'); }]
+};
+for (const k in HANG) { const [o, L0, vege] = HANG[k], L = L0.filter(q => MGH[q[0]]); FX['v1_' + k] = t => { szolal(t, o, L, 1); if (vege) vege(t); };
+  FX['v2_' + k] = t => { osc('triangle', 74, 26, t, .55, 1.1, sg); noise(t, .4, .3, 700, sg); const e = szolal(t + .08, o, L, .66); szolal(t + .24, Object.assign({}, o, { v: .32 }), L, .66); szolal(t + .42, Object.assign({}, o, { v: .14 }), L, .66); osc('sawtooth', 48, 40, t + .08, Math.max(.5, e - t), .22, sg); if (vege) vege(t + (e - t) * .28); }; }
 FX.bonus = FX.heart; FX.respawn = FX.cp;
 let last = {};
 A.FX = FX;
