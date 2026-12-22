@@ -1,5 +1,5 @@
 // Lipóti Bakery Adventure – offline működés. Új kiadásnál a VERZIO értékét, a main.js VERSION értékét és a version.json fájlt kell növelni.
-const VERZIO = 'lipoti-game-v7.1';
+const VERZIO = 'lipoti-game-v7.2';
 const FAJLOK = ['./', './index.html', './atlas.js', './core.js', './enemies.js', './bosses.js', './bosses4.js', './los.js', './levels.js', './levels3.js', './levels4.js', './content.js', './content4.js', './legenda.js', './mitikus.js', './uzem.js', './parbeszed.js', './uzemszov.js', './mitkep.js', './uzemkep.js', './online.js', './audio.js', './bg.js', './bg3.js', './bg4.js', './bg5.js', './main.js', './atlas.png', './los.png', './los_kez.png', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/maskable-192.png', './icons/maskable-512.png'];
 const tolt = async () => { const c = await caches.open(VERZIO); await c.addAll(FAJLOK.map(u => new Request(u, { cache: 'reload' }))); };
 // az új kiadás letöltés után megvárja, hogy a játékos a játékban jóváhagyja; csak a verziófigyelő nélküli régi kiadásokat (1.0, 3.0) váltja azonnal
@@ -15,5 +15,6 @@ self.addEventListener('activate', e => e.waitUntil((async () => {
 self.addEventListener('message', e => { if (e.data === 'frissites') self.skipWaiting(); if (e.data === 'ellenoriz') e.waitUntil((async () => { const c = await caches.open(VERZIO); if ((await c.keys()).length < FAJLOK.length) await tolt(); })().catch(() => {})); });
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url); if (e.request.method !== 'GET' || u.origin !== location.origin || u.pathname.endsWith('.zip') || u.pathname.endsWith('/version.json')) return;
+  if (u.pathname.startsWith(new URL('./tournament/', self.registration.scope).pathname)) return; // a másik játéknak saját háttérszolgáltatása van
   e.respondWith((async () => { const c = await caches.open(VERZIO); const t = await c.match(e.request, { ignoreSearch: true }) || (e.request.mode === 'navigate' ? await c.match('./index.html') : null); return t || fetch(e.request); })());
 });

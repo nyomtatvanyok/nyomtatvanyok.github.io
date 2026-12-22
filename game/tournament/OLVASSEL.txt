@@ -1,0 +1,26 @@
+LIPÓTI: THE LAST BAKERY - APOCALYPSE TOURNAMENT 1992 (1.0.0)
+By: Jacsó József
+====================================================
+34 boltból csak egy maradhat.
+
+INDÍTÁS GÉPEN: nyisd meg az index.html fájlt egy böngészőben. Ha a képek nem töltődnek be, a mappát egy webszerverről kell megnyitni.
+GITHUB PAGES: másold a mappa teljes tartalmát a tárhely egy mappájába.
+A telepítés és az internet nélküli működés csak https címről érhető el.
+
+IRÁNYÍTÁS
+Telefon: bal oldalt kar, jobb oldalt ÖKÖL, RÚGÁS, VÉD, SPEC, ULTI.
+Gép: nyilak vagy WASD, J ököl, K rúgás, L véd, I speciális, O ultimate, Esc szünet.
+Két játékos: WASD + F G H R T, illetve nyilak + J K L I O.
+Az összes mozdulat: szünet, MOZDULATOK.
+
+FÁJLOK (t mappa)
+karakterek.js  a 34 üzlet és a 20 különleges karakter: külső, képességek, erők, helyszín
+szoveg.js      párbeszédek, győztes mondatok, üzenetek: itt lehet őket átírni
+harc.js        harcszabályok, találatok, képességek, véletlen események, gépi ellenfél
+torna.js       sorsolás, ágrajz, főellenségek sorrendje
+rig.js mozgas.js fej.js test.png anyag.png   a mozgó harcosok csontváza, mozdulatai, feje
+szinter.js bolt.png kellek.png eredeti.png   helyszínek     targy.js  tárgyak, járművek
+rajz.js        a harc képe és a kijelzők        jelenet.js  nyitó, bombázás, LOS, befejezés, térkép
+hang.js        zene, hangok, bemondó            iranyit.js  érintés, billentyűzet, játékvezérlő
+fo.js          menük, játékmódok, mentés        sw.js       internet nélküli működés, frissítés
+Új kiadásnál együtt kell léptetni: fo.js VERZIO, sw.js VERZIO, version.json.

@@ -1,7 +1,7 @@
 /* Lipóti Bakery Adventure – megjelenítés, menük, irányítás, mentés */
 (function () {
 'use strict';
-const VERSION = '7.1.0', ZIP = 'lipoti-bakery-adventure.zip';
+const VERSION = '7.2.0', ZIP = 'lipoti-bakery-adventure.zip';
 const { T, H, tile, solid, WP, EN, BO } = Core, DT = DATA, A = ATLAS, KEY = 'lipoti-bakery-adventure';
 const cv = document.getElementById('c'), X = cv.getContext('2d'), pad = document.getElementById('pad');
 const KB = {}; for (const k of ['l', 'r', 'j', 'f', 's', 'w']) KB[k] = document.getElementById('k' + k); const kl = KB.l, kr = KB.r;
@@ -402,7 +402,7 @@ async function loadOnline() { online = null; try { const v = await (await fetch(
 function sendOnline(h) { if (window.ONLINE_URL) fetch(window.ONLINE_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(h) }).catch(() => {}); }
 const pick = f => { chNext = f; ci = DT.CHK.indexOf(save.sel); chA = ci; go('char'); };
 /* játékválasztó lenyíló lista a főmenü bal felső sarkában; új játéknál a cím (url) megadásával válik indíthatóvá */
-const JATEKOK = [{ n: 'BAKERY ADVENTURE', itt: 1 }, { n: 'APOCALYPSE TOURNAMENT 1992', url: '' }]; let jl = 0;
+const JATEKOK = [{ n: 'BAKERY ADVENTURE', itt: 1 }, { n: 'APOCALYPSE TOURNAMENT 1992', url: './tournament/' }]; let jl = 0;
 function jatekLista() {
   const x = 3 + ins.l, y = 3 + ins.t, w = 186, h = 26; X.fillStyle = 'rgba(26,12,3,.6)'; X.fillRect(0, 0, VW, VH); btns.length = 0; box(x, y, w, 24 + JATEKOK.length * (h + 3) + 2, COL.bx, COL.go);
   btn('', x + 2, y + 2, w - 4, 19, () => { jl = 0; }); txt('JÁTÉKOK:', x + 8, y + 5, COL.go); for (let i = 0; i < 3; i++) { X.fillStyle = COL.wh; X.fillRect(x + w - 15 - i, y + 10 + i, 1 + i * 2, 1); }
