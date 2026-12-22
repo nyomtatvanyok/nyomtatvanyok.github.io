@@ -12484,8 +12484,8 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261222054820';
-const VERZIO_SZAM = '432';   /* hányadik változat (pl. V369) */
+const VALTOZAT = '20261222063757';
+const VERZIO_SZAM = '433';   /* hányadik változat (pl. V369) */
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
@@ -13097,7 +13097,7 @@ try {
 })();
 </script>
 <script>
-/* Karácsonyi mini hóesés: csak 2026.12.26. végéig, utána magától nem indul el. Nem fogja meg a kattintást, a papírra nem kerül rá. */
+/* Karácsonyi mini hóesés és díszek: csak 2026.12.26. végéig, utána magától nem indul el. Nem fogja meg a kattintást, a papírra nem kerül rá. */
 (function () {
   const VEGE = new Date(2026, 11, 27, 0, 0, 0).getTime();
   if (Date.now() >= VEGE) return;
@@ -13105,6 +13105,33 @@ try {
   const c = document.createElement('canvas'); c.id = 'hoeses'; c.setAttribute('aria-hidden', 'true');
   c.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:2147483000';
   document.body.appendChild(c);
+  /* karácsonyi díszek (szintén csak 26-ig): égősor a lap tetején + „Boldog karácsonyt!” a fejléc alatt */
+  const st = document.createElement('style');
+  st.textContent = '.kar-egosor{position:absolute;top:0;left:0;right:0;height:38px;pointer-events:none;z-index:0;overflow:hidden}'
+    + '.kar-egosor svg{width:100%;height:38px;display:block}'
+    + '.kar-egosor .izzo{animation:karVillog 2.4s ease-in-out infinite}'
+    + '.kar-egosor .izzo:nth-of-type(3n){animation-delay:.8s}.kar-egosor .izzo:nth-of-type(3n+1){animation-delay:1.6s}'
+    + '@keyframes karVillog{0%,100%{opacity:1}50%{opacity:.35}}'
+    + '.kar-udv{display:flex;align-items:center;justify-content:center;gap:10px;margin:2px auto 14px;font:800 20px/1.2 var(--cim);color:#b3261e;text-align:center}'
+    + '.kar-udv svg{width:26px;height:26px;flex:none}'
+    + '@media (prefers-reduced-motion: reduce){.kar-egosor .izzo{animation:none}}';
+  document.head.appendChild(st);
+  const SZINEK = ['#d62828', '#f2b632', '#2e7d32', '#1e6fd9', '#e0569b'];
+  let izzok = '', drot = 'M0 6';
+  const n = 16;
+  for (let i = 0; i <= n; i++) { const xx = i * 1000 / n; drot += ` Q ${xx - 1000 / n / 2} 22 ${xx} 6`; }
+  for (let i = 0; i < n; i++) {
+    const xx = (i + 0.5) * 1000 / n, yy = 14.5, sz = SZINEK[i % SZINEK.length];
+    izzok += `<rect x="${xx - 2.5}" y="${yy - 1}" width="5" height="4" rx="1" fill="#5a3a1a"/><ellipse class="izzo" cx="${xx}" cy="${yy + 9}" rx="5" ry="7.5" fill="${sz}"/>`;
+  }
+  const sor = document.createElement('div'); sor.className = 'kar-egosor'; sor.setAttribute('aria-hidden', 'true');
+  sor.innerHTML = `<svg viewBox="0 0 1000 38" preserveAspectRatio="none"><path d="${drot}" fill="none" stroke="#2f5d32" stroke-width="2.2"/>${izzok}</svg>`;
+  document.body.prepend(sor);
+  if (getComputedStyle(document.body).position === 'static') document.body.style.position = 'relative';
+  const fej = document.querySelector('header.fejlec');
+  const FENYO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 5h-2l4 6h-2.5l4.5 6H5l4.5-6H7l4-6H9z" fill="#2e7d32"/><rect x="10.5" y="19" width="3" height="3" fill="#7a4a1a"/><circle cx="12" cy="2.6" r="1.6" fill="#f2b632"/></svg>';
+  if (fej) { const u = document.createElement('p'); u.className = 'kar-udv'; u.innerHTML = FENYO + '<span>Boldog karácsonyt!</span>' + FENYO; fej.after(u); }
+  const diszLeszed = () => { sor.remove(); st.remove(); document.querySelectorAll('.kar-udv').forEach(e => e.remove()); };
   const x = c.getContext('2d'); let W = 0, H = 0;
   const meret = () => { const dpr = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight; c.width = W * dpr; c.height = H * dpr; x.setTransform(dpr, 0, 0, dpr, 0, 0); };
   meret(); addEventListener('resize', meret);
@@ -13122,7 +13149,7 @@ try {
   let fut = !document.hidden, utolso = 0, kert = false;
   function lep(t) {
     kert = false;
-    if (Date.now() >= VEGE) { c.remove(); return; }   /* 26. éjfélkor megáll, akkor is, ha a program nyitva maradt */
+    if (Date.now() >= VEGE) { c.remove(); diszLeszed(); return; }   /* 26. éjfélkor megáll és a díszek is eltűnnek, akkor is, ha a program nyitva maradt */
     if (!fut) return;
     const dt = utolso ? Math.min(3, (t - utolso) / 16.7) : 1; utolso = t;
     x.clearRect(0, 0, W, H);
