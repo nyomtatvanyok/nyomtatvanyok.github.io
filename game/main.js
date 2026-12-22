@@ -1,7 +1,7 @@
 /* Lipóti Bakery Adventure – megjelenítés, menük, irányítás, mentés */
 (function () {
 'use strict';
-const VERSION = '7.0.0', ZIP = 'lipoti-bakery-adventure.zip';
+const VERSION = '7.0.1', ZIP = 'lipoti-bakery-adventure.zip';
 const { T, H, tile, solid, WP, EN, BO } = Core, DT = DATA, A = ATLAS, KEY = 'lipoti-bakery-adventure';
 const cv = document.getElementById('c'), X = cv.getContext('2d'), pad = document.getElementById('pad');
 const KB = {}; for (const k of ['l', 'r', 'j', 'f', 's', 'w']) KB[k] = document.getElementById('k' + k); const kl = KB.l, kr = KB.r;
@@ -333,7 +333,7 @@ function hud() {
   for (let i = 0; i < Math.max(3, S.lives); i++) sp(i < S.lives ? 'heart' : 'heart0', x + 75 + i * 10, y + 5); for (let i = 0; i < 3; i++) sp(S.gold[i] ? 'hud_arany' : 'hud_arany0', x + 116 + i * 16, y + 5);
   const bw = 100; txt('HP', x + 6, y + 15, S.hp <= S.mhp / 4 && fr & 16 ? COL.re : COL.mu); X.fillStyle = COL.ou; X.fillRect(x + 20, y + 18, bw + 2, 8); X.fillStyle = '#5a1a10'; X.fillRect(x + 21, y + 19, bw, 6); const f = Math.round(S.hp / S.mhp * bw); X.fillStyle = S.hp > S.mhp / 2 ? '#7fbf3a' : S.hp > S.mhp / 4 ? '#f0a93a' : '#e0341c'; X.fillRect(x + 21, y + 19, f, 6); X.fillStyle = 'rgba(255,255,255,.35)'; X.fillRect(x + 21, y + 19, f, 2); txt(S.hp | 0, x + 127, y + 15, COL.wh);
   sp('i_kifli', x + 148, y + 15); txt(S.kf, x + 166, y + 15, COL.wh);
-  sp('a_' + WP[S.wp].k, 0, -99);
+  kwRajz();
   hudR = { x: x + w - 25, y: y + 4, w: 21, h: 23 }; box(hudR.x, hudR.y, 21, 23, COL.br); X.fillStyle = COL.wh; X.fillRect(hudR.x + 6, hudR.y + 6, 3, 11); X.fillRect(hudR.x + 12, hudR.y + 6, 3, 11);
   const by = y + 34, mid = VW / 2, sy = port ? VH - 26 : by + 2, sx = port ? 5 : x;
   { /* fegyver és képesség */ const gn = Lg.gun(S.ch, S.wp) || 'g_' + WP[S.wp].k, g = A[gn]; box(sx, sy, 74, 21); sp(gn, sx + 5, sy + 4 + (13 - g[3]) / 2); txt(S.wp ? S.am[S.wp] : '--', sx + 70, sy + 5, S.wp && S.am[S.wp] < 6 ? COL.re : COL.wh, 1, 2); const px = sx + 78; box(px, sy, 58, 21); sp('ic_spec', px + 2, sy + 2); X.fillStyle = COL.ou; X.fillRect(px + 19, sy + 7, 34, 7); X.fillStyle = S.nosp > 0 ? '#5a5a5a' : S.sp >= 100 ? (fr & 8 ? '#ffe88a' : '#ffd84a') : '#4a8ad0'; X.fillRect(px + 20, sy + 8, 32 * (S.spc ? S.spc.l / S.spc.m : S.sp / 100), 5); teamR = null; if (S.relic) { const q = px + 62; teamR = { x: q, y: sy, w: 34, h: 21 }; box(q, sy, 34, 21, S.tc >= 1 ? fr & 8 ? '#c4622a' : COL.br : COL.bx, S.tc >= 1 ? COL.go : '#8a7058'); txt('11X', q + 17, sy + 5, S.tc >= 1 ? COL.go : COL.mu, 1, 1); X.fillStyle = COL.go; X.fillRect(q + 3, sy + 17, 28 * S.tc, 2); } }
@@ -594,6 +594,16 @@ function loop(t) { requestAnimationFrame(loop); let d = t - lt; lt = t; if (d > 
 
 /* ---------- irányítás ---------- */
 const lat = {}; /* a villámgyors koppintás se vesszen el két képkocka között */
+/* fegyverváltó gomb: a kézben lévő fegyver, körülötte váltónyilak, alatta felirat; ha nincs másik fegyver, a nyíl halvány */
+const kwc = document.getElementById('kwc'), kwx = kwc.getContext('2d'); let kwk = '';
+function kwRajz() {
+  const n = Lg.gun(S.ch, S.wp) || 'g_' + WP[S.wp].k, van = S.wp > 0 || S.am.some((a, i) => i && a > 0), k = n + van; if (k === kwk) return; kwk = k; const q = kwx, r = A[n], z = Math.min(1, 32 / r[2], 17 / r[3]), w = r[2] * z, h = r[3] * z, R = (c, x, y, a, b) => { q.fillStyle = c; q.fillRect(x, y, a, b); };
+  q.clearRect(0, 0, 46, 40); q.imageSmoothingEnabled = false;
+  for (const [c, d] of [['#1a0c03', 1], [van ? '#ffd84a' : '#9a92a6', 0]]) for (const m of [0, 1]) { const f = (x, y, a, b) => m ? R(c, 46 - x - a + d, 29 - y - b + d, a, b) : R(c, x + d, y + d, a, b); f(5, 3, 2, 6); f(6, 2, 2, 2); f(7, 1, 30, 2); f(36, 2, 3, 2); f(38, 3, 2, 3); f(35, 6, 8, 1); f(36, 7, 6, 1); f(37, 8, 4, 1); f(38, 9, 2, 1); }
+  R('#b4abc4', 9, 7, 28, 16); R('#b4abc4', 10, 6, 26, 18);
+  q.drawImage(img, r[0], r[1], r[2], r[3], Math.round(23 - w / 2), Math.round(15 - h / 2), Math.round(w), Math.round(h));
+  [['#1a0c03', 1], ['#fcf8e8', 0]].forEach(([c, d]) => { const f = font(c); [...'FEGYVER'].forEach((b, i) => q.drawImage(f, FONTCH.indexOf(b) * 6, 0, 5, 10, 2 + i * 6 + d, 29 + d, 5, 10)); });
+}
 function pads() { const n = { l: 0, r: 0, j: 0, f: 0, s: 0, w: 0 }, box0 = pad.getBoundingClientRect(); for (const [, p] of ptr) { const x = p.x - box0.left, y = p.y - box0.top; let b = null, bd = 1e9; for (const k in KB) { const c = KB[k]._c; if (!c || (p.x < innerWidth * .46) !== (c[0] < innerWidth * .46)) continue; const d = Math.hypot(Math.max(0, Math.abs(x - c[0]) - c[2] * .3), Math.max(0, Math.abs(y - c[1]) - c[3] * .3)); if (d < bd) { bd = d; b = k; } } if (b) n[b] = 1; } for (const k in n) { if (n[k] && !inp[k] && k !== 'l' && k !== 'r') { vib(7); lat[k] = 2; } inp[k] = n[k]; KB[k].classList.toggle('d', !!n[k]); } }
 const logic = e => { const q = dpr / SC; return [e.clientX * q, e.clientY * q]; };
 const inR = (r, x, y, m) => r && x >= r.x - m && x <= r.x + r.w + m && y >= r.y - m && y <= r.y + r.h + m;
