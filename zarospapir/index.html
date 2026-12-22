@@ -6085,7 +6085,7 @@ new MutationObserver(szamoltJelol).observe($('urlap'), { subtree: true, attribut
 let haladasElso = null;
 const HALADAS_SZINEK = [[100, '#2e7d32'], [90, '#7a8f1c'], [75, '#a39100'], [60, '#c99700'], [45, '#e08a00'], [30, '#e06c00'], [15, '#d84315'], [0, '#c62828']];
 function haladasSzinAllit(p) {   /* piros → mélynarancs → narancs → borostyán → sárga → mustár → olíva, és csak 100%-nál zöld */
-  const h = $('haladas'), sz = Math.round(p);
+  const h = $('haladas'), sz = p >= 100 ? 100 : Math.min(99, Math.round(p));   /* 100% (és zöld) csak akkor, ha tényleg minden megvan */
   const szin = HALADAS_SZINEK.find(([min]) => sz >= min)[1];
   h.style.setProperty('--hal-szin', szin);
   $('haladas-csik').style.width = p + '%';
@@ -6099,7 +6099,8 @@ function haladasFrissit(hi) {
   const kesz = lepesek.filter(l => l.contains($('letoltes')) ? !hi.length : !hely.some(el => l.contains(el))).length;   /* az utolsó lépés (zárás elkészítése) akkor kész, ha már semmi nem hiányzik */
   const ossz = lepesek.length, k = Math.max(0, Math.min(ossz, kesz));
   $('haladas-lepes').textContent = `${k} / ${ossz} lépés kész`;
-  haladasSzinAllit(ossz ? 100 * k / ossz : 0);
+  const om = Math.max(hianyok.ossz || 0, hi.length), kitoltve = om - hi.length;   /* a százalék a kitöltött adatokból: minden beírt mező után nő */
+  haladasSzinAllit(!hi.length ? 100 : om ? Math.min(99, 100 * kitoltve / om) : 0);
   const sm = $('haladas-hiany'); sm.classList.toggle('kesz', !hi.length);
   sm.textContent = hi.length ? `Még ${hi.length} adat hiányzik` : 'Minden adat megvan';
   haladasElso = hi.length ? (hely[0] || null) : null;
@@ -6120,6 +6121,7 @@ function hianyJelol(inp, kulcs, hianyzik, szoveg) {
 }
 function hianyok() {
   const lista = [], terminalHiany = new Set();
+  let osszMezo = 0;   /* hány kitöltendő adat van összesen (a felső sáv százalékához) */
   for (const [k, info] of Object.entries(mezoInfo)) {
     if (info.auto || (k === 'boritek' && !kpNelkulE())) continue;
     if (!mezoAktiv(k)) continue;   // pl. szendvicsüzem, CASHLINK, Enterprise POS: csak ahol kell
@@ -6129,6 +6131,7 @@ function hianyok() {
       if (k === 'hibas') {
         const v = rontottValasz(), nincsV = !v, latV = nincsV && (mindetJelol || erintett.has('rontottValasz') || erintett.has('hibas#v'));
         $('rontott-igen').classList.toggle('hianyzik', latV); $('rontott-nem').classList.toggle('hianyzik', latV); $('rontott-hiany').hidden = !latV;
+        osszMezo += v === 'igen' ? 2 : 1;
         if (nincsV) lista.push({ cim: 'Rontott nyugta: válaszd ki, volt-e ma félreütésed, rontott nyugtád', el: $('rontott-igen') });
         const ri = $('m-rontottDb'), ures = v === 'igen' && !(rontottDb() > 0);
         const lat = ures && (mindetJelol || erintett.has('rontottDb'));
@@ -6136,7 +6139,7 @@ function hianyok() {
         if (ures) lista.push({ cim: 'Rontott nyugta – hány rontott nyugtád volt? (ha nem volt, nyomd meg a „Nem volt” gombot)', el: ri });
       }
       for (let i = 0; i < db; i++) {
-        const el = $(`m-${k}-${i}`), ures = !String(r[i] || '').trim();
+        const el = $(`m-${k}-${i}`), ures = !String(r[i] || '').trim(); osszMezo++;
         const lat = ures && (mindetJelol || erintett.has(k + '#' + i));
         if (el) el.classList.toggle('hianyzik', lat);
         if (lat) { if (KASSZAS[k] === 'kartya' && el) terminalHiany.add(el.closest('.terminal')); else vanLathato = true; }
@@ -6149,7 +6152,7 @@ function hianyok() {
         : '⚠ Írd be a rontott nyugta összegét.');
       continue;
     }
-    const ures = !String(allapot.ertek[k] || '').trim();
+    const ures = !String(allapot.ertek[k] || '').trim(); osszMezo++;
     hianyJelol($('m-' + k), k, ures, info.tipus === 'szoveg' ? (nevKezi ? '⚠ Ez hiányzik. Írd be a neved.' : '⚠ Ez hiányzik. Válaszd ki a neved a listából.') : URES_SZOVEG);
     if (k === 'nev') $('nev-gomb').classList.toggle('hianyzik', ures && !nevKezi && (mindetJelol || erintett.has('nev')));
     if (ures) lista.push({ cim: cimMost(k), el: k === 'nev' && !nevKezi ? $('nev-gomb') : $('m-' + k) });
@@ -6158,7 +6161,7 @@ function hianyok() {
   const sorHiany = {};
   allapot.kiadas.forEach((r, i) => {
     const n = $('k-nev-' + i), o = $('k-ossz-' + i);
-    const nUres = !String(r.nev || '').trim(), oUres = !String(r.osszeg || '').trim();
+    const nUres = !String(r.nev || '').trim(), oUres = !String(r.osszeg || '').trim(); osszMezo += 2;
     const nLat = nUres && (mindetJelol || erintett.has('kn' + i)), oLat = oUres && (mindetJelol || erintett.has('ko' + i));
     if (n) { n.classList.toggle('hianyzik', nLat); uresUzenet(n.parentNode, false, ''); }   // a figyelmeztetés egyben, a gombok fölött (kiadasSorHiany)
     if (o) { o.classList.toggle('hianyzik', oLat); uresUzenet(o.parentNode, false, ''); }
@@ -6171,11 +6174,13 @@ function hianyok() {
   { const nincs = !allapot.kiadas.length && !allapot.nincsKiadas, lat = nincs && (mindetJelol || erintett.has('kiadasValaszt'));
     $('kiadas-uj').classList.toggle('hianyzik', lat); $('kiadas-nincs').classList.toggle('hianyzik', lat); $('kiadas-hiany').hidden = !lat;
     if (nincs) lista.push({ cim: 'Napi kiadás: válaszd ki, volt-e kifizetés a kasszából', el: $('kiadas-nincs') }); }
+  osszMezo += 3;   /* kiadás választás, aláírás, dátum */
   const nincsAlairas = !allapot.alairas;
   $('alairas-doboz').classList.toggle('hianyzik', nincsAlairas && mindetJelol);
   $('alairas-hiany').hidden = !(nincsAlairas && mindetJelol);
   if (nincsAlairas) lista.push({ cim: 'Aláírás', el: $('alairas-doboz') });
   if (!datumOlvas(allapot.datum)) lista.push({ cim: 'Dátum', el: $('datum') });
+  hianyok.ossz = osszMezo;
   const hely = x => (x.el && x.el.isConnected) ? x.el : null;   // a lista az oldal sorrendjében (fentről lefelé)
   return lista.map((x, i) => [x, i]).sort(([a, i], [b, j]) => { const ea = hely(a), eb = hely(b); if (!ea || !eb || ea === eb) return i - j; return (ea.compareDocumentPosition(eb) & 4) ? -1 : 1; }).map(([x]) => x);
 }
@@ -12479,8 +12484,8 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261222054429';
-const VERZIO_SZAM = '431';   /* hányadik változat (pl. V369) */
+const VALTOZAT = '20261222054820';
+const VERZIO_SZAM = '432';   /* hányadik változat (pl. V369) */
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
