@@ -1,7 +1,7 @@
 /* Lipóti Bakery Adventure – megjelenítés, menük, irányítás, mentés */
 (function () {
 'use strict';
-const VERSION = '5.0.0', ZIP = 'lipoti-bakery-adventure.zip';
+const VERSION = '5.0.1', ZIP = 'lipoti-bakery-adventure.zip';
 const { T, H, tile, solid, WP, EN, BO } = Core, DT = DATA, A = ATLAS, KEY = 'lipoti-bakery-adventure';
 const cv = document.getElementById('c'), X = cv.getContext('2d'), pad = document.getElementById('pad');
 const KB = {}; for (const k of ['l', 'r', 'j', 'f', 's', 'w']) KB[k] = document.getElementById('k' + k); const kl = KB.l, kr = KB.r;
@@ -249,6 +249,7 @@ function world() {
   for (const p of S.hlp) { const n = 'n_dolgozo' + (p.i ? '2' : '') + (Math.abs(p.vx || 0) > .3 ? fr >> 3 & 1 : 0); if (A[n]) spc(n, p.x + 6 - cx, p.y + 29 - cy, p.d < 0); txt('SEGÍTŐ', p.x + 6 - cx, p.y - 22 - cy, COL.gr, 1, 1, COL.ou); }
   hero(cx, cy);
   for (const z of S.hz) if (z.k === 'fust') sp('h_fust', z.x - cx - 2 + Math.sin(fr / 20) * 2, z.y - cy - 2, (fr >> 5) & 1, Math.min(.86, z.l / 60));
+  { const q = S.inFake ? 'grayscale(1) brightness(.62)' : ''; if (KB.f._q !== q) { KB.f._q = q; KB.f.style.filter = KB.s.style.filter = q; } } /* búvóhelyen szürke a támadás gombja */
   const near = S.inFake ? .25 : 1; fakeA += (near - fakeA) * .15; if (later.length) { X.globalAlpha = fakeA; later.forEach(f => f()); X.globalAlpha = 1; }
   for (const p of parts) { X.globalAlpha = Math.min(1, p.l / 12); if (p.ring) { X.globalAlpha = p.l / p.m; X.strokeStyle = '#fff1c0'; X.lineWidth = 3; X.beginPath(); X.arc(p.x - cx, p.y - cy, p.ring * (1 - p.l / p.m), 0, 7); X.stroke(); continue; } if (p.fl) { X.globalAlpha = Math.min(.75, p.l / 40); X.fillStyle = '#fcf4e4'; const q = p.fl + (p.m - p.l) / 8 | 0; X.fillRect(p.x - cx - q | 0, p.y - cy - q * .6 | 0, q * 2, q * 1.2 | 0); X.fillRect(p.x - cx - q * .6 | 0, p.y - cy - q | 0, q * 1.2 | 0, q * 2); continue; } if (p.k) { const r = A[p.k]; if (r) { X.save(); X.translate(Math.round(p.x - cx), Math.round(p.y - cy)); X.scale(1, -1); X.drawImage(img, r[0], r[1], r[2], r[3], -r[2] / 2 | 0, -r[3] / 2 | 0, r[2], r[3]); X.restore(); } } else { X.fillStyle = p.c; X.fillRect(Math.round(p.x - cx), Math.round(p.y - cy), p.s, p.s); } } X.globalAlpha = 1;
   for (const p of pops) { const w = String(p.s).length * 3 * (p.z || 1); txt(p.s, Math.max(w + 3, Math.min(VW - w - 3, p.x - cx)), p.y - cy - p.t * .5, p.c, p.z || 1, 1, COL.ou); }
