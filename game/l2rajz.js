@@ -6,7 +6,7 @@ G.L2Kep = function (api) { /* api: {X, A, img2(), Kz, P} */
   const POS = /^(idle[01]|run[0-3]|jump|fall|hurt|win|lose|spec)$/;
   /* c: karakter, po: mozdulat (h_ előtag nélkül is jó), x: közép, y: talaj, d irány, z nagyítás */
   M.alak = (c, po, x, y, d, z, fr, o) => {
-    o = o || {}; po = po.replace(/^h_/, ''); if (/hatra|ketkez/.test(po)) po = 'spec'; else if (po === 'pancel') po = 'lose'; else if (!POS.test(po)) po = 'idle0'; const id = 'x' + c, K = Kz.KAR[id]; if (!K) return 0; const run = po.startsWith('run'), f = F(fr / (run ? 5 : /jump|spec/.test(po) ? 4 : 9)) & 3, r = A['b_' + id + '_' + f], [ox, oy] = K.o[po];
+    o = o || {}; po = po.replace(/^h_/, ''); if (/hatra|ketkez/.test(po)) po = 'spec'; else if (po === 'pancel') po = 'lose'; else if (!POS.test(po)) po = 'idle0'; const id = (o.nagy ? 'xN' : 'x') + c, K = Kz.KAR[id]; if (!K) return 0; const run = po.startsWith('run'), f = F(fr / (run ? 5 : /jump|spec/.test(po) ? 4 : 9)) & 3, r = A['b_' + id + '_' + f], [ox, oy] = K.o[po];
     if (r) { X.save(); X.translate(Math.round(x), Math.round(y)); X.scale(d * z, z); X.drawImage(api.img2(), r[0], r[1], r[2], r[3], -K.bx + Math.round(ox * .8), -K.by + oy, r[2], r[3]); X.restore(); }
     const kez = { win: [[8, -15], [-7, -14]], spec: [[14, -5], [-13, -6]], hurt: [[9, 7], [-10, 4]], lose: [[7, 15], [-5, 15]] }[po]; let gun = o.gun; if (gun && A['g_' + id] && /^g_(kifli|igaz|dkif|vaj)$/.test(gun)) gun = 'g_' + id; if (kez && !(o.sh > 0)) gun = 0;
     Kz.rajz(Object.assign({}, o, { c: id, po, gun, x, y, z, d, fr, hv: kez && !(o.sh > 0) ? kez : 0 })); return 1;

@@ -9,7 +9,7 @@ D.SHOP.push(
   { k: 'tolto', n: 'GYORSTÖLTŐ', s: 'A KÉPESSÉG +20%-KAL GYORSABBAN TÖLT', p: [140, 280, 460], max: 3 },
   { k: 'tarisznya', n: 'BÉLELT TARISZNYA', s: '+15% KIFLI A PÁLYA VÉGÉN SZINTENKÉNT', p: [160, 320, 520], max: 3 },
   { k: 'kovaszt', n: 'NAGYMAMA KOVÁSZA', s: 'MINDEN PÁLYA EGY ARANYCIPÓVAL INDUL', p: [900], max: 1 },
-  { k: 'aranyc', n: 'ARANYCIPÓ', s: '+1 ARANYCIPÓ: KETTŐTŐL FEJLŐDSZ', p: [120], max: 0 },
+  { k: 'aranyc', n: 'ARANYCIPÓ', s: '+1 ARANYCIPÓ: KETTŐVEL FEJLŐDHETSZ', p: [120], max: 0 },
   { k: 'pogi', n: 'HÁZI POGÁCSA', s: '+80 ÉLETERŐ AZONNAL', p: [45], max: 0 },
   { k: 'energiai', n: 'ENERGIAITAL', s: 'A KÉPESSÉG AZONNAL FELTÖLT', p: [55], max: 0 },
   { k: 'lisztb', n: 'LISZTBOMBA', s: 'MINDENKIT MEGSEBEZ A KÉPERNYŐN', p: [70], max: 0 },

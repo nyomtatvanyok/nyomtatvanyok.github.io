@@ -47,7 +47,7 @@ function targyak(S, h) {
 /* ---- fejlődés és visszaesés ---- */
 C.fejlodj = (S, csend) => { S.l2 = 1; S.l2t = 50; if (csend) return; S.h.inv = Math.max(S.h.inv, 110); S.hp = S.mhp; S.sp = 100; S.pr.length = 0; ev(S, 'fejlod', S.h.x + 6, S.h.y); for (const e of el(S, 210)) if (e.ai === undefined) { ut(S, e, 60); e.bl = Math.max(e.bl || 0, 120); } };
 C.essvissza = (S, csend) => { S.l2 = 0; S.l2o.length = 0; S.l2k = S.l2z = 0; if (csend) return; S.cip = Math.max(0, S.cip - 2); ev(S, 'visszaes', S.h.x + 6, S.h.y); };
-C.cipo = S => { S.cip = Math.min(3, (S.cip || 0) + 1); ev(S, 'cipo', S.cip); if (S.cip >= 2 && !S.l2) C.fejlodj(S); };
+C.cipo = S => { S.cip = Math.min(3, (S.cip || 0) + 1); ev(S, 'cipo', S.cip); }; /* fejlődni a FEJLŐDÉS gombbal lehet */
 /* az életerő elfogyott: szív helyett két aranycipó vész el */
 C.cipoVed = (S, es) => { if (!S.l2) return 0; C.essvissza(S); if (es) return 1; S.hp = Math.round(S.mhp * .6); S.h.inv = 150; S.h.stun = 0; S.h.vy = -3; S.pr.length = 0; return 1; };
 C.l2spec = (S, h) => { const q = C.L2[S.ch]; if (!q) return; S.l2s = 1; S.l2st = 0; ev(S, 'l2spec', h.x + 6, h.y); };
@@ -62,7 +62,7 @@ C.l2spec = (S, h) => { const q = C.L2[S.ch]; if (!q) return; S.l2s = 1; S.l2st =
       if (b.kov && b.l9) { const L = el(S, 210).filter(e => sg(kx(e) - b.x) === sg(b.vx)); if (L.length) { const e = L.sort((a, c) => Math.abs(kx(a) - b.x) - Math.abs(kx(c) - b.x))[0]; b.vy += Math.max(-.32, Math.min(.32, (ky(e) - b.y - 5) * .02)); b.vy *= .93; } } if (b.hul) b.y += Math.sin(b.l * .45) * 2.2; }
     if (uj) S.bl.push(Object.assign({}, uj, { y: uj.y - 9, vy: uj.vy - .5, ht: [], mg: 1 })); }; }
   C.uzRe = S => { re(S); S.l2o.length = 0; S.l2s = S.l2k = S.l2z = 0; };
-  C.uzInit = (S, d, o) => { S.l2o = []; S.l2s = S.l2k = S.l2z = S.l2t = 0; S.l2n = -1; S.cip = o.cip || 0; S.l2 = o.l2 || S.cip >= 2 ? 1 : 0; be(S, d, o); if (o.cipok) szor(S); }; }
+  C.uzInit = (S, d, o) => { S.l2o = []; S.l2s = S.l2k = S.l2z = S.l2t = 0; S.l2n = -1; S.cip = o.cip || 0; S.l2 = (o.l2 === undefined ? S.cip >= 2 : o.l2) ? 1 : 0; be(S, d, o); if (o.cipok) szor(S); }; }
 /* három további aranycipó egymástól messze, nehezebb helyen, és egy a főellenség arénájában */
 function szor(S) {
   const A = S.arenas, bent = x => A.some(a => x > a.x0 - 40 && x < a.x1 + 30), G0 = S.it.filter(i => i.k === 'arany').map(i => i.x), V = S.w * T; let n = 0;

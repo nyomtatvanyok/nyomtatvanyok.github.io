@@ -235,7 +235,7 @@ function step(S, I) {
   if (h.on >= 0) { const p = S.plats[h.on]; if (p.k !== 'c') { moveX(S, h, p.dx); h.y = p.y - h.h; } }
   if (h.inv > 0) h.inv--;
   for (const k of ['god', 'fast', 'multi', 'panik', 'slow', 'nosp', 'halt', 'dark', 'mute', 'cmbT', 'gyf', 'lth', 'fed']) if (S[k] > 0) S[k]--; if (!S.cmbT) S.cmb = 0;
-  if (S.wind && --S.wind.l <= 0) S.wind = 0; const gt = h.g ? tile(S, Math.floor((h.x + 6) / T), Math.floor((h.y + h.h + 2) / T)) : 0, ice = gt === 12 || S.hy && S.hy.csu, VM = (S.hy || S.rag ? G.Core.lassu(S) : 1) * S.cc.v * (1 + .04 * (S.own.csizma || 0)) * (S.fast > 0 ? 1.25 : 1) * (S.slow > 0 ? .62 : 1) * (S.panik > 0 ? 1.15 : 1) * (S.gyf > 0 ? 2 : 1) * (LEG[S.ch] && LEG[S.ch].seb ? LEG[S.ch].seb(S, h) : 1);
+  if (S.wind && --S.wind.l <= 0) S.wind = 0; const gt = h.g ? tile(S, Math.floor((h.x + 6) / T), Math.floor((h.y + h.h + 2) / T)) : 0, ice = gt === 12 || S.hy && S.hy.csu, VM = (S.hy || S.rag ? G.Core.lassu(S) : 1) * S.cc.v * (1 + .04 * (S.own.csizma || 0)) * (S.fast > 0 ? I.fut ? 1.4 : 1.25 : I.fut ? 1.3 : 1) * (S.slow > 0 ? .62 : 1) * (S.panik > 0 ? 1.15 : 1) * (S.gyf > 0 ? 2 : 1) * (LEG[S.ch] && LEG[S.ch].seb ? LEG[S.ch].seb(S, h) : 1);
   if (gt === 10 || gt === 11 || gt === 13 || gt === 14) moveX(S, h, S.be && S.be.length ? G.Core.szal(S, Math.floor((h.x + 6) / T), Math.floor((h.y + h.h + 2) / T), gt) : gt === 10 ? .75 : -.75);
   if (h.oid && S.ob.length) { const o = S.ob.find(q => q.id === h.oid); if (o && o.dx) moveX(S, h, o.dx); } if (S.wind) moveX(S, h, S.wind.v);
   weapons(S, I, h);

@@ -44,7 +44,7 @@
     /* ================= a figura a fegyverrel; hamis, ha ehhez a tartáshoz nincs karos kép =================
        o: c karakter, po testtartás, gun fegyverkép, x a figura közepe, y a kép alja, d irány, z nagyítás, sh lövés (16..0), aa célzás, osl/lap csapás, fr óra, lo: a Hajdú lovas képe */
     const rajz = o => {
-      const K = KAR[o.c], L2 = o.c[0] === 'x' && K && K.o, po = L2 ? o.po : o.bgl > 0 && /idle/.test(o.po) ? 'ut' + (o.kom || 0) : o.ujj ? 'idle0' : o.po.replace(/^h_|^c_[a-z]+_/, ''), v = o.lo && LOV[o.lo], s = v ? [v[0], v[1], v[0] - 7, v[1] + 1] : K && K.s[po], q = A[v ? 'n_lo_' + o.lo : 'n_' + o.c + '_' + po]; if (!s || !q) return 0; GZ = L2 ? 1.28 : 1;
+      const K = KAR[o.c], L2 = o.c[0] === 'x' && K && K.o, po = L2 ? o.po : o.bgl > 0 && /idle/.test(o.po) ? 'ut' + (o.kom || 0) : o.ujj ? 'idle0' : o.po.replace(/^h_|^c_[a-z]+_/, ''), v = o.lo && LOV[o.lo], s = v ? [v[0], v[1], v[0] - 7, v[1] + 1] : K && K.s[po], q = A[v ? 'n_lo_' + o.lo : 'n_' + o.c + '_' + po]; if (!s || !q) return 0; GZ = L2 ? K.gz || 1.28 : 1;
       const z = o.z || 1, sh = o.sh || 0, lo = sh > 0, aa = lo ? cl(o.aa || 0, -1.35, 1.2) : 0, th = rnd(aa * 8) / 8, run = po.startsWith('run'), k = run ? +po[3] : 0, bx = run ? [1, 0, -1, 0][k] : 0, by = po === 'jump' ? -2 : po === 'fall' ? -3 : 0, [sx, sy, tx, ty] = s, nagy = K.ax > 20, fr = o.fr || 0, t = 1 - sh / 16, rug = lo && sh > 11 ? 2 : 0;
       X.save(); X.translate(rnd(o.x), rnd(o.y)); X.scale(o.d * z, z); X.translate(-(v ? q[2] >> 1 : K.ax), -q[3]);
       const test = () => X.drawImage(IM(q), q[0], q[1], q[2], q[3], 0, 0, q[2], q[3]); const gun = o.gun, w = W[gun];
