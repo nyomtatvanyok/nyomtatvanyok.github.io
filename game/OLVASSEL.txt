@@ -1,4 +1,4 @@
-LIPÓTI BAKERY ADVENTURE 4.1 - Hálózati káosz
+LIPÓTI BAKERY ADVENTURE 5.0 - Hálózati káosz
 By: Jacsó József
 ====================================================
 35 üzlet. 14 megválaszolatlan hívás. 1 szabadnap. Az is kérdéses.
@@ -17,6 +17,7 @@ enemies.js   ellenfelek viselkedése          bosses.js   főellenségek fázisa
 bosses4.js   üzleti és új minibossok
 los.js los.png los_kez.png   a LOS végső főellenség
 levels4.js   a 34 üzlet pályái                  content4.js  karakterek, üzleti párbeszédek, stáblista
+legenda.js   a két legendás karakter: Lipóti Mágus, Szent Lipót
 levels3.js   a 13 különleges pálya, végtelen és napi mód     levels.js  a hat klasszikus pálya
 content.js   üzenetek, párbeszédek, átvezetők, bolt, rangok, teljesítmények
 bg*.js       hátterek      audio.js  zenék és hangok      main.js  megjelenítés, menük, irányítás, mentés
