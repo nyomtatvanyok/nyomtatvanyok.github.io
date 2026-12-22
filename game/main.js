@@ -1,7 +1,7 @@
 /* Lipóti Bakery Adventure – megjelenítés, menük, irányítás, mentés */
 (function () {
 'use strict';
-const VERSION = '9.0.1', ZIP = 'lipoti-bakery-adventure.zip';
+const VERSION = '9.0.2', ZIP = 'lipoti-bakery-adventure.zip';
 const { T, H, tile, solid, WP, EN, BO } = Core, DT = DATA, A = ATLAS, KEY = 'lipoti-bakery-adventure';
 const cv = document.getElementById('c'), X = cv.getContext('2d'), pad = document.getElementById('pad');
 const KB = {}; for (const k of ['l', 'r', 'j', 'f', 's', 'w', 't']) KB[k] = document.getElementById('k' + k); const kl = KB.l, kr = KB.r;
@@ -309,7 +309,7 @@ const Kt = Bk.Kt = KopeKep({ X, A, get img() { return img; }, txt, wrap, P, COL,
 const Ki = Bk.Ki = KiegKep({ X, A, get img() { return img; }, get img2() { return img2; }, txt, wrap, P, COL, Lg, Mk, Bk, Kz, Uz, Kt, Snd, vib, box, bubble, font: c => font(c), btns: () => btns }), L2K = L2Kep({ X, A, img2: () => img2, Kz });
 Object.assign(KTO, { flash: (n, c) => { flash = n; flashC = c; }, flour, nagy: s => { bigT = { s, t: 0 }; } });
 const Mn = MenuKep({ X, A, get img() { return img; }, txt, wrap, box, COL });
-let ntK = 0, bltV = null, elo2 = 0, szTerv = [], bagV = 'pause', evR = null, bagR = null, hk = null, elT = 0, hgK = '';
+let ntK = 0, bltV = null, elo2 = 0, szTerv = [], bagV = 'pause', evR = null, bagR = null, hk = null, elT = 0, hgK = '', elI = -1;
 function parbUtan(a, J) { S.h.inv = Math.max(S.h.inv, 100); const e = S.en.find(q => q.k === a), fx = J.map(q => q.fx); if (!e) return; S.kez = { l10: fx.includes('los10'), f2: fx.includes('fazis2'), k: a }; if (S.ch === 'teknos' && a === 'b_balint') S.asp = 1; }
 let defDeco = [];
 function drawEnemy(e, cx, cy) {
@@ -439,7 +439,7 @@ const lovas = (x, y, w, f) => { const q = w - 150, n = q < 34 ? 'ag' : q > 60 &&
 const SCREENS = {
   /* ---- karaktergaléria: lapozható színpad, arcképsor, két adatlap, képesség- és támadásbemutató ---- */
   char() {
-    const n = ORD.length, k = ORD[ci], q = DT.CHAR[k], q2 = Core.L2[k], land = !port, tier = q.leg || 0, SZ = Mk.SZIN[tier]; chA += (ci - chA) * .16; X.fillStyle = '#1c120e'; X.fillRect(0, 0, VW, VH); const sw = land ? Math.round(VW * .47) : VW, gy = land ? VH - 44 - ins.b : Math.round(VH * .36) + 6, mid = sw / 2 + (land ? ins.l / 2 : 0);
+    if (ci !== elI) { elI = ci; elo2 = elT = 0; } const n = ORD.length, k = ORD[ci], q = DT.CHAR[k], q2 = Core.L2[k], land = !port, tier = q.leg || 0, SZ = Mk.SZIN[tier]; chA += (ci - chA) * .16; X.fillStyle = '#1c120e'; X.fillRect(0, 0, VW, VH); const sw = land ? Math.round(VW * .47) : VW, gy = land ? VH - 44 - ins.b : Math.round(VH * .36) + 6, mid = sw / 2 + (land ? ins.l / 2 : 0);
     /* minden karakternek saját színpada van; váltáskor átúszik */
     const sx0 = land ? ins.l : 0; Kt.fent = ins.t + 34 + Math.min(36, (sw - 16 - sx0) / 6 | 0); Bk.szinpad(k, 0, sw, gy, fr); X.fillStyle = 'rgba(255,240,190,.2)'; X.beginPath(); X.ellipse(mid, gy + 8, 52, 9, 0, 0, 7); X.fill(); X.fillStyle = 'rgba(10,6,4,.5)'; X.fillRect(0, 0, sw, ins.t + 54); if (st < 8) { X.globalAlpha = 1 - st / 8; X.fillStyle = '#fff3d0'; X.fillRect(0, 0, sw, gy + 40); X.globalAlpha = 1; }
     /* a bemutató üteme: futás, győzelem, képesség, támadás */
@@ -601,7 +601,7 @@ function tick() {
   fr++; st++; demo += .5; if (shake > 0) shake--; if (flash > 0) flash--; for (const k in bumps) if (--bumps[k] <= 0) delete bumps[k];
   for (const p of parts) { p.l--; p.vy += p.g || 0; p.x += p.vx; p.y += p.vy; } parts = parts.filter(p => p.l > 0); for (const p of pops) p.t++; pops = pops.filter(p => p.t < 55);
   if (comboP > 0) comboP--; saysTick(); if (bossSay && ++bossSay.t > 170) bossSay = null;
-  if (scr !== 'char') hgK = ''; else if (elT <= 0 && hgK !== ci + '|' + elo2) { /* minden karakternek saját hangja van, a 2. szinten is */ hgK = ci + '|' + elo2; Snd.play((elo2 ? 'v2_' : 'v1_') + ORD[ci]); vib(elo2 ? [40, 30, 90] : 20); }
+  if (scr === 'char' && ci !== elI) { elI = ci; elo2 = elT = 0; } /* karakterváltáskor mindig az 1. szint látszik */ if (scr !== 'char') hgK = ''; else if (elT <= 0 && hgK !== ci + '|' + elo2) { /* minden karakternek saját hangja van, a 2. szinten is */ hgK = ci + '|' + elo2; Snd.play((elo2 ? 'v2_' : 'v1_') + ORD[ci]); vib(elo2 ? [40, 30, 90] : 20); }
   if (scr === 'char') { const c = ORD[ci], u = DT.CHAR[c].leg ? 'be_' + c : 'menu'; if (Snd.cur !== u) { Snd.song(u);  } }
   if (scr === 'erdem' && save.fk.meg && st === 2) { Snd.song(''); Snd.play('fanfar'); vib([60, 40, 60, 40, 200]); }
   if (scr === 'play' && S && S.mode === 'play' && S.ar >= 0 && !S.tm && DT.HARC[S.ch]) { S.hsz2 = (S.hsz2 === undefined ? 500 : S.hsz2) - 1; if (S.hsz2 <= 0 && !says.length && !banner && bossCard <= 0) { const B = DT.HARC[S.ch]; let i; do i = Math.random() * B.length | 0; while (i === S.hsl); S.hsl = i; S.hsz2 = 620 + Math.random() * 500; says.push({ o: { get x() { return S.h.x + 6; }, get y() { return S.h.y + (S.lov > 0 ? -28 : Lg.is(S.ch) ? 14 : 34); } }, s: B[i], t: 0 }); } }
