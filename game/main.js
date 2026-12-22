@@ -1,7 +1,7 @@
 /* Lipóti Bakery Adventure – megjelenítés, menük, irányítás, mentés */
 (function () {
 'use strict';
-const VERSION = '6.0.2', ZIP = 'lipoti-bakery-adventure.zip';
+const VERSION = '6.0.3', ZIP = 'lipoti-bakery-adventure.zip';
 const { T, H, tile, solid, WP, EN, BO } = Core, DT = DATA, A = ATLAS, KEY = 'lipoti-bakery-adventure';
 const cv = document.getElementById('c'), X = cv.getContext('2d'), pad = document.getElementById('pad');
 const KB = {}; for (const k of ['l', 'r', 'j', 'f', 's', 'w']) KB[k] = document.getElementById('k' + k); const kl = KB.l, kr = KB.r;
@@ -629,7 +629,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) addEve
   setInterval(() => { if (scr !== 'title' || applying) return; if (want) { store(); location.reload(); } else if (upd.st === 'kesz' && !standalone()) applyUpd(); }, 1500);
 });
 const lock = () => { if (standalone() && screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {}); }; addEventListener('pointerup', lock, { once: true });
-if (standalone()) { installed = true; const fs = () => { if (!document.fullscreenElement && document.documentElement.requestFullscreen && touch) document.documentElement.requestFullscreen({ navigationUI: 'hide' }).then(lock).catch(() => {}); }; addEventListener('pointerup', fs); }
+if (standalone()) installed = true; /* a teljes képernyőt a manifest adja; külön kérni tilos, mert attól a Chrome kiírást tesz a játék fölé */
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 
 Bg.txt = (c, t, x, y, col, z) => { const f = font(col); z = z || 1; for (let i = 0; i < t.length; i++) { const k = FONTCH.indexOf(t[i]); if (k >= 0) c.drawImage(f, k * 6, 0, 5, 10, Math.round(x + i * 6 * z), Math.round(y), 5 * z, 10 * z); } };
