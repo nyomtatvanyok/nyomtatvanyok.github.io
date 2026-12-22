@@ -289,7 +289,7 @@ function enemy(S, e, h, t) {
     case 'ia': case 'in': case 'it': case 'im': inspector(S, e, h, dx, cx); break;
   }
   if (boss && S.ar >= 0) { if (e.x < S.arenas[S.ar].x0) { e.x = S.arenas[S.ar].x0; e.wall = 1; } if (e.x + e.w > S.arenas[S.ar].x1) { e.x = S.arenas[S.ar].x1 - e.w; e.wall = 1; } if (e.inv > 0) e.inv--; }
-  if (e.dead || S.mode !== 'play' || e.hid || !hit(h, e)) return; const D = EN[e.k];
+  if (e.dead || S.mode !== 'play' || e.hid || (BO[e.k] && BO[e.k].orias) || !hit(h, e)) return; const D = EN[e.k];
   if (h.vy > 0 && h.y + h.h - h.vy <= e.y + Math.max(9, e.h * .4) && !(boss && e.hot) && !(D && D.nostomp)) {
     h.vy = -4.4; h.g = 0; h.on = -1; h.spr = 0; h.coy = 0; h.y = Math.min(h.y, e.y - h.h);
     if (!boss) { if (D && D.stomp) D.stomp(S, e); if (e.hh === undefined) e.hh = HPS[e.k] || D.hp; if (e.hh <= 65) return kill(S, e); return void dmg(S, e, 60, cx, e.y, { nocrit: 1 }); }
