@@ -1,4 +1,4 @@
-LIPÓTI BAKERY ADVENTURE 6.0 - Legendák és belsős poénok
+LIPÓTI BAKERY ADVENTURE 7.0 - Logisztikai káosz és üzemi frissítés
 By: Jacsó József
 ====================================================
 35 üzlet. 14 megválaszolatlan hívás. 1 szabadnap. Az is kérdéses.
@@ -20,6 +20,9 @@ levels4.js   a 34 üzlet pályái                  content4.js  karakterek, üzl
 legenda.js   a két legendás karakter: Lipóti Mágus, Szent Lipót
 mitikus.js   Teknősmester, Sheriff, Elek Felügy, Mintadolgozó, a Nagy Testvér és az új események
 parbeszed.js a párbeszédek szövegei: itt lehet őket átírni
+uzem.js      a Lipóti Üzem, a tárgyak fizikája, a 25 üzleti helyzet, A Sofőr és Az Üzemvezető
+uzemszov.js  az üzemi párbeszédek és kitüntetések szövege: itt lehet őket átírni
+uzemkep.js   az üzem háttere, a gépek és a tárgyak rajza
 mitkep.js    az új karakterek, a párbeszédjelenet, az értekezlet és az oklevél rajza
 levels3.js   a 13 különleges pálya, végtelen és napi mód     levels.js  a hat klasszikus pálya
 content.js   üzenetek, párbeszédek, átvezetők, bolt, rangok, teljesítmények

@@ -137,7 +137,7 @@ G.Core.bossAI = function (S, e, h, dx, cx) {
   if (D.grow) { const q = 1 - e.hp / e.mh; e.gr = 1 + q * .5; }
   if (e.st === 'intro') { e.d = sg(dx) || 1; e.f = e.w8 > 40 ? 2 : 0; if (e.w8 > 130) start(S, e, D); }
   else if (e.st === 'roar') { e.f = 4; if (e.w8 > 64) start(S, e, D); }
-  else if (e.st === 'fake') { e.f = 4; if (e.w8 === 1) { S.pr.length = S.hz.length = S.tasks.length = 0; for (const q of S.en) if (q.sum) q.dead = 1; S.ev.push(['fakewin', e.k]); } if (e.w8 > 300) { e.hp = e.mh * D.revive; e.rv = 1; e.pi++; S.ev.push(['revive', e.k]); start(S, e, D); } }
+  else if (e.st === 'fake') { e.f = 4; if (e.w8 === 1) { S.pr.length = S.hz.length = S.tasks.length = 0; for (const q of S.en) if (q.sum) q.dead = 1; S.ev.push(['fakewin', e.k]); } if (e.w8 > (D.fk || 300)) { e.hp = e.mh * D.revive; e.rv = 1; e.pi++; S.ev.push(['revive', e.k]); start(S, e, D); } }
   else {
     const nx = D.ph[e.pi + 1];
     if (e.hp <= 0 && (!nx || !nx.rv)) return void C.bossDead(S, e, cx);
