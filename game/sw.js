@@ -1,5 +1,5 @@
 // Lipóti Bakery Adventure – offline működés. Új kiadásnál a VERZIO értékét, a main.js VERSION értékét és a version.json fájlt kell növelni.
-const VERZIO = 'lipoti-game-v7.0.1';
+const VERZIO = 'lipoti-game-v7.1';
 const FAJLOK = ['./', './index.html', './atlas.js', './core.js', './enemies.js', './bosses.js', './bosses4.js', './los.js', './levels.js', './levels3.js', './levels4.js', './content.js', './content4.js', './legenda.js', './mitikus.js', './uzem.js', './parbeszed.js', './uzemszov.js', './mitkep.js', './uzemkep.js', './online.js', './audio.js', './bg.js', './bg3.js', './bg4.js', './bg5.js', './main.js', './atlas.png', './los.png', './los_kez.png', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/maskable-192.png', './icons/maskable-512.png'];
 const tolt = async () => { const c = await caches.open(VERZIO); await c.addAll(FAJLOK.map(u => new Request(u, { cache: 'reload' }))); };
 // az új kiadás letöltés után megvárja, hogy a játékos a játékban jóváhagyja; csak a verziófigyelő nélküli régi kiadásokat (1.0, 3.0) váltja azonnal
