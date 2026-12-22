@@ -1524,7 +1524,12 @@ html.vezeto-mod .telepito-golyo, html.szerk-mod .telepito-golyo { display: none 
 .haladas-gomb svg { width: 18px; height: 18px; }
 .haladas-gomb:active { transform: translateY(1px); }
 .haladas-csik { grid-column: 1 / -1; height: 8px; border-radius: 99px; background: var(--liszt); border: 1px solid var(--morzsa); overflow: hidden; }
-.haladas-csik i { display: block; height: 100%; width: 0; border-radius: 99px; background: #2e7d32; transition: width .3s; }
+.haladas-csik i { display: block; height: 100%; width: 0; border-radius: 99px; background: var(--hal-szin, #c62828); transition: width .3s, background-color .3s; }
+.haladas-gomb[hidden] { display: none; }
+/* nagy százalék a „Következő” gomb helyén; a csík és a szám színe a haladással változik (piros … olíva, a végén zöld) */
+.haladas-szaz { font: 800 34px/1 var(--cim); color: var(--hal-szin, #c62828); font-variant-numeric: tabular-nums; transition: color .3s; white-space: nowrap; }
+.haladas-szaz small { font-size: .5em; margin-left: 2px; }
+.haladas-csik { height: 10px; }
 /* számolt (automata) mezők: vékony sor, bal oldalt a név, jobb oldalt a szám; nincs doboz, nem lehet belekattintani */
 .mezo.szamolt { grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: center; }
 .mezo.szamolt > * { grid-column: 1 / -1; }
@@ -2157,7 +2162,8 @@ window.ceruzaLap = function (keret) {
   </section>
   <div class="haladas" id="haladas" hidden aria-live="polite">
     <div class="haladas-szoveg"><b id="haladas-lepes">0 / 11 lépés kész</b><small id="haladas-hiany"></small></div>
-    <button type="button" class="haladas-gomb" id="haladas-gomb">Következő<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <b class="haladas-szaz" id="haladas-szaz">0<small>%</small></b>
+    <button type="button" class="haladas-gomb" id="haladas-gomb" hidden>Következő<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <div class="haladas-csik"><i id="haladas-csik"></i></div>
   </div>
   <section class="lepes" id="l-bolt">
@@ -6077,6 +6083,14 @@ function szamoltJelol() {
 szamoltJelol();
 new MutationObserver(szamoltJelol).observe($('urlap'), { subtree: true, attributes: true, attributeFilter: ['class', 'hidden'] });
 let haladasElso = null;
+const HALADAS_SZINEK = [[100, '#2e7d32'], [90, '#7a8f1c'], [75, '#a39100'], [60, '#c99700'], [45, '#e08a00'], [30, '#e06c00'], [15, '#d84315'], [0, '#c62828']];
+function haladasSzinAllit(p) {   /* piros → mélynarancs → narancs → borostyán → sárga → mustár → olíva, és csak 100%-nál zöld */
+  const h = $('haladas'), sz = Math.round(p);
+  const szin = HALADAS_SZINEK.find(([min]) => sz >= min)[1];
+  h.style.setProperty('--hal-szin', szin);
+  $('haladas-csik').style.width = p + '%';
+  $('haladas-szaz').firstChild.nodeValue = String(sz);
+}
 function haladasFrissit(hi) {
   const h = $('haladas'); if (!h) return;
   h.hidden = !allapot.bolt; if (!allapot.bolt) return;
@@ -6085,7 +6099,7 @@ function haladasFrissit(hi) {
   const kesz = lepesek.filter(l => l.contains($('letoltes')) ? !hi.length : !hely.some(el => l.contains(el))).length;   /* az utolsó lépés (zárás elkészítése) akkor kész, ha már semmi nem hiányzik */
   const ossz = lepesek.length, k = Math.max(0, Math.min(ossz, kesz));
   $('haladas-lepes').textContent = `${k} / ${ossz} lépés kész`;
-  $('haladas-csik').style.width = (ossz ? 100 * k / ossz : 0) + '%';
+  haladasSzinAllit(ossz ? 100 * k / ossz : 0);
   const sm = $('haladas-hiany'); sm.classList.toggle('kesz', !hi.length);
   sm.textContent = hi.length ? `Még ${hi.length} adat hiányzik` : 'Minden adat megvan';
   haladasElso = hi.length ? (hely[0] || null) : null;
@@ -12465,8 +12479,8 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261222050825';
-const VERZIO_SZAM = '429';   /* hányadik változat (pl. V369) */
+const VALTOZAT = '20261222051742';
+const VERZIO_SZAM = '430';   /* hányadik változat (pl. V369) */
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
