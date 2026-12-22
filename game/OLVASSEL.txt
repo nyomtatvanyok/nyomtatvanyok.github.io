@@ -1,4 +1,5 @@
-LIPÓTI BAKERY ADVENTURE 3.2 - Túlélés próbaidő után
+LIPÓTI BAKERY ADVENTURE 4.0 - Hálózati káosz
+By: Jacsó József
 ====================================================
 35 üzlet. 14 megválaszolatlan hívás. 1 szabadnap. Az is kérdéses.
 
@@ -8,14 +9,16 @@ A telepítés és az internet nélküli működés csak https címről érhető 
 
 IRÁNYÍTÁS
 Telefon: bal/jobb = futás, nagy nyíl = ugrás, kifli = lövés (tartsd nyomva), villám = képesség, kis gomb = fegyverváltás.
-Gép: nyilak vagy A/D, szóköz = ugrás, X = lövés, C = képesség, Q = fegyver, E = válasz az üzenetre, Esc = szünet.
+Gép: nyilak vagy A/D, szóköz = ugrás, X = lövés, C = képesség, V = csapattámadás, Q = fegyver, E = válasz az üzenetre, Esc = szünet.
 
 FÁJLOK
 core.js      játékmotor: fizika, fegyverek, küldetések, események
 enemies.js   ellenfelek viselkedése          bosses.js   főellenségek fázisai és támadásai
-levels3.js   a tíz új pálya, titkos pálya, végtelen és napi mód     levels.js  a hat klasszikus pálya
+bosses4.js   üzleti és új minibossok
+levels4.js   a 34 üzlet pályái                  content4.js  karakterek, üzleti párbeszédek, stáblista
+levels3.js   a 13 különleges pálya, végtelen és napi mód     levels.js  a hat klasszikus pálya
 content.js   üzenetek, párbeszédek, átvezetők, bolt, rangok, teljesítmények
-bg.js bg3.js hátterek      audio.js  zenék és hangok      main.js  megjelenítés, menük, irányítás, mentés
+bg*.js       hátterek      audio.js  zenék és hangok      main.js  megjelenítés, menük, irányítás, mentés
 sw.js        internet nélküli működés és frissítés
 ÚJ KIADÁS: növeld a számot a sw.js (VERZIO), a main.js (VERSION) és a version.json fájlban.
 online.js + ranglista-apps-script.gs   online ranglista bekapcsolása (leírás a fájlok elején)

@@ -59,17 +59,20 @@ Bg.draw = function (c, b, cx, cy, VW, VH, t, S, opt) {
   if (!b.D) return old.draw(c, b, cx, cy, VW, VH, t); const D = b.D, by = 272 - VH - cy;
   if (b.sky) { c.drawImage(b.sky, 0, 0); for (let i = 0; i < 6; i++) { const w = VW + 100; c.drawImage(b.cl[i % 3], Math.round(((i * 97 + t * (.05 + i % 3 * .025) - cx * (.05 + i % 3 * .03)) % w + w) % w - 75), Math.round(VH * (.08 + (i * .37 % 1) * .3))); } }
   const Y = p => Math.round(VH - 48 - GL + (by < 0 ? by : by * p)), X = (p, x) => { const q = ((x - cx * p) % LW + LW) % LW; return q > VW + 160 ? q - LW : q; }; X.cx = cx;
-  b.l.forEach(([p, im], i) => { const y = Y(p); if (D.wall && i === 0) { const col = { nyugati: '#4a4638', tesco: '#c8d2d8', sopron: '#e0d0b0', excel: '#eef4ee', iroda: '#5a6a78', halo: '#1c1a30' }[b.th]; r(c, 0, 0, VW, VH, col); if (b.th === 'excel') { const q = -((cx * p) % 64); for (let x = q; x < VW; x += 64) r(c, x, 0, 1, VH, '#c8dccc'); for (let k = y % 16; k < y; k += 16) r(c, 0, k, VW, 1, '#c8dccc'); } } let x = -((Math.floor(cx * p) % LW + LW) % LW); for (; x < VW; x += LW) c.drawImage(im, x, y); if (y + LH < VH) { c.drawImage(im, 0, LH - 1, LW, 1, 0, y + LH, VW + LW, VH - y - LH); } });
+  b.l.forEach(([p, im], i) => { const y = Y(p); if (D.wall && i === 0) { const col = { nyugati: '#4a4638', tesco: '#c8d2d8', sopron: '#e0d0b0', excel: '#eef4ee', iroda: '#5a6a78', halo: '#1c1a30' }[b.th] || D.wc || '#cfc8bc'; r(c, 0, 0, VW, VH, col); if (b.th === 'excel') { const q = -((cx * p) % 64); for (let x = q; x < VW; x += 64) r(c, x, 0, 1, VH, '#c8dccc'); for (let k = y % 16; k < y; k += 16) r(c, 0, k, VW, 1, '#c8dccc'); } } let x = -((Math.floor(cx * p) % LW + LW) % LW); for (; x < VW; x += LW) c.drawImage(im, x, y); if (y + LH < VH) { c.drawImage(im, 0, LH - 1, LW, 1, 0, y + LH, VW + LW, VH - y - LH); } });
   D.a(c, X, Y, VW, VH, t, S || (() => {}), opt);
 };
 /* napszak (a pálya előrehaladásával) és időjárás az előtérben */
 const DAY = { lipot: [['#5a3a8a', .3], ['#ffb060', .08], ['#ffffff', 0], ['#ff8a4a', .12]], gyor: [['#3a4a8a', .28], ['#ffc880', .1], ['#ffffff', 0]], piac: [['#ffffff', 0], ['#4a5a6a', .22], ['#4a5a6a', .26], ['#ffd8a0', .06]], balaton: [['#fff6c0', .08], ['#ffffff', 0], ['#ff9a4a', .16], ['#c4407a', .24]], sopron: [['#2a3a6a', .22], ['#ffffff', 0], ['#ff9a4a', .14]], dec: [['#2a2a6a', .08], ['#1a1a4a', .2]], iroda: [['#ffffff', 0], ['#ff8a4a', .12], ['#1a1a4a', .34]], tesco: [['#ffffff', 0]] };
 Bg.front = function (c, th, p, cx, cy, VW, VH, t) {
   const L = DAY[th]; if (L) { const f = Math.min(.999, Math.max(0, p)) * (L.length - 1), i = Math.floor(f), z = f - i, a = L[i], b = L[i + 1] || a; for (const [q, al] of [[a, a[1] * (1 - z)], [b, b[1] * z]]) if (al > .01) { c.globalAlpha = al; r(c, 0, 0, VW, VH, q[0]); } c.globalAlpha = 1; }
-  if (th === 'dec') for (let i = 0; i < 90; i++) { const s = 1 + i % 3; r(c, ((i * 71 + Math.sin(t / 40 + i) * 12 - cx * (.3 + s * .3) - t * .3) % VW + VW) % VW, (i * 43 + t * (.5 + s * .35)) % VH, s > 2 ? 2 : 1, s > 2 ? 2 : 1, '#ffffff'); }
+  const id = (TH[th] || {}).ido; if (id === 'eso') for (let i = 0; i < 80; i++) { const x = ((i * 61 - t * 2.4 - cx * .8) % VW + VW) % VW, y = (i * 37 + t * 7) % VH; r(c, x, y, 1, 6, 'rgba(200,224,240,.55)'); r(c, x - 1, y + 6, 1, 3, 'rgba(200,224,240,.45)'); }
+  if (id === 'kod') for (let i = 0; i < 7; i++) { c.globalAlpha = .1; r(c, ((i * 130 + t * (.2 + i * .05) - cx * .7) % (VW + 260) + VW + 260) % (VW + 260) - 240, VH * .3 + i * VH * .09, 230, 20, '#f0f4f6'); c.globalAlpha = 1; }
+  if (id === 'level') for (let i = 0; i < 22; i++) r(c, ((i * 83 - t * .6 - cx * .9 + Math.sin(t / 30 + i) * 14) % VW + VW) % VW, (i * 47 + t * .5) % VH, 3, 2, ['#d98a2b', '#c4502a', '#e8c04a'][i % 3]);
+  if (id === 'ho' || th === 'dec') for (let i = 0; i < 90; i++) { const s = 1 + i % 3; r(c, ((i * 71 + Math.sin(t / 40 + i) * 12 - cx * (.3 + s * .3) - t * .3) % VW + VW) % VW, (i * 43 + t * (.5 + s * .35)) % VH, s > 2 ? 2 : 1, s > 2 ? 2 : 1, '#ffffff'); }
   if (th === 'piac' && p > .34 && p < .72) for (let i = 0; i < 70; i++) { const x = ((i * 61 - t * 2.4 - cx * .8) % VW + VW) % VW, y = (i * 37 + t * 7) % VH; r(c, x, y, 1, 6, 'rgba(200,224,240,.6)'); r(c, x - 1, y + 6, 1, 3, 'rgba(200,224,240,.5)'); }
   if (th === 'lipot') for (let i = 0; i < 16; i++) r(c, ((i * 97 + t * .7 - cx) % VW + VW) % VW, (i * 53 + Math.sin(t / 30 + i) * 14 + t * .15) % VH, 2, 1, i % 2 ? '#fff6d8' : '#f0c860');
   if (th === 'balaton') { c.globalAlpha = .05 + .03 * Math.sin(t / 25); r(c, 0, 0, VW, VH, '#ffe880'); c.globalAlpha = 1; }
 };
-Bg.TH3 = TH;
+Bg.TH3 = TH; Bg.DAY = DAY; Bg.kit = { r, disc, lay, hills, T, house, block, pine, birds, smoke, ppl, LW, LH, ri, of, R };
 })(window);

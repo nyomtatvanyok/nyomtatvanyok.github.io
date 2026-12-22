@@ -23,7 +23,7 @@ const P = {
   bolt: n => (S, e, h, dx, cx, a, t) => { if (t % 24 === 1 && t < 24 * n) S.hz.push({ k: 'villam', x: Math.max(a.x0, Math.min(a.x1 - 18, h.x - 4 + (t > 2 ? R(S, -40, 40) : 0))), y: a.fy - 200, w: 18, h: 200, l: 62, w0: 34, dm: 20 }); return t > 24 * n + 40; },
   tow: () => (S, e, h, dx, cx, a, t) => { if (t === 12) { const L = []; for (let y = 2; y < C.H; y++) for (let x = a.x0 / T; x < a.x1 / T; x++) if (tile(S, x, y) === 2) L.push(y * S.w + x); if (L.length) { const x0 = L[Math.floor(rnd(S) * L.length)], row = Math.floor(x0 / S.w); for (const i of L) if (Math.floor(i / S.w) === row && Math.abs(i - x0) < 4) { S.tow.push([i, 2]); S.grid[i] = 0; S.ev.push(['crumble', (i % S.w) * T + 8, row * T]); } S.ev.push(['say', cx, e.y, 'ELSZÁLLÍTTATOM!']); } } return t > 50; },
   hide: n => (S, e, h, dx, cx, a, t) => { if (t === 1) { e.hid = 2; S.ev.push(['poff', cx, e.y + 20]); } if (t === 70) { e.x = Math.max(a.x0 + 6, Math.min(a.x1 - e.w - 6, h.x + (rnd(S) < .5 ? -76 : 70))); } if (t === 84) { e.hid = 0; S.ev.push(['poff', e.x + e.w / 2, e.y + 20], ['say', e.x + e.w / 2, e.y, 'MEGLEPETÉS!']); e.d = sg(h.x - e.x) || 1; for (const v of [1.4, 2.2]) shoot(S, 'csekk2', e.x + e.w / 2, e.y + 14, e.d * v, -1.4, .05, 13, 15); } return t > 110; },
-  lag: (E, s) => (S, e, h, dx, cx, a, t) => { if (t === 6) { S[E] = 210; S.ev.push(['say', cx, e.y, s], ['glitch', cx, e.y]); } return t > 34; },
+  lag: (E, s) => (S, e, h, dx, cx, a, t) => { if (t === 6) { if (E === 'wind0') S.wind = { v: h.x < cx ? -1 : 1, l: 130 }; else S[E] = 210; S.ev.push(['say', cx, e.y, s], ['glitch', cx, e.y]); } return t > 34; },
   heal: (n, s) => (S, e, h, dx, cx, a, t) => { if (t === 10) { const q = Math.min(e.mh * n, e.cap - e.hp); if (q > 0) e.hp += q; S.ev.push(['say', cx, e.y, s], ['heal', cx, e.y]); } return t > 44; },
   tele: () => (S, e, h, dx, cx, a, t) => { if (t === 8) S.ev.push(['glitch', cx, e.y]); if (t === 14) { e.x = h.x < (a.x0 + a.x1) / 2 ? a.x1 - e.w - 16 : a.x0 + 16; } return t > 30; },
   foam: () => (S, e, h, dx, cx, a, t) => { if (t > 6 && t < 70) { if (C.hit(h, { x: e.d > 0 ? e.x + e.w : e.x - 74, y: a.fy - 36, w: 74, h: 18 })) hurt(S, cx, 16); if (t % 3 === 1) S.ev.push(['foam', cx + e.d * 18, a.fy - 28, e.d]); } if (t === 60) S.hz.push({ k: 'fust', x: cx + e.d * 60 - 20, y: a.fy - 36, w: 40, h: 34, l: 260, vx: e.d * .2, dm: 4 }); return t > 84; },
@@ -142,14 +142,14 @@ G.Core.bossAI = function (S, e, h, dx, cx) {
     const nx = D.ph[e.pi + 1];
     if (e.hp <= 0 && (!nx || !nx.rv)) return void C.bossDead(S, e, cx);
     if (nx && nx.rv && nx.at === 0 && e.hp <= 0) { e.st = 'fake'; e.w8 = 0; e.hid = 0; return; }
-    if (nx && e.hp <= nx.at * e.mh && !(nx.rv && nx.at === 0)) { e.hp = Math.max(e.hp, nx.at * e.mh); if (nx.heal) { e.hp = nx.heal * e.mh; S.ev.push(['heal', cx, e.y]); } e.pi++; e.st = 'roar'; e.w8 = 0; e.hid = 0; S.pr.length = 0; S.sp = Math.min(100, S.sp + 40); S.it.push({ k: 'w_' + C.WP[1 + Math.floor(rnd(S) * 6)].k, x: (a.x0 + a.x1) / 2 + (rnd(S) - .5) * 120, y: a.fy - 12 }); S.ev.push(['roar'], ['phase', cx, e.y]); return; }
+    if (nx && e.hp <= nx.at * e.mh && !(nx.rv && nx.at === 0)) { e.hp = Math.max(e.hp, nx.at * e.mh); if (nx.heal) { e.hp = nx.heal * e.mh; S.ev.push(['heal', cx, e.y]); } e.pi++; e.st = 'roar'; e.w8 = 0; e.hid = 0; S.pr.length = 0; S.sp = Math.min(100, S.sp + 40); S.it.push({ k: 'w_' + C.WP[C.RW[Math.floor(rnd(S) * C.RW.length)]].k, x: (a.x0 + a.x1) / 2 + (rnd(S) - .5) * 120, y: a.fy - 12 }); S.ev.push(['roar'], ['phase', cx, e.y]); return; }
     if (e.shield && S.tasks.length && S.tasks.every(q => q.done)) { e.shield = 0; e.st = 'shock'; e.w8 = 0; S.pr.length = 0; S.ev.push(['open', cx, e.y]); }
     if (e.st === 'shock') { e.f = 4; if (e.w8 > 110) { e.st = 'walk'; e.w8 = 0; } }
     else if (e.st === 'hit') { e.st = 'walk'; e.w8 = 0; }
     else if (e.st === 'walk') { if (Math.abs(dx) > 16) e.d = sg(dx); const v = D.spd * (e.rush ? 1.5 : 1); if (Math.abs(dx) > 86) e.vx = e.d * v; else if (Math.abs(dx) < 46) e.vx = -e.d * v * .7; if (D.mv === 'hop' && e.g && e.w8 % 40 === 20) e.vy = -2.6; if (e.w8 > D.wait * (e.rush ? .62 : 1)) { e.st = 'warn'; e.w8 = 0; e.pn = (e.pn + 1 + Math.floor(rnd(S) * Math.max(1, p.pat.length - 1))) % p.pat.length; S.ev.push(['warn', e.k, cx, e.y]); } }
     else if (e.st === 'warn') { e.f = 2; if (e.w8 > (e.rush ? 18 : 28)) { e.st = 'atk'; e.w8 = 0; } }
     else if (e.st === 'atk') { e.f = 3; const o = e.vy; if (p.pat[e.pn % p.pat.length](S, e, h, dx, cx, a, e.w8)) { e.st = 'walk'; e.w8 = 0; } }
-    if (S.t % 1500 === 0) S.it.push({ k: 'w_' + C.WP[1 + Math.floor(rnd(S) * 6)].k, x: h.x + (h.x > (a.x0 + a.x1) / 2 ? -80 : 80), y: a.fy - 12 });
+    if (S.t % 1500 === 0) S.it.push({ k: 'w_' + C.WP[C.RW[Math.floor(rnd(S) * C.RW.length)]].k, x: h.x + (h.x > (a.x0 + a.x1) / 2 ? -80 : 80), y: a.fy - 12 });
   }
   if (hov) { if (e.y0 === undefined) e.y0 = a.fy - e.h - 8; e.x += e.vx; e.y += (e.y0 - 10 + Math.sin(S.t / 32) * 12 - e.y) * .06; e.g = 1; } else phys(S, e);
 };
