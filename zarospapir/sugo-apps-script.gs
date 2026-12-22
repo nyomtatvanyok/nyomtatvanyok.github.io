@@ -1493,7 +1493,7 @@ function tegnapiZaras(p) {
   if (db >= 60) dob('Túl sok kérés rövid idő alatt. Próbáld újra később.', 'LOCKED');
   cache.put(ck, String(db + 1), 3600);
   var nap = Number(p.nap);
-  if (nap >= 1 && nap <= 3) {   // „Előző zárások” lenyíló lista: pontosan a kért nap (1 = tegnap … 3 = 3 napja)
+  if (nap >= 0 && nap <= 3) {   // „Az utolsó 3 zárás” lenyíló lista: pontosan a kért nap (0 = ma, 1 = tegnap … 3 = 3 napja)
     var dk = new Date(Date.now() - nap * 24 * 3600 * 1000), lk = napiZarasFajlok(bolt, dk), dks = Utilities.formatDate(dk, 'Europe/Budapest', 'yyyy.MM.dd.');
     if (!lk.length) return { nincs: true, datum: dks, napja: nap };
     return { datum: dks, napja: nap, nev: lk[0].getName(), png: Utilities.base64Encode(lk[0].getBlob().getBytes()) };

@@ -2177,7 +2177,7 @@ window.ceruzaLap = function (keret) {
     </div>
     <p class="uzenet" id="zarolt-jel" hidden></p>
     <div class="tz-lenyilo" id="tegnapi-gomb" hidden>
-      <button type="button" class="gomb-2 tegnapi-gomb" id="tz-lista-gomb" aria-expanded="false" aria-controls="tz-lista"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Előző zárások megtekintése</span><svg class="tz-nyil" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button type="button" class="gomb-2 tegnapi-gomb" id="tz-lista-gomb" aria-expanded="false" aria-controls="tz-lista"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Az utolsó 3 zárás megtekintése</span><svg class="tz-nyil" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <ul class="tz-lista" id="tz-lista" role="menu" hidden></ul>
     </div>
   </section>
@@ -10392,13 +10392,29 @@ let tzElozo = null, tzUrl = '';
 const TZ_NAPOK = 3;
 function tzNapDatum(n) { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - n); return d; }
 function tzDatumSzoveg(d) { return `${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}.`; }
+/* ha ma már volt zárás ebből a boltból, az is a listába kerül (ma, tegnap, tegnapelőtt); ha nem: tegnap, 2 és 3 napja */
+const tzMaTar = {};   // bolt → { van, mikor }
+function tzMaiDatum() { const d = tzNapDatum(0); return `${d.getFullYear()}.${tzDatumSzoveg(d)}`; }
+function tzMaVan() {
+  const t = tzMaTar[allapot.bolt + '|' + tzMaiDatum()];
+  return !!(t && t.van);
+}
+function tzMaKer() {   // csak olvasás: van-e már mai zárás a felhőben (a lista nyitásakor mindig rákérdez)
+  const bolt = allapot.bolt, k = bolt + '|' + tzMaiDatum(); if (!bolt || !gasMod) return;
+  gasHivas('vanZaras', { bolt, datum: tzMaiDatum() }).then(v => {
+    const elotte = tzMaVan(); tzMaTar[k] = { van: !!(v && v.van), mikor: Date.now() };
+    if (bolt === allapot.bolt && tzMaVan() !== elotte && !$('tz-lista').hidden) { tzListaRajz(); tzElotolt(); }
+  }).catch(() => {});
+}
+function tzElsoNap() { return tzMaVan() ? 0 : 1; }
 function tzListaRajz() {
   const ul = $('tz-lista'); ul.textContent = '';
-  for (let n = 1; n <= TZ_NAPOK; n++) {
+  const n0 = tzElsoNap();
+  for (let n = n0; n < n0 + TZ_NAPOK; n++) {
     const d = tzNapDatum(n), li = document.createElement('li'), g = document.createElement('button');
     li.setAttribute('role', 'none'); g.type = 'button'; g.setAttribute('role', 'menuitem');
     const b = document.createElement('b'); b.textContent = tzDatumSzoveg(d);
-    const sm = document.createElement('small'); sm.textContent = '– ' + NAPOK[d.getDay()] + (n === 1 ? ' (tegnap)' : '');
+    const sm = document.createElement('small'); sm.textContent = '– ' + NAPOK[d.getDay()] + (n === 0 ? ' (ma)' : n === 1 ? ' (tegnap)' : '');
     g.append(b, sm); g.addEventListener('click', () => { tzListaZar(); tzNyit(n); });
     li.appendChild(g); ul.appendChild(li);
   }
@@ -10442,19 +10458,19 @@ function tzLeker(bolt, nap) {
   }
   return tzTar.get(k);
 }
-function tzElotolt() { if (!allapot.bolt || !gasMod) return; for (let n = 1; n <= TZ_NAPOK; n++) tzLeker(allapot.bolt, n).catch(() => {}); }
+function tzElotolt() { if (!allapot.bolt || !gasMod) return; const n0 = tzElsoNap(); for (let n = n0; n < n0 + TZ_NAPOK; n++) tzLeker(allapot.bolt, n).catch(() => {}); }
 function tzListaZar() { $('tz-lista').hidden = true; $('tz-lista-gomb').setAttribute('aria-expanded', 'false'); }
 $('tz-lista-gomb').addEventListener('click', () => {
   const nyit = $('tz-lista').hidden;
-  if (nyit) { tzListaRajz(); tzElotolt(); }
+  if (nyit) { tzListaRajz(); tzElotolt(); tzMaKer(); }
   $('tz-lista').hidden = !nyit; $('tz-lista-gomb').setAttribute('aria-expanded', String(nyit));
 });
 document.addEventListener('click', e => { if (!$('tz-lista').hidden && !e.target.closest('#tegnapi-gomb')) tzListaZar(); });
 async function tzNyit(nap) {
   if (!allapot.bolt) return;
-  nap = Number(nap) || 1;
+  nap = Number(nap); if (!(nap >= 0 && nap <= 3)) nap = 1;
   const kertD = tzNapDatum(nap), kertDatum = `${kertD.getFullYear()}.${tzDatumSzoveg(kertD)}`, napNev = NAPOK[kertD.getDay()];
-  tzElozo = $('tz-lista-gomb'); $('tz-cim').textContent = 'Előző zárás'; $('tz-al').textContent = `${allapot.bolt} · ${kertDatum} ${napNev}`;
+  tzElozo = $('tz-lista-gomb'); $('tz-cim').textContent = nap === 0 ? 'Mai zárás' : 'Előző zárás'; $('tz-al').textContent = `${allapot.bolt} · ${kertDatum} ${napNev}`;
   const kep = $('tz-kep'), t = $('tz-tolt'); kep.hidden = true; kep.removeAttribute('src'); t.hidden = false; t.textContent = 'A zárós papír betöltése';
   // százalék: a szerver nem jelzi, hol tart, ezért az eltelt időből becsüljük (lassulva 95%-ig), a végén 100%
   const tk = allapot.bolt + '|' + tzDatumSzoveg(kertD), sor = ++tzSor;
@@ -12449,8 +12465,8 @@ if (ONALLO) {
   $('uj-valtozat').classList.add('fent');
   $('uj-valtozat-szoveg').innerHTML = '<b>Frissült az alkalmazás</b>Frissíts, amikor végeztél a zárással.';
 }
-const VALTOZAT = '20261221192605';
-const VERZIO_SZAM = '428';   /* hányadik változat (pl. V369) */
+const VALTOZAT = '20261222050825';
+const VERZIO_SZAM = '429';   /* hányadik változat (pl. V369) */
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
