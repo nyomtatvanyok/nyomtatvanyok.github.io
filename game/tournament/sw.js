@@ -7,7 +7,7 @@ self.addEventListener('activate', e => e.waitUntil((async () => {
   if (regi) for (const c of await self.clients.matchAll({ type: 'window' })) c.navigate(c.url).catch(() => 0);
 })()));
 self.addEventListener('fetch', e => {
-  const u = new URL(e.request.url); if (e.request.method !== 'GET' || u.origin !== location.origin) return;
+  const u = new URL(e.request.url); if (e.request.method !== 'GET' || u.origin !== location.origin || u.pathname.endsWith('version.json')) return;
   e.respondWith((async () => { const c = await caches.open(TAR); if (u.pathname.endsWith('.bin.gz')) { const t = await c.match(e.request); if (t) return t; }
     try { const r = await fetch(e.request); if (r.ok) c.put(e.request, r.clone()); return r; } catch (h) { const t = await c.match(e.request, { ignoreSearch: e.request.mode === 'navigate' }); if (t) return t; throw h; } })());
 });
