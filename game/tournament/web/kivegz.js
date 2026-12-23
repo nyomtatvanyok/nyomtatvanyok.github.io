@@ -44,6 +44,7 @@ const KIV = {
   ellenor: [['ELŐRE KITÖLTVE', 'torol', { cim: 'Jelenléti ív – előre kitöltve', gomb: 'Sor kihúzása' }, 'Aláírás van. Ember nincs.'], ['HIÁNY A KASSZÁBAN', 'elkob', { l: [['bolt', 'ÜZLET'], ['erme', 'VÁLTÓPÉNZ'], ['ruha', 'MUNKARUHA']], sz: 'LELTÁRHIÁNY' }, 'Ezt levonjuk. Mindet.']],
   tulaj: [['ÚJ IRÁNY', 'elvisz', { m: 'kamion', s: .85 }, 'Más lett a stratégia. Nélküled.'], ['ALAPKŐ', 'szobor', { c: [.8, .75, .6], t: 'beton' }, 'Kitettük volna a kertbe.']],
   los: [['ÜZLET MEGSZÜNTETVE', 'torol', { cim: 'LOS – hálózati optimalizálás', gomb: 'Erőforrás felszabadítása' }, 'Megtakarítás: egy fő. Hatékonyság: száz százalék.'], ['TÖMÖRÍTÉS', 'zsugor', { m: 'monitor', s: 1.6 }, 'Tömörítve. A kicsomagolás nem támogatott.']],
+  leltar: [['HIÁNYKÉNT LEÍRVA', 'torol', { cim: 'Leltárív – 2026. december 31.', gomb: 'Leírás selejtként' }, 'Darabszám: nulla. Stimmel.'], ['BEDOBOZOLVA', 'vissza', { m: 'doboz', v: 'kamion', t: 'Szia! Ezt már tavaly is visszaküldtük.' }, 'Akkor jövőre újraszámoljuk.']],
   pek: [['HAJNALI SÜTÉS', 'atvalt', { m: 'vekni', s: 5.5 }, 'Ropogós lett. Szívből sütöttem.'], ['MEGKELT', 'lufi', {}, 'Túl sok élesztő. Kezdő hiba.']]
 };
 const KIR = [['↓', '→'], ['←', '→'], ['↓', '←'], ['→', '↓'], ['←', '↓'], ['→', '←']], KIG = { K: 'ÜTÉS', N: 'ERŐS', R: 'RÚGÁS' };

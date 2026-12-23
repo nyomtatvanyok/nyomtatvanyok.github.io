@@ -1,6 +1,6 @@
 /* Az utolsó pékség – főmenü: rövid lista, a háttérben a történet jelenetei */
 'use strict';
-const JATEKOK = [['AZ UTOLSÓ PÉKSÉG', '3D verekedés, 43 harcos', 'ikon-192.png', ''], ['PÉKPOKOL', 'Futós, ugrálós platformjáték', '../icons/pp-192.png', '../']];
+const JATEKOK = [['AZ UTOLSÓ PÉKSÉG', '3D verekedés, 44 harcos', 'ikon-192.png', ''], ['PÉKPOKOL', 'Futós, ugrálós platformjáték', '../icons/pp-192.png', '../']];
 Object.assign(DOLOG, { repulo: G => { G.g([0, 0, 0], [1.5, .2, .2], '15161c', 12, 9); G.b(.15, .02, 0, .6, .05, 3.6, '15161c', 12); G.b(-1.25, .1, 0, .34, .05, 1.1, '15161c', 12); G.b(-1.3, .32, 0, .34, .5, .05, '15161c', 12); for (const z of [-1, 1]) G.g([.45, -.05, z], [.32, .1, .1], '24252c', 12, 6); for (const z of [-1.8, 1.8]) G.g([.15, .04, z], .05, z < 0 ? 'ff2010' : '20ff40', 5, 5); } });
 const VEZF = ['norbi', 'tulaj', 'balint', 'ellenor'], ALLB = { hw: -10, sw: 0, cw: 0, Lx: .12, Ly: -.12, Lz: .32, Lg: .8, Rx: -.12, Ry: -.16, Rz: .36, Rg: .8, cp: -5, np: -3, b: .7, lk: 0 };
 /* a jelenetek: hely, sötétség, alakok [ki, x, z, irány, elfordulás, tartás, fertőzés], kamera eleje-vége, hossz */

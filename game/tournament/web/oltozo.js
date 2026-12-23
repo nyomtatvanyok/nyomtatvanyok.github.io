@@ -37,7 +37,7 @@ const ARU = {
   szo: { n: 'BESZÓLÁSOK', L: [['karacsony', 'Karácsonyi csomag', 150, '🎄'], ['focis', 'Focis csomag', 150, '⚽'], ['nagyi', 'Nagymama-csomag', 200, '👵'], ['ceges', 'Céges e-mail', 200, '📧'], ['koltoi', 'Költői csomag', 200, '🪶'], ['szerver', 'Szervertermi csomag', 250, '🤖']] }
 };
 const ARUK = {}; for (const k in ARU) for (const a of ARU[k].L) ARUK[k + '.' + a[0]] = { k, id: a[0], n: a[1], ar: a[2], j: a[3] };
-const GYOZ0 = { ...KOZOSM.gyoz }, KULONR = { sanyi: ['ing', 'nadrag', 'bunda', 'cipo'], patkany: ['mez', 'nadrag'], kasszar: ['torzs'], kocsitron: ['torzs'], los: ['torzs', 'tagok', 'tagokL', 'tagokR'], turul: ['bor', 'laba'], radioleo: ['r_felso', 'r_nadrag'] };
+const GYOZ0 = { ...KOZOSM.gyoz }, KULONR = { sanyi: ['ing', 'nadrag', 'bunda', 'cipo'], patkany: ['mez', 'nadrag'], kasszar: ['torzs'], kocsitron: ['torzs'], leltar: ['torzs', 'tagok', 'szalag'], los: ['torzs', 'tagok', 'tagokL', 'tagokR'], turul: ['bor', 'laba'], radioleo: ['r_felso', 'r_nadrag'] };
 const RUHA_E = (c, n) => KULONR[c] ? KULONR[c].includes(n) : n.startsWith('r_'), KALAP_E = n => n === 'kalap' || n === 'sisak' || n === 'taxijel';
 const VISEL = c => (window.F && (F.proba && F.probaK === c ? F.proba : F.b.visel[c])) || {};
 const pozBe = c => { const p = VISEL(c).poz; KOZOSM.gyoz[c] = p && POZOK[p] || GYOZ0[c]; };
