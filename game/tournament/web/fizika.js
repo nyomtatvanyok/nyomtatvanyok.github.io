@@ -51,8 +51,8 @@ const RT = ['sp', 'sw', 'sr', 'cp', 'cw', 'cr', 'np', 'nr'].map(n => PN[n]);
   H.tartas = function (dt) {
     const o0 = TART.call(this), st = this.st, V = this.v, J = this.H; if (this.jeg > 0 && st === 'toro') return this.pz || o0; const p = this.pz = Float32Array.from(o0), n = max(1, (dt || 1 / 60) * 60), nyug = st === 'all' && !this.fp_;
     /* egyedi mozdulat, ha épp nem történik semmi */
-    const b = this.be, bek = nyug && !this.vedo && !this.gugg && !this.targy && !this.csup && abs(this.vx) < .3 && !b.x && !b.y && J.all_ === 'harc'; this.nyu = bek ? this.nyu + n : 0;
-    if (!this.ge && this.nyu > (this.gk || 130)) { const L = GESZK[this.c] || GESZA[this.K.A ? this.K.A[0] : ''] || ['nyak'], k = L[Math.floor(rnd(L.length))]; this.ge = { g: GE[k], t: 0, w: 0 }; this.gk = rnd(420, 200); this.nyu = 0; }
+    const b = this.be, bek = nyug && !this.vedo && !this.gugg && !this.targy && abs(this.vx) < .3 && !b.x && !b.y && J.all_ === 'harc'; this.nyu = bek ? this.nyu + n : 0;
+    if (!this.ge && this.nyu > (this.gk || 130)) { const L = this.csup ? CSGE(this.c) : GESZK[this.c] || GESZA[this.K.A ? this.K.A[0] : ''] || ['nyak'], k = L[Math.floor(rnd(L.length))]; this.ge = { g: GE[k], t: 0, w: 0 }; this.gk = rnd(420, 200); this.nyu = 0; }
     if (this.gyut && nyug && !this.ge) { this.ge = { g: GE[this.gyut], t: 0, w: 0 }; this.gyut = 0; }
     if (this.ge) { const G = this.ge; G.t += n; const u = G.t / G.g[0]; G.w = bek && u < .86 ? min(1, G.w + .1 * n) : max(0, G.w - .13 * n); if (u >= 1 || !bek && G.w <= 0 || !nyug) this.ge = null; else { const q = G.g[1](min(1, u)); for (const k in q) p[PN[k]] = lp(p[PN[k]], q[k], sm(G.w)); } }
     this.fertMoz(p, n, nyug);
