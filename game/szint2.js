@@ -98,6 +98,7 @@ C.L2 = {
   rkeeper: { n: 'R_KEEPER 2.0', s: 'KÉK HALÁL', d: 'KÉK LÉZER ÉS HIBAÜZENETEK SPIRÁLJA', e: [['lezer', { e: 13 }], ['spiral', { n: 10 }]], f: ['HIBAÜZENET', 'nagy'], c: ['#4a9aff', '#1a2a5a', '#04081c'], g: 'u9_blokk', o: 'gep' },
   sztal: { n: 'SZTÁLINZER EXPRESSZ', s: 'ÖTVENÉVES TERV', d: 'A PÁNCÉLMOZDONY ÁTGÁZOL MINDENKIN, KÖZBEN ÓRIÁSLINZEREK ZUHANNAK', e: [['roham', { e: 30 }], ['oriasi', { n: 120 }]], f: ['LEKVÁRBOMBA', 'rob'], c: ['#ff5a3a', '#ffd84a', '#3a0806'], g: 'u9_linz', o: 'lang' },
   mao: { n: 'A NAGY KELT VEZÉR', s: 'TÚLKELT FORRADALOM', d: 'TÉSZTAFAL INDUL MINDKÉT IRÁNYBA, A FÖLDBŐL KOVÁSZ TÖR FEL', e: [['fal', { n: 70, e: 20 }], ['gejzir']], f: ['KELT GOMBÓC', 'nagy'], c: ['#ffe0a0', '#ff5a3a', '#4a1c08'], g: 'u9_teszta', o: 'kovek' },
+  lisan: { n: 'A MÁK URA', s: 'BETELJESEDIK A PRÓFÉCIA', d: 'AZ ÓRIÁSBEJGLI ÁTGÁZOL MINDENKIN, KÉK MÁKGOLYÓK CIKÁZNAK, ÉS KITÖR A HOMOK', e: [['roham', { e: 32 }], ['cikaz', { n: 45, e: 18 }], ['gejzir', { n: 100 }]], f: ['KÉK MÁKGOLYÓ', 'kov'], c: ['#4ab0ff', '#ffb04a', '#0a1430'], g: 'u9_bejg', o: 'palast' },
   suni: { n: 'SÜNI PROFESSZOR', s: 'ÉRETTSÉGI TÉTEL', d: 'ÓRIÁSI PIROS X ZUHAN LE, UTÁNA X-EK ZÁPORA', e: [['oriasi', { n: 110 }], ['zapor', { n: 12, e: 22 }]], f: ['CERUZADÁRDA', 'at'], c: ['#ff4a3a', '#3a8a44', '#0c2410'], g: 'u9_x', o: 'tuske' }
 };
 })(typeof window !== 'undefined' ? window : globalThis);
