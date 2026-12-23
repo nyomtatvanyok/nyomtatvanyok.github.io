@@ -1,6 +1,6 @@
 {
-  "name": "Lipóti: The Last Bakery – Apocalypse Tournament 1992",
-  "short_name": "Apocalypse 1992",
+  "name": "Lipóti: Az utolsó pékség – Apokalipszis bajnokság 1992",
+  "short_name": "Utolsó pékség 1992",
   "description": "Kieséses verekedős játék: 34 Lipóti üzletből csak egy maradhat.",
   "id": "./", "start_url": "./", "scope": "./",
   "display": "fullscreen", "display_override": ["fullscreen", "standalone"], "orientation": "landscape", "lang": "hu",

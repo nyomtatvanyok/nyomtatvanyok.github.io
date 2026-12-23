@@ -1,4 +1,4 @@
-/* APOCALYPSE TOURNAMENT 1992 - rajzmotor 2: a testrészek a referenciaképből vannak kivágva teljes felbontásban.
+/* APOKALIPSZIS BAJNOKSÁG 1992 - rajzmotor 2: a testrészek a referenciaképből vannak kivágva teljes felbontásban.
    Minden képkocka valós időben készül a csontvázból (Vaz, mozgas.js): nincs előre sütött, csúsztatott kép. */
 (function (G) {
 'use strict';

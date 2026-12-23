@@ -1,0 +1,26 @@
+/* Az utolsó pékség 3 – matek: vektor, kvaternió, mátrix (oszlopfolytonos) */
+'use strict';
+const PI = Math.PI, sin = Math.sin, cos = Math.cos, abs = Math.abs, min = Math.min, max = Math.max, sqrt = Math.sqrt, cl = (v, a, b) => v < a ? a : v > b ? b : v, lp = (a, b, t) => a + (b - a) * t, sm = t => { t = cl(t, 0, 1); return t * t * (3 - 2 * t); }, rnd = (a = 1, b = 0) => b + Math.random() * (a - b), D2 = PI / 180;
+const v3 = (x = 0, y = 0, z = 0) => [x, y, z], add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]], sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], mul = (a, s) => [a[0] * s, a[1] * s, a[2] * s], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], ln = a => sqrt(dot(a, a)), nr = a => { const l = ln(a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }, lp3 = (a, b, t) => [lp(a[0], b[0], t), lp(a[1], b[1], t), lp(a[2], b[2], t)];
+const Q = {
+  id: () => [0, 0, 0, 1], ax: (a, t) => { const s = sin(t / 2); return [a[0] * s, a[1] * s, a[2] * s, cos(t / 2)]; },
+  mul: (a, b) => [a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1], a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0], a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3], a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2]],
+  rot: (q, v) => { const [x, y, z, w] = q, tx = 2 * (y * v[2] - z * v[1]), ty = 2 * (z * v[0] - x * v[2]), tz = 2 * (x * v[1] - y * v[0]); return [v[0] + w * tx + y * tz - z * ty, v[1] + w * ty + z * tx - x * tz, v[2] + w * tz + x * ty - y * tx]; },
+  inv: q => [-q[0], -q[1], -q[2], q[3]], nr: q => { const l = Math.hypot(q[0], q[1], q[2], q[3]) || 1; return [q[0] / l, q[1] / l, q[2] / l, q[3] / l]; },
+  /* yaw (y), pitch (x), roll (z) fokban */
+  e: (x, y, z) => Q.mul(Q.mul(Q.ax([0, 1, 0], (y || 0) * D2), Q.ax([1, 0, 0], (x || 0) * D2)), Q.ax([0, 0, 1], (z || 0) * D2)),
+  sl: (a, b, t) => { let d = a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3], s = 1; if (d < 0) { d = -d; s = -1; } const u = 1 - t; return Q.nr([a[0] * u + b[0] * t * s, a[1] * u + b[1] * t * s, a[2] * u + b[2] * t * s, a[3] * u + b[3] * t * s]); },
+  ft: (a, b) => { a = nr(a); b = nr(b); const d = dot(a, b); if (d < -.9999) { let c = cross(a, [1, 0, 0]); if (ln(c) < .01) c = cross(a, [0, 0, 1]); return Q.ax(nr(c), PI); } const c = cross(a, b); return Q.nr([c[0], c[1], c[2], 1 + d]); },
+  /* bázisból: a két bemeneti irány (fő, segéd) → két cél irány */
+  b2: (a, ah, b, bh) => { const f = (u, v) => { u = nr(u); let w = nr(cross(u, v)); return [u, cross(w, u), w]; }, A = f(a, ah), B = f(b, bh); const m = []; for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) m[i * 3 + j] = B[0][i] * A[0][j] + B[1][i] * A[1][j] + B[2][i] * A[2][j]; return Q.m(m); },
+  m: m => { const t = m[0] + m[4] + m[8]; let q; if (t > 0) { const s = sqrt(t + 1) * 2; q = [(m[7] - m[5]) / s, (m[2] - m[6]) / s, (m[3] - m[1]) / s, s / 4]; } else if (m[0] > m[4] && m[0] > m[8]) { const s = sqrt(1 + m[0] - m[4] - m[8]) * 2; q = [s / 4, (m[1] + m[3]) / s, (m[2] + m[6]) / s, (m[7] - m[5]) / s]; } else if (m[4] > m[8]) { const s = sqrt(1 + m[4] - m[0] - m[8]) * 2; q = [(m[1] + m[3]) / s, s / 4, (m[5] + m[7]) / s, (m[2] - m[6]) / s]; } else { const s = sqrt(1 + m[8] - m[0] - m[4]) * 2; q = [(m[2] + m[6]) / s, (m[5] + m[7]) / s, s / 4, (m[3] - m[1]) / s]; } return Q.nr(q); }
+};
+const M4 = {
+  id: () => { const m = new Float32Array(16); m[0] = m[5] = m[10] = m[15] = 1; return m; },
+  mul: (a, b, o = new Float32Array(16)) => { for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3]; return o; },
+  trs: (t, q, s = 1, o = new Float32Array(16)) => { const [x, y, z, w] = q, S = typeof s === 'number' ? [s, s, s] : s; o[0] = (1 - 2 * (y * y + z * z)) * S[0]; o[1] = 2 * (x * y + z * w) * S[0]; o[2] = 2 * (x * z - y * w) * S[0]; o[3] = 0; o[4] = 2 * (x * y - z * w) * S[1]; o[5] = (1 - 2 * (x * x + z * z)) * S[1]; o[6] = 2 * (y * z + x * w) * S[1]; o[7] = 0; o[8] = 2 * (x * z + y * w) * S[2]; o[9] = 2 * (y * z - x * w) * S[2]; o[10] = (1 - 2 * (x * x + y * y)) * S[2]; o[11] = 0; o[12] = t[0]; o[13] = t[1]; o[14] = t[2]; o[15] = 1; return o; },
+  per: (f, a, n, r) => { const m = new Float32Array(16), t = 1 / Math.tan(f / 2); m[0] = t / a; m[5] = t; m[10] = (r + n) / (n - r); m[11] = -1; m[14] = 2 * r * n / (n - r); return m; },
+  ort: (l, r, b, t, n, f) => { const m = M4.id(); m[0] = 2 / (r - l); m[5] = 2 / (t - b); m[10] = -2 / (f - n); m[12] = -(r + l) / (r - l); m[13] = -(t + b) / (t - b); m[14] = -(f + n) / (f - n); return m; },
+  look: (e, c, roll = 0) => { const z = nr(sub(e, c)), u = [sin(roll), cos(roll), 0]; const x = nr(cross(u, z)), y = cross(z, x), m = M4.id(); m[0] = x[0]; m[4] = x[1]; m[8] = x[2]; m[1] = y[0]; m[5] = y[1]; m[9] = y[2]; m[2] = z[0]; m[6] = z[1]; m[10] = z[2]; m[12] = -dot(x, e); m[13] = -dot(y, e); m[14] = -dot(z, e); return m; },
+  pt: (m, v) => { const w = m[3] * v[0] + m[7] * v[1] + m[11] * v[2] + m[15]; return [(m[0] * v[0] + m[4] * v[1] + m[8] * v[2] + m[12]) / w, (m[1] * v[0] + m[5] * v[1] + m[9] * v[2] + m[13]) / w, (m[2] * v[0] + m[6] * v[1] + m[10] * v[2] + m[14]) / w, w]; }
+};
