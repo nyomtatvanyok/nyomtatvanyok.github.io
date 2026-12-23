@@ -65,7 +65,7 @@ const RT = ['sp', 'sw', 'sr', 'cp', 'cw', 'cr', 'np', 'nr'].map(n => PN[n]);
     /* félig szabad végtagok esés közben */
     const rw = this.fp_ ? 0 : st === 'rep' ? .85 : st === 'ko' ? .8 : st === 'fek' ? .75 : st === 'fogva' ? .6 : 0; V.rw = rw ? min(rw, (V.rw || 0) + .16 * n) : (V.rw || 0) * Math.pow(.72, n); V.rk = st === 'rep' ? .05 : st === 'fek' || st === 'ko' ? .09 : .07;
     /* kétkezes fogás: a bal kéz a nyélen marad, ha a mozdulat nem használja másra */
-    const f2 = FOG2[this.c]; let k2 = 0; if (f2 !== undefined && !this.targy && !this.csup && !this.ge) { V.f2 = f2; if (st === 'all' || st === 'blokk') k2 = 1; else if (st === 'tam' && this.M && this.M.h && this.M.h[0] && this.M.h[0].fegyver) k2 = 1; } if (this.ell_k > 0) k2 = this.ell_k; V.k2 = lp(V.k2 || 0, k2, k2 ? .16 : .4); V.k2kez = this.ell_k > 0 ? 1 : 0; return p; };
+    const f2 = FOG2[this.c]; let k2 = 0; if (f2 !== undefined && !this.civ && !this.targy && !this.csup && !this.ge) { V.f2 = f2; if (st === 'all' || st === 'blokk') k2 = 1; else if (st === 'tam' && this.M && this.M.h && this.M.h[0] && this.M.h[0].fegyver) k2 = 1; } if (this.ell_k > 0) k2 = this.ell_k; V.k2 = lp(V.k2 || 0, k2, k2 ? .16 : .4); V.k2kez = this.ell_k > 0 ? 1 : 0; return p; };
   /* a LOS-fertőzés mozgása: 20% rángás, 40% megtorpanás, 60% gépies, 80% zavar, és ellenállás */
   H.fertMoz = function (p, n, nyug) { const J = this.H, w = this.fe || J.fert && J.fert[this.c] || 0; this.ell_k = 0; if (w < .15) return; const T = this.ft_ = (this.ft_ || 0) + n;
     if (!this.fr || T > this.fr.v) { const r = rnd(); this.fr = { t: T, v: T + rnd(190, 70) * (1.2 - w * .5), k: w >= .6 && r < .34 ? 'ell' : w >= .4 && r < .6 ? 'all' : 'rang', s: rnd() < .5 ? 1 : -1 }; } const F = this.fr, a = T - F.t;

@@ -13,7 +13,7 @@ const BEV = () => BEVO().map((O, i) => ({ ...O, kj: i < 12 }));
 const BEVO = () => [
   { cim: 'I. A KEZDETEK', l: 'ket', ze: 3, kep: [
     { h: 'uzem 0', ures: 1, k: [['pek', -.6, 1, 'all', 0, { yaw: -40, hw: 10 }]], cam: [.6, 1.5, 4.6, .2, 1.3, 0, .8], cam2: [.2, 1.5, 3.2, -.2, 1.3, 0, .72], hat: 'liszt', hang: 'kakas', sz: [['-', '1992. Lipót.'], ['-', 'Minden egy egyszerű gondolattal kezdődött.'], ['-', 'Jó kenyeret sütni. Tisztességes munkával. Embereknek.']] },
-    { html: TERKEP(), sz: [['-', 'Egy kis pékségből évtizedek alatt hatalmas hálózat épült. Üzletek nyíltak, emberek százai kaptak munkát, és minden hajnalban több ezer vásárlóhoz jutott el a friss kenyér.']] }] },
+    { html: TERKEP2(), sz: [['-', 'Egy kis pékségből évtizedek alatt hatalmas hálózat épült. Üzletek nyíltak, emberek százai kaptak munkát, és minden hajnalban több ezer vásárlóhoz jutott el a friss kenyér.']] }] },
   { l: 'ket', kep: [
     { html: EXC(0) + EXC(1) + EXC(2), hang: 'papir', sz: [['-', 'A vállalkozás növekedett. A feladatok megsokszorozódtak. A vezetőségnek pedig egyre nehezebb lett mindent átlátnia.']] },
     { h: 'kozpont 0', k: [['joci', 0, 1, 'all', 0, { np: 12, hw: 20, i: .4 }]], cam: [.9, 1.7, 2, 0, 1.55, 0, .62], cam2: [.6, 1.7, 1.5, 0, 1.6, 0, .6], sz: [['-', 'Szükség volt valamire, ami megkönnyíti az emberek munkáját.'], ['-', 'És ezzel elkövették történelmük legnagyobb hibáját.']] }] },
@@ -79,7 +79,7 @@ const BEVO = () => [
 const EPI = v => [
   { cim: 'A RENDSZER LEÁLLT', l: 'ket', ze: 3, kep: [
     { h: 'kozpont 1', hat: 'fust', k: [['tulaj', -.9, 1, 'all', 0, { yaw: -40, hw: 10, b: .6 }], ['joci', .9, -1, 'all', 0]], cam: [0, 1.5, 3.5, 0, 1.35, 0, .68], sz: [['tulaj', 'Mi történt?'], ['joci', 'Röviden? Sikerült jelentősen csökkenteni az adminisztrációt.'], ['tulaj', 'És az üzletek?']] },
-    { html: '<div class="terkep"><svg viewBox="0 0 100 80" preserveAspectRatio="none"><path d="M8 40 L14 26 L24 24 L34 30 L46 28 L54 26 L66 18 L82 14 L94 22 L88 36 L78 48 L70 62 L52 70 L36 74 L22 68 L10 58 Z"/></svg><i style="left:50%;top:46%"><b>' + KB(v) + '</b></i></div>', sz: [['joci', 'Most már egy Excel is elég lesz.']] }] },
+    { html: TERKEP1(v), sz: [['joci', 'Most már egy Excel is elég lesz.']] }] },
   { l: 'egy', kep: [{ h: KH(v), hat: 'liszt', k: [[v, -.8, 1, 'gyoz', 30, { v: 0 }], ['pek', 1, -1, 'all', 0]], cam: [.2, 1.5, 3.6, 0, 1.3, 0, .7], cam2: [.2, 1.7, 5, 0, 1.4, 0, .74], sz: [['-', KAR[v].veg], ['-', 'Az emberiség győzött.'], ['-', 'A rendszer, amelyet azért hoztak létre, hogy megkönnyítse az életüket, végül majdnem mindent elvett tőlük.'], ['-', 'De most lehetőséget kaptak az újrakezdésre.']] }] },
   { l: 'egy', ido: 300, kep: [{ html: '<div class="focim fek"><em>HÁROM HÓNAPPAL KÉSŐBB</em></div>', sz: [], ido: 2600 }] },
   { l: 'ket', kep: [
