@@ -1,5 +1,5 @@
 /* Net nélküli működés: előbb a net, ha nincs, a tároló. Az alakok (ki mappa) verziószámmal jönnek, azok a tárolóból. */
-const TAR = 'lipoti-v3-3.1.4';
+const TAR = 'lipoti-v3-3.2.0';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil((async () => {
   const l = await caches.keys(), regi = l.some(k => k.startsWith('lipoti-apokalipszis')); await Promise.all(l.filter(k => (k.startsWith('lipoti-v3-') || k.startsWith('lipoti-apokalipszis')) && k !== TAR).map(k => caches.delete(k))); await self.clients.claim();
