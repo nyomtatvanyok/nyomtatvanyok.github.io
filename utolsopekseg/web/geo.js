@@ -2,8 +2,8 @@
 'use strict';
 const szn = c => typeof c === 'string' ? [parseInt(c.slice(0, 2), 16) / 255, parseInt(c.slice(2, 4), 16) / 255, parseInt(c.slice(4, 6), 16) / 255] : c;
 class Geo {
-  constructor() { this.d = []; this.i = []; this.M = null; }
-  v(p, n, c, ao, u, v, m) { if (this.M) { p = add(Q.rot(this.M.q, p), this.M.t); n = Q.rot(this.M.q, n); } this.d.push(p[0], p[1], p[2], n[0], n[1], n[2], c[0], c[1], c[2], ao, u, v, m); return this.d.length / 13 - 1; }
+  constructor() { this.d = []; this.i = []; this.M = null; this.o = null; }
+  v(p, n, c, ao, u, v, m) { if (this.M) { p = add(Q.rot(this.M.q, p), this.M.t); n = Q.rot(this.M.q, n); } if (this.o) p = add(p, this.o); this.d.push(p[0], p[1], p[2], n[0], n[1], n[2], c[0], c[1], c[2], ao, u, v, m); return this.d.length / 13 - 1; }
   /* négyszög: a,b,c,d az óramutatóval ellentétesen kívülről nézve; uv: [u0,v0,u1,v1] */
   q(a, b, c, d, s, m = 0, uv = [0, 0, 1, 1], ao = [1, 1, 1, 1], n) { s = szn(s); n = n || nr(cross(sub(b, a), sub(d, a))); const k = this.v(a, n, s, ao[0], uv[0], uv[1], m); this.v(b, n, s, ao[1], uv[2], uv[1], m); this.v(c, n, s, ao[2], uv[2], uv[3], m); this.v(d, n, s, ao[3], uv[0], uv[3], m); this.i.push(k, k + 1, k + 2, k, k + 2, k + 3); return this; }
   /* doboz: középpont, méret; r: letört él */
