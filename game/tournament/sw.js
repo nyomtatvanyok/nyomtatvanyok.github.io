@@ -1,12 +1,9 @@
-/* Net nélküli működés. A nevet minden kiadásnál léptetni kell. */
-const VERZIO = 'lipoti-apokalipszis-v2.1.0';
-const FAJLOK = ['./', 'index.html', 'manifest.webmanifest', 'version.json', 'ikon-192.png', 'ikon-512.png',
-  't/pos.js', 't/betu.js', 't/karakterek.js', 't/szoveg.js', 't/harc.js', 't/torna.js', 't/rig.js', 't/ruha.js', 't/vegzo.js', 't/fej.js', 't/mozgas.js', 't/targy.js', 't/szinter.js', 't/rajz.js', 't/jelenet.js', 't/hang.js', 't/iranyit.js', 't/fo.js',
-  't/test.png', 't/anyag.png', 't/korvonal.png', 't/bolt.png', 't/kellek.png', 't/eredeti.png', 't/betu.png', 't/arc_pek.png', 't/arc_ell.png'];
-self.addEventListener('install', e => { e.waitUntil(caches.open(VERZIO).then(c => c.addAll(FAJLOK.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())); });
-self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(l => Promise.all(l.filter(k => k.startsWith('lipoti-apokalipszis') && k !== VERZIO).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
+/* Net nélküli működés: előbb a net, ha nincs, a tároló. Az alakok (ki mappa) verziószámmal jönnek, azok a tárolóból. */
+const TAR = 'lipoti-v3-3.1.3';
+self.addEventListener('install', () => self.skipWaiting());
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(l => Promise.all(l.filter(k => (k.startsWith('lipoti-v3-') || k.startsWith('lipoti-apokalipszis')) && k !== TAR).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
-  const u = new URL(e.request.url);
-  if (e.request.method !== 'GET' || u.origin !== location.origin || u.pathname.endsWith('version.json')) return;
-  e.respondWith(caches.open(VERZIO).then(c => c.match(e.request.mode === 'navigate' ? 'index.html' : e.request, { ignoreSearch: true })).then(r => r || fetch(e.request)));
+  const u = new URL(e.request.url); if (e.request.method !== 'GET' || u.origin !== location.origin) return;
+  e.respondWith((async () => { const c = await caches.open(TAR); if (u.pathname.endsWith('.bin.gz')) { const t = await c.match(e.request); if (t) return t; }
+    try { const r = await fetch(e.request); if (r.ok) c.put(e.request, r.clone()); return r; } catch (h) { const t = await c.match(e.request, { ignoreSearch: e.request.mode === 'navigate' }); if (t) return t; throw h; } })());
 });

@@ -1,5 +1,5 @@
 // Lipóti Bakery Adventure – offline működés. Új kiadásnál a VERZIO értékét, a main.js VERSION értékét és a version.json fájlt kell növelni.
-const VERZIO = 'lipoti-game-v9.3.0';
+const VERZIO = 'lipoti-game-v9.4.0';
 const FAJLOK = ['./', './index.html', './atlas.js', './core.js', './enemies.js', './bosses.js', './bosses4.js', './los.js', './levels.js', './levels3.js', './levels4.js', './content.js', './content4.js', './legenda.js', './mitikus.js', './uzem.js', './parbeszed.js', './uzemszov.js', './mitkep.js', './uzemkep.js', './birodalom.js', './birszov.js', './birkep.js', './fegyver.js', './kopetusi.js', './kieges.js', './kiegszov.js', './ujbir.js', './lisan.js', './terulet.js', './szint2.js', './bolt.js', './kiegkep.js', './l2lap.js', './l2rajz.js', './menu.js', './l2.png', './online.js', './audio.js', './bg.js', './bg3.js', './bg4.js', './bg5.js', './main.js', './atlas.png', './los.png', './los_kez.png', './manifest.webmanifest', './icons/pp-192.png', './icons/pp-512.png', './icons/pp-apple.png', './icons/pp-mask-192.png', './icons/pp-mask-512.png'];
 const tolt = async () => { const c = await caches.open(VERZIO); await c.addAll(FAJLOK.map(u => new Request(u, { cache: 'reload' }))); };
 // az új kiadás letöltés után megvárja, hogy a játékos a játékban jóváhagyja; csak a verziófigyelő nélküli régi kiadásokat (1.0, 3.0) váltja azonnal

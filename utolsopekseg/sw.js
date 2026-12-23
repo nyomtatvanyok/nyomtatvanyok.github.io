@@ -1,9 +1,3 @@
-/* Net nélküli működés: előbb a net, ha nincs, a tároló. Az alakok (ki mappa) verziószámmal jönnek, azok a tárolóból. */
-const TAR = 'lipoti-v3-3.1.0';
+/* A játék a /game/tournament/ címre költözött: ez a régi háttérszolgáltatás leállítja magát. */
 self.addEventListener('install', () => self.skipWaiting());
-self.addEventListener('activate', e => e.waitUntil(caches.keys().then(l => Promise.all(l.filter(k => k.startsWith('lipoti-v3-') && k !== TAR).map(k => caches.delete(k)))).then(() => self.clients.claim())));
-self.addEventListener('fetch', e => {
-  const u = new URL(e.request.url); if (e.request.method !== 'GET' || u.origin !== location.origin) return;
-  e.respondWith((async () => { const c = await caches.open(TAR); if (u.pathname.endsWith('.bin.gz')) { const t = await c.match(e.request); if (t) return t; }
-    try { const r = await fetch(e.request); if (r.ok) c.put(e.request, r.clone()); return r; } catch (h) { const t = await c.match(e.request, { ignoreSearch: e.request.mode === 'navigate' }); if (t) return t; throw h; } })());
-});
+self.addEventListener('activate', e => e.waitUntil((async () => { await self.registration.unregister(); for (const c of await self.clients.matchAll({ type: 'window' })) c.navigate(c.url).catch(() => 0); })()));
