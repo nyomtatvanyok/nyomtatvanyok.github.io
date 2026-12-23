@@ -1,6 +1,6 @@
 /* Az utolsó pékség 3 – kezelőfelület, irányítás, menü */
 'use strict';
-const VERZIO = '3.1.3';
+const VERZIO = '3.1.4';
 const $ = s => document.querySelector(s), KULCS = 'lipoti_v3';
 const TORT = { sanyi: 'Strici Sanyi a Nyugati aluljárójának koronázatlan császára. Leopárdbundáját „egy barátjától kapta”, a telefonját 2019 óta nem tette le. Amikor kitört az apokalipszis, ő volt az egyetlen, akinek nem változott meg a napirendje.', patkany: 'Az Újpest központ alatti csatornában született, majd három évnyi eredménytelen irtás és egy raklapnyi lejárt energiaital tette azzá, ami. Két méter izom, aranyfog és szurkolói mez.' };
 const LEIR = { sanyi: { S_: 'Odarántja magához az ellenfelet, aztán el is küldi.', Se: 'Rohanás közben ellopja az energiáját.', S_le: 'Alulról jön, állva nem véd.', Sh: 'Rózsaszín felhő, elvakítja az ellenfelet.', un: 'Aluljárói éjszaka', U: 'Füttyent, elmegy az áram, és megjön az éjszakai közönség.' }, patkany: { S_: 'Megpördül, és a farkával messzire üt.', Se: 'Ráugrik, kapaszkodik, háromszor harap.', S_le: 'Eltűnik a csatornában, és az ellenfél alatt bukkan fel.', Sh: 'Kilenc kicsi rohan a bokádra. Guggolva védhető.', un: 'Rágcsálóirtás elmaradt', U: 'Megreped a padló, és jön az áradat.' } };

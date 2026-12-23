@@ -1,7 +1,11 @@
 /* Net nélküli működés: előbb a net, ha nincs, a tároló. Az alakok (ki mappa) verziószámmal jönnek, azok a tárolóból. */
-const TAR = 'lipoti-v3-3.1.3';
+const TAR = 'lipoti-v3-3.1.4';
 self.addEventListener('install', () => self.skipWaiting());
-self.addEventListener('activate', e => e.waitUntil(caches.keys().then(l => Promise.all(l.filter(k => (k.startsWith('lipoti-v3-') || k.startsWith('lipoti-apokalipszis')) && k !== TAR).map(k => caches.delete(k)))).then(() => self.clients.claim())));
+self.addEventListener('activate', e => e.waitUntil((async () => {
+  const l = await caches.keys(), regi = l.some(k => k.startsWith('lipoti-apokalipszis')); await Promise.all(l.filter(k => (k.startsWith('lipoti-v3-') || k.startsWith('lipoti-apokalipszis')) && k !== TAR).map(k => caches.delete(k))); await self.clients.claim();
+  /* aki még a régi, 2D-s változatot látja, annál azonnal betöltjük az újat */
+  if (regi) for (const c of await self.clients.matchAll({ type: 'window' })) c.navigate(c.url).catch(() => 0);
+})()));
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url); if (e.request.method !== 'GET' || u.origin !== location.origin) return;
   e.respondWith((async () => { const c = await caches.open(TAR); if (u.pathname.endsWith('.bin.gz')) { const t = await c.match(e.request); if (t) return t; }
