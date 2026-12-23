@@ -2,7 +2,7 @@
 'use strict';
 const hx = s => szn(s.replace('#', '')).map(v => v * v * 1.6);
 /* kiegyenlítés: sok száz gépi meccsből mért erő-szorzók (sebzés × k, kapott sebzés ÷ k) */
-const EGYV = {};
+const EGYV = {sanyi: 1.147, erzsi: 1.075, patkany: 0.976, marika: 0.955, harcsa: 0.973, ramona: 1.002, panel: 0.906, geza: 1.13, bela: 0.967, lajos: 0.972, tibi: 1.022, turul: 0.926, milliardos: 0.994, ubul: 0.983, szandi: 1.047, pali: 0.968, kasszar: 0.987, arnold: 1.138, pista: 1.062, ubi: 1.042, szavarius: 0.988, huba: 1.005, roland: 1.033, kocsitron: 1.009, rozalia: 1.172, imre: 0.947, helga: 0.98, ferenc: 0.956, valdo: 1.18, radioleo: 0.956, kalman: 0.978, elemer: 1.032, tomi: 0.976, erno: 1.051, pek: 0.974, norbi: 1.023, joci: 0.973, balint: 0.989, uzemv: 0.992, nav: 0.946, ellenor: 0.973, tulaj: 0.921, los: 0.784};
 class Meccs {
   constructor(M, mods, S, ui, hang) {
     this.M = M; this.S = S; this.ui = ui; this.hg = hang; this.mods = mods; this.t = 0; this.ido = 0; this.res = []; this.pk = []; this.D = new Dolgok(M); this.h = []; this.bot = [0, 1].map(() => new Kellek(M, mods.kellek, n => n === 'bot')); this.tel = [0, 1].map(() => new Kellek(M, mods.kellek, n => n === 'telefon')); this.cam = { e: [0, 1.4, 6], c: [0, 1.1, 0], fov: .62, roll: 0 }; this.nehez = 1; this.mod = 'gyors'; this.vaku = 0; this.sot = 0;  this.kpat = []; this.lyk = []; this.lov = []; this.csa = []; this.shk = 0; this.st = 0; this.las = 0; this.film = null; this.all_ = "menu";
