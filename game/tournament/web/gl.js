@@ -22,7 +22,7 @@ void main(){vec3 c=pow(vC.rgb,vec3(2.2)),n=normalize(vN),V=normalize(uEye-vW);in
  vec3 P=vL;
  if(m==0){float t=fb(P*46.);c*=.86*(.95+.1*t);c=mix(c,c*vec3(1.06,.9,.87),smoothstep(.5,.8,ns(P*13.))*.3);n=normalize(n+(vec3(ns(P*240.),ns(P*240.+7.),ns(P*240.+13.))-.5)*.16);gl=.13;sh=16.;}
  else if(m==1){float a=sin(P.x*900.)*sin(P.y*900.);c*=.93+.07*a;c*=.85+.3*fb(P*14.);gl=.04;}
- else if(m==2){float f=ns(vec3(P.x*150.,P.y*36.,P.z*150.));c*=.5+.95*f;n=normalize(n+(vec3(ns(P*vec3(170,40,170)),ns(P*vec3(170,40,170)+5.),ns(P*vec3(170,40,170)+9.))-.5)*.8);gl=.1;sh=9.;}
+ else if(m==2){float f=ns(vec3(P.x*240.,P.y*62.,P.z*240.));c*=(.66+.62*f)*(.82+.36*ns(P*17.));n=normalize(n+(vec3(ns(P*vec3(170,40,170)),ns(P*vec3(170,40,170)+5.),ns(P*vec3(170,40,170)+9.))-.5)*.8);gl=.1;sh=9.;}
  else if(m==3){vec3 q=P*vec3(17.,15.,17.);vec3 i=floor(q);float d=9.,d2=9.;float id=0.;for(int k=0;k<27;k++){vec3 g=vec3(k%3-1,(k/3)%3-1,k/9-1);vec3 r=vec3(hs3(i+g),hs3(i+g+17.),hs3(i+g+41.));float e=length(g+r-fract(q));if(e<d){d2=d;d=e;id=r.x;}else if(e<d2)d2=e;}float w=ns(P*70.)*.16;float ring=smoothstep(.46+w,.41+w,d)*smoothstep(.17,.23,d-w*.3);float mid=smoothstep(.24,.17,d-w*.3);float f=ns(vec3(P.x*180.,P.y*50.,P.z*180.));c*=.72+.5*f;c=mix(c,vec3(.36,.15,.045)*(.7+.5*f),mid);c=mix(c,vec3(.022,.012,.01),ring*step(.12,id));n=normalize(n+(vec3(f,ns(P*vec3(180,50,180)+5.),ns(P*vec3(180,50,180)+9.))-.5)*.5);gl=.14;sh=10.;}
  else if(m==4){met=1.;gl=1.3;sh=46.;c*=.8+.3*ns(P*60.);}
  else if(m==5){gl=1.;sh=70.;}
