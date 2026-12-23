@@ -3,6 +3,8 @@
 'use strict';
 /* a második kéz helye a fegyver nyelén (méter, a jobb marok az origó; mínusz = a fegyver vége felé) */
 const FOG2 = { pek: -.42, erno: -.44, harcsa: -.42, turul: -.32, radioleo: -.28, kalman: -.38, uzemv: -.3, huba: .3 };
+/* a kézi fegyver hossza a markolattól (m) */
+const FEGH = { arnold: .26, bela: .5, elemer: .6, erno: 1, erzsi: .55, ferenc: .73, geza: .52, harcsa: 1.06, helga: .9, huba: .56, kalman: .95, lajos: .91, marika: .36, milliardos: .81, nav: .33, pali: .55, pek: 1.04, radioleo: .59, roland: 1.08, szandi: 1.07, szavarius: .67, tibi: .63, tomi: .52, tulaj: .8, turul: .74, ubi: .56, ubul: .49, uzemv: .64, valdo: .87 };
 /* lengő, súlyos kézi tárgyak: mennyire lóg és leng */
 const LENG = { nav: 1, erzsi: 1, ramona: .7, imre: .8, joci: .4, bela: .3, balint: 0 };
 /* ---- csontváz ---- */
@@ -43,7 +45,7 @@ const GESZA = { boxer: ['nyak', 'ugral'], laza: ['asit', 'nyak'], fegy: ['nyak',
 /* ---- harcos ---- */
 const RT = ['sp', 'sw', 'sr', 'cp', 'cw', 'cr', 'np', 'nr'].map(n => PN[n]);
 { const H = Harcos.prototype, TART = H.tartas, UJ = H.uj;
-  H.uj = function () { UJ.call(this); this.rsz = null; this.ge = null; this.gv = 0; this.nyu = 0; this.lokF = null; this.huz = 0; if (this.v) { this.v.rw = 0; this.v.k2 = 0; this.v.rg = {}; this.v.lz = null; } };
+  H.uj = function () { UJ.call(this); this.rsz = null; this.ge = null; this.gv = 0; this.nyu = 0; this.lokF = null; this.huz = 0; if (this.v) { this.v.fh = FEGH[this.c]; this.v.rw = 0; this.v.k2 = 0; this.v.rg = {}; this.v.lz = null; } };
   /* a találat lökése a törzs rugóiba: hely, erő szerint */
   H.lok = function (cy, d, big, sz) { const e = min(1.6, .45 + d * .07) * (big ? 1.25 : 1), o = (cy - this.y) / this.mag, S = this.rsz; if (!S) return; const r = rnd() < .5 ? -1 : 1, v = (n, x) => { S.v[RT.indexOf(PN[n])] += x * e; }; if (sz === 'l' || o < .38) { v('sr', 7 * r); v('sp', 6); this.bic = { t: 0, s: r, e }; } else if (o > .7) { v('np', -9); v('nr', 8 * r); v('cw', 5 * r); v('cp', -3); } else { v('sp', 7); v('cp', 6); v('np', 5); v('sw', 4 * r); } };
   H.tartas = function (dt) {
