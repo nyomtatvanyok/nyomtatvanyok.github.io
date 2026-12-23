@@ -32,3 +32,5 @@ const BOMBAT = (regi, uj, L) => { const [bx, by] = [TX(19.05), TY(47.52)], CIM =
 /* a pék harci alapállása: hátsó kéz a nyél végén a csípőnél, első kéz középen, a lapát feje előre és felfelé néz */
 ALAP.pek = poz({ Rx: -.26, Ry: -.62, Rz: .12, Re: 30, Rg: 1, bp: -30, Rt: 150, Rs: -30, Rw: -20 }, ALAP.pek);
 for (const n of ['Rx', 'Ry', 'Rz', 'Re', 'Rg', 'bp', 'Rt', 'Rs', 'Rw']) gugP.pek[PN[n]] = ALAP.pek[PN[n]];
+/* rúgásnál a lábfej visszafeszül: a talp vagy a sarok ér oda, nem a lábujjhegy lóg */
+{ const V = Vaz.prototype, O = V.old; V.old = function (p, h, t, n, dt) { let q = p; for (const s of ['l', 'r']) { const y = p[PN['f' + s + 'y']], k = sm(cl((y - .26) / .2, 0, 1)); if (k > 0 && this.mod && !this.gor) { if (q === p) q = Float32Array.from(p); const i = PN['f' + s + 'p']; q[i] = lp(q[i], -42, k * .85); } } return O.call(this, q, h, t, n, dt); }; }
