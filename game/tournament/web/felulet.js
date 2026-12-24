@@ -1,6 +1,6 @@
 /* Az utolsó pékség 3 – kezelőfelület, irányítás, menü */
 'use strict';
-const VERZIO = '5.2.0';
+const VERZIO = '5.3.0';
 const $ = s => document.querySelector(s), KULCS = 'lipoti_v3';
 const TORT = { sanyi: 'Strici Sanyi a Nyugati aluljárójának koronázatlan császára. Leopárdbundáját „egy barátjától kapta”, a telefonját 2019 óta nem tette le. Amikor kitört az apokalipszis, ő volt az egyetlen, akinek nem változott meg a napirendje.', patkany: 'Az Újpest központ alatti csatornában született, majd három évnyi eredménytelen irtás és egy raklapnyi lejárt energiaital tette azzá, ami. Két méter izom, aranyfog és szurkolói mez.' };
 const LEIR = { sanyi: { S_: 'Odarántja magához az ellenfelet, aztán el is küldi.', Se: 'Rohanás közben ellopja az energiáját.', S_le: 'Alulról jön, állva nem véd.', Sh: 'Rózsaszín felhő, elvakítja az ellenfelet.', un: 'Aluljárói éjszaka', U: 'Füttyent, elmegy az áram, és megjön az éjszakai közönség.' }, patkany: { S_: 'Megpördül, és a farkával messzire üt.', Se: 'Ráugrik, kapaszkodik, háromszor harap.', S_le: 'Eltűnik a csatornában, és az ellenfél alatt bukkan fel.', Sh: 'Kilenc kicsi rohan a bokádra. Guggolva védhető.', un: 'Rágcsálóirtás elmaradt', U: 'Megreped a padló, és jön az áradat.' } };
@@ -89,7 +89,7 @@ class Felulet {
   harcKezd() { } film(b) { document.body.classList.toggle('film', !!b); } villan() { const e = $('#vil'); e.classList.remove('l'); void e.offsetWidth; e.classList.add('l'); }
   kartya(s, c) { const e = $('#kart'); if (!s) { e.classList.remove('l'); return; } e.textContent = s; e.style.setProperty('--c', c || '#fff'); this.anim(e); }
   anim(e) { e.classList.remove('l'); void e.offsetWidth; e.classList.add('l'); }
-  nagy(s, c) { const e = $('#nagy'); e.textContent = s; e.style.setProperty('--c', c); if (s) this.anim(e); } nevtabla(h) { const e = $('#tabla'), N = NEVEK[h.c]; e.className = h.i ? 'j' : ''; e.style.setProperty('--c', N.sz); e.innerHTML = `${N.n}<small>${N.c} · ${N.b}</small>`; this.anim(e); }
+  nagy(s, c) { const e = $('#nagy'); e.textContent = s; e.style.setProperty('--c', c); e.style.fontSize = s && s.length > 15 ? `calc(var(--u)*${max(4.6, 150 / s.length).toFixed(1)})` : ''; if (s) this.anim(e); } nevtabla(h) { const e = $('#tabla'), N = NEVEK[h.c]; e.className = h.i ? 'j' : ''; e.style.setProperty('--c', N.sz); e.innerHTML = `${N.n}<small>${N.c} · ${N.b}</small>`; this.anim(e); }
   szoveg(h, s, ki, nev) { const e = $('#szov'); e.style.setProperty('--c', '#a01828'); e.innerHTML = `<b>${nev || KAR[h.c].n}${ki ? ' · LOS' : ''}:</b> ${s}`; e.classList.add('l'); clearTimeout(this.szt); this.szt = setTimeout(() => e.classList.remove('l'), 1500 + s.length * 55); }
   felirat(i, s) { const e = document.querySelectorAll('.fi')[i], d = document.createElement('div'); d.textContent = s; if (e.children.length > 2) e.firstChild.remove(); e.append(d); setTimeout(() => d.remove(), 1350); }
   kombo(i, n, d, veg) { if (n < 2) return; const e = document.querySelectorAll('.ko')[i]; if (!veg || !e.innerHTML) e.innerHTML = `${n} TALÁLAT<small>${d} sebzés</small>` + (e.dataset.n ? `<em>${e.dataset.n}</em>` : ''); e.classList.add('l'); clearTimeout(e.t); e.t = setTimeout(() => { e.classList.remove('l'); e.dataset.n = ''; }, veg ? 900 : 1700); }
