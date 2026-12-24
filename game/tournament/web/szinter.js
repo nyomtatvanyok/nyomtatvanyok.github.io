@@ -1,6 +1,6 @@
 /* Az utolsó pékség 3 – Nyugati aluljáró és metróperon: helyszín, tárgyak, törmelék */
 'use strict';
-const AT = { W: 2048, H: 3072, uv: {}, cv: null };
+const AT = { W: 2048, H: 4096, uv: {}, cv: null };
 /* a tárgyaló kivetítője: jo = a szép kezdeti idő, különben a vörös kimutatás */
 let KIVJO = 0; const LOSK = (w, h, c = AT.c) => { const tx = (s, x, y, f) => { c.fillStyle = f; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(s, x, y); }; if (KIVJO) { c.fillStyle = '#0c2c34'; c.fillRect(0, 0, w, h); c.font = 'bold 34px Arial'; tx('HÁLÓZATI ÁTTEKINTŐ', w / 2, 40, '#58d8d0'); c.font = '26px Arial'; tx('ÜZLETEK SZÁMA: 34', w / 2, 100, '#a8dcd8'); tx('KÖVETKEZŐ NYITÁS: TAVASSZAL', w / 2, 140, '#a8dcd8'); for (let i = 0; i < 12; i++) { c.fillStyle = '#189080'; c.fillRect(60 + i * 45, h - 30 - (40 + i * 13), 30, 40 + i * 13); } return; } c.fillStyle = '#08080c'; c.fillRect(0, 0, w, h); c.font = 'bold 34px Arial'; tx('HÁLÓZATI OPTIMALIZÁLÁS', w / 2, 40, '#ff5040'); c.font = '26px monospace'; tx('ÜZLETEK SZÁMA: 34', w / 2, 100, '#ff9080'); tx('FENNTARTHATÓ: 1', w / 2, 140, '#ff9080'); for (let i = 0; i < 12; i++) { c.fillStyle = '#d02818'; c.fillRect(60 + i * 45, h - 30 - (180 - i * 14), 30, 180 - i * 14); } c.strokeStyle = '#ffd040'; c.lineWidth = 5; c.beginPath(); c.moveTo(60, 200); c.lineTo(220, 240); c.lineTo(380, 300); c.lineTo(590, 380); c.stroke(); };
 function atlasz() {
@@ -35,6 +35,7 @@ function atlasz() {
   cella('buszpu', 900, 110, (w, h) => { bg('#123a78', w, h); c.font = 'bold 54px Arial'; tx('SOPRON BUSZPÁLYAUDVAR', w / 2, h / 2 + 3, '#fff'); kop(w, h, 40); });
   plakat('pl4', '#3a1a5a', '#e0c0f0', ['JÖVŐ: 5000 FT', 'MÚLT: INGYEN'], (w) => { c.fillStyle = '#6a30a0'; c.beginPath(); c.arc(w / 2, 160, 60, 0, 7); c.fill(); c.fillStyle = '#c0f0ff'; c.beginPath(); c.arc(w / 2 - 18, 140, 16, 0, 7); c.fill(); });
   plakat('pl5', '#202830', '#c0c8d0', ['SELEJT:', 'FÉL DB LÁNGOS'], () => { F(70); tx('17 DKG', 150, 168, '#a01818'); });
+  if (typeof ATL2 === 'function') ATL2(cella, c, F, tx, bg, kop, plakat); if (Y + H > AT.H) console.error('atlasz megtelt', Y + H);
   AT.cv = cv; AT.c = c; return cv;
 }
 const boltNev = (c, w, h, s) => { c.fillStyle = '#7a1a14'; c.fillRect(0, 0, w, h); c.strokeStyle = '#ffd070'; c.lineWidth = 6; c.strokeRect(8, 8, w - 16, h - 16); c.textAlign = 'center'; c.textBaseline = 'middle'; let m = 60; do { c.font = `bold ${m}px Georgia, serif`; m -= 3; } while (c.measureText(s).width > w - 50); c.fillStyle = '#fff0d0'; c.fillText(s, w / 2, h / 2 + 3); };
@@ -96,18 +97,16 @@ class Szinter {
     const M = this.M, P = new Geo(), G = new Geo(), U = new Geo(), L = new Geo(), uv = AT.uv; const L0 = -9, R0 = 8.2;
     P.q([L0, 0, 6], [R0, 0, 6], [R0, 0, -4.6], [L0, 0, -4.6], 'a09a8c', 2);
     /* fal a pékség körül: x -4.6…0.5 nyílás */
-    const Z = -2.5; const fal = (a, b, y0 = 0, y1 = 3.3) => G.q([a, y0, Z], [b, y0, Z], [b, y1, Z], [a, y1, Z], 'cfc8b0', 1, [0, 0, 1, 1], [.55, .55, 1, 1]); fal(L0, -4.7); fal(.6, R0); fal(-4.7, .6, 2.75); G.b((L0 - 4.7) / 2, .1, Z + .03, 4.3, .2, .06, '3a3430', 3); G.b((.6 + R0) / 2, .1, Z + .03, 7.6, .2, .06, '3a3430', 3);
+    const Z = -2.5; const fal = (a, b, y0 = 0, y1 = 3.3) => G.q([a, y0, Z], [b, y0, Z], [b, y1, Z], [a, y1, Z], 'cfc8b0', 1, [0, 0, 1, 1], [.55, .55, 1, 1]); fal(L0, -4.7); fal(.6, 2.7); fal(7, R0); fal(2.7, 7, 2.75); this.folyoso(G, U, L, 2.7, 7); fal(-4.7, .6, 2.75); G.b((L0 - 4.7) / 2, .1, Z + .03, 4.3, .2, .06, '3a3430', 3); G.b(1.65, .1, Z + .03, 2.1, .2, .06, '3a3430', 3);
     G.q([L0, 3.3, -4.6], [R0, 3.3, -4.6], [R0, 3.3, 6], [L0, 3.3, 6], '6a665e', 3); for (let x = -8; x < 9; x += 2.6) G.b(x, 3.16, .6, .3, .3, 6.6, '5c5850', 3); G.c([L0, 2.95, -2.2], [R0, 2.95, -2.2], .07, .07, '8a5a3a', 4, 10); G.c([L0, 3.05, -1.95], [R0, 3.05, -1.95], .045, .045, '7a828a', 4, 8); G.c([L0, 2.86, -2.33], [R0, 2.86, -2.33], .03, .03, 'a03020', 12, 7);
     /* fénycsövek */
     for (const [x, z, h] of [[-6.6, .5, 1], [-2.6, .5, 0], [1.3, .5, 0], [5.2, .5, 2]]) { G.b(x, 3.0, z, 1.7, .06, .24, 'b0b4b4', 12); (h === 1 ? U : L).b(x, 2.95, z, 1.6, .05, .07, 'e8f4ff', 5); }
     const pk = this.pek(G, U, L, 0);
     /* reklámok, falfirka, tábla */
-    G.k([-8.3, .75, Z + .02], [1, 0, 0], [0, 1.4, 0], uv.pl1); G.k([-6.9, .8, Z + .02], [1, 0, 0], [0, 1.4, 0], uv.pl2); G.k([2.6, .85, Z + .02], [.95, 0, 0], [0, 1.33, 0], uv.pl3); G.k([4.5, .5, Z + .015], [2.9, 0, 0], [0, 1.08, 0], uv.falfirka); G.k([-6.35, 2.2, Z + .02], [1.35, 0, 0], [0, .48, 0], uv.firka2);
-    U.k([2.0, 2.45, -1.2], [2.7, 0, 0], [0, .43, 0], uv.metro, 7); G.b(3.35, 2.665, -1.24, 2.8, .52, .06, '20242a', 4); for (const x of [2.2, 4.5]) G.c([x, 2.9, -1.24], [x, 3.3, -1.24], .015, .015, '505458', 4, 6);
+    G.k([-8.3, .75, Z + .02], [1, 0, 0], [0, 1.4, 0], uv.pl1); G.k([-6.9, .8, Z + .02], [1, 0, 0], [0, 1.4, 0], uv.pl2);  G.k([-6.35, 2.2, Z + .02], [1.35, 0, 0], [0, .48, 0], uv.firka2);
+    U.k([3.4, 2.45, -1.2], [2.7, 0, 0], [0, .43, 0], uv.metro, 7); G.b(4.75, 2.665, -1.24, 2.8, .52, .06, '20242a', 4); for (const x of [3.6, 5.9]) G.c([x, 2.9, -1.24], [x, 3.3, -1.24], .015, .015, '505458', 4, 6);
     /* oszlopok */
     for (const x of [1.35, 7.7]) { G.b(x, 1.65, -2.1, .55, 3.3, .55, 'b8b09a', 1); G.b(x, .3, -2.1, .6, .6, .6, '6a3a20', 13); }
-    /* pad */
-    for (let i = 0; i < 3; i++) G.b(6.2, .45, -1.95 + i * .14, 1.5, .04, .11, '9a6a38', 9); for (const x of [5.6, 6.8]) { G.b(x, .22, -1.82, .06, .44, .4, '30343a', 4); } for (let i = 0; i < 2; i++) G.b(6.2, .68 + i * .16, -2.08, 1.5, .11, .04, '9a6a38', 9);
     /* bal vég: rács és lépcső a felszínre */
     for (let i = 0; i < 7; i++) G.b(L0 - .3 - i * .34, .1 + i * .2, .2, .36, .2, 6, '8a847a', 3); for (let z = -2.4; z < 3; z += .3) G.c([L0 + .1, 0, z], [L0 + .1, 3.3, z], .018, .018, '4a4e54', 4, 6, 1, 0); for (const y of [.5, 1.6, 2.7]) G.b(L0 + .1, y, .3, .04, .06, 5.6, '4a4e54', 4); G.q([L0 - 3, 0, 4], [L0 - 3, 0, -4], [L0 - 3, 4, -4], [L0 - 3, 4, 4], '304a78', 5);
     /* jobb vég: mozgólépcső lefelé */
