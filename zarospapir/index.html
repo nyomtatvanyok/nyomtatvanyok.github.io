@@ -8291,6 +8291,7 @@ const KIEMELES_BE = true;    // főkapcsoló: false = a határérték-figyelés 
 const KIEMELES_ALAP = {   // amíg a szerkesztő el nem menti a sajátját (a teszt boltok)
   'Bp, Békásmegyeri Piac': KIEMELES_TESZT, 'Budakalász': KIEMELES_TESZT, 'Szentendre': KIEMELES_TESZT, 'Bp, Bécsi út': KIEMELES_TESZT
 };
+const KIEMELES_INDULO = { 'Bp, Nyugati tér': { maradek: [80000, 90000, 100000] } };   /* még el nem mentett boltnál a mintától eltérő határ (Nyugati: maradék enyhe 80 000, jelentős 90 000, kritikus 100 000 Ft) */
 const KIEMELES_VALTOZAT = 2;   // 2: új „Alacsony maradék” szabály, a maradék alsó határa 50 000 helyett 60 000 Ft
 function kiemelesTisztit(o) {
   const ki = {};
@@ -8431,7 +8432,7 @@ function boltBeall(bolt) {
   if (!(t && t.szoveg) && BOLT_INDULO[bn]) {
     let j = {}; const m = BOLT_MINTA[bn] && sugok[boltBeallKulcs(BOLT_MINTA[bn])];
     if (m && m.szoveg) try { j = JSON.parse(m.szoveg) || {}; } catch (e) {}
-    t = { szoveg: JSON.stringify(Object.assign({}, j, BOLT_INDULO[bn])) };
+    t = { szoveg: JSON.stringify(Object.assign({}, j, BOLT_INDULO[bn], KIEMELES_INDULO[bn] ? { kiemeles: Object.assign({}, j.kiemeles || KIEMELES_TESZT, KIEMELES_INDULO[bn]) } : {})) };
   }
   let szendvicsMentett = null, cashlinkMentett = null, kezikasszaMentett = null, tipusMentett = '', kpKasszankentMentett = null, kpSorrendMentett = null;
   let kiemelesMentett, hatarMentett;
