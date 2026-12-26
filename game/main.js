@@ -4,6 +4,8 @@
 const VERSION = '12.0.0', ZIP = 'lipoti-bakery-adventure.zip';
 const { T, H, tile, solid, WP, EN, BO } = Core, DT = DATA, A = ATLAS, KEY = 'lipoti-bakery-adventure';
 const cv = document.getElementById('c'), X = cv.getContext('2d'), pad = document.getElementById('pad');
+/* negatív sugár ne állíthassa meg a játékot */
+{ const iv = X.arc, el = X.ellipse; X.arc = (x, y, r, ...q) => iv.call(X, x, y, r > 0 ? r : 0, ...q); X.ellipse = (x, y, a, b, ...q) => el.call(X, x, y, a > 0 ? a : 0, b > 0 ? b : 0, ...q); }
 const KB = {}; for (const k of ['l', 'r', 'j', 'f', 's', 'w', 't', 'x']) KB[k] = document.getElementById('k' + k); const kl = KB.l, kr = KB.r;
 const img = new Image(), img2 = document.createElement('canvas'), img2a = new Image(), img2b = new Image(), img2c = new Image(); /* img2: a 2. szintű alakok képlapja; a 10.0 új lapja alá van illesztve */
 A.i_cipo = A.i_arany; DT.CHAR.tusi = { n: 'TÜSI', t: '', c: '#8a5a3a' };
