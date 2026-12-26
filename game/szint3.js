@@ -8,7 +8,7 @@ const el = (S, r) => S.inFake ? [] : S.en.filter(e => lehet(S, e) && abs(kx(e) -
 const ut = (S, e, d, o) => { dmg(S, e, d, kx(e), e.y + 4, Object.assign({ nocrit: 1 }, o)); }, lok = (S, e, d, n, v) => { if (!e.dead && kicsi(e)) { C.moveX(S, e, d * n); if (v) { e.vy = -v; e.g = 0; } } };
 const DUR = 220, HIT = 5;
 /* ---- szintlépés és visszaesés ---- */
-C.fejlodj3 = (S, csend) => { S.l2 = 1; S.l3 = 1; S.l3t = csend ? 0 : 60; S.cip3 = 0; S.l3a = S.l3s = 0; if (!S.l3h) { S.l3h = Math.round(S.mhp * .25); S.mhp += S.l3h; if (csend) S.hp += S.l3h; } if (csend) return; S.hp = S.mhp; S.sp = max(S.sp, 35); S.spc = null; S.ezt = 0; S.h.inv = max(S.h.inv, 120); S.pr.length = 0; S.l2s = S.l2k = S.l2z = 0; S.l2o.length = 0; ev(S, 'fejlod3', S.h.x + 6, S.h.y); for (const e of el(S, 240)) if (kicsi(e)) { ut(S, e, 90); e.bl = max(e.bl || 0, 120); } };
+C.fejlodj3 = (S, csend) => { S.l2 = 1; S.l3 = 1; S.l3t = csend ? 0 : 28; S.cip3 = 0; S.l3a = S.l3s = 0; if (!S.l3h) { S.l3h = Math.round(S.mhp * .25); S.mhp += S.l3h; if (csend) S.hp += S.l3h; } if (csend) return; S.hp = S.mhp; S.sp = max(S.sp, 35); S.spc = null; S.ezt = 0; S.h.inv = max(S.h.inv, 120); S.pr.length = 0; S.l2s = S.l2k = S.l2z = 0; S.l2o.length = 0; ev(S, 'fejlod3', S.h.x + 6, S.h.y); for (const e of el(S, 240)) if (kicsi(e)) { ut(S, e, 90); e.bl = max(e.bl || 0, 120); } };
 C.essvissza3 = (S, csend) => { S.l3 = S.l3a = S.l3s = S.l3t = S.cip3 = 0; S.mhp -= S.l3h || 0; S.l3h = 0; S.hp = min(S.hp, S.mhp); if (!csend) ev(S, 'visszaes3', S.h.x + 6, S.h.y); };
 { const c0 = C.cipo, v0 = C.cipoVed, f0 = C.fejlodj, e0 = C.essvissza;
   C.cipo = S => { if (!S.l2) return c0(S); if (S.l3) { S.hp = min(S.mhp, S.hp + 30); return ev(S, 'cipo3', 9); } S.cip3 = min(3, (S.cip3 || 0) + 1); ev(S, 'cipo3', S.cip3); };

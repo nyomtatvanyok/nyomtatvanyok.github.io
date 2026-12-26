@@ -45,7 +45,7 @@ function targyak(S, h) {
   S.l2o = S.l2o.filter(o => o.l > 0);
 }
 /* ---- fejlődés és visszaesés ---- */
-C.fejlodj = (S, csend) => { S.l2 = 1; S.l2t = 50; if (csend) return; S.h.inv = Math.max(S.h.inv, 110); S.hp = S.mhp; S.sp = Math.max(S.sp, 35); S.spc = null; S.pr.length = 0; ev(S, 'fejlod', S.h.x + 6, S.h.y); for (const e of el(S, 210)) if (e.ai === undefined) { ut(S, e, 60); e.bl = Math.max(e.bl || 0, 120); } };
+C.fejlodj = (S, csend) => { S.l2 = 1; S.l2t = 24; if (csend) return; S.h.inv = Math.max(S.h.inv, 110); S.hp = S.mhp; S.sp = Math.max(S.sp, 35); S.spc = null; S.pr.length = 0; ev(S, 'fejlod', S.h.x + 6, S.h.y); for (const e of el(S, 210)) if (e.ai === undefined) { ut(S, e, 60); e.bl = Math.max(e.bl || 0, 120); } };
 C.essvissza = (S, csend) => { S.l2 = 0; S.l2o.length = 0; S.l2k = S.l2z = 0; if (csend) return; S.cip = Math.max(0, S.cip - 2); ev(S, 'visszaes', S.h.x + 6, S.h.y); };
 C.cipo = S => { S.cip = Math.min(3, (S.cip || 0) + 1); ev(S, 'cipo', S.cip); }; /* fejlődni a FEJLŐDÉS gombbal lehet */
 /* az életerő elfogyott: szív helyett két aranycipó vész el */
