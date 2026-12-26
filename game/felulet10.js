@@ -63,7 +63,7 @@ G.Felulet10 = api => {
     if (land) { const w = Math.min(px - bal - 24, pxw(o.hir) * sn(.8) + 14); kor(bal + 9, dy - 18, w, 14, 3, 'rgba(20,8,14,.8)'); PX(o.hir, bal + 16, dy - 7.6, .8, SAR, 0, w - 12); }
     /* alsó sáv */
     X.fillStyle = '#17111d'; X.fillRect(0, dy, VW, VH - dy); X.fillStyle = '#ff8a2c'; X.fillRect(0, dy, VW, 1.6); X.fillStyle = '#3a2a34'; X.fillRect(0, dy + 1.6, VW, 1.6);
-    { const L = o.D, c = land ? L.length : 4, x0 = land ? bal : 0, w = (jb - x0) / c, h = land ? 43 : 45; L.forEach(([k, s, f, j], i) => { const x = x0 + (i % c) * w, y = dy + (i / c | 0) * h, on = gb(x, y, w, h, f); if (on) kor(x + 2, y + 4, w - 4, h - 6, 4, '#4a3a5a', '#fff', 1.4); if (i % c) { X.fillStyle = '#2a2133'; X.fillRect(x - .5, y + 9, 1, h - 16); } pikt(k, x + w / 2, y + 17, 21, o.ch); PX(s, x + w / 2, y + 39, land ? .8 : 1, PAP, 1, w - 4); if (j) jel(j, x + w / 2 + 25, y + 4); }); }
+    { const L = o.D, c = land ? L.length : Math.ceil(L.length / 2), x0 = land ? bal : 0, w = (jb - x0) / c, h = land ? 43 : 45; L.forEach(([k, s, f, j], i) => { const x = x0 + (i % c) * w, y = dy + (i / c | 0) * h, on = gb(x, y, w, h, f); if (on) kor(x + 2, y + 4, w - 4, h - 6, 4, '#4a3a5a', '#fff', 1.4); if (i % c) { X.fillStyle = '#2a2133'; X.fillRect(x - .5, y + 9, 1, h - 16); } pikt(k, x + w / 2, y + 17, 21, o.ch); PX(s, x + w / 2, y + 39, .8, PAP, 1, w - 4); if (j) jel(j, x + w / 2 + 25, y + 4); }); }
   };
   /* ---------------- JÁTÉKVÁLASZTÓ: két plakát, mindkettő a saját játék képével ---------------- */
   const PLK = { 'kepek/pekseg.webp': Object.assign(new Image(), { src: 'kepek/pekseg.webp' }) }; U.jatekok = (L, zar, VW, VH, fr, ins, gb) => {
