@@ -1337,8 +1337,14 @@ function elsoZarasok() {
   }
   return ki;
 }
+// Ünnepek: minden bolt zárva (ha a nyilvántartásban nincs rá külön bejegyzés)
+var NYT_ALAP_ZARVA = ['2026-12-24', '2026-12-25', '2026-12-26', '2027-01-01'];
+function nytAlapPotol(e) {
+  return e.concat(NYT_ALAP_ZARVA.filter(function (d) { return !e.some(function (x) { return x.d === d && x.b === '*'; }); })
+    .map(function (d) { return { d: d, b: '*', z: 1, m: 'Ünnep – minden bolt zárva' }; }));
+}
 function nyitvatartas() {
-  try { var j = JSON.parse((sugokOlvas()['nyitvatartas'] || {}).szoveg || '{}'); return { h: j.h || {}, e: j.e || [] }; } catch (e) { return { h: {}, e: [] }; }
+  try { var j = JSON.parse((sugokOlvas()['nyitvatartas'] || {}).szoveg || '{}'); return { h: j.h || {}, e: nytAlapPotol(j.e || []) }; } catch (e) { return { h: {}, e: nytAlapPotol([]) }; }
 }
 function nyitvaE(bolt, iso, ny) {
   ny = ny || nyitvatartas();

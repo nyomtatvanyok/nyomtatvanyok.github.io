@@ -10603,9 +10603,12 @@ function ztTorolKerdez(z, utana) {   // a zárás törlése (a listából és a 
    A „Hiányzó zárások” (és a szerver hiányzó-figyelése, hajnali jelentése) a zárva tartó boltot nem számolja hiányzónak – visszamenőleg is.
    Tárolás: a súgók között, „nyitvatartas” kulcson: { h: { bolt: "1111110" (hétfő…vasárnap, 1 = nyitva) }, e: [{ d: "2026-12-24", b: bolt | "*", z: 1 | 0, m: megjegyzés }] } --- */
 const NYT_KULCS = 'nyitvatartas', NYT_NAPOK = ['H', 'K', 'Sze', 'Cs', 'P', 'Szo', 'V'], NYT_NAP_NEV = ['hétfő', 'kedd', 'szerda', 'csütörtök', 'péntek', 'szombat', 'vasárnap'];
+/* ünnepek: minden bolt zárva (ha a nyilvántartásban nincs rá külön bejegyzés) */
+const NYT_ALAP_ZARVA = ['2026-12-24', '2026-12-25', '2026-12-26', '2027-01-01'];
+function nytAlapPotol(e) { return e.concat(NYT_ALAP_ZARVA.filter(d => !e.some(x => x.d === d && x.b === '*')).map(d => ({ d, b: '*', z: 1, m: 'Ünnep – minden bolt zárva' }))); }
 function nytOlvas() {
-  try { const j = JSON.parse((sugok[NYT_KULCS] || {}).szoveg || '{}'); return { h: j.h && typeof j.h === 'object' ? j.h : {}, e: Array.isArray(j.e) ? j.e : [] }; }
-  catch (e) { return { h: {}, e: [] }; }
+  try { const j = JSON.parse((sugok[NYT_KULCS] || {}).szoveg || '{}'); return { h: j.h && typeof j.h === 'object' ? j.h : {}, e: nytAlapPotol(Array.isArray(j.e) ? j.e : []) }; }
+  catch (e) { return { h: {}, e: nytAlapPotol([]) }; }
 }
 function nytIso(datum) { return String(datum).replace(/\.$/, '').replace(/\./g, '-'); }
 function nyitvaE(bolt, datum, ny) {   // datum: „2026.12.24.” vagy „2026-12-24”
