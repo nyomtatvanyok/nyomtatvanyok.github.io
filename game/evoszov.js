@@ -1,0 +1,86 @@
+/* 12.0 – a karakter-evolúció szövegei: az alakok és a 3. szintű támadások neve, a fejlődés mondata, a fejlődés saját hatása.
+   E[karakter] = [2. alak, 3. alak, mondat a 2. szintnél, mondat a 3. szintnél, hatás, képek] */
+(function (G) {
+'use strict';
+const C = G.Core, E = G.EVOSZ = {
+  gabor: ['ÜZEMELTETÉSI VETERÁN', 'A KARBANTARTÁS KERESZTAPJA', 'EZT ÉN MÁR KILENCVENBEN IS JAVÍTOTTAM.', 'EZT MÉG MEG LEHET MENTENI!', 'goz', ['g_term']],
+  bnorbi: ['HÍVÁSKÖZPONT', 'AKI MINDIG ELÉRHETŐ', 'TARTSD, JÖN A MÁSIK VONAL IS.', 'EGY PILLANAT, VISSZAHÍVLAK!', 'gyuru', ['telefons0']],
+  nnorbi: ['HÁLÓZATI IGAZGATÓ', 'A HÁLÓZAT MINDENHATÓ URA', 'EZT EGY MEGBESZÉLÉSEN MEGOLDJUK.', 'OSSZÁTOK EL EGYMÁS KÖZÖTT!', 'papir', ['k_cedula']],
+  joci: ['HÁLÓZATTÁMOGATÁSI SPECIALISTA', 'A RENDSZER ÉPÍTÉSZE', 'KÜLDTEM RÓLA ÜZENETET. OLVASTÁTOK?', 'MEGCSINÁLOM INKÁBB ÉN!', 'ablak', ['w_excel']],
+  pek: ['KEMENCEMESTER', 'A KENYÉR KOVÁCSA', 'MOST VAN RENDESEN FELFŰTVE.', 'MÉG EGY SÜTÉST BERAKUNK!', 'tuz', ['i_kenyer']],
+  magus: ['A PROJEKTVARÁZSLÓ', 'A MEGVALÓSULATLAN PROJEKTEK FŐMÁGUSA', 'AZ ÁR MÉG NEM VÉGLEGES.', 'JÖVŐRE BIZTOSAN ELINDUL!', 'orveny', ['lg_t1', 'lg_t2']],
+  lipot: ['A PÉKSÉGEK PÜSPÖKE', 'A KOVÁSZ VÉDŐSZENTJE', 'BÉKE VELED, ÉS FRISS KENYÉR.', 'KELJETEK FEL, MINT A KOVÁSZ!', 'feny', ['lg_cipo']],
+  teknos: ['A FELADAT MESTERE', 'AZ ÖRÖKKÉVALÓ VÉGREHAJTÓ', 'LASSAN, DE LE LESZ JELENTVE.', 'MINDEN FELADAT ELÉR EGYSZER.', 'papir', ['k_cedula']],
+  sheriff: ['A KÖRÖZÉSI MARSALL', 'A VADNYUGAT UTOLSÓ TÖRVÉNYE', 'EZ A PULT TÚL KICSI KETTŐNKNEK.', 'DÉL VAN. ÉN SOSEM KÉSEK.', 'por', ['w_kifli']],
+  elek: ['KIEMELT FŐREVIZOR', 'A VÉGSŐ ELSZÁMOLTATÓ', 'CSAK RUTINELLENŐRZÉS.', 'EZT MOST MIND JEGYZŐKÖNYVBE VESZEM.', 'papir', ['k_cedula']],
+  helyettes: ['KÖRZETI ŐRMESTER', 'A REND FŐPARANCSNOKA', 'CSAK BESZÉLGETNI SZERETNÉK.', 'MOST MÁR NEM CSAK BESZÉLGETÜNK.', 'por', ['q_e_helyettes']],
+  rkeeper: ['R_KEEPER PROFESSIONAL', 'R_KEEPER ENTERPRISE', 'FRISSÍTÉS KÉSZ. A HIBA MARADT.', 'ÉN ZÁROM LE A NAPOT. ÉS TÉGED IS.', 'ablak', ['u9_blokk']],
+  hos: ['A TÚLÓRA BAJNOKA', 'AZ ÖRÖK MŰSZAK VETERÁNJA', 'MARADOK MÉG EGY KICSIT.', 'HAZA? MIÓTA VAN AZ?', 'tuz', ['i_bagett']],
+  exec: ['A FRANCHISE-BÁRÓ', 'A PÉKSÉGOLIGARCHA', 'VESZEK MÉG EGY ÜZLETET.', 'MEGVESZEM. MINDET.', 'erme', ['i_gkifli']],
+  szabi: ['A SZABADSÁGMEGVONÓ', 'A KI NEM VETT SZABADSÁG DÉMONA', 'DECEMBERBEN? MOST VICCELSZ.', 'A SZABADSÁGOD NÁLAM VAN.', 'sotet', ['u9_nap', 'u9_kerv']],
+  sun: ['A TÉSZTASTRATÉGA', 'A SÜTÉS MŰVÉSZETÉNEK NAGYMESTERE', 'ISMERD MEG A TÉSZTÁT, ÉS ÖNMAGAD.', 'A CSATA A KELESZTÉSNÉL DŐLT EL.', 'por', ['i_csiga']],
+  foldes: ['A BÚZAMEZŐK GRÓFJA', 'A GABONABIRODALOM CSÁSZÁRA', 'EZ MIND AZ ÉN FÖLDEM.', 'AMEDDIG A BÚZA ELLÁT!', 'buza', ['b8_rend']],
+  hajdu: ['A LOVAS FŐKAPITÁNY', 'A PUSZTA MARSALLJA', 'NYERGELJ!', 'RAJTA, VITÉZEK!', 'por', ['lg_buza']],
+  ragcsi: ['A KIÉGETT RAKTÁROS', 'A PRÓBAMŰSZAK TÚLÉLŐJE', 'KIMEGYEK KETTŐRE.', 'A PRÓBANAPOS SEM JÖTT BE. SENKI SEM JÖN.', 'gozk', ['w_kave0', 'w_kave']],
+  lama: ['AZ ALULJÁRÓ BÖLCSE', 'A BLAHA MEGVILÁGOSODOTT MESTERE', 'AZ APRÓ IS VISSZATÉR.', 'MINDEN MEGÁLLÓ UGYANAZ A MEGÁLLÓ.', 'erme', ['w_kifli', 'i_gkifli']],
+  croass: ['CROASS TÁBORNAGY', 'CROASS GENERALISSZIMUSZ', 'MÉG KÉT RÉTEG VAJAT!', 'HETVENKÉT RÉTEG, EGY AKARAT!', 'teszta', ['b8_vaj']],
+  akcio: ['A MŰSZAK SPECIALISTÁJA', 'A TELJES MŰSZAK', 'YES PO! MINDJÁRT KÉSZ!', 'KASSZA, SÜTÉS, TAKARÍTÁS: YES PO!', 'ablak', ['g_term']],
+  suni: ['SZÖVEGÉRTÉSI PROFESSZOR', 'A FUNKCIONÁLIS ANALFABETIZMUS DOKTORA', 'ISMÉTELJÜK EL A KÉRDÉST!', 'AKI ELOLVASTA, AZ JELENTKEZZEN!', 'papir', ['u9_x']],
+  kope: ['A PINCE RÉMEI', 'A ZÁRÁS UTÁNI RÉMÁLOM', 'TÜSI, FOGD A LÁDÁT!', 'ANYA AZT MONDTA, ZÁRÁSRA OTTHON LESZ.', 'sotet', ['tuske']],
+  los: ['LOS ADMINISTRATOR', 'LOS OMEGA', 'JOGOSULTSÁG KIBŐVÍTVE.', 'MINDEN LEADÁS HOZZÁM FUT BE.', 'ablak', ['w_excel']],
+  nav: ['FŐREVIZOR', 'AZ ADÓVÉGREHAJTÓ', 'ELŐ A NYUGTÁKKAL!', 'A NYUGTA NEM ÉR VÉGET. EGYÁLTALÁN NEM.', 'papir', ['u9_blokk']],
+  sanyi: ['A TÖRZSVÁSÁRLÓ', 'A VÁSÁRLÓK RÉMÁLMA', 'A SZOKÁSOSAT KÉREM.', 'TIZENKÉT DIÓS, NYOLC MÁKOS. CSOMAGOLVA!', 'orveny', ['u9_bejg']],
+  uzemv: ['GYÁRTÁSIRÁNYÍTÓ', 'A TERMELÉS FŐURA', 'GYORSÍTSUK FEL A SZALAGOT!', 'A SZALAG SOHA NEM ÁLL MEG.', 'goz', ['i_kenyer']],
+  eger: ['A RAKTÁR URA', 'A RÁGCSÁLÓK KIRÁLYA', 'EZ A SAJT MÁR FOGLALT.', 'A RAKTÁR A MIÉNK!', 'por', ['u10_eger']],
+  keny: ['A TÚLSÜLT VEKNI', 'A KEMENCE SZÜLÖTTE', 'KICSIT MEGKAPOTT A SZÉLE.', 'BELÜL MÉG FORRÓ VAGYOK!', 'tuz', ['u10_keny']],
+  gomboc: ['A TÖLTÖTT ÚRIEMBER', 'A GOMBÓCBÁRÓ', 'KÉREM, NE NYOMKODJANAK.', 'BELÜL A LÉNYEG, URAIM.', 'teszta', ['u10_gomboc']],
+  oskov: ['AZ ÉRETT KOVÁSZ', 'AZ ANYAKOVÁSZ', 'KINŐTTEM AZ ÜVEGET.', 'MINDEN KENYÉR AZ ÉN GYEREKEM.', 'teszta', ['u10_oskov']],
+  kim: ['A ROLL-FŐTITKÁR', 'A TEKERCSEK ÖRÖK VEZÉRE', 'DUPLA KRÉM. AZONNAL.', 'EGY NÉP, EGY ROLL!', 'orveny', ['i_nyr']],
+  sztal: ['A LEKVÁR MARSALLJA', 'A LINZERBIRODALOM GENERALISSZIMUSZA', 'TÖBB LEKVÁRT AZ ELVTÁRSAKNAK!', 'HÁROM RÉTEG, NULLA ELLENTMONDÁS!', 'tuz', ['u9_linz']],
+  mao: ['A KELESZTÉS FŐTITKÁRA', 'A NAGY KELESZTÉS VEZÉRE', 'EGY LÉPÉS ELŐRE, KÉT ÓRA KELÉS.', 'A TÉSZTA NEM KÉR ENGEDÉLYT!', 'teszta', ['u9_teszta']],
+  lisan: ['A MÁK PRÓFÉTÁJA', 'A BEJGLI MESSIÁSA', 'LÁTOM A TÖLTELÉKET.', 'A MÁKNAK FOLYNIA KELL!', 'mak', ['u9_bejg']]
+};
+/* a 3. szint támadásai: [alap neve, leírása, különleges neve, leírása, a jelenet módosításai] */
+const T3 = {
+  gabor: ['NAGY FRANCIAKULCS', 'LÖKÉSHULLÁM, ÉS GŐZ TÖR FEL A CSAPÁS HELYÉN', 'EZT MÉG MEG LEHET MENTENI!', 'BEINDUL MINDEN ELROMLOTT GÉP: GŐZ TÖR FEL AZ ELLENFELEK ALATT', {}],
+  bnorbi: ['BEJÖVŐ HÍVÁS', 'A HÍVÁS A KÉT LEGKÖZELEBBI ELLENFÉLRE CSÖRÖG RÁ', 'EGY PILLANAT, VISSZAHÍVLAK!', 'MINDENKI MEGSZAKÍTHATATLAN KONFERENCIAHÍVÁST KAP', { t: 'konfer' }],
+  nnorbi: ['VEZETŐI UTASÍTÁS', 'KIOSZTJA A FELADATOT. A HATÁRIDŐ KÉSŐBB ROBBAN', 'OSSZÁTOK EL EGYMÁS KÖZÖTT!', 'HÁROM ÓRIÁSI FELADATKUPAC ZUHAN AZ ELLENFELEKRE', { p: 'iratok' }],
+  joci: ['ABLAKVÁLTÁS', 'KÉT KÉZZEL HÚZZA ÁT AZ ABLAKOKAT, NAGYON GYORSAN', 'MEGCSINÁLOM INKÁBB ÉN!', 'ÁTVESZI AZ ÖSSZES KÉPERNYŐT: MINDENKI LEFAGY ÉS ÚJRAINDUL', { ablakok: 1 }],
+  pek: ['IZZÓ SÜTŐLAPÁT', 'ÓRIÁSI TŰZÍV, UTÁNA IZZÓ CIPÓ SZÁLL TOVÁBB', 'MÉG EGY SÜTÉST BERAKUNK!', 'AZ EGÉSZ TALAJ KEMENCE LESZ: ÉGETI ŐKET, TÉGED GYÓGYÍT', { t: 'padlo' }],
+  magus: ['KEMENCETERV', 'HÁROM TERVPONT GYÚL KI, A VONALAIK IS SEBEZNEK', 'A NAGY PROJEKT', 'MINDENT EGY PONTBA HÚZ ÖSSZE, AZTÁN MÉGSEM INDUL EL', {}],
+  lipot: ['ÁLDÁS', 'FÉNYOSZLOP CSAP LE, A HELYE TOVÁBB GYÓGYÍT TÉGED', 'A KOVÁSZ CSODÁJA', 'HÁROM FÉNYCSÓVA PÁSZTÁZZA A PÁLYÁT, KÖZBEN GYÓGYULSZ', {}],
+  teknos: ['ŐSI BOT', 'MINDKÉT IRÁNYBA HULLÁMOT INDÍT', 'MINDEN FELADAT EGYSZERRE', 'ÉVTIZEDNYI HÁTRALÉK SÖPÖR VÉGIG A PÁLYÁN', { v: ['#8a7a5a', '#d8c8a0', '#fff8e0'], k: 'u9_kerv' }],
+  sheriff: ['DUPLA HATLÖVETŰ', 'NÉGY ARANYKIFLI EGYSZERRE, KÉT KÉZBŐL', 'DÉLI LESZÁMOLÁS', 'DÉL VAN! MINDENKIT CÉLBA VESZ', {}],
+  elek: ['ARANYTOLL', 'A TOLL VONALA MEGÉGETI A CÉLT', 'VÉGTELEN JEGYZŐKÖNYV', 'FÉNYCSÍK PÁSZTÁZZA A PÁLYÁT, ÉS HIÁNYT TALÁL', {}],
+  helyettes: ['ELŐÁLLÍTÁS', 'ELKAPJA AZ ELSŐT, ÉS A TÖBBIEK KÖZÉ HAJÍTJA', 'TELJES RAZZIA', 'ÓRIÁSI KAROMNYOMOK SZÁNTJÁK VÉGIG A PÁLYÁT', {}],
+  rkeeper: ['NYUGTACSÁP', 'NÉGY ELLENFELET IS ELÉR, A SZALAG VÉGE MÉG EGYET ÜT', 'NAPI ZÁRÁS', 'BLOKKOK ZÁPORA: MINDENKI FIZET', {}],
+  hos: ['BLOKKOLÓÓRA', 'NÉGY IZZÓ CSEPP RÖPPEN SZÉT, ÉS TÜZET GYÚJT', 'NEGYEDIK MŰSZAK', 'EGY EGÉSZ ÜST IZZÓ TÉSZTÁT BORÍT RÁJUK', {}],
+  exec: ['ARANYGYŰRŰS PARASZTLENGŐ', 'ARANYHULLÁM, ÉS EGY ARANYRÚD ZUHAN A CÉLRA', 'ELLENSÉGES FELVÁSÁRLÁS II.', 'OLIGARCHÁK VONULNAK VÉGIG A PÁLYÁN ARANYESŐBEN', {}],
+  szabi: ['KAROMSUHINTÁS', 'HATALMAS LILA ÍV, KIREPÜL ÉS VISSZATÉR', 'VÉGTELEN TÚLÓRA', 'MEGÁLL AZ IDŐ, +14 ÓRA MINDENKINEK', {}],
+  sun: ['HADVEZÉRI LEGYEZŐ', 'A CSAPÁS UTÁN TŰZ CSAP ELŐRE', 'A SÜTÉS MŰVÉSZETE', 'MINDEN ELLENFÉL MELLÉ ÁRNYÉKHARCOSOK LÉPNEK, ÉS HÁRMAT VÁGNAK', {}],
+  foldes: ['BÚZAJOGAR', 'TELJES KÖRBEN SUHINT, ELÖL-HÁTUL, ÉS ÉLETERŐT AD', 'DÉZSMA', 'A FÖLDBŐL ARANYBÚZA SZÖKIK FEL, ÉS TÉGED GYÓGYÍT', {}],
+  hajdu: ['LOVASROHAM', 'LÓHÁTRÓL SZÚR ELŐRE, A VÁGÁS SZELE TOVÁBB REPÜL', 'PUSZTAI ROHAM', 'EGÉSZ LOVASSZÁZAD UGRAT ÁT KÉT IRÁNYBÓL', {}],
+  ragcsi: ['FORRÓ LÖTTY', 'A KÁVÉ ELLENFÉLRŐL ELLENFÉLRE FRÖCCSEN, ÉS ÉGET', 'IPARI KOFFEIN', 'ELSÖTÉTÜL MINDEN, ÉS CSAK AZ IDEGEI VILLÓZNAK', {}],
+  lama: ['BÉKEHULLÁM', 'TÁGULÓ GYŰRŰ, MINDEN IRÁNYBA HAT', 'AZ UTOLSÓ METRÓ', 'SZERELVÉNY ÁLL BE, FELSZIPPANTJA ŐKET, ÉS ELINDUL', {}],
+  croass: ['VAJTÁMADÁS', 'ROBBANÓ VAJ, CSÚSZÓS TÓCSÁT HAGY', 'LEVELES OFFENZÍVA', 'ÓRIÁSI CROISSANT VONUL ÁT, ÉS VAJAT SZÓR, HÁROMSZOR', { kifli: 1 }],
+  akcio: ['DUPLA LEOLVASÓ', 'KÉT FÉNYSUGÁR, MINDENKIT ÁTÜT', 'MINDENHOL EGYSZERRE', 'OLYAN GYORS, HOGY MINDEN ELLENFÉLNÉL OTT VAN', {}],
+  suni: ['PIROS TOLL', 'PIROS ALÁHÚZÁS MARAD A FÖLDÖN, RÁLÉPVE SEBEZ', 'PÓTVIZSGA', 'KÉT ÓRIÁSI KÖNYV CSAPÓDIK ÖSSZE, HÁROMSZOR', {}],
+  kope: ['IZZÓ CSÚZLI', 'NÉGY TÜSKE SZÁLL FEL, ÉS FELÜLRŐL CSAP LE', 'ZÁRÁSRA OTTHON LESZ', 'KIALSZIK A FÉNY, SZEMEK GYÚLNAK, ÉS TÜSI VÉGIGSZÁGULD', { p: 'tusi', sotet: .78, szemek: 1 }],
+  los: ['EGÉRMUTATÓ', 'DUPLÁN KATTINT A HÁROM LEGKÖZELEBBI ELLENFÉLRE', 'VÉGLEGES TÖRLÉS', 'KIJELÖLI, MAJD KIVÁGJA AZ ELLENFELEKET', {}],
+  nav: ['ÓRIÁSPECSÉT', 'MINDEN ÚJABB TALÁLAT KAMATOZIK UGYANAZON AZ ELLENFÉLEN', 'VÉGREHAJTÁS', 'ARANY TÖR FEL A FÖLDBŐL, ÉS KIFLIVEL TÉR VISSZA', {}],
+  sanyi: ['MEGTOLT KOCSI', 'A LÖKÉS UTÁN EGY ÓRIÁSSZELET GURUL TOVÁBB', 'KARÁCSONYI NAGYBEVÁSÁRLÁS', 'A TÚLTERHELT KOCSI ÁTSZÁGULD, ÉS BEJGLI HULLIK BELŐLE', { p: 'kocsi', fel: 0 }],
+  uzemv: ['SZERELŐKAR', 'A FOGASKERÉK OTT MARAD, ÉS SORBAN BELEMAR', 'MAXIMÁLIS KAPACITÁS', '1847 DARAB KENYÉR SÜVÍT ÁT A PÁLYÁN', {}],
+  eger: ['SAJTLÁNDZSA', 'VÁGÁS, MAJD HÁROM VILLÁMGYORS SZÚRÁS', 'AZ EGEREK ÉJSZAKÁJA', 'KORONÁS EGEREK HADA FUT ÁT A PÁLYÁN', {}],
+  keny: ['PARÁZSÖKÖL', 'IZZÓ TÓCSA MARAD UTÁNA, ÉS TOVÁBB ÉGET', 'KITÖRÉS', 'KIFAKAD A FORRÓ BÉL, ÉS SZÉTSZÓRJA A PARAZSAT', {}],
+  gomboc: ['SZILVALÖVÉS', 'KÉT SZILVA, FALRÓL FALRA PATTAN', 'A NAGY LEVESGOMBÓC', 'ÓRIÁSI GOMBÓC TAKARJA EL AZ EGET, ÉS LEZUHAN', {}],
+  oskov: ['NYÚLÓ KAROK', 'MAGÁHOZ HÚZZA ŐKET, ÉS EGY KIS KOVÁSZ IS SZÜLETIK', 'A NAGY KELÉS', 'Ő MAGA KEL HATALMASRA, ÉS SZÉTLÖK MINDENKIT', {}],
+  kim: ['TEKERCSJOGAR', 'KRÉMHULLÁM GURUL TOVÁBB, ÉS LELASSÍT', 'A NAGY TEKEREDÉS', 'ÓRIÁSI NEW YORK ROLL GURUL ÁT, ODA-VISSZA', { p: 'rollg', fel: 0, forog: 1 }],
+  sztal: ['LEKVÁRÖKÖL', 'ELŐRELÖK EGY LINZERT, AMI VISSZA IS GURUL', 'ÖTÉVES TERV', 'ÓRIÁSI LINZERKORONG GURUL ÁT MINDENEN, MAJD VISSZA', { p: 'linzerg', forog: 1 }],
+  mao: ['TÉSZTAÖKÖL', 'MEGNYÚLIK, ÉS NAGYON MESSZIRE ÜT', 'VÉGTELEN KELÉS', 'ALULRÓL ELÖNTI A KÉPERNYŐT A TÉSZTA', {}],
+  lisan: ['BEJGLISZIGONY', 'HOSSZÚ VÁGÁS, UTÁNA PORCUKOR TÖR FEL ÉS VAKÍT', 'A NAGY BEJGLI', 'ÓRIÁSI BEJGLIK TÖRNEK FEL A FÖLDBŐL', { st: 'bejgli' }]
+};
+/* a 2. szintű különlegesek közül azok, amelyek neve a régi alakra utalt */
+const T2 = { gabor: ['SZEGECSLEGYEZŐ', 'HORDOZHATÓ SZERSZÁMPAD'], joci: ['ADATCSOMAG', 'TELJES HÁLÓZATI ÁTVILÁGÍTÁS'], hajdu: ['SZÉTPATTANÓ SZABLYAFÉNY', 'LOVASVÁGTA'], sun: ['HAJÍTÓCSILLAG', 'NÉGY ÁRNYÉK'], keny: ['PARÁZSLEHELET', 'ZÁRULÓ KEMENCE'], ragcsi: ['KOFFEINSZIKRA', 'REMEGŐ PADLÓ'], kim: ['ROLLJOJÓ', 'ROLLESŐ'], croass: ['VAJGRÁNÁT', 'VAJDÍVÍZIÓ'], lisan: ['KETTŐS MÁKSPIRÁL', 'PORCUKORVIHAR'], magus: ['KERINGŐ ÁRTÁBLÁK', 'PROJEKTTORONY'], rkeeper: ['FELUGRÓ ABLAK', 'KÉK HALÁL'] };
+for (const c in E) { const e = E[c], a = C.L2[c], b = C.L3[c], q = T3[c]; if (a) { a.n = e[0]; if (T2[c]) { a.f[0] = T2[c][0]; a.s = T2[c][1]; } } if (b && q) { b.n = e[1]; b.a.n = q[0]; b.a.d = q[1]; b.s.n = q[2]; b.s.d = q[3]; Object.assign(b.s, q[4]); } }
+C.L2.ragcsi.d = 'SAKKTÁBLAMINTÁBAN RÁZ A PADLÓ, HOL ITT, HOL OTT'; C.L2.hajdu.d = 'VILLÁMGYORSAN VÁGTÁZIK ÁT ODA-VISSZA A PÁLYÁN'; C.L2.lisan.d = 'NAGY CUKORTÖLCSÉR KÖVET, FELKAPJA ÉS MEGPÖRGETI ŐKET'; C.L2.joci.d = 'ZÖLD FÉNYSUGÁR FORDUL KÖRBE, MINT EGY RADAR';
+})(typeof window !== 'undefined' ? window : globalThis);
