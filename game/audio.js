@@ -231,6 +231,7 @@ const SONGS = {
     mel: 'e5 . d5 b4 - g4 . e4 | e4 - . f#4 e4 . f#4 - | f4 . d4 c#4 - d4 . c#4 | g4 e4 . d4 . e4 - - | a4 . g4 e4 - c#4 . d4 | e4 - . f#4 e4 . f#4 - | c5 . g4 e4 - f#4 . g4 | b4 c#5 . b4 . c#5 - - | b4 . e4 d4 - c#4 . d4 | d4 - . e4 d4 . e4 - | f4 . g4 c#5 - d5 . g5 | b4 g4 . b4 . c#5 - - | c5 . f#4 e4 - c#4 . d4 | f#4 - . g4 d#4 . e4 - | e4 . c#4 d4 - c#4 . d4 | e4 g4 . e4 . f#4 - -' }
 };
 for (const k in SONGS) { const s = SONGS[k]; s.m = s.mel.replace(/\|/g, ' ').trim().split(/\s+/); s.c = s.ch.split(' '); s.len = s.c.length * 8; if (s.m.length !== s.len) throw new Error('zenehossz ' + k + ' ' + s.m.length); }
+for (const [c, o] of [['los', 'rkeeper'], ['nav', 'elek'], ['sanyi', 'sheriff'], ['uzemv', 'hos'], ['eger', 'suni'], ['keny', 'croass'], ['gomboc', 'exec'], ['oskov', 'mao']]) SONGS['be_' + c] = Object.assign({}, SONGS['be_' + o], { bpm: SONGS['be_' + o].bpm * 1.06 | 0 });
 A.SONGS = SONGS;
 function init() {
   if (ac) return;
@@ -463,8 +464,10 @@ A.FX = FX;
 A.unlock = () => { init(); if (ac && ac.state !== 'running') ac.resume().catch(() => {}); };
 A.play = n => { A.count[n] = (A.count[n] || 0) + 1; if (!ac || !A.sfx || ac.state !== 'running' || !FX[n]) return; const t = ac.currentTime; if (last[n] && t - last[n] < .04) return; last[n] = t; FX[n](t); };
 A.song = n => { if (n === sname) return; sname = n; A.cur = n; song = SONGS[n] || null; step = 0; if (ac) nt = ac.currentTime + .08; };
+/* 10.0: az átálltak hangjai a meglévő hangszerekből */
+A.uj10 = () => { for (const [c, o] of [['los', 'rkeeper'], ['nav', 'elek'], ['sanyi', 'gabor'], ['uzemv', 'hos'], ['eger', 'ragcsi'], ['keny', 'sztal'], ['gomboc', 'lama'], ['oskov', 'mao']]) for (const e of ['spec_', 'h_', 'bl_', 'v1_', 'v2_']) if (!FX[e + c] && FX[e + o]) FX[e + c] = FX[e + o]; };
 A.set = (m, s) => { A.mv = m; A.sv = s; A.music = m > 0; A.sfx = s > 0; if (ac) { mg.gain.value = m * .042; sg.gain.value = s * .075; } };
 A.rate = 1; /* nagykor: a dalok neve üzlethelyszínenként */
 A.hide = h => { if (!ac) return; if (h) ac.suspend(); else ac.resume().catch(() => {}); };
-G.Snd = A;
+A.uj10(); G.Snd = A;
 })(window);

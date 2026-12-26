@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="author" content="Jacsó József">
 <title>Pékpokol</title>
-<meta name="description" content="8 bites retro platformjáték: gyűjtsd össze a pékárut, állj helyt az ellenőrökkel szemben, 56 pálya, 28 karakter, hat területi vezető, és a LOS!">
+<meta name="description" content="8 bites retro platformjáték: gyűjtsd össze a pékárut, állj helyt az ellenőrökkel szemben, 56 pálya, 36 karakter, hat területi vezető, és a LOS!">
 <meta name="theme-color" content="#2b140a">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -20,6 +20,8 @@
 <link rel="icon" href="icons/pp-192.png">
 <link rel="apple-touch-icon" href="icons/pp-apple.png">
 <style>
+@font-face{font-family:Anton10;src:url(anton.woff) format("woff");font-display:swap}
+@font-face{font-family:Fira10;font-weight:600;src:url(fira.woff) format("woff");font-display:swap}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:#2b140a;overflow:hidden;overscroll-behavior:none;position:fixed;inset:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
 #c{position:absolute;left:0;top:0;image-rendering:pixelated;image-rendering:crisp-edges;image-rendering:pixelated;display:block;touch-action:none}
@@ -52,6 +54,7 @@ html,body{margin:0;height:100%;background:#2b140a;overflow:hidden;overscroll-beh
 <noscript><p style="color:#fcf8e8;padding:2em;font:18px sans-serif">A játékhoz engedélyezd a JavaScriptet.</p></noscript>
 <script src="atlas.js"></script>
 <script src="l2lap.js"></script>
+<script src="atalltlap.js"></script>
 <script src="core.js"></script>
 <script src="enemies.js"></script>
 <script src="bosses.js"></script>
@@ -77,6 +80,7 @@ html,body{margin:0;height:100%;background:#2b140a;overflow:hidden;overscroll-beh
 <script src="terulet.js"></script>
 <script src="szint2.js"></script>
 <script src="bolt.js"></script>
+<script src="atallt.js"></script>
 <script src="mitkep.js"></script>
 <script src="uzemkep.js"></script>
 <script src="birkep.js"></script>
@@ -90,6 +94,7 @@ html,body{margin:0;height:100%;background:#2b140a;overflow:hidden;overscroll-beh
 <script src="bg3.js"></script>
 <script src="bg4.js"></script>
 <script src="bg5.js"></script>
+<script src="felulet10.js"></script>
 <script src="main.js"></script>
 </body>
 </html>
