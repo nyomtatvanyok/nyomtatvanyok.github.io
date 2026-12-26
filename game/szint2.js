@@ -45,7 +45,7 @@ function targyak(S, h) {
   S.l2o = S.l2o.filter(o => o.l > 0);
 }
 /* ---- fejlődés és visszaesés ---- */
-C.fejlodj = (S, csend) => { S.l2 = 1; S.l2t = 50; if (csend) return; S.h.inv = Math.max(S.h.inv, 110); S.hp = S.mhp; S.sp = 100; S.pr.length = 0; ev(S, 'fejlod', S.h.x + 6, S.h.y); for (const e of el(S, 210)) if (e.ai === undefined) { ut(S, e, 60); e.bl = Math.max(e.bl || 0, 120); } };
+C.fejlodj = (S, csend) => { S.l2 = 1; S.l2t = 50; if (csend) return; S.h.inv = Math.max(S.h.inv, 110); S.hp = S.mhp; S.sp = Math.max(S.sp, 35); S.spc = null; S.pr.length = 0; ev(S, 'fejlod', S.h.x + 6, S.h.y); for (const e of el(S, 210)) if (e.ai === undefined) { ut(S, e, 60); e.bl = Math.max(e.bl || 0, 120); } };
 C.essvissza = (S, csend) => { S.l2 = 0; S.l2o.length = 0; S.l2k = S.l2z = 0; if (csend) return; S.cip = Math.max(0, S.cip - 2); ev(S, 'visszaes', S.h.x + 6, S.h.y); };
 C.cipo = S => { S.cip = Math.min(3, (S.cip || 0) + 1); ev(S, 'cipo', S.cip); }; /* fejlődni a FEJLŐDÉS gombbal lehet */
 /* az életerő elfogyott: szív helyett két aranycipó vész el */
@@ -54,9 +54,9 @@ C.l2spec = (S, h) => { const q = C.L2[S.ch]; if (!q) return; S.l2s = 1; S.l2st =
 { const uz = C.uz, re = C.uzRe, be = C.uzInit;
   C.uz = (S, h, I) => { uz(S, h, I); if (S.l2t > 0) S.l2t--; if (S.l2 && S.l2s) { const q = C.L2[S.ch]; S.l2st++; if (S.spc && S.l2 && !S.inFake) for (const [k, o] of q.e) E[k](S, h, S.l2st, o || {}); if (!S.spc || S.l2st > 600) { if (S.l2 && !S.inFake) { /* záró robbanás */ ev(S, 'boom', h.x + 6, h.y + 6, 150, 1); ev(S, 'l2gyuru', h.x + 6, h.y + 14, 230); for (const e of el(S, 230)) ut(S, e, 70); } S.l2s = 0; S.l2k = S.l2z = 0; } } else if (S.l2s) S.l2s = S.l2k = S.l2z = 0; if (S.l2o.length) targyak(S, h);
     /* minden hatodik alaptámadás lökéshullámot is indít */
-    if (S.l2 && !S.wp && S.st.shots !== S.l2n) { S.l2n = S.st.shots; if (S.st.shots % 6 === 0 && !S.inFake && !(S.lyk > 0)) { lov(S, { gl: 0, hl: 1, x: h.x + 6 + h.d * 14 - 11, y: h.y - 2, vx: h.d * 6.4, s: 22, w: 22, h: 30, l: 40, d: 9, pc: 1 }); ev(S, 'l2hull', h.x + 6, h.y + 10); } } };
+    if (S.l2 && !S.l3 && !S.wp && S.st.shots !== S.l2n) { S.l2n = S.st.shots; if (S.st.shots % 6 === 0 && !S.inFake && !(S.lyk > 0)) { lov(S, { gl: 0, hl: 1, x: h.x + 6 + h.d * 14 - 11, y: h.y - 2, vx: h.d * 6.4, s: 22, w: 22, h: 30, l: 40, d: 9, pc: 1 }); ev(S, 'l2hull', h.x + 6, h.y + 10); } } };
   /* a 2. szint alaplövése: saját kinézet (l9) és egy apró sajátosság; az ereje +15% */
-  { const u0 = C.uz; C.uz = (S, h, I) => { u0(S, h, I); if (!S.l2 || S.lyk > 0) return; const q = C.L2[S.ch], f = q.f;
+  { const u0 = C.uz; C.uz = (S, h, I) => { u0(S, h, I); if (!S.l2 || S.l3 || S.lyk > 0) return; const q = C.L2[S.ch], f = q.f;
     if (!S.wp && S.st.shots !== S.l2m) { if (S.l2m !== undefined && !S.bl.some(b => !b.q9 && !b.gl && !b.hl && b.i === 0) && !S.inFake) lov(S, { gl: 0, q9: 1, l9: 1, x: h.x + 6 + h.d * 12 - 7, y: h.y + 2, vx: h.d * 5.6, l: 30, d: 5, pc: 1 }); S.l2m = S.st.shots; }
     let uj = 0; for (const b of S.bl) { if (!b.q9) { b.q9 = 1; if (b.i !== 0 || b.gl || b.hl || S.spc && S.ch !== 'sheriff' && b.mg && b.vy > 2) continue; b.l9 = 1; if (f[1] === 'at') b.pc = 1; else if (f[1] === 'patt') b.pt9 = Math.max(b.pt9 || 0, 2); else if (f[1] === 'kov') b.kov = 1; else if (f[1] === 'rob' && !b.vp) { b.ex = 1; b.r = Math.max(b.r || 0, 24); } else if (f[1] === 'lok') b.kb = Math.max(b.kb || 0, 14); else if (f[1] === 'fagy') b.fz = Math.max(b.fz || 0, 30); else if (f[1] === 'hul') b.hul = 1; else if (f[1] === 'nagy') { b.x -= 3; b.y -= 3; b.s += 6; b.w += 6; b.h += 6; } else if (f[1] === 'ket' && !b.mg) { b.d *= .62; uj = b; } }
       if (b.kov && b.l9) { const L = el(S, 210).filter(e => sg(kx(e) - b.x) === sg(b.vx)); if (L.length) { const e = L.sort((a, c) => Math.abs(kx(a) - b.x) - Math.abs(kx(c) - b.x))[0]; b.vy += Math.max(-.32, Math.min(.32, (ky(e) - b.y - 5) * .02)); b.vy *= .93; } } if (b.hul) b.y += Math.sin(b.l * .45) * 2.2; }

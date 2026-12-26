@@ -12,11 +12,11 @@ G.L2Kep = function (api) { /* api: {X, A, img2(), Kz, P} */
     Kz.rajz(Object.assign({}, o, { c: id, po, gun, x, y, z, d, fr, hv: kez && !(o.sh > 0) ? kez : 0 })); return 1;
   };
   /* ---- átalakulás: q 0..1; a régi és az új alak fehér árnyképe egyre gyorsabban váltakozik, közben megnő ---- */
-  M.valt = (c, q, x, y, d, z, fr, regi, uj, szin) => {
+  M.valt = (c, q, x, y, d, z, fr, regi, uj, szin, nf) => { /* nf: az új alak már eleve fehér árnykép, nem kell (lassú) szűrő */
     const T = Math.pow(q, 1.8) * 26, ujj = F(T) & 1, n = .72 + q * .34, s = ujj ? n : 1 + q * .22; X.save(); for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283 + fr / 22, L = (60 + q * 120) * z; X.globalAlpha = .1 + q * .22; X.fillStyle = i & 1 ? szin : '#fff'; X.beginPath(); X.moveTo(x, y - 34 * z); X.lineTo(x + Math.cos(a) * L, y - 34 * z + sin(a) * L); X.lineTo(x + Math.cos(a + .2) * L, y - 34 * z + sin(a + .2) * L); X.fill(); }
     for (let i = 0; i < 4; i++) { const u = ((fr / 26 + i / 4) % 1); X.globalAlpha = u; X.strokeStyle = i & 1 ? szin : '#fff'; X.lineWidth = 2; X.beginPath(); X.ellipse(x, y - 34 * z, (1 - u) * 84 * z, (1 - u) * 84 * z, 0, 0, 7); X.stroke(); }
     X.globalAlpha = .5 + q * .3; const g = X.createRadialGradient(x, y - 36 * z, 4, x, y - 36 * z, 58 * z); g.addColorStop(0, '#ffffff'); g.addColorStop(.45, szin); g.addColorStop(1, 'rgba(255,255,255,0)'); X.fillStyle = g; X.fillRect(x - 60 * z, y - 96 * z, 120 * z, 120 * z); X.globalAlpha = 1;
-    X.translate(x, y); X.scale(s, s); X.translate(-x, -y); if ('filter' in X) X.filter = 'brightness(0) invert(1)'; else X.globalAlpha = .75; (ujj ? uj : regi)(); X.filter = 'none'; X.restore(); if (P && fr % 2 === 0) { const a = fr * 2.4; P.f && P.f(a); }
+    X.translate(x, y); X.scale(s, s); X.translate(-x, -y); if (nf); else if ('filter' in X) X.filter = 'brightness(0) invert(1)'; else X.globalAlpha = .75; (ujj ? uj : regi)(); X.filter = 'none'; X.restore(); if (P && fr % 2 === 0) { const a = fr * 2.4; P.f && P.f(a); }
   };
   return M;
 };
