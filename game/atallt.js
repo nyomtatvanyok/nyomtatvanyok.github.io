@@ -29,7 +29,7 @@ L.uzemv = { cd: 1.05, lo: lo('uzemv', { pc: 1, dm: 1.05, l: 66 }), spec: spec('u
 C.CHR.eger = { hp: 130, v: 2.4, at: 1.1, df: .95 };
 L.eger = { cd: .72, lo: lo('eger', { dm: .82, l: 64 }), spec: spec('eger', 480), tick: tick([['roham', { e: 20 }], ['klon', { db: 4, e: 11 }]]), allando(S, h) { vege(S); if (S.hp < S.mhp * .4) S.fast = Math.max(S.fast, 2); } };
 C.CHR.keny = { hp: 205, v: 1.72, at: 1.3, df: .76 };
-L.keny = { cd: 1.25, lo: lo('keny', { ex: 1, r: 30, l: 62 }), spec: spec('keny', 480), tick: tick([['roham', { e: 26 }], ['zapor', { n: 20, e: 24 }]]), allando(S, h) { vege(S); if (S.t % 36 === 0 && !S.inFake) for (const e of S.en) if (lehet(S, e) && !bev(e) && kozel(S, e, 46) && Math.abs(e.y + e.h - h.y - h.h) < 60) { dmg(S, e, 5, e.x + e.w / 2, e.y + 4, { nocrit: 1 }); ev(S, 'u10ego', e.x + e.w / 2, e.y + e.h / 2); } } };
+L.keny = { cd: 1.25, lo: lo('keny', { ex: 1, r: 30, l: 62 }), spec: spec('keny', 480), tick: tick([['roham', { e: 26 }], ['zapor', { n: 20, e: 24 }]]), allando(S, h) { vege(S); if (S.t % 36 === 0 && !S.inFake) for (const e of S.en) if (lehet(S, e) && !bev(e) && kozel(S, e, 46) && Math.abs(e.y + e.h - h.y - h.h) < 60 && C.lat12(S, h.x + 6, h.y + 8, e)) { dmg(S, e, 5, e.x + e.w / 2, e.y + 4, { nocrit: 1 }); ev(S, 'u10ego', e.x + e.w / 2, e.y + e.h / 2); } } };
 C.CHR.gomboc = { hp: 230, v: 1.62, at: 1.15, df: .68 };
 L.gomboc = { cd: 1.1, lo: lo('gomboc', { pt9: 5, kb: 9, l: 130 }), spec: spec('gomboc', 480), tick: tick([['gyuru', { n: 60, e: 30 }], ['oriasi', { n: 140, e: 80 }]]), allando: vege };
 C.CHR.oskov = { hp: 190, v: 1.74, at: 1.15, df: .8 };
