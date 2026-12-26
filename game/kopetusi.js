@@ -12,7 +12,7 @@ const lent = (S, x, y) => groundY(S, x, Math.max(32, y - 44));
 /* minden, amihez Tüsi hozzáér; e.ts: ugyanazt csak néha sebzi újra */
 function karmol(S, u, d, r, ujra) {
   if (S.inFake) return 0; const B = { x: u.x - r, y: u.y - 30, w: r * 2, h: 32 }; let n = 0;
-  for (const e of S.en) if (lehet(S, e) && hit(B, e) && S.t > (u.ht[e.id] || 0)) { u.ht[e.id] = S.t + ujra; dmg(S, e, d, e.x + e.w / 2, e.y + 4, { nocrit: 1 }); n++; if (e.dead) S.tuk++; ev(S, 'tuszur', e.x + e.w / 2, e.y + e.h / 2); }
+  for (const e of S.en) if (lehet(S, e) && hit(B, e) && C.lat12(S, u.x, u.y - 12, e) && S.t > (u.ht[e.id] || 0)) { u.ht[e.id] = S.t + ujra; dmg(S, e, d, e.x + e.w / 2, e.y + 4, { nocrit: 1 }); n++; if (e.dead) S.tuk++; ev(S, 'tuszur', e.x + e.w / 2, e.y + e.h / 2); }
   return n;
 }
 /* a rombolható akadályok: gurulva és őrjöngve egyszerre törnek */
