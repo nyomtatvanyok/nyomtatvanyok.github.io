@@ -563,6 +563,8 @@ details.bb-csoport > summary:focus-visible { outline: 3px solid var(--gomb); out
 .valto-gombok > button[hidden] { display: none; }
 /* „A kiadást a váltópénzből fizetik”: a napi kiadás tételesen a váltó ablakban */
 .vk-blokk { display: grid; gap: 10px; }
+/* Ünnepi díszek (hóesés, égősor stb., class="disz"): a kész kép nézetén (képernyőfotó) soha nem látszanak */
+body:has(#kep-keret) #hoeses, body:has(#kep-keret) .disz { display: none !important; }
 .vk-blokk[hidden], .vk-javit[hidden], .vk-megj[hidden], .vk-info[hidden] { display: none !important; }
 html.bill-nyitva #valto-ablak.vk-mod { z-index: 91; padding-bottom: calc(8px + var(--billentyu-h, 0px)); place-items: end center; }   /* a saját billentyűzet az ablak alatt, nem takarja */
 html.bill-nyitva #valto-ablak.vk-mod .valto-ablak-kartya { max-height: calc(100dvh - 16px - var(--billentyu-h, 0px)); }
@@ -13239,7 +13241,7 @@ try {
   const VEGE = new Date(2026, 11, 27, 0, 0, 0).getTime();
   if (Date.now() >= VEGE) return;
   try { if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; } catch (e) {}
-  const c = document.createElement('canvas'); c.id = 'hoeses'; c.setAttribute('aria-hidden', 'true');
+  const c = document.createElement('canvas'); c.id = 'hoeses'; c.className = 'disz'; c.setAttribute('aria-hidden', 'true');
   c.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:2147483000';
   document.body.appendChild(c);
   /* karácsonyi díszek (szintén csak 26-ig): égősor a lap tetején + „Boldog karácsonyt!” a fejléc alatt */
@@ -13261,13 +13263,13 @@ try {
     const xx = (i + 0.5) * 1000 / n, yy = 14.5, sz = SZINEK[i % SZINEK.length];
     izzok += `<rect x="${xx - 2.5}" y="${yy - 1}" width="5" height="4" rx="1" fill="#5a3a1a"/><ellipse class="izzo" cx="${xx}" cy="${yy + 9}" rx="5" ry="7.5" fill="${sz}"/>`;
   }
-  const sor = document.createElement('div'); sor.className = 'kar-egosor'; sor.setAttribute('aria-hidden', 'true');
+  const sor = document.createElement('div'); sor.className = 'kar-egosor disz'; sor.setAttribute('aria-hidden', 'true');
   sor.innerHTML = `<svg viewBox="0 0 1000 38" preserveAspectRatio="none"><path d="${drot}" fill="none" stroke="#2f5d32" stroke-width="2.2"/>${izzok}</svg>`;
   document.body.prepend(sor);
   if (getComputedStyle(document.body).position === 'static') document.body.style.position = 'relative';
   const fej = document.querySelector('header.fejlec');
   const FENYO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 5h-2l4 6h-2.5l4.5 6H5l4.5-6H7l4-6H9z" fill="#2e7d32"/><rect x="10.5" y="19" width="3" height="3" fill="#7a4a1a"/><circle cx="12" cy="2.6" r="1.6" fill="#f2b632"/></svg>';
-  if (fej) { const u = document.createElement('p'); u.className = 'kar-udv'; u.innerHTML = FENYO + '<span>Boldog karácsonyt!</span>' + FENYO; fej.after(u); }
+  if (fej) { const u = document.createElement('p'); u.className = 'kar-udv disz'; u.innerHTML = FENYO + '<span>Boldog karácsonyt!</span>' + FENYO; fej.after(u); }
   const diszLeszed = () => { sor.remove(); st.remove(); document.querySelectorAll('.kar-udv').forEach(e => e.remove()); };
   const x = c.getContext('2d'); let W = 0, H = 0;
   const meret = () => { const dpr = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight; c.width = W * dpr; c.height = H * dpr; x.setTransform(dpr, 0, 0, dpr, 0, 0); };
