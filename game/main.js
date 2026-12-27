@@ -1,7 +1,7 @@
 /* Lipóti Bakery Adventure – megjelenítés, menük, irányítás, mentés */
 (function () {
 'use strict';
-const VERSION = '17.0.2', ZIP = 'lipoti-bakery-adventure.zip';
+const VERSION = '17.1.0', ZIP = 'lipoti-bakery-adventure.zip';
 const { T, H, tile, solid, WP, EN, BO } = Core, DT = DATA, A = ATLAS, KEY = 'lipoti-bakery-adventure';
 const cv = document.getElementById('c'), X = cv.getContext('2d'), pad = document.getElementById('pad');
 /* negatív sugár ne állíthassa meg a játékot */
@@ -807,7 +807,7 @@ const SCREENS = {
   /* ---- KÖZPONTI BESZERZÉS: működő raktár, öt polc ---- */
   /* ---- SZEMÉLYÜGY: öt lap ---- */
   update() {
-    Fr15.rajz({ upd, ver: VERSION, indit: applyUpd, keres: checkUpd, vissza: () => { upd.st = 'ok'; go('title'); }, kesobb: () => { upd.later = true; Fr15.nyit = 0; go('title'); } }, VW, VH, fr, ins);
+    Fr15.rajz({ upd, ver: VERSION, ch: save.sel, F: M17.F, fejlec: M17.fejlec, tabla: M17.tabla, indit: applyUpd, keres: checkUpd, vissza: () => { upd.st = 'ok'; go('title'); }, kesobb: () => { upd.later = true; Fr15.nyit = 0; go('title'); } }, VW, VH, fr, ins);
   },
   install() {
     scene(); const p = panel('TELEPÍTÉS', port ? 250 : 200), L = isIOS ? ['1. NYISD MEG EZT AZ OLDALT A SAFARIBAN.', '2. KOPPINTS A MEGOSZTÁS GOMBRA (NÉGYZET, FELFELÉ NYÍLLAL).', "3. VÁLASZD: 'FŐKÉPERNYŐHÖZ ADÁS', MAJD 'HOZZÁADÁS'."] : ['1. NYISD MEG A BÖNGÉSZŐ MENÜJÉT (HÁROM PONT).', "2. VÁLASZD: 'TELEPÍTÉS' VAGY 'HOZZÁADÁS A KEZDŐKÉPERNYŐHÖZ'.", '3. ERŐSÍTSD MEG.']; L.push('EZUTÁN INTERNET NÉLKÜL IS MŰKÖDIK!'); let y = p.y + 32; L.forEach((q, i) => { for (const l of wrap(q, 1, p.w - 16)) { txt(l, p.x + 8, y, i === 3 ? COL.go : COL.wh); y += 12; } y += 6; }); btn('VISSZA', p.x + 6, p.y2 - 30, p.w - 12, 25, () => go('title'));
@@ -949,7 +949,12 @@ addEventListener('touchend', () => Snd.unlock(), { passive: true });
 document.addEventListener('touchstart', e => { if (scr === 'play') e.preventDefault(); }, { passive: false }); document.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
 for (const n of ['contextmenu', 'gesturestart', 'dblclick', 'selectstart']) document.addEventListener(n, e => e.preventDefault());
 /* az állomány rácsa húzással és görgővel mozog */
-addEventListener('pointerdown', e => { vhuz = scr === 'hodit' && Vil.bent(e.clientX * dpr / SC, e.clientY * dpr / SC) ? [e.clientX, e.clientY, 0] : null; }, true); addEventListener('pointermove', e => { if (!vhuz) return; const a = (e.clientX - vhuz[0]) * dpr / SC, b = (e.clientY - vhuz[1]) * dpr / SC; if (!vhuz[2] && Math.hypot(a, b) < 6) return; vhuz[2] = 1; Vil.huz(a, b); vhuz[0] = e.clientX; vhuz[1] = e.clientY; }, true); addEventListener('pointerup', () => { if (vhuz && vhuz[2]) eat = performance.now(); vhuz = null; }, true); addEventListener('pointercancel', () => { vhuz = null; }, true);
+/* a világtérkép: egy ujjal húzható, két ujjal (vagy görgővel) kicsinyíthető és nagyítható */
+const vuj = new Map(); let vket = 0; const vk = () => dpr / SC, vtav = () => { const [a, b] = [...vuj.values()]; return [Math.max(12, Math.hypot(a[0] - b[0], a[1] - b[1])), (a[0] + b[0]) / 2 * vk(), (a[1] + b[1]) / 2 * vk()]; };
+addEventListener('pointerdown', e => { if (e.isPrimary) vuj.clear(); if (!(scr === 'hodit' && Vil.bent(e.clientX * vk(), e.clientY * vk()))) { if (e.isPrimary) vhuz = null; return; } vuj.set(e.pointerId, [e.clientX, e.clientY]); if (vuj.size === 2) { vket = vtav(); if (vhuz) vhuz[2] = 1; } else if (vuj.size === 1) vhuz = [e.clientX, e.clientY, 0]; }, true);
+addEventListener('pointermove', e => { if (!vuj.has(e.pointerId)) return; vuj.set(e.pointerId, [e.clientX, e.clientY]); if (vuj.size > 1) { const t = vtav(); if (vket) { Vil.nagyit(t[0] / vket[0], t[1], t[2]); Vil.huz(t[1] - vket[1], t[2] - vket[2]); } vket = t; return; } if (!vhuz) return; const a = (e.clientX - vhuz[0]) * vk(), b = (e.clientY - vhuz[1]) * vk(); if (!vhuz[2] && Math.hypot(a, b) < 6) return; vhuz[2] = 1; Vil.huz(a, b); vhuz[0] = e.clientX; vhuz[1] = e.clientY; }, true);
+const vel = e => { if (!vuj.delete(e.pointerId)) return; vket = 0; if (vhuz && vhuz[2]) eat = performance.now(); const m = [...vuj.values()][0]; vhuz = m ? [m[0], m[1], 1] : null; }; addEventListener('pointerup', vel, true); addEventListener('pointercancel', vel, true);
+addEventListener('wheel', e => { if (scr === 'hodit' && Vil.bent(e.clientX * vk(), e.clientY * vk())) Vil.nagyit(e.deltaY < 0 ? 1.15 : 1 / 1.15, e.clientX * vk(), e.clientY * vk()); }, { passive: true });
 addEventListener('pointerdown', e => { huz = scr === 'char' && allV === 'racs' ? [e.clientY, gors, 0] : null; }, true); addEventListener('pointermove', e => { if (!huz) return; const d = (e.clientY - huz[0]) * dpr / SC; if (Math.abs(d) > 6) huz[2] = 1; if (huz[2]) { gors = Math.max(0, Math.min(gorsM, huz[1] - d)); } }, true); addEventListener('pointerup', () => { if (huz && huz[2]) eat = performance.now(); huz = null; }, true); addEventListener('pointercancel', () => { huz = null; }, true); addEventListener('wheel', e => { if (scr === 'char' && allV === 'racs') gors = Math.max(0, Math.min(gorsM, gors + e.deltaY * .3)); }, { passive: true });
 addEventListener('click', e => { Snd.unlock(); if (performance.now() - eat < 350) return; if (scr === 'cut') { const [x, y] = logic(e), b = btns.find(b => inR(b, x, y, 6)); if (b) { Snd.play('uiok'); eat = performance.now() - 100; return b.f(); } if (cutOk()) { Snd.play('ui'); nextCut(); } return; } if (scr === 'stab') { st += 160; return; } if (scr === 'intro') { if (st > 15) go('play'); return; } if (scr === 'play') return; const [x, y] = logic(e); for (const b of btns) if (!b.dis && inR(b, x, y, 1)) { Snd.play('uiok'); eat = performance.now() - 200; b.f(); break; } });
 const KM = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowUp: 'j', KeyW: 'j', Space: 'j', KeyK: 'j', KeyZ: 'j', KeyX: 'f', KeyJ: 'f', ControlLeft: 'f', KeyC: 's', KeyL: 's', KeyQ: 'w', KeyF: 't', KeyT: 't', KeyG: 'x', KeyE: 'e', KeyV: 'v' };
