@@ -5601,7 +5601,7 @@ const MEZOK = {
 };
 const ME = { ft: 'Ft', db: 'db', ora: 'óra', szam: '', szoveg: '' };
 // Szokatlan adatok figyelése (a szabályok lent, a „Szokatlan adatok” résznél)
-const SZOKATLAN_MEZOK = ['navVevo', 'kartya', 'kosar', 'munkaora', 'probaora', 'szendvicsOra', 'kavegep', 'fagyigep', 'borravalo', 'kave', 'kifli', 't2'];
+const SZOKATLAN_MEZOK = ['navVevo', 'kartya', 'kosar', 'munkaora', 'probaora', 'szendvicsOra', 'kavegep', 'fagyigep', 'borravalo', 'kave', 'kifli', 't2', 'navTeljes'];
 const HATAR_ALAP = { oraKerdez: 100, oraTilt: 120, borravalo: 30000 };
 const KOSAR_MIN = 300, KOSAR_MAX = 5000, VEVO_ELTERES_SZAZALEK = 10, ORA_UGRAS = 1000;
 const MAX_KIADAS = 11;
@@ -6372,7 +6372,14 @@ function szokatlanok() {
         pont: `<b>Kávé eladás:</b> <span class="elt-piros"><b>${szamIr(kv, true)} db</b></span><small>${kv === nvv ? 'Pont ugyanannyi, mint' : 'Több, mint'} a NAV vevőszám (${szamIr(nvv, true)}).</small>` });
     if (mezoAktiv('kifli') && kf != null && nvv != null && nvv > 0 && kf > nvv * KIFLI_SZOR)
       ki.push({ k: 'kifli', kerdes: true, szoveg: `⚠ A kifli eladás (${szamIr(kf, true)} db) nagyon sok a vevőszámhoz (${szamIr(nvv, true)}) képest. Nézd meg újra az R_keeper jelentést.`,
-        pont: `<b>Kifli eladás:</b> <span class="elt-piros"><b>${szamIr(kf, true)} db</b></span><small>Nagyon sok a vevőszámhoz képest (${szamIr(nvv, true)} vevő).</small>` }); }
+        pont: `<b>Kifli eladás:</b> <span class="elt-piros"><b>${szamIr(kf, true)} db</b></span><small>Nagyon sok a vevőszámhoz képest (${szamIr(nvv, true)} vevő).</small>` });
+    const fgN = e.navTeljes != null && e.navTeljes > 0;   /* az archívumban a kifli és a kávé eladás egyszer sem volt 0: valószínűleg kimaradt */
+    if (fgN && mezoAktiv('kifli') && kf === 0)
+      ki.push({ k: 'kifli', kerdes: true, szoveg: `⚠ Ma egy kifli sem fogyott? Nézd meg újra az R_keeper jelentést.`,
+        pont: `<b>Kifli eladás:</b> <span class="elt-piros"><b>0 db</b></span><small>Ma egy kifli sem fogyott?</small>` });
+    if (fgN && mezoAktiv('kave') && kv === 0)
+      ki.push({ k: 'kave', kerdes: true, szoveg: `⚠ Ma egy kávé sem fogyott? Nézd meg újra az R_keeper jelentést.`,
+        pont: `<b>Kávé eladás:</b> <span class="elt-piros"><b>0 db</b></span><small>Ma egy kávé sem fogyott?</small>` }); }
   { const pr = n('probaora'); let o = n('munkaora'); if (szendvicsE() && o != null && n('szendvicsOra') != null) o += n('szendvicsOra');
     if (pr != null && o != null && pr > 0 && pr === o)
       ki.push({ k: 'probaora', kerdes: true, szoveg: `⚠ Próbanapos óra = összes munkaóra. Ma csak próbanapos dolgozott?`,
@@ -6400,6 +6407,12 @@ function szokatlanok() {
     else if (ar > 0.95) ki.push({ k: 'kartya', kerdes: true, szoveg: `⚠ A kártyás forgalom (${szamIr(e.kartya)} Ft) majdnem a teljes forgalom. Biztosan jó? Nézd meg újra.`,
       pont: `<b>Kártyás forgalom:</b> <span class="elt-piros"><b>${szamIr(e.kartya)} Ft</b></span><small>Majdnem a teljes forgalom. Lehet, hogy rossz szám került ide?</small>` });
   }
+  if (elozoAllas && elozoAllas.datum) [['kartya', 'A kártyás forgalom', 'Kártyás forgalom'], ['navTeljes', 'A NAV forgalom', 'NAV forgalom']].forEach(([k, nev, cim]) => {   /* forintra ugyanaz, mint az előző zárásnál: valószínűleg a tegnapi blokkot írták be */
+    const most = e[k], volt = elozoAllas[k];
+    if (most == null || !(most > 0) || most !== volt || ki.some(x => x.k === k)) return;
+    ki.push({ k, kerdes: true, szoveg: `⚠ ${nev} (${szamIr(most)} Ft) forintra ugyanannyi, mint az előző zárásnál. Nem a tegnapi blokkot írtad be?`,
+      pont: `<b>${cim}:</b> <span class="elt-piros"><b>${szamIr(most)} Ft</b></span><small>Forintra ugyanannyi, mint az előző zárásnál (${elozoAllas.datum}). Nem a tegnapi blokkot írtad be?</small>` });
+  });
   if (penzAdatKesz && e.borravaloHiany > 50)
     ki.push({ k: 'boritek', kerdes: true, szoveg: `⚠ Pénztárhiány: ${szamIr(e.borravaloHiany)} Ft-tal kevesebb a pénz a vártnál. Számold le újra, nézd át a kiadásokat és a kártyát.`,
       pont: `<b>Pénztárhiány:</b> <span class="elt-piros"><b>${szamIr(e.borravaloHiany)} Ft</b></span><small>Ennyivel kevesebb a pénz a vártnál. Számold le újra, és nézd át a kiadásokat és a kártyás forgalmat.</small>` });

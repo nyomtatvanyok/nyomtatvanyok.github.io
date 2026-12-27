@@ -1157,7 +1157,7 @@ function elozoAllas(p) {
   var j = {}; try { j = JSON.parse(String(sorok[0][3])); } catch (e) { return {}; }
   var ki = { iso: String(sorok[0][0]), datum: String(sorok[0][0]).replace(/-/g, '.') + '.' };
   ((j.a && j.a.csoportok) || []).forEach(function (cs) { (cs.sorok || []).forEach(function (s) {
-    if ((s.k === 'kavegep' || s.k === 'fagyigep') && typeof s.ertek === 'number') ki[s.k] = s.ertek;
+    if ((s.k === 'kavegep' || s.k === 'fagyigep' || s.k === 'kartya' || s.k === 'navTeljes') && typeof s.ertek === 'number') ki[s.k] = s.ertek;   // kártya, NAV forgalom: „ugyanaz, mint tegnap?” rákérdezéshez
   }); });
   return ki;
 }
