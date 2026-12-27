@@ -6228,6 +6228,7 @@ function probaTul() {   // a próbanapos óra több, mint a teljes munkaóra?
 function kevesKp() {   // mennyivel kevesebb a leszámolt pénz a váltópénznél (0, ha nem kevesebb, vagy még nincs mit nézni)
   if (!allapot.bolt) return 0; const v = boltValto(allapot.bolt); if (!v.beallitva) return 0;
   const tk = szamOlvas(allapot.ertek.teljesKp); if (tk == null || isNaN(tk)) return 0;
+  if (vkNyitott()) return 0;
   return tk < v.ossz ? v.ossz - tk : 0;
 }
 function kevesKpHiba() {
@@ -7315,7 +7316,13 @@ function vkKerdesMutat() {
   $('vk-blokk').hidden = false; $('vk-hiba').hidden = true; $('valto-ablak').classList.add('vk-mod'); vkSorok();
   valtoElozo = valtoElozo || document.activeElement; $('valto-ablak').hidden = false; valtoIllesz(); $('valto-ablak').firstElementChild.scrollTop = 0;
 }
+function vkNyitott() { return vkKell() && allapot.ertek.valtoKiadasKesz !== '1'; }   /* a kiadásra még nem válaszoltak */
 function vkKesz() {
+  const tk = szamOlvas(allapot.ertek.teljesKp), vo = boltValto(allapot.bolt).ossz;
+  if (tk != null && !isNaN(tk) && tk < vo) {   /* a kiadással együtt is kevesebb a pénz, mint a kasszában maradó váltó: újraszámolás */
+    $('valto-ablak').classList.remove('vk-mod'); $('valto-ablak').hidden = true; if (typeof billRejt === 'function' && billMezo) billRejt();
+    cimletNyit('teljesKp'); kevesValtoMutat(vo, tk, boltValto(allapot.bolt).vissza); return;
+  }
   allapot.ertek.valtoKiadasKesz = '1'; erintett.add('kiadasValaszt');
   allapot.kiadas.forEach((x, i) => { erintett.add('kn' + i); erintett.add('ko' + i); });
   $('vk-blokk').hidden = true; $('valto-ok').closest('.valto-gombok').hidden = false; $('valto-lista').hidden = false; $('valto-boritek').hidden = false;
@@ -12443,7 +12450,7 @@ $('cimlet-kesz').addEventListener('click', () => {
   const ossz = cimletOssz();
   if (cimletKotelezo) {   // teljes készpénz: nem lehet kevesebb a váltópénznél
     const vo = boltValto(allapot.bolt).ossz;
-    if (ossz < vo) { kevesValtoMutat(vo, ossz); return; }
+    if (ossz < vo && !vkNyitott()) { kevesValtoMutat(vo, ossz); return; }   /* ha a kiadást a váltóból fizetik, előbb a kiadást kérdezzük (vkKesz ellenőriz) */
   }
   const valtott = k === 'teljesKp' && JSON.stringify(allapot.cimlet[k] || {}) !== JSON.stringify(cimletDb);
   allapot.cimlet[k] = Object.assign({}, cimletDb);
@@ -12455,9 +12462,10 @@ $('cimlet-kesz').addEventListener('click', () => {
   if (valtoUtana) { allapot.ertek.valtoVissza = ''; frissit(); setTimeout(valtoAblakNyit, 150); }   // mindig felugrik, és mindig újra jóvá kell hagyni
 });
 
-function kevesValtoMutat(valto, ossz) {
+function kevesValtoMutat(valto, ossz, kiadas) {
   $('kv-szoveg').innerHTML = '';
   const p1 = document.createElement('p'); p1.innerHTML = 'A váltópénzed <b></b> összegű.'; p1.querySelector('b').textContent = szamIr(valto) + ' Ft';
+  if (kiadas) { p1.innerHTML = 'A kiadás (<b></b>) levonása után is <b></b> váltónak kell maradnia a kasszában.'; p1.querySelectorAll('b')[0].textContent = szamIr(kiadas) + ' Ft'; p1.querySelectorAll('b')[1].textContent = szamIr(valto) + ' Ft'; }
   const p2 = document.createElement('p'); p2.innerHTML = 'Te <b></b> kevesebb összeget rögzítettél.'; p2.querySelector('b').textContent = szamIr(valto - ossz) + ' Ft-tal';
   const p3 = document.createElement('p'); p3.className = 'kv-kerdes'; p3.textContent = 'Számold át újra a pénzt!';
   $('kv-szoveg').append(p1, p2, p3);
