@@ -6698,7 +6698,7 @@ function rajzol(canvas) {
     else if (nev in ertek && !cimke) { cimke = ertek[nev]; vanErtek = !!cimke; }
     else if (fel && fel.ertek) { cimke = fel.ertek; vanErtek = true; }
     if (elotag && !cimke) { cimke = ''; }
-    if (nev === ONLINE_C) { cimke = 'online felület'; }
+    if (r === KICSI_R) return;   /* a lap alsó kis sora („online felület”, nyomtatás dátuma) nem kerül a képre */
     if (!cimke && !elotag) return;
     const kicsi = r === KICSI_R;
     if (elotag) {   // „Dátum:” / „Nap:” nyomtatva, mellette kék tollal az érték
