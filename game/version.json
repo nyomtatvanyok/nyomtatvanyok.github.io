@@ -1,17 +1,16 @@
 {
- "v": "17.2.0",
- "cim": "ÉLŐ PÉKSÉG A FRISSÍTÉSNÉL",
- "szoveg": "A frissítési képernyő új, élő pékségi jelenet. Minden karakter másképp pihen.",
+ "v": "17.3.0",
+ "cim": "ÚJ KEZELŐFELÜLET, SZABAD HARCTÉR",
+ "szoveg": "Kisebb panelek, új fegyverváltó, és a boss csíkjai a jobb felső sarokba kerültek.",
  "uj": [
-  "ÚJ FRISSÍTÉSI JELENET",
-  "MINDEN KARAKTER MÁSKÉPP PIHEN",
-  "ÚJ, NYUGODT KEMENCEZENE",
-  "AZ ÉRTEKEZLETET NEM LEHET TÚL KORÁN ÁTUGRANI"
+  "KOMPAKT PANEL A BAL FELSŐ SAROKBAN",
+  "A BOSS ADATAI JOBB FELÜL",
+  "ÚJ FEGYVERVÁLTÓ, GYORS VÁLASZTÓVAL",
+  "MINDEN GOMB ALUL, EGY SORBAN"
  ],
  "reszl": [
-  "A kiválasztott karaktered a frissítés valódi állapota szerint dolgozik a kemencénél.",
-  "Ha nincs frissítés, leül a padra, és a maga módján pihen.",
-  "A teljes hálózati értekezleten csak akkor léphetsz tovább, ha már minden kiíródott. Mind a 43 karakter ott van.",
+  "A fegyvergomb rövid érintésre vált, hosszú érintésre megnyitja a fegyverválasztót, és közben megáll a játék.",
+  "Bossharcban a kamera a gombok fölött tartja a padlót.",
   "A mentések, a karakterek és a kiflik változatlanul megmaradtak."
  ]
 }
