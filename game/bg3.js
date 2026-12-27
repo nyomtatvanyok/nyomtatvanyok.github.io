@@ -57,9 +57,9 @@ Bg.build = function (th, VW, VH) {
 };
 Bg.draw = function (c, b, cx, cy, VW, VH, t, S, opt) {
   if (!b.D) return old.draw(c, b, cx, cy, VW, VH, t); const D = b.D, by = 272 - VH - cy;
-  if (b.sky) { c.drawImage(b.sky, 0, 0); for (let i = 0; i < 6; i++) { const w = VW + 100; c.drawImage(b.cl[i % 3], Math.round(((i * 97 + t * (.05 + i % 3 * .025) - cx * (.05 + i % 3 * .03)) % w + w) % w - 75), Math.round(VH * (.08 + (i * .37 % 1) * .3))); } }
-  const Y = p => Math.round(VH - 48 - GL + (by < 0 ? by : by * p)), X = (p, x) => { const q = ((x - cx * p) % LW + LW) % LW; return q > VW + 160 ? q - LW : q; }; X.cx = cx;
-  b.l.forEach(([p, im], i) => { const y = Y(p); if (D.wall && i === 0) { const col = { nyugati: '#4a4638', tesco: '#c8d2d8', sopron: '#e0d0b0', excel: '#eef4ee', iroda: '#5a6a78', halo: '#1c1a30' }[b.th] || D.wc || '#cfc8bc'; r(c, 0, 0, VW, VH, col); if (b.th === 'excel') { const q = -((cx * p) % 64); for (let x = q; x < VW; x += 64) r(c, x, 0, 1, VH, '#c8dccc'); for (let k = y % 16; k < y; k += 16) r(c, 0, k, VW, 1, '#c8dccc'); } } let x = -((Math.floor(cx * p) % LW + LW) % LW); for (; x < VW; x += LW) c.drawImage(im, x, y); if (y + LH < VH) { c.drawImage(im, 0, LH - 1, LW, 1, 0, y + LH, VW + LW, VH - y - LH); } });
+  if (b.sky) { c.drawImage(b.sky, 0, 0); for (let i = 0; i < 6; i++) { const w = VW + 100; c.drawImage(b.cl[i % 3], RQ(((i * 97 + t * (.05 + i % 3 * .025) - cx * (.05 + i % 3 * .03)) % w + w) % w - 75), Math.round(VH * (.08 + (i * .37 % 1) * .3))); } }
+  const Y = p => RQ(VH - 48 - GL + (by < 0 ? by : by * p)), X = (p, x) => { const q = ((x - cx * p) % LW + LW) % LW; return q > VW + 160 ? q - LW : q; }; X.cx = cx;
+  b.l.forEach(([p, im], i) => { const y = Y(p); if (D.wall && i === 0) { const col = { nyugati: '#4a4638', tesco: '#c8d2d8', sopron: '#e0d0b0', excel: '#eef4ee', iroda: '#5a6a78', halo: '#1c1a30' }[b.th] || D.wc || '#cfc8bc'; r(c, 0, 0, VW, VH, col); if (b.th === 'excel') { const q = -((cx * p) % 64); for (let x = q; x < VW; x += 64) r(c, x, 0, 1, VH, '#c8dccc'); for (let k = y % 16; k < y; k += 16) r(c, 0, k, VW, 1, '#c8dccc'); } } let x = -((RQ(cx * p) % LW + LW) % LW); for (; x < VW; x += LW) c.drawImage(im, x, y); if (y + LH < VH) { c.drawImage(im, 0, LH - 1, LW, 1, 0, y + LH, VW + LW, VH - y - LH); } });
   D.a(c, X, Y, VW, VH, t, S || (() => {}), opt);
 };
 /* napszak (a pálya előrehaladásával) és időjárás az előtérben */

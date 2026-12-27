@@ -272,7 +272,7 @@ function step(S, I) {
     /* dupla ugrás: a levegőben még egyszer */
     else if (J && !h.g && !h.dj && !(S.lyk > 0)) { h.dj = 1; h.vy = S.rag ? -3.7 : -4.75; h.buf = 0; h.on = -1; h.spr = 0; S.ev.push(['jump2', h.x + 6, h.y + 28]); }
   } if (h.g) h.dj = 0;
-  h.vy = Math.min(5.6, h.vy + (h.vy < 0 ? ((I.j || h.spr) ? .2 : .5) : .34)); if (h.vy >= 0) h.spr = 0;
+  h.vy = Math.min(5.6, h.vy + (h.vy < 0 ? ((I.j || h.spr) ? .2 : .5) : h.vy < .9 ? .24 : .34)); if (h.vy >= 0) h.spr = 0;
   const wall = moveX(S, h, h.vx); if (wall) h.vx = 0; if (S.ob.length) G.Core.obX(S, h, h.vx);
   if (S.ar >= 0) { const a = S.arenas[S.ar]; if (h.x < a.x0) { h.x = a.x0; h.vx = Math.max(0, h.vx); } if (h.x + h.w > a.x1) { h.x = a.x1 - h.w; h.vx = Math.min(0, h.vx); } }
   if (h.x < 0) h.x = 0;

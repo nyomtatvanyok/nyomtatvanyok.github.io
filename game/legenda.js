@@ -60,7 +60,7 @@ D.jel = (sc, b, ch) => { const p = D.CHAR[ch] && D.CHAR[ch].pb && D.CHAR[ch].pb[
 'use strict';
 G.LegKep = function (api) {
   const { X, A, txt, wrap, P, COL } = api, R = Math.random, K = {}, D = G.DATA, ARANY = ['#fff7c0', '#ffd84a', '#f0a93a', '#a8641c'];
-  const rc = (x, y, w, h, c) => { X.fillStyle = c; X.fillRect(Math.round(x), Math.round(y), w, h); }, kep = (n, x, y, z, fl, al) => { const r = A[n]; if (!r) return; X.save(); X.globalAlpha *= al === undefined ? 1 : al; X.translate(Math.round(x), Math.round(y)); X.scale((fl ? -1 : 1) * (z || 1), z || 1); X.drawImage(api.img, r[0], r[1], r[2], r[3], -r[2] >> 1, -r[3] >> 1, r[2], r[3]); X.restore(); };
+  const rc = (x, y, w, h, c) => { X.fillStyle = c; X.fillRect(RQ(x), RQ(y), w, h); }, kep = (n, x, y, z, fl, al) => { const r = A[n]; if (!r) return; X.save(); X.globalAlpha *= al === undefined ? 1 : al; X.translate(RQ(x), RQ(y)); X.scale((fl ? -1 : 1) * (z || 1), z || 1); X.drawImage(api.img, r[0], r[1], r[2], r[3], -r[2] >> 1, -r[3] >> 1, r[2], r[3]); X.restore(); };
   K.is = c => c === 'magus' || c === 'lipot'; K.gun = (c, w) => !w && c === 'magus' ? 'g_palca' : !w && c === 'lipot' ? 'g_merleg' : 0;
   const csill = (x, y, s, c) => { rc(x - s, y, s * 2 + 1, 1, c); rc(x, y - s, 1, s * 2 + 1, c); };
   /* sugarak egy pontból */
@@ -71,9 +71,9 @@ G.LegKep = function (api) {
   /* lövedék: true, ha ez rajzolta ki */
   K.lo = (b, x, y, fr) => {
     if (b.kem) { kep('lg_kemence', x, y, 1); if (fr & 1) P(b.x + R() * 34, b.y, 0, -1, ['#ff8a1c', '#ffe88a', '#5a4a44'][fr % 3], 20, 0, 3); return 1; }
-    if (b.gk) { X.globalAlpha = .3; X.fillStyle = '#ffe88a'; X.beginPath(); X.arc(x, y, 11 + (fr & 2), 0, 7); X.fill(); X.globalAlpha = 1; X.save(); X.translate(Math.round(x), Math.round(y)); X.rotate(Math.floor(fr / 3) * Math.PI / 2 * (b.vx < 0 ? -1 : 1)); const r = A.lg_kifli; X.drawImage(api.img, r[0], r[1], r[2], r[3], -r[2] >> 1, -r[3] >> 1, r[2], r[3]); X.restore(); P(b.x + 6, b.y + 6, -b.vx * .1, (R() - .5) * .5, ARANY[fr & 1], 16, 0, 2); return 1; }
+    if (b.gk) { X.globalAlpha = .3; X.fillStyle = '#ffe88a'; X.beginPath(); X.arc(x, y, 11 + (fr & 2), 0, 7); X.fill(); X.globalAlpha = 1; X.save(); X.translate(RQ(x), RQ(y)); X.rotate(Math.floor(fr / 3) * Math.PI / 2 * (b.vx < 0 ? -1 : 1)); const r = A.lg_kifli; X.drawImage(api.img, r[0], r[1], r[2], r[3], -r[2] >> 1, -r[3] >> 1, r[2], r[3]); X.restore(); P(b.x + 6, b.y + 6, -b.vx * .1, (R() - .5) * .5, ARANY[fr & 1], 16, 0, 2); return 1; }
     if (b.ar) { X.globalAlpha = .28; rc(x - 5, y - 44, 10, 42, '#ffe88a'); X.globalAlpha = 1; kep('lg_cipo', x, y, 1); if (fr % 3 === 0) P(b.x + 8, b.y, (R() - .5) * .6, .4, '#ffe88a', 18, 0, 2); return 1; }
-    if (b.tk !== undefined) { X.save(); X.translate(Math.round(x), Math.round(y)); X.rotate(Math.floor(fr / 4) * Math.PI / 2); const r = A['lg_t' + (b.tk | 0)]; X.drawImage(api.img, r[0], r[1], r[2], r[3], -r[2] >> 1, -r[3] >> 1, r[2], r[3]); X.restore(); if (fr & 1) P(b.x + 6, b.y + 6, (R() - .5) * .6, (R() - .5) * .6, ['#c89aff', '#ffe88a', '#8af0ff'][fr % 3], 18, 0, 2); return 1; }
+    if (b.tk !== undefined) { X.save(); X.translate(RQ(x), RQ(y)); X.rotate(Math.floor(fr / 4) * Math.PI / 2); const r = A['lg_t' + (b.tk | 0)]; X.drawImage(api.img, r[0], r[1], r[2], r[3], -r[2] >> 1, -r[3] >> 1, r[2], r[3]); X.restore(); if (fr & 1) P(b.x + 6, b.y + 6, (R() - .5) * .6, (R() - .5) * .6, ['#c89aff', '#ffe88a', '#8af0ff'][fr % 3], 18, 0, 2); return 1; }
     return 0;
   };
   const portal = (x, y, r, fr, i) => { for (let q = 4; q > 0; q--) { X.fillStyle = ['#140428', '#3a1070', '#7a3ab0', '#c89aff'][q - 1]; X.beginPath(); X.ellipse(x, y, r * (.45 + q * .14), r * (.5 + q * .2), 0, 0, 7); X.fill(); } X.fillStyle = '#0a0214'; X.beginPath(); X.ellipse(x, y, r * .5, r * .62, 0, 0, 7); X.fill(); for (let q = 0; q < 9; q++) { const a = q * .7 + fr / 9 + i, d = r * (.2 + ((q * 7 + fr) % 30) / 30 * .8); rc(x + Math.cos(a) * d * .9, y + Math.sin(a) * d * 1.2, 2, 2, ['#ffe88a', '#fff', '#c89aff'][q % 3]); } };

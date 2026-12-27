@@ -46,12 +46,12 @@ function build(theme, VW, VH) {
 function discf(c, x, y, r) { x = Math.round(x); y = Math.round(y); r = Math.round(r); for (let i = -r; i <= r; i++) { const w = Math.floor(Math.sqrt(r * r - i * i)); c.fillRect(x - w, y + i, w * 2 + 1, 1); } }
 function disc(c, x, y, r, col) { c.fillStyle = col; discf(c, x, y, r); }
 function draw(c, b, cx, cy, VW, VH, t) {
-  const til = (im, sx, y) => { const w = im.width; let x = -((Math.floor(sx) % w) + w) % w; for (; x < VW; x += w) c.drawImage(im, x, y); };
-  if (b.wall) { const y0 = -((Math.floor(cy * .5) % 272) + 272) % 272; for (let y = y0; y < VH; y += 272) til(b.wall, cx * .5, y); if (b.t.hot) { c.globalAlpha = .1 + .05 * Math.sin(t / 17); c.fillStyle = '#ff7a1c'; c.fillRect(0, VH * .55 | 0, VW, VH); c.globalAlpha = 1; } return; }
+  const til = (im, sx, y) => { const w = im.width; sx = RQ(sx); let x = -((sx % w) + w) % w; for (; x < VW; x += w) c.drawImage(im, x, y); };
+  if (b.wall) { const y0 = -((RQ(cy * .5) % 272) + 272) % 272; for (let y = y0; y < VH; y += 272) til(b.wall, cx * .5, y); if (b.t.hot) { c.globalAlpha = .1 + .05 * Math.sin(t / 17); c.fillStyle = '#ff7a1c'; c.fillRect(0, VH * .55 | 0, VW, VH); c.globalAlpha = 1; } return; }
   c.drawImage(b.sky, 0, 0);
-  for (let i = 0; i < 6; i++) { const w = VW + 90; const x = ((i * 97 + t * (.05 + i % 3 * .025) - cx * (.06 + i % 3 * .03)) % w + w) % w - 70; c.drawImage(b.cl[i % 3], Math.round(x), Math.round(VH * (.1 + (i * .37 % 1) * .36))); }
+  for (let i = 0; i < 6; i++) { const w = VW + 90; const x = ((i * 97 + t * (.05 + i % 3 * .025) - cx * (.06 + i % 3 * .03)) % w + w) % w - 70; c.drawImage(b.cl[i % 3], RQ(x), Math.round(VH * (.1 + (i * .37 % 1) * .36))); }
   const by = 272 - VH - cy; /* a talajhoz igazítva */
-  til(b.far, cx * .18, Math.round(VH - 176 + by * .18)); til(b.mid, cx * .38, Math.round(VH - 150 + by * .38));
+  til(b.far, cx * .18, RQ(VH - 176 + by * .18)); til(b.mid, cx * .38, RQ(VH - 150 + by * .38));
 }
 G.Bg = { build, draw, TH };
 })(window);

@@ -4,7 +4,7 @@
 const { sin, cos, PI, max, min, abs, floor: F, sign: sg, round } = Math, K = '#1c100a';
 G.T12Kep = api => { /* {X, A, img(), txt, wrap, save, Snd, vib, E4, S(), fr()} */
   const { X, A, txt, Snd } = api, M = {}, rc = (x, y, w, h, c) => { X.fillStyle = c; X.fillRect(x, y, w, h); }, kr = (x, y, r, c) => { X.fillStyle = c; X.beginPath(); X.arc(x, y, max(0, r), 0, 7); X.fill(); }, vo = (P, c, w) => { X.strokeStyle = c; X.lineWidth = w; X.beginPath(); P.forEach((p, i) => i ? X.lineTo(p[0], p[1]) : X.moveTo(p[0], p[1])); X.stroke(); }, so = (P, c) => { X.fillStyle = c; X.beginPath(); P.forEach((p, i) => i ? X.lineTo(p[0], p[1]) : X.moveTo(p[0], p[1])); X.fill(); }, dob = (x, y, w, h, c, c2) => { rc(x, y, w, h, K); rc(x + 1, y + 1, w - 2, h - 2, c); if (c2) rc(x + 1, y + 1, w - 2, 2, c2); };
-  const kep = (n, x, y, z, alul) => { const r = A[n]; if (r) X.drawImage(api.img(), r[0], r[1], r[2], r[3], round(x - r[2] * z / 2), round(alul ? y - r[3] * z : y - r[3] * z / 2), r[2] * z, r[3] * z); }, ki = (o, n) => { X.globalAlpha = min(1, o.l / (n || 8)); }, be = (o, n) => min(1, o.t / (n || 6));
+  const kep = (n, x, y, z, alul) => { const r = A[n]; if (r) X.drawImage(api.img(), r[0], r[1], r[2], r[3], RQ(x - r[2] * z / 2), RQ(alul ? y - r[3] * z : y - r[3] * z / 2), r[2] * z, r[3] * z); }, ki = (o, n) => { X.globalAlpha = min(1, o.l / (n || 8)); }, be = (o, n) => min(1, o.t / (n || 6));
   G.RJ12 = {
     ures() {}, alatet() { kr(0, 0, 5, K); kr(0, 0, 4, '#b8c2cc'); kr(0, 0, 1.6, K); },
     hangiv(o) { ki(o); X.scale(sg(o.vx) || 1, 1); for (const [r, c] of [[12, '#c88a10'], [18, '#ffd84a']]) { X.strokeStyle = c; X.lineWidth = 3; X.beginPath(); X.arc(-10, 0, r + o.t * .5, -.9, .9); X.stroke(); } },

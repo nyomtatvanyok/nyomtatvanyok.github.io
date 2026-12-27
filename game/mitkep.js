@@ -17,8 +17,8 @@ const ARC = G.ARC = {
 };
 G.MitKep = function (api) {
   const { X, A, txt, wrap, P, COL, Lg, Los, Snd, vib } = api, R = Math.random, D = G.DATA, M = {}, leg = c => (D.CHAR[c] || {}).leg || 0;
-  const rc = (x, y, w, h, c) => { X.fillStyle = c; X.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
-  const kep = (n, x, y, z, fl, al, rot) => { const r = A[n]; if (!r) return; X.save(); X.globalAlpha *= al === undefined ? 1 : al; X.translate(Math.round(x), Math.round(y)); if (rot) X.rotate(rot); X.scale((fl ? -1 : 1) * (z || 1), z || 1); X.drawImage(api.img, r[0], r[1], r[2], r[3], -r[2] >> 1, -r[3] >> 1, r[2], r[3]); X.restore(); };
+  const rc = (x, y, w, h, c) => { X.fillStyle = c; X.fillRect(RQ(x), RQ(y), Math.round(w), Math.round(h)); };
+  const kep = (n, x, y, z, fl, al, rot) => { const r = A[n]; if (!r) return; X.save(); X.globalAlpha *= al === undefined ? 1 : al; X.translate(RQ(x), RQ(y)); if (rot) X.rotate(rot); X.scale((fl ? -1 : 1) * (z || 1), z || 1); X.drawImage(api.img, r[0], r[1], r[2], r[3], -r[2] >> 1, -r[3] >> 1, r[2], r[3]); X.restore(); };
   const csill = (x, y, s, c) => { rc(x - s, y, s * 2 + 1, 1, c); rc(x, y - s, 1, s * 2 + 1, c); };
   /* rang szerinti színek: legendás arany, mitikus lila-kék, elpusztíthatatlan tűzpiros */
   const SZIN = M.SZIN = [['#fff1cf', '#e6bf80', '#a8743a', '#5a3410'], ['#fff7c0', '#ffd84a', '#f0a93a', '#a8641c'], ['#d8fbff', '#6ad8ff', '#a86aff', '#4a2a9a'], ['#fff1a0', '#ff9a2c', '#e0341c', '#7a1408']];
@@ -74,7 +74,7 @@ G.MitKep = function (api) {
   };
   /* ---- a Nagy Testvér: a pupilla követi a játékost, fölötte a jelenléti óra ---- */
   const ORA = s => { s = ((s | 0) % 86400 + 86400) % 86400; return [s / 3600 | 0, (s / 60 | 0) % 60, s % 60].map(v => String(v).padStart(2, '0')).join(':'); };
-  const szem = M.szem = (n, x, y, z, hx, hy, fr, zart) => { const r = A[n]; X.save(); X.translate(Math.round(x), Math.round(y)); X.scale(z, z); X.drawImage(api.img, r[0], r[1], r[2], r[3], -56, -47, r[2], r[3]); const a = Math.atan2(hy - y, hx - x), d = Math.min(1, Math.hypot(hx - x, hy - y) / 120), p = A.lg_pup, q = zart || (fr % 210 < 8 ? 1 - Math.abs(fr % 210 - 4) / 4 : 0); if (q < .9) X.drawImage(api.img, p[0], p[1], p[2], p[3], Math.round(Math.cos(a) * d * 13) - 13, Math.round(Math.sin(a) * d * 3) - 13, p[2], p[3]); if (q > 0) for (let i = -38; i < 38; i++) { const k = 13 * (1 - i * i / 1444); X.fillStyle = '#a85c20'; X.fillRect(i, -k - 1, 1, k * 2 * q + 1); X.fillStyle = '#5a2a10'; X.fillRect(i, -k - 1 + k * 2 * q, 1, 1); } X.restore(); };
+  const szem = M.szem = (n, x, y, z, hx, hy, fr, zart) => { const r = A[n]; X.save(); X.translate(RQ(x), RQ(y)); X.scale(z, z); X.drawImage(api.img, r[0], r[1], r[2], r[3], -56, -47, r[2], r[3]); const a = Math.atan2(hy - y, hx - x), d = Math.min(1, Math.hypot(hx - x, hy - y) / 120), p = A.lg_pup, q = zart || (fr % 210 < 8 ? 1 - Math.abs(fr % 210 - 4) / 4 : 0); if (q < .9) X.drawImage(api.img, p[0], p[1], p[2], p[3], Math.round(Math.cos(a) * d * 13) - 13, Math.round(Math.sin(a) * d * 3) - 13, p[2], p[3]); if (q > 0) for (let i = -38; i < 38; i++) { const k = 13 * (1 - i * i / 1444); X.fillStyle = '#a85c20'; X.fillRect(i, -k - 1, 1, k * 2 * q + 1); X.fillStyle = '#5a2a10'; X.fillRect(i, -k - 1 + k * 2 * q, 1, 1); } X.restore(); };
   M.nagy = (e, S, cx, cy, fr) => { const x = e.x + e.w / 2 - cx, y = e.y + e.h - cy - 34, bf = e.fl > 0 && fr & 2; X.globalAlpha = .2; X.fillStyle = '#ff3a1a'; X.beginPath(); X.ellipse(x, y, 66 + Math.sin(fr / 12) * 4, 50, 0, 0, 7); X.fill(); X.globalAlpha = 1; szem(bf ? 'm_nagytf' : 'm_nagyt' + (e.f > 1 ? e.f : fr >> 4 & 1), x, y, 1, S.h.x + 6 - cx, S.h.y + 12 - cy, fr, e.st === 'shock' ? .6 : 0); rc(x - 31, y - 63, 62, 15, '#0a0a0a'); rc(x - 30, y - 62, 60, 13, '#2a0606'); txt(ORA(e.ido || 35880), x, y - 61, fr & 32 ? '#ff4a2a' : '#ff8a5a', 1, 1); };
   /* belépő: fekete képernyő, digitális óra, majd kinyílik a szem */
   M.be = (t, VW, VH, fr) => {
@@ -86,7 +86,7 @@ G.MitKep = function (api) {
   /* ---- mozgó portré: pislogás, szemöldök, száj, izzadás; arc: nn sz ke me gu so ki iz ---- */
   M.portre = (c, x, y, z, arc, besz, fr) => {
     const r = A['pt_' + c], q = ARC[c]; if (!r) return; let ox = 0, oy = 0; if (arc === 'ki') { ox = (fr & 2) - 1; } else if (arc === 'me') oy = -2; else if (arc === 'so') oy = 1 + (fr >> 4 & 1); else if (besz) oy = fr >> 3 & 1 ? -1 : 0; else oy = fr >> 5 & 1;
-    X.save(); X.translate(Math.round(x), Math.round(y)); X.scale(z, z); X.beginPath(); X.rect(0, 0, 52, 52); X.clip(); X.drawImage(api.img, r[0], r[1], r[2], r[3], ox, oy, 52, 52); const p = (a, b, w, h, s) => { X.fillStyle = s; X.fillRect(a + ox, b + oy, w, h); };
+    X.save(); X.translate(RQ(x), RQ(y)); X.scale(z, z); X.beginPath(); X.rect(0, 0, 52, 52); X.clip(); X.drawImage(api.img, r[0], r[1], r[2], r[3], ox, oy, 52, 52); const p = (a, b, w, h, s) => { X.fillStyle = s; X.fillRect(a + ox, b + oy, w, h); };
     if (q) { const [xl, xr, ey, ew, eh] = q.e, [mx, mw, my] = q.m, pis = fr % 170 < 7 || arc === 'so' && fr % 90 < 34, ou = '#1a0c06';
       for (const [ex, sk, s] of [[xl, q.b, 1], [xr, q.j, -1]]) {
         if (pis) { p(ex, ey, ew, eh, sk); p(ex, ey + eh - 1, ew, 1, ou); }

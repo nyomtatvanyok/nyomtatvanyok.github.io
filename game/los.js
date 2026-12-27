@@ -106,7 +106,7 @@ G.LosKep = function (api) {
     const e = cl((fr - q.vt) / 13), tn = q.va ? q.va * (1 - e) * (1 - e) * (1 + e * .6) : 0, h = fr - q.vh; let f;
     if (g === 'karom') f = Math.floor(fr * (.15 + (L.pi || 0) * .035) + (q.s > 0 ? 5 : 0)) % 12; else if (g === 'teny') f = q.sh ? Math.min(2, q.t / 15 | 0) : 3 + Math.min(3, Math.max(0, h - 7) / 5 | 0); else if (g === 'okol') f = q.st === 'dupla' && q.n ? 7 : cl((q.t - 8) / 22) * 7 | 0; else f = q.n ? 3 + Math.min(4, h / 3 | 0) : Math.min(3, Math.max(0, q.t - 14) / 11 | 0);
     const B = KP[g + f], K1 = KP.okol7, C = KP.oldal3; let ox = 0, oy; if (g === 'karom') oy = -56; else if (g === 'teny') oy = -(f < 3 ? KP.teny3[5] + KP.teny3[3] : B[5] + B[3]) + 1; else if (g === 'okol') oy = hz ? 0 : -(K1[5] + K1[3]) + 2; else { ox = 35 - C[4] - C[2]; oy = -54; }
-    X.save(); X.translate(Math.round(x), Math.round(y)); X.scale((hz ? q.dd < 0 : q.s > 0) ? -1 : 1, 1); if (hz) { X.translate(23 - K1[5] - K1[3], -27); X.rotate(-Math.PI / 2); } else X.translate(ox, oy); if (tn) X.rotate(tn * Math.PI / 180); X.drawImage(ik, B[0], B[1], B[2], B[3], B[4], B[5], B[2], B[3]); X.restore();
+    X.save(); X.translate(RQ(x), RQ(y)); X.scale((hz ? q.dd < 0 : q.s > 0) ? -1 : 1, 1); if (hz) { X.translate(23 - K1[5] - K1[3], -27); X.rotate(-Math.PI / 2); } else X.translate(ox, oy); if (tn) X.rotate(tn * Math.PI / 180); X.drawImage(ik, B[0], B[1], B[2], B[3], B[4], B[5], B[2], B[3]); X.restore();
   };
   L.kezek = (e, S, cx, cy, VW, VH, fr) => { L.port = VH > VW; L.pi = e.pi || 0;
     const a = S.arenas[S.ar], fy = a.fy - cy, b = e.bm;
