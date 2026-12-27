@@ -335,6 +335,8 @@ html.betolto-nyitva, html.betolto-nyitva body, html.indito-nyitva, html.indito-n
 .betolto-szoveg { margin: 0; font-size: 20px; font-weight: 700; }
 
 /* 4.9 megerősítő */
+html:has(:is(.atkerdes, .belepo-ablak, .cimlet-ablak, .sugo-ablak, .alairas-ablak, .lu-ablak):not([hidden])), html:has(:is(.atkerdes, .belepo-ablak, .cimlet-ablak, .sugo-ablak, .alairas-ablak, .lu-ablak):not([hidden])) body { overflow: hidden !important; overscroll-behavior: none; }   /* nyitott felugró ablak alatt a háttér nem görgethető */
+:is(.atkerdes, .cimlet-ablak, .sugo-ablak, .alairas-ablak) { overscroll-behavior: contain; }
 .atkerdes { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 16px; background: rgba(74,40,16,.35); }
 .atkerdes-kartya { width: min(520px, 100%); display: grid; gap: 16px; background: var(--feher); border: 2px solid var(--morzsa);
   border: 4px solid var(--barna); border-radius: 16px; padding: 22px 24px; box-shadow: 0 18px 50px rgba(74,40,16,.25); max-height: calc(100dvh - 20px); overflow-y: auto; overscroll-behavior: contain; }
@@ -1582,6 +1584,7 @@ html.vezeto-mod .telepito-golyo, html.szerk-mod .telepito-golyo { display: none 
 .kesz-gombok { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
 .kesz-gombok button { flex: 0 1 auto; }
 .kesz-gombok .kartya-gomb { width: fit-content; max-width: 100%; padding-right: 20px; }
+.kesz-kep { -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; -webkit-user-drag: none; pointer-events: none; }   /* a képre nem lehet rányomni: csak képernyőkép + körbevágás */
 .kesz-kep { width: 100%; height: auto; background: var(--feher); border-radius: 6px; box-shadow: 0 1px 2px rgba(74,40,16,.25), 0 6px 18px rgba(74,40,16,.12);
   -webkit-touch-callout: default; user-select: auto; }
 #kesz-vissza { justify-self: center; min-width: 240px; }
@@ -2338,7 +2341,7 @@ window.ceruzaLap = function (keret) {
         <p class="sugo-cim">Hogyan küldjem be a zárást a forgalmas csoportba?</p>
         <ol>
           <li>Kattints a <b>„Zárás elkészítése, letöltés”</b> gombra.</li>
-          <li class="ket-sor">A kép letöltődik és új lapon megnyílik. <b>Nyomd hosszan → „Kép letöltése”</b>, vagy fotózd le a képernyőt.</li>
+          <li class="ket-sor">A kép letöltődik és megnyílik. Készíts <b>képernyőképet</b>, és <b>vágd körbe a fekete keret mentén</b>.</li>
           <li>Küldd el a képet a <b>Lipóti - Forgalom</b> messenger csoportba.</li>
         </ol>
       </div>
@@ -2859,13 +2862,13 @@ window.ceruzaLap = function (keret) {
     <div class="kesz-gombok">
       <button type="button" class="gomb-fo" id="kesz-megoszt" hidden><span><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4 18-7z"/></svg>Küldés a forgalmas csoportba (Messenger)</span></button>
       <button type="button" class="kartya-gomb kg-fo" id="kesz-letolt"><span class="kg-ikon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 19h16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="kg-szoveg"><b id="kesz-letolt-felirat">Letöltés az eszközre</b><small id="kesz-letolt-al">A kép a Letöltések mappába kerül</small></span></button>
-      <button type="button" class="kartya-gomb" id="kesz-uj-lap"><span class="kg-ikon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5M15.5 9.5h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="kg-szoveg"><b>Kép megnyitása új lapon</b><small>Ott hosszan nyomva is letöltheted</small></span></button>
+      <button type="button" class="kartya-gomb" id="kesz-uj-lap"><span class="kg-ikon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5M15.5 9.5h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="kg-szoveg"><b>Kép megnyitása új lapon</b><small>Ott képernyőképet készíthetsz róla</small></span></button>
     </div>
     <p class="uzenet ok" id="kesz-uzenet" hidden></p>
     <ol class="tipp" id="kesz-lepesek-telefon" hidden>
       <li>A kép <b>már letöltődött</b> a telefonra (<b>galéria</b> / <b>Letöltések</b>)<span class="kesz-lap-nyitva">, és <b>külön lapon is megnyílt</b></span>.</li>
       <li>Nyisd meg a <b>Messengert</b>, a <b>forgalmas csoportban</b> nyomd meg a <b>kép</b> gombot, és válaszd ki a letöltött képet.</li>
-      <li>Ha nem találod: kattints a <b>„<svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5M15.5 9.5h.01"/></svg>Kép megnyitása új lapon”</b> gombra, és <b>nyomd hosszan a képet → <span class="kesz-mentes-pont">„Kép letöltése”</span></b>, vagy fotózd le a képernyőt.</li>
+      <li>Ha nem találod: kattints a <b>„<svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5M15.5 9.5h.01"/></svg>Kép megnyitása új lapon”</b> gombra, készíts <b>képernyőképet</b>, és <b>vágd körbe a fekete keret mentén</b>.</li>
     </ol>
 
     <ol class="tipp" id="kesz-lepesek-gep" hidden>
@@ -6387,6 +6390,13 @@ function szokatlanok() {
   }
   const penzAdatKesz = ['g-nav', 'g-rk', 'g-kassza'].every(cs => MEZOK[cs].every(([kk]) => kk.startsWith('=') || !mezoAktiv(kk) || String(allapot.ertek[kk] || '').trim() !== ''))
     && allapot.kiadas.every(r => String(r.osszeg || '').trim() !== '');   // a pénzes lépések (NAV, R_keeper, kassza, kiadás) mind ki vannak töltve
+  if (penzAdatKesz && e.kartya != null && e.forgOssz != null && e.forgOssz > 0 && e.kartya <= e.forgOssz) {   /* az archívumban a kártyás fizetés a forgalom 26–84%-a volt */
+    const ar = e.kartya / e.forgOssz;
+    if (ar < 0.1) ki.push({ k: 'kartya', kerdes: true, szoveg: `⚠ A kártyás forgalom ${e.kartya === 0 ? '0 Ft' : `csak ${szamIr(e.kartya)} Ft`}. Ez nagyon kevés: lehet, hogy kimaradt a terminál összege (SZÉP kártya vagy bankkártya). Nézd meg újra a terminál napi zárását.`,
+      pont: `<b>Kártyás forgalom:</b> <span class="elt-piros"><b>${szamIr(e.kartya)} Ft</b></span><small>Nagyon kevés. Lehet, hogy kimaradt a terminál összege?</small>` });
+    else if (ar > 0.95) ki.push({ k: 'kartya', kerdes: true, szoveg: `⚠ A kártyás forgalom (${szamIr(e.kartya)} Ft) majdnem a teljes forgalom. Ez nagyon szokatlan: lehet, hogy rossz szám került ide. Nézd meg újra a terminál napi zárását.`,
+      pont: `<b>Kártyás forgalom:</b> <span class="elt-piros"><b>${szamIr(e.kartya)} Ft</b></span><small>Majdnem a teljes forgalom. Lehet, hogy rossz szám került ide?</small>` });
+  }
   if (penzAdatKesz && e.borravaloHiany > 50)
     ki.push({ k: 'boritek', kerdes: true, szoveg: `⚠ Pénztárhiány: ${szamIr(e.borravaloHiany)} Ft-tal kevesebb a pénz, mint amennyinek lennie kellene. Számold le újra, és nézd át a kiadásokat és a kártyás forgalmat.`,
       pont: `<b>Pénztárhiány:</b> <span class="elt-piros"><b>${szamIr(e.borravaloHiany)} Ft</b></span><small>Ennyivel kevesebb a pénz a vártnál. Számold le újra, és nézd át a kiadásokat és a kártyás forgalmat.</small>` });
@@ -7218,11 +7228,11 @@ function kerdez(cim, tetelCim, tetel, pontok, igenFelirat, fn, opts) {
   const sm = document.createElement('small'); sm.textContent = tetelCim; t.append(sm, tetel);
   const ul = $('atkerdes-szoveg'); ul.textContent = '';
   pontok.forEach(p => { const li = document.createElement('li'); if (p && p.html) li.innerHTML = p.html; else li.textContent = p; ul.appendChild(li); });   // {html}: csak saját, rögzített szöveg
-  $('atkerdes-megse').className = 'gomb-2' + (opts && opts.megseOsztaly ? ' ' + opts.megseOsztaly : '');
+  $('atkerdes-megse').className = 'gomb-2' + (opts && opts.megseOsztaly ? ' ' + opts.megseOsztaly : ''); $('atkerdes-megse').hidden = !!(opts && opts.egyGomb);   /* egyGomb: csak az „igen” gomb látszik */
   $('atkerdes').classList.toggle('folytat-kerdes', !!(opts && opts.folytat));
   $('atkerdes').classList.toggle('kozep-kerdes', !!(opts && opts.kozep));
   $('atkerdes-igen').textContent = igenFelirat; $('atkerdes-igen').className = 'torles' + (opts && opts.igenOsztaly ? ' ' + opts.igenOsztaly : '');
-  igenFn = fn; elozoFokusz = document.activeElement; $('atkerdes').hidden = false; gombParIllesz(document.querySelector('#atkerdes .atkerdes-gombok')); $('atkerdes-megse').focus();
+  igenFn = fn; elozoFokusz = document.activeElement; $('atkerdes').hidden = false; gombParIllesz(document.querySelector('#atkerdes .atkerdes-gombok')); (opts && opts.egyGomb ? $('atkerdes-igen') : $('atkerdes-megse')).focus();
   if (opts && opts.kozep) {   // a felső sor egy sorba férjen: a betűméretet addig csökkentjük, amíg kifér
     sm.style.fontSize = ''; let m = parseFloat(getComputedStyle(sm).fontSize);
     while (m > 12 && sm.scrollWidth > sm.clientWidth) { m -= .5; sm.style.fontSize = m + 'px'; }
@@ -7585,7 +7595,7 @@ $('letoltes').addEventListener('click', async () => {
     hl.hidden = false; uzenet('Javítsd a pirossal jelölt mezőket, utána töltsd le újra.', false);
     const mutat = () => { const el = document.querySelector('input.rossz:not([readonly])') || document.querySelector('[id^="figy-"]:not([hidden]), .figy-narancs.piros:not([hidden])'); if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); if (el.tagName === 'INPUT') setTimeout(() => el.focus({ preventScroll: true }), 350); } };
     kerdez('Így nem lehet lezárni', hibak.length > 1 ? `${hibak.length} hibás adat van a zárásban` : 'Hibás adat van a zárásban', '', hibak.slice(0, 4).concat(['Javítsd ki, utána nyomd meg újra a „Zárás elkészítése” gombot.']), 'Mutasd a hibát', mutat,
-      { megse: 'Bezárás', igenOsztaly: 'visszaallit' });   /* lehetetlen adat: nincs „lezárom mégis” gomb */
+      { egyGomb: true, igenOsztaly: 'rozsa-gomb' });   /* lehetetlen adat: nincs „lezárom mégis” és „Bezárás” gomb, csak a hiba megmutatása */
     return;
   }
   hl.hidden = true;
@@ -7762,8 +7772,8 @@ function kepKeretNyit() {
   const fej = document.createElement('div'); fej.className = 'kk-fej'; fej.setAttribute('role', 'note');
   // nincs megosztás gomb (a Messenger a képoldal linkjét küldte el a kép helyett): csak a mentés leírása
   fej.innerHTML = '<div class="kk-mod"><span class="kk-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.3-2h6.4l1.3 2h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><circle cx="12" cy="12.8" r="3.4" fill="none" stroke="currentColor" stroke-width="1.9"/></svg></span><span>' + (IOS
-    ? 'Készíts <b>képernyőfotót</b>, és <b>vágd körbe a fekete keret mentén</b> (vagy tartsd az ujjad a képen → <b>Kép mentése</b>)'
-    : 'Készíts <b>képernyőfotót</b>, és <b>vágd körbe a fekete keret mentén</b> (vagy tartsd az ujjad a képen → <b>Kép letöltése</b>)') + '</span></div>';
+    ? 'Készíts <b>képernyőképet</b>, és <b>vágd körbe a fekete keret mentén</b>'
+    : 'Készíts <b>képernyőképet</b>, és <b>vágd körbe a fekete keret mentén</b>') + '</span></div>';
   // nincs gomb: Androidon a telefon Vissza gombja zárja be; ha a dolgozó átmegy a Messengerbe és visszajön, a képnézet magától bezárul (a kész oldal marad)
   kepKeretZar = zar;
   d.append(fej, f); document.body.appendChild(d); document.body.style.overflow = 'hidden';
@@ -8514,6 +8524,13 @@ function uvNapra() {   /* a zárás utáni nap: pl. „12.28. (hétfő) reggel�
   const t = new Date(Date.UTC(d.y, d.mo - 1, d.d + 1));
   return `${NAPOK[t.getUTCDay()]}`;
 }
+function kavegepElteres() {   /* a kávégép óraállás napi növekedése az archívum alapján majdnem pont annyi, mint a kávé eladás (0,9–1,8-szoros); ha nagyon eltér, a területi vezető kapja feladatba (a dolgozót nem figyelmeztetjük) */
+  if (!elozoAllas || !elozoAllas.datum || !mezoAktiv('kave') || !mezoAktiv('kavegep')) return null;
+  const most = szamOlvas(allapot.ertek.kavegep), volt = elozoAllas.kavegep, kv = szamOlvas(allapot.ertek.kave);
+  if (most == null || isNaN(most) || volt == null || volt <= 0 || most < volt || most - volt > ORA_UGRAS || kv == null || isNaN(kv) || kv <= 0) return null;
+  const no = most - volt;
+  return no < kv * 0.8 || no > kv * 2 ? { no, kv, volt, most, datum: elozoAllas.datum } : null;
+}
 function holnapiFeladatok(e) {
   const ki = []; if (!allapot.bolt) return ki;
   if (e.valtoVissza > 0) {   /* pontosan: mit fizettek, melyik kasszából hiányzik mennyi, mennyit kell visszatenni */
@@ -8549,6 +8566,8 @@ function holnapiFeladatok(e) {
       }
     });
   }
+  const kg = kavegepElteres();
+  if (kg) ki.push({ sz: 1, t: `Kávégép óraállás és kávé eladás eltérés: óraállás az előző zárásnál (${kg.datum}) ${szamIr(kg.volt, true)}, most ${szamIr(kg.most, true)} (${kg.no === 0 ? 'nem változott' : '+' + szamIr(kg.no, true)}), a kávé eladás viszont ${szamIr(kg.kv, true)} db. Nézd meg a kávégép óraállását, és derítsd ki az eltérés okát (rossz leolvasás, elírt kávé eladás, ingyen kávé, tisztítás, próbafőzés).` });
   const ve = vevoElteres(e);
   if (ve != null) ki.push({ sz: 1, t: `NAV és R_keeper vevőszám eltérés: ${szamIr(ve, true)} fő. Derítsd ki az okát (rontott blokk, kézi nyugta, számla, MUNCH, fizető kártya).` });
   return ki.sort((a, b2) => b2.sz - a.sz);

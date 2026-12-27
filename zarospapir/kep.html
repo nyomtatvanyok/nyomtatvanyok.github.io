@@ -49,7 +49,7 @@
   /* --- a kép: egyedül, pontosan a képernyőre igazítva --- */
   .kep-nezet { position: fixed; inset: 0; background: #fff; display: flex; align-items: center; justify-content: center; }
   .kep-nezet img { display: block; max-width: 100vw; max-height: 100vh; max-height: 100dvh; width: auto; height: auto;
-    -webkit-touch-callout: default; user-select: auto; }
+    -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; -webkit-user-drag: none; pointer-events: none; }   /* a képre nem lehet rányomni (nincs letöltés menü): csak képernyőkép + körbevágás */
   /* --- figyelmeztetés + feltöltés állapota (ugyanezen az oldalon) --- */
   .tolto { gap: 20px; }
   .sarga { width: 100%; max-width: 440px; background: #fff4d6; border: 3px solid #f2b632; border-radius: 16px; padding: 14px 18px; color: #7a4b00;
@@ -120,15 +120,13 @@
     <div class="doboz" id="doboz-lap">
       <p>Mindjárt megjelenik a kép.<br>Így mentsd el:</p>
       <ul>
-        <li><span class="ikon">👆</span><span>Tartsd rajta az <b>ujjad</b> a képen, és válaszd a <b id="mentes-pont">„Kép letöltése”</b> pontot.</span></li>
-        <li class="vagy">vagy</li>
-        <li><span class="ikon">📸</span><span>Készíts róla <b>képernyőfotót</b>.</span></li>
+        <li><span class="ikon">📸</span><span>Készíts <b>képernyőképet</b>, és <b>vágd körbe a fekete keret mentén</b>.</span></li>
       </ul>
     </div>
     <div class="doboz" id="doboz-keret" hidden>
       <p>Mindjárt megjelenik a kép. Utána:</p>
       <ul>
-        <li><span class="ikon2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.3-2h6.4l1.3 2h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><circle cx="12" cy="12.8" r="3.4" fill="none" stroke="currentColor" stroke-width="1.9"/></svg></span><span id="lepes1">Készíts <b>képernyőfotót</b>, és <b>vágd körbe a fekete keret mentén</b> (vagy tartsd az ujjad a képen → <b>Kép mentése</b>)</span></li>
+        <li><span class="ikon2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.3-2h6.4l1.3 2h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><circle cx="12" cy="12.8" r="3.4" fill="none" stroke="currentColor" stroke-width="1.9"/></svg></span><span id="lepes1">Készíts <b>képernyőképet</b>, és <b>vágd körbe a fekete keret mentén</b></span></li>
       </ul>
     </div>
   </main>
@@ -280,12 +278,10 @@ window.ceruzaLap = function (keret) {
   document.getElementById('tovabb').addEventListener('click', kepNezet);
   window.kepSzazalek = function (x) { if (!kesz) cel = Math.max(cel, Math.min(95, x)); };
   const IOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
-  if (IOS) document.getElementById('mentes-pont').textContent = '„Hozzáadás a Fotókhoz”';
   let keretben = false; try { keretben = window.parent !== window; } catch (e) {}
   if (keretben) {   // a zárós papír alkalmazáson belüli képnézete: ugyanaz a 3 lépés, ami a kép fölött lesz
     document.documentElement.classList.add('keretben');
     document.getElementById('doboz-lap').hidden = true; document.getElementById('doboz-keret').hidden = false;
-    if (!IOS) document.getElementById('lepes1').innerHTML = 'Készíts <b>képernyőfotót</b>, és <b>vágd körbe a fekete keret mentén</b> (vagy tartsd az ujjad a képen → <b>Kép letöltése</b>)';
   }
   window.kepMutat = function (dataUrl, fajlNev, varjFeltoltesre) {
     feltoltVar = !!varjFeltoltesre; fKezd = Date.now();
