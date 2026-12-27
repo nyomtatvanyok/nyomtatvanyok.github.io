@@ -5601,7 +5601,7 @@ const MEZOK = {
 };
 const ME = { ft: 'Ft', db: 'db', ora: 'óra', szam: '', szoveg: '' };
 // Szokatlan adatok figyelése (a szabályok lent, a „Szokatlan adatok” résznél)
-const SZOKATLAN_MEZOK = ['navVevo', 'kartya', 'kosar', 'munkaora', 'probaora', 'szendvicsOra', 'kavegep', 'fagyigep', 'borravalo', 'kave', 'kifli', 't2', 'navTeljes', 't4'];
+const SZOKATLAN_MEZOK = ['navVevo', 'kartya', 'kosar', 'munkaora', 'probaora', 'szendvicsOra', 'kavegep', 'fagyigep', 'borravalo', 'kave', 'kifli', 't2', 'navTeljes', 't4', 't1', 't5', 't7', 't8', 't9', 't10', 't11', 't13', 't14', 'szep'];
 const HATAR_ALAP = { oraKerdez: 100, oraTilt: 120, borravalo: 30000 };
 const KOSAR_MIN = 300, KOSAR_MAX = 5000, VEVO_ELTERES_SZAZALEK = 10, ORA_UGRAS = 1000;
 const MAX_KIADAS = 11;
@@ -6393,6 +6393,19 @@ function szokatlanok() {
     if (sel > 0 && fg != null && fg > 0 && sel > fg)
       ki.push({ k: 't2', kerdes: true, szoveg: `⚠ A selejt (${szamIr(sel)} Ft) több, mint a napi forgalom (${szamIr(fg)} Ft). Biztosan jó?`,
         pont: `<b>Selejt:</b> <span class="elt-piros"><b>${szamIr(sel)} Ft</b></span><small>Több, mint a napi forgalom (${szamIr(fg)} Ft).</small>` }); }
+  { const fg = e.navTeljes != null ? e.navTeljes : e.forgOssz;   /* egy-egy törlési sor sem lehet több, mint az egész napi forgalom (a selejt fent; a leltár és az átvitel lehet nagy) */
+    if (fg != null && fg > 0) [['t5', 'Az aznapi maradék', 'Aznapi maradék'], ['t1', 'A maradék eltétel', 'Maradék eltétel másnapra'], ['t4', 'Az előző napi maradék', 'Előző napi maradék'],
+      ['t13', 'Az alapanyagként felhasznált termék', 'Alapanyagként felhasznált termék'], ['t11', 'A vásárló elállás', 'Vásárló elállás, téves bevitel'], ['t14', 'A „NAV-os nyugta nem jött ki”', 'NAV-os nyugta nem jött ki'],
+      ['t8', 'Az ajándék', 'Ajándék'], ['t9', 'Az adomány', 'Adomány'], ['t10', 'A próbavásárlás', 'Próbavásárlás'], ['t7', 'A maradék átvitel', 'Maradék átvitel másik üzletbe']].forEach(([k, nev, cim]) => {
+      const x = n(k);
+      if (!mezoAktiv(k) || x == null || !(x > fg) || ki.some(y => y.k === k)) return;
+      ki.push({ k, kerdes: true, szoveg: `⚠ ${nev} (${szamIr(x).replace(/ /g, '\u00a0')}\u00a0Ft) több, mint a napi forgalom (${szamIr(fg).replace(/ /g, '\u00a0')}\u00a0Ft). Biztosan jó?`,
+        pont: `<b>${cim}:</b> <span class="elt-piros"><b>${szamIr(x)} Ft</b></span><small>Több, mint a napi forgalom (${szamIr(fg)} Ft).</small>` });
+    }); }
+  { const sp = n('szep'), bk = n('bank'), fg = e.navTeljes != null ? e.navTeljes : e.forgOssz;   /* a SZÉP kártya általában a forgalom kis része: ha nagyon sok, valószínűleg felcserélték a bankkártyával */
+    if (mezoAktiv('szep') && sp != null && fg != null && fg > 0 && sp > fg * 0.4 && (bk == null || sp > bk))
+      ki.push({ k: 'szep', kerdes: true, szoveg: `⚠ Nagyon sok a SZÉP kártya (${szamIr(sp).replace(/ /g, '\u00a0')}\u00a0Ft). Nem cserélted fel a bankkártyával?`,
+        pont: `<b>SZÉP kártya:</b> <span class="elt-piros"><b>${szamIr(sp)} Ft</b></span><small>Nagyon sok a napi forgalomhoz képest (${szamIr(fg)} Ft). Nem cserélted fel a bankkártyával?</small>` }); }
   const mo = n('munkaora');
   if (mo != null && mo > h.oraKerdez && mo <= h.oraTilt)
     ki.push({ k: 'munkaora', kerdes: true, szoveg: `⚠ ${szamIr(mo, true)} munkaóra nagyon sok egy napra. Biztosan jó? Lehet, hogy kimaradt a vessző?`,
