@@ -66,7 +66,7 @@ D.KIH = {
   van: ['VÁRATLAN ELLENŐRZÉS', 'HÁROM ELLENŐR, EGY PÁLYA, NULLA FELKÉSZÜLÉS.', { bhp: .85, pt: 1.5 }],
   pro: ['PRÓBANAPOS BETANÍTÁSA', 'KÖVET, KÉRDEZ, ÉS MINDENTŐL MEGIJED. ÉRJEN CÉLBA ÉPEN!', {}]
 };
-D.MARSOR = Object.keys(D.PAR);
+D.MARSOR = Object.keys(D.PAR).filter(c => !D.PAR[c].elso);
 D.kihPalya = (m, mag, wave) => {
   if (m === 'mar') return D.parPalya(D.MARSOR[(mag + wave * 7) % D.MARSOR.length]);
   if (m === 'kar') { const d = G.L3[8].f(); d.o = Object.assign({}, d.o); return d; }

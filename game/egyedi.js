@@ -14,14 +14,14 @@ const robb = (S, x, y, r, d, o) => { ev(S, 'e3robb', x, y, r); if (!(d > 0)) ret
 const cel = (S, o, v, k) => { const e = koz(S, o.x, o.y, 280)[0]; if (!e) return 0; const a = atan2(ky(e) - o.y, kx(e) - o.x); o.vx += (cos(a) * v - o.vx) * k; o.vy += (sin(a) * v - o.vy) * k; return e; };
 function lep(S, h) {
   for (const o of S.eo) {
-    S.ekm = o.em; o.t++; o.l--; if (o.kes > 0) { o.kes--; o.l++; o.t--; continue; } if (o.f) o.f(o); o.vy += o.g; o.x += o.vx; o.y += o.vy;
+    S.ekm = o.em; S.tut = o.t9 | 0; o.t++; o.l--; if (o.kes > 0) { o.kes--; o.l++; o.t--; continue; } if (o.f) o.f(o); o.vy += o.g; o.x += o.vx; o.y += o.vy;
     if (o.fo) { const g = fold(S, o.x, o.y); if (g && abs(g - o.r - o.y) < 40) o.y += max(-7, min(7, g - o.r - o.y)); else if (g) o.y += 5; if (!o.at && fal(S, o.x + sg(o.vx) * 9, o.y - 4)) { if (o.pt) o.vx = -o.vx; else o.l = 0; } }
     else if (!o.at && (o.vx || o.vy) && fal(S, o.x, o.y)) { if (o.pt > 0) { o.pt--; const a = fal(S, o.x - o.vx, o.y), b = fal(S, o.x, o.y - o.vy); if (!b || a === b) o.vx = -o.vx; if (!a || a === b) o.vy = -abs(o.vy) || -2; o.x += o.vx; o.y += o.vy; } else if (o.ragad) { o.vx = o.vy = o.g = 0; } else o.l = 0; }
     if (o.d && !S.inFake) { for (const p of S.pr) if (p.l > 0 && !p.gh && hypot(p.x + p.s / 2 - o.x, p.y + p.s / 2 - o.y) < o.r + p.s / 2) { p.l = 0; ev(S, 'puff', p.x + p.s / 2, p.y + p.s / 2, p.k); }
       for (const e of el(S, 340)) { if (o.l <= 0 && !o.vh) break; if (o.x + o.r < e.x || o.x - o.r > e.x + e.w || o.y + (o.ry || o.r) < e.y || o.y - (o.ry || o.r) > e.y + e.h) continue; const q = o.n[e.id]; if (q !== undefined && (!o.u || S.t - q < o.u)) continue; if (!C.lat12(S, o.x - sg(o.vx) * min(6, abs(o.vx)), min(o.y, o.fo ? o.y - 2 : o.y), e)) continue; o.n[e.id] = S.t; ut(S, e, o.d, Object.assign({ nocrit: o.al ? 0 : 1 }, o.o)); if (o.v) o.v(o, e); if (o.egy) { o.l = 0; break; } }
       if (S.ob.length && o.t % 8 === 1 && (o.vx || o.vy || o.t === 1)) C.obBoom(S, o.x, o.y, min(26, o.r + 4), o.d * .7); }
     if (o.l <= 0 && o.z) { const z = o.z; o.z = 0; z(o); } }
-  S.ekm = 1; S.eo = S.eo.filter(o => o.l > 0 && o.y < H * T + 40);
+  S.ekm = 1; S.tut = 0; S.eo = S.eo.filter(o => o.l > 0 && o.y < H * T + 40);
 }
 const HE = h => ({ x: h.x + 6 + h.d * 26, y: h.y - 2 }), le = (S, h, o) => ob(S, Object.assign({ x: h.x + 6 + h.d * 26, y: h.y - 2, al: 1 }, o));
 /* ================= 1. SZINT: tizenkét új alaptámadás (akiké eddig túl hasonló volt) ================= */

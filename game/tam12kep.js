@@ -46,7 +46,7 @@ G.T12Kep = api => { /* {X, A, img(), txt, wrap, save, Snd, vib, E4, S(), fr()} *
   G.RJ12.figura = o => { const s = o.valt || o.razk ? 0 : 1; X.save(); if (o.razk) X.translate(o.t > 24 ? (o.t & 2) - 1 : 0, 0); if (o.futx || o.i) X.scale((o.i || sg(o.futx)) < 0 ? 1 : -1, 1); let n = o.s; if (o.futx && /[01]$/.test(n)) n = n.slice(0, -1) + (o.t >> 3 & 1); kep(A[n] ? n : o.s, 0, 0, n === 'kasszas0' || /kaveg/.test(n) ? 1.25 : 1, 1); X.restore(); };
   /* közelítés a végső támadás elején */
   M.zoom = S => { const u = S && S.u12; if (!u || api.save.rezk === 1) return 1; const t = u.t; return t < 40 ? 1 + .3 * sin(min(1, t / 14) * PI / 2) * (t > 26 ? (40 - t) / 14 : 1) : 1; };
-  M.sotet = (S, VW, VH) => { const u = S.u12, k = S.sot12 || u && u.sot * .16 || 0; if (k > 0) { X.globalAlpha = k; rc(0, 0, VW, VH, '#0a0410'); X.globalAlpha = 1; } };
+  M.sotet = (S, VW, VH) => { const u = S.u12 || S.s13, k = S.sot12 || u && u.sot * .16 || 0; if (k > 0) { X.globalAlpha = k; rc(0, 0, VW, VH, '#0a0410'); X.globalAlpha = 1; } };
   /* név az elején, mondat a végén; a kijelző felső részén, az érintőgombok fölött */
   let fel = 0; M.torol = () => { fel = 0; };
   M.felirat = (VW, VH, port) => { const S = api.S(); if (S && S.u12) { const u = S.u12, q = G.DATA.T12[u.c]; fel = u.t < 60 ? { a: q.v[0], b: '', k: u.t, h: 60, c: u.c } : u.t > u.T - 46 ? { a: '', b: q.v[2], k: u.t - u.T + 46, h: 130, c: u.c, t0: u.T } : 0; if (fel && fel.b) M.veg = { b: fel.b, k: fel.k, c: u.c }; } else if (M.veg) { if (++M.veg.k > 150) M.veg = 0; else fel = { a: '', b: M.veg.b, k: M.veg.k, h: 150 }; } else fel = 0; if (!fel || !S) { return; }

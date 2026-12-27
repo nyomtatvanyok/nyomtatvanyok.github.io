@@ -142,7 +142,7 @@ G.Core.bossAI = function (S, e, h, dx, cx) {
     const nx = D.ph[e.pi + 1];
     if (e.hp <= 0 && (!nx || !nx.rv)) return void C.bossDead(S, e, cx);
     if (nx && nx.rv && nx.at === 0 && e.hp <= 0) { e.st = 'fake'; e.w8 = 0; e.hid = 0; return; }
-    if (nx && e.hp <= nx.at * e.mh && !(nx.rv && nx.at === 0)) { e.hp = Math.max(e.hp, nx.at * e.mh); if (nx.heal) { e.hp = nx.heal * e.mh; S.ev.push(['heal', cx, e.y]); } e.pi++; e.st = 'roar'; e.w8 = 0; e.hid = 0; S.pr.length = 0; S.sp = Math.min(100, S.sp + 40); S.it.push({ k: 'w_' + C.WP[C.RW[Math.floor(rnd(S) * C.RW.length)]].k, x: (a.x0 + a.x1) / 2 + (rnd(S) - .5) * 120, y: a.fy - 12 }); S.ev.push(['roar'], ['phase', cx, e.y]); return; }
+    if (nx && e.hp <= nx.at * e.mh && !(nx.rv && nx.at === 0)) { e.hp = Math.max(e.hp, nx.at * e.mh); if (nx.heal) { e.hp = nx.heal * e.mh; S.ev.push(['heal', cx, e.y]); } e.pi++; e.st = 'roar'; e.w8 = 0; e.hid = 0; S.pr.length = 0; S.sp = Math.min(200, S.sp + 40); S.it.push({ k: 'w_' + C.WP[C.RW[Math.floor(rnd(S) * C.RW.length)]].k, x: (a.x0 + a.x1) / 2 + (rnd(S) - .5) * 120, y: a.fy - 12 }); S.ev.push(['roar'], ['phase', cx, e.y]); return; }
     if (e.shield && S.tasks.length && S.tasks.every(q => q.done)) { e.shield = 0; e.st = 'shock'; e.w8 = 0; S.pr.length = 0; S.ev.push(['open', cx, e.y]); }
     if (e.st === 'shock') { e.f = 4; if (e.w8 > 110) { e.st = 'walk'; e.w8 = 0; } }
     else if (e.st === 'hit') { e.st = 'walk'; e.w8 = 0; }

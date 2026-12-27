@@ -90,5 +90,5 @@ L.suni = {
 /* közös számlálók és újrakezdés */
 { const uz = C.uz, re = C.uzRe, be = C.uzInit; C.uz = (S, h, I) => { uz(S, h, I); if (S.ch === 'rkeeper' || S.ch === 'lama') for (const e of S.en) { if (e.tek > 0) e.tek--; if (e.une > 0) e.une--; } };
   const nul = S => { S.ksz = S.szst = S.rag9 = S.lyk = S.med = S.ben = S.nval = S.ujr = S.olv = 0; S.kij = S.bej9 = null; };
-  C.uzRe = S => { if (S.lyk > 0) S.wp = S.am[S.wp9] > 0 ? S.wp9 : 0; re(S); nul(S); if (S.ch === 'rkeeper' || S.ch === 'suni') for (const e of S.en) e.tek = e.fel9 = 0; if (S.uj9e) { S.uj9e = 0; bekapcs(S, 1); } }; C.uzInit = (S, d, o) => { nul(S); be(S, d, o); if (S.ch === 'szabi' && o.sp9 > S.sp) S.sp = Math.min(100, o.sp9); }; }
+  C.uzRe = S => { if (S.lyk > 0) S.wp = S.am[S.wp9] > 0 ? S.wp9 : 0; re(S); nul(S); if (S.ch === 'rkeeper' || S.ch === 'suni') for (const e of S.en) e.tek = e.fel9 = 0; if (S.uj9e) { S.uj9e = 0; bekapcs(S, 1); } }; C.uzInit = (S, d, o) => { nul(S); be(S, d, o); if (S.ch === 'szabi' && o.sp9 > S.sp) S.sp = Math.min(200, o.sp9); }; }
 })(typeof window !== 'undefined' ? window : globalThis);
