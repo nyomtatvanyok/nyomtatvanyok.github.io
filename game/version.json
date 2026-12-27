@@ -1,12 +1,12 @@
 {
- "v": "17.4.3",
- "cim": "ÚJ GYAKORLÓTÉR",
- "szoveg": "Szintválasztó, külön gomb minden támadásnak, liszteszsák gyakorlóbábu és sebzésmérő.",
+ "v": "17.5.0",
+ "cim": "ÚJ FRISSÍTÉSI JELENET",
+ "szoveg": "A karakter leteszi a fegyverét, minden kezével a lapátot fogja, és az arca is él.",
  "uj": [
-  "1., 2. ÉS 3. SZINT KÖZVETLENÜL",
-  "ALAP, KÜLÖNLEGES ÉS VÉGSŐ TÁMADÁS",
-  "LASSÍTOTT LEJÁTSZÁS",
-  "MINDEN KAR ÜT"
+  "MOSOLYGÓ, NEVETŐ ÉS PISLOGÓ ARCOK",
+  "MINDEN KÉZ A LAPÁTON",
+  "VALÓDI KÁVÉSZÜRCSÖLÉS",
+  "GYAKORLÓTÉR MIND A HÁROM SZINTHEZ"
  ],
  "reszl": [
   "Az ugró rálépve is feldob.",
