@@ -181,7 +181,7 @@ function szakasz(S, h) {
     else for (const r of J.ra) if (!(Math.abs(r.x - h.x - 6) < 20 && Math.abs(r.y - h.y - 28) < 30 && h.g && Math.abs(h.vx) < .5)) r.p = 0; else if (++r.p >= 26) { r.p = 0; if (r.v === J.kez) { n.ok = 1; J.kez = 0; S.score += 700; ev(S, 'lerak', r.x, r.y - 24); ev(S, 'qitem', 'rekt', r.x, r.y - 20, J.db.filter(q => !q.ok).length); } else if (S.t - (J.u || 0) > 150) { J.u = S.t; J.ro = (J.ro || 0) + 1; J.kez = 0; S.hp = Math.max(1, S.hp - 15); ev(S, 'jarbad', n.v, r.v); } } }
 }
 C.uz = (S, h, I) => { if (S.ob.length) obStep(S, h); if (S.gp.length || S.o.sz) gepek(S, h); teherStep(S); hyStep(S, h); szakasz(S, h); for (const f of S.lf) f.l--; if (S.lf.length) S.lf = S.lf.filter(f => f.l > 0); };
-C.uzRe = S => { S.hy = null; S.tr = null; S.lf.length = 0; S.gyv = 1; S.ho = 0; S.gyT = 700; for (const o of S.ob) if (o.hy || o.bs || o.k === 'ken') o.dead = 1; S.ob = S.ob.filter(o => !o.dead); if (S.jr) S.jr.kez = 0; };
+C.uzRe = S => { if (S.hosre) return; /* csak a hős mozdulatai záródnak, a pálya eseménye fut tovább */ S.hy = null; S.tr = null; S.lf.length = 0; S.gyv = 1; S.ho = 0; S.gyT = 700; for (const o of S.ob) if (o.hy || o.bs || o.k === 'ken') o.dead = 1; S.ob = S.ob.filter(o => !o.dead); if (S.jr) S.jr.kez = 0; };
 /* ================= ELLENFELEK ================= */
 const near = (e, h, dx, r, v) => Math.abs(dx) < r && Math.abs(h.y + h.h - e.y - e.h) < (v || 40), turn = (e, dx) => { if (Math.abs(dx) > 6) e.d = sg(dx); };
 const walk = (S, e, v) => { e.vx = e.d * v; if (e.g && edge(S, e, e.d)) { e.d = -e.d; e.vx = 0; } if (phys(S, e)) e.d = -e.d; }, still = (S, e) => { e.vx = 0; phys(S, e); };
