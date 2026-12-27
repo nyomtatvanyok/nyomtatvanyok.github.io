@@ -561,6 +561,23 @@ details.bb-csoport > summary:focus-visible { outline: 3px solid var(--gomb); out
 .valto-gombok { display: flex; gap: 8px; align-items: stretch; }   /* a két gomb egymás mellett, legfeljebb 2 sorban (gombParIllesz) */
 .valto-gombok > button { flex: 1 1 0; min-width: 0; line-height: 1.2; padding-left: 8px; padding-right: 8px; }
 .valto-gombok > button[hidden] { display: none; }
+/* „A kiadást a váltópénzből fizetik”: a napi kiadás tételesen a váltó ablakban */
+.vk-blokk { display: grid; gap: 10px; }
+.vk-blokk[hidden], .vk-javit[hidden], .vk-megj[hidden], .vk-info[hidden] { display: none !important; }
+html.bill-nyitva #valto-ablak.vk-mod { z-index: 91; padding-bottom: calc(8px + var(--billentyu-h, 0px)); place-items: end center; }   /* a saját billentyűzet az ablak alatt, nem takarja */
+html.bill-nyitva #valto-ablak.vk-mod .valto-ablak-kartya { max-height: calc(100dvh - 16px - var(--billentyu-h, 0px)); }
+#valto-ablak.vk-mod .valto-ablak-fej small { display: block !important; }
+.vk-info { padding: 10px 12px; border-radius: 12px; background: #fff6d6; border: 2px solid #e8c95a; color: #5a3a00; font: 700 16px/1.35 var(--szoveg); }
+.vk-sorok { display: grid; gap: 8px; }
+.vk-sor { display: grid; grid-template-columns: minmax(0, 1fr) 120px 48px; gap: 6px; align-items: center; }
+.vk-sor input { min-width: 0; min-height: 48px; border: 2px solid var(--morzsa); border-radius: 10px; padding: 0 10px; font: 700 17px var(--szoveg); color: var(--szoveg-szin, #3b2412); background: #fff; }
+.vk-sor input.vk-o { text-align: right; }
+.vk-sor input.hianyzik { border-color: var(--hiba); background: #fdecec; }
+.vk-fej { display: grid; grid-template-columns: minmax(0, 1fr) 120px 48px; gap: 6px; font: 700 13px var(--szoveg); color: var(--masodlagos); }
+.vk-fej span:nth-child(2) { text-align: right; }
+.vk-ossz { display: flex; justify-content: space-between; padding: 8px 12px; border-radius: 10px; background: var(--liszt); font: 800 17px var(--szoveg); color: var(--barna); }
+.vk-javit { justify-self: center; margin-top: 4px; border: 0; background: none; color: var(--barna); font: 700 15px var(--szoveg); text-decoration: underline; cursor: pointer; padding: 6px; }
+.vk-megj { margin: 8px 0 0; padding: 10px 12px; border-radius: 10px; background: #eef7ee; border: 1px solid #b9dcb9; color: #1b5e20; font: 700 15px/1.35 var(--szoveg); }
 .vl-hiany { margin: 0; padding: 6px 12px; background: #fdecec; color: var(--hiba); font-size: 15px; line-height: 1.35; border-top: 1px solid #e3a1a1; }
 .valto-megj { text-align: center; font-size: 15px; font-weight: 700; color: var(--hiba); }
 .piros-kiemel { color: inherit; }
@@ -1648,7 +1665,9 @@ input.bill-jelzes, .ide-jelzes { box-shadow: 0 0 0 4px rgba(122,58,14,.35) !impo
 .kiadas-gombok .kiadas-valaszt svg { width: 26px; height: 26px; flex: none; }
 .kiadas-gombok .kiadas-valaszt > span { flex: 0 1 auto; min-width: 0; max-width: 100%; white-space: normal; }   /* több sorban is lehet (ha kell, kisebb betű: leirasIgazit) */
 .kiadas-gombok .kiadas-valaszt { padding-left: 10px; padding-right: 10px; }
-#kiadas-nincs .pipa-ikon, #kiadas-nincs.kesz .nincs-ikon { display: none; }
+#kiadas-nincs .pipa-ikon, #kiadas-nincs.kesz .nincs-ikon, #vk-nincs .pipa-ikon { display: none; }
+#vk-nincs { color: #8a2a1e; border-color: #8a2a1e; }
+.vk-blokk .kiadas-gombok { display: flex; }
 #kiadas-nincs.kesz .pipa-ikon { display: block; }
 #kiadas-nincs:not(.kesz) { color: #8a2a1e; border-color: #8a2a1e; }
 .kiadas-gombok { flex-direction: row; flex-wrap: nowrap; align-items: stretch; gap: 6px; }
@@ -2263,6 +2282,7 @@ window.ceruzaLap = function (keret) {
         </div>
         <p class="hiany-uzenet" id="kiadas-hiany" role="alert" hidden>⚠ Válassz: „Volt kifizetés, rögzítem” vagy „Nem volt kifizetés”.</p>
         <p class="hiany-uzenet" id="kiadas-sor-hiany" role="alert" hidden></p>
+        <p class="vk-megj" id="vk-megj" hidden>✓ A kiadásokat a pénz leszámolásánál már beírtad, itt nem kell újra. Ha itt módosítasz, a kasszában maradó váltó és a borítékba kerülő pénz is változik.</p>
         <div class="kiadas-lab">
           <span class="kiadas-gombok" id="kiadas-gombok"><button type="button" class="gomb-2 kiadas-valaszt" id="kiadas-uj"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 7.5v9M7.5 12h9" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg><span>Volt kifizetés, rögzítem</span></button>
           <span class="kiadas-vagy" aria-hidden="true">vagy</span>
@@ -2998,6 +3018,10 @@ window.ceruzaLap = function (keret) {
       <summary><span class="bb-cs-cim">Váltópénz kasszánként <em class="kotelezo">kötelező</em></span><span class="bb-cs-osszeg" data-osszeg="valto"></span></summary>
       <div class="bb-cs-tart">
       <div class="valto-blokk" id="bb-valto-blokk"></div>
+      <div class="szamlalo-sor">
+        <span class="cim">A kiadást a váltópénzből fizetik<small>Ha be van kapcsolva: este a napi kiadással kevesebb váltó marad a kasszában, a pénz a borítékba kerül, és a papíron feladat lesz: „Váltópénz visszatöltése” (az üzletvezető másnap reggel tölti vissza). Ha a váltóból a kiadásnál több hiányzik, az pénztárhiány.</small></span>
+        <span class="bk-valaszto" id="bb-valto-kiadas" role="radiogroup" aria-label="A kiadást a váltópénzből fizetik"><button type="button" data-van="0">Nem</button><button type="button" data-van="1">Igen</button></span>
+      </div>
       </div>
     </details>
     <details class="bb-csoport" data-csop="kiemeles">
@@ -3058,12 +3082,22 @@ window.ceruzaLap = function (keret) {
   <div class="atkerdes-kartya valto-ablak-kartya">
     <div class="valto-ablak-fej"><span class="valto-ikon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2 6.5 6 3.5h13l-4 3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M2 6.5v4h4.5M15 6.5v1.5M19 3.5v4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M6.5 8.5h15.5l-3 6H3.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M10.5 8.5 9 11.5M14.5 8.5 13 11.5M18.5 8.5 17 11.5M5 11.5h15.5M9 11.5l-1.5 3M14.5 11.5l-1.5 3" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><path d="M3.5 14.5h15.5v5H3.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M19 14.5l3-6v5l-3 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M6 17h3.5M13 17h3.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><circle cx="11.25" cy="17" r=".95" fill="currentColor"/></svg></span>
       <div><h3 id="valto-cim">Váltópénz visszahelyezése</h3><small id="valto-alcim">Tedd vissza ezeket a címleteket a kasszákba.</small></div></div>
+    <div class="vk-blokk" id="vk-blokk" hidden>
+      <div class="vk-sorok" id="vk-sorok"></div>
+      <span class="kiadas-gombok" id="vk-gombok"><button type="button" class="gomb-2 kiadas-valaszt" id="vk-uj"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 7.5v9M7.5 12h9" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg><span>Volt kifizetés, rögzítem</span></button>
+          <span class="kiadas-vagy" id="vk-vagy" aria-hidden="true">vagy</span>
+          <button type="button" class="gomb-2 kiadas-valaszt" id="vk-nincs"><svg class="nincs-ikon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M5.5 18.5l13-13" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><svg class="pipa-ikon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="currentColor"/><path d="M7.5 12.3l3 3 6-6.3" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Nem volt kifizetés</span></button></span>
+      <p class="hiany-uzenet" id="vk-hiba" role="alert" hidden></p>
+      <div class="valto-gombok"><button type="button" class="valto-ok" id="vk-tovabb">Tovább: mit tegyek vissza?</button></div>
+    </div>
+    <div class="vk-info" id="vk-info" hidden></div>
     <div id="valto-lista" class="valto-lista"></div>
     <div class="valto-boritek" id="valto-boritek"></div>
     <div class="valto-figy" id="valto-figy" hidden></div>
     <div class="valto-gombok"><button type="button" class="valto-ok" id="valto-ok"></button>
     <button type="button" class="valto-megse" id="valto-megse" hidden>Nem tudom felváltani, így rakom vissza</button></div>
     <small class="valto-megj" id="valto-megj">Ezt az ablakot csak a fenti gomb zárja be.</small>
+    <button type="button" class="vk-javit" id="vk-javit" hidden>✎ A kiadásokat javítom</button>
   </div>
 </div>
 <div class="atkerdes kv-ablak" id="elso-ablak" hidden role="alertdialog" aria-modal="true" aria-labelledby="elso-cim" aria-describedby="elso-szoveg">
@@ -6003,6 +6037,7 @@ function napsugarTema() {   // Szerencse Napsugár: rózsaszín tündérvilág +
 function szamol() {
   // váltópénz: a teljes leszámolt készpénzből levonva adja a borítékba tett összeget (ez kerül a papírra)
   const valto = allapot.bolt ? boltValto(allapot.bolt).ossz : 0, tk = szamOlvas(allapot.ertek.teljesKp);
+  const valtoVissza = allapot.bolt ? boltValto(allapot.bolt).vissza || 0 : 0;   /* ennyivel kevesebb váltó marad (a kiadás miatt); ez a pénz a borítékba kerül */
   const ENT = kpNelkulE();   // CSAK Tatabánya: nincs pénzszámolás, a borítékot és a borravalót kézzel írják be
   const valtoBe = !!allapot.bolt && boltValto(allapot.bolt).beallitva;
   const bor = ENT ? (allapot.ertek.boritek || '') : (tk != null && !isNaN(tk) && valtoBe) ? tagolSzoveg(String(Math.round((tk - valto) * 100) / 100)) : '';
@@ -6011,11 +6046,12 @@ function szamol() {
   if (cashlinkE() && e.borravalo != null) {   // CASHLINK: ez a készpénz a gépben van, nem a kasszában → a várt készpénzből levonjuk
     const cl = szamOlvas(allapot.ertek.cashlink); if (cl != null && !isNaN(cl)) e.borravalo += cl;
   }
-  e.valtoKp = valto > 0 ? valto : null;
+  if (valtoVissza && e.borravalo != null) e.borravalo -= valtoVissza;   /* a borítékban a kiadás összege is benne van: a borravaló / pénztárhiány ugyanannyi marad, mint eddig */
+  e.valtoKp = valto > 0 ? valto : null; e.valtoVissza = valtoVissza;
   const bn = szamOlvas(bor);
   e.vartKp = (bn != null && !isNaN(bn) && e.borravalo != null) ? bn - e.borravalo : null;
   // kézi kassza forgalom: a leszámolt pénzből, ami a borítékba kerül, a borravaló nélkül (pénztárhiánynál a teljes boríték)
-  e.kezikassza = kezikasszaE() && bn != null && !isNaN(bn) && e.borravalo != null ? bn - Math.max(0, e.borravalo) : null;
+  e.kezikassza = kezikasszaE() && bn != null && !isNaN(bn) && e.borravalo != null ? bn - valtoVissza - Math.max(0, e.borravalo) : null;
   // borravaló nem lehet mínusz: ha kevesebb a pénz, a borravaló 0, a hiányt külön figyelmeztetés jelzi
   e.borravaloHiany = (e.borravalo != null && e.borravalo < 0) ? -e.borravalo : 0;
   if (e.borravaloHiany) e.borravalo = 0;
@@ -6196,6 +6232,8 @@ function kevesKp() {   // mennyivel kevesebb a leszámolt pénz a váltópénzn�
 }
 function kevesKpHiba() {
   const h = kevesKp(); if (!h) return '';
+  const vv = boltValto(allapot.bolt);
+  if (vv.vissza) return `⚠ A kasszában ma este ${szamIr(vv.ossz)} Ft váltónak kell maradnia (${szamIr(vv.ossz + vv.vissza)} Ft − ${szamIr(vv.vissza)} Ft kiadás), de csak ${szamIr(szamOlvas(allapot.ertek.teljesKp))} Ft-ot rögzítettél (${szamIr(h)} Ft-tal kevesebb). Kattints a mezőre, és számold át újra a pénzt.`;
   return `⚠ A váltópénzed ${szamIr(boltValto(allapot.bolt).ossz)} Ft, de csak ${szamIr(szamOlvas(allapot.ertek.teljesKp))} Ft-ot rögzítettél (${szamIr(h)} Ft-tal kevesebb). Kattints a mezőre, és számold át újra a pénzt.`;
 }
 function fizetoNev() { return allapot.bolt && boltBeall().navTipus === 'osszekotott' ? 'Dolgozói kártya' : 'Fizető kártya'; }
@@ -7093,6 +7131,8 @@ function kiadasRajz(fokuszSor) {
   $('kiadas-nincs').hidden = allapot.kiadas.length > 0;
   document.querySelector('#kiadas-gombok .kiadas-vagy').hidden = allapot.kiadas.length > 0;   // ha van kiadás, a „vagy” sem kell
   $('kiadas-nincs').classList.toggle('kesz', !!allapot.nincsKiadas);
+  $('vk-megj').hidden = !(vkKell() && allapot.ertek.valtoKiadasKesz === '1');
+  if (!$('vk-megj').hidden) $('vk-megj').textContent = allapot.kiadas.length ? '✓ A kiadásokat a pénz leszámolásánál már beírtad, itt nem kell újra. Ha itt módosítasz, a kasszában maradó váltó és a borítékba kerülő pénz is változik.' : '✓ A pénz leszámolásánál már jelezted, hogy ma nem volt kifizetés. Itt nincs teendőd.';
   if (fokuszSor != null) { const f = $('k-nev-' + fokuszSor); if (f) f.focus(); }
 }
 // a kitöltő végigvezetése: kávégép → kiadás → kitöltő neve → aláírás
@@ -7241,7 +7281,61 @@ function valtoKartyaRajz() {   // az aláírás alatt: a váltópénz visszahely
   cimletSorok(bs.querySelector('ul'), bc); d.appendChild(bs);
 }
 let valtoElozo = null;
+function vkKell() { return !!(allapot.bolt && boltBeall().valtoKiadasbol); }
+function vkSorok() {
+  const w = $('vk-sorok'); w.textContent = '';
+  if (allapot.kiadas.length) { const f = document.createElement('div'); f.className = 'vk-fej'; f.innerHTML = '<span>Készpénz számla / költség neve</span><span>Összeg (Ft)</span><span></span>'; w.appendChild(f); }
+  allapot.kiadas.forEach((rr, i) => {
+    const d = document.createElement('div'); d.className = 'vk-sor';
+    const n = document.createElement('input'); n.type = 'text'; n.value = rr.nev || ''; n.placeholder = 'pl. Tej, Tesco'; n.setAttribute('aria-label', `${i + 1}. kiadás neve`); n.className = 'vk-n';
+    const o = document.createElement('input'); o.type = 'text'; o.inputMode = 'numeric'; o.value = tagolSzoveg(rr.osszeg || ''); o.placeholder = 'Ft'; o.setAttribute('aria-label', `${i + 1}. kiadás összege forintban`); o.className = 'vk-o';
+    const javult = () => { if (!$('vk-sorok').querySelector('.hianyzik')) $('vk-hiba').hidden = true; };
+    n.addEventListener('input', () => { rr.nev = n.value; n.classList.remove('hianyzik'); javult(); });
+    o.addEventListener('input', () => { tagolva(o); rr.osszeg = o.value; o.classList.remove('hianyzik'); vkOssz(); javult(); });
+    [n, o].forEach(el => el.addEventListener('focus', () => setTimeout(() => el.scrollIntoView({ block: 'nearest' }), 350)));
+    const t = document.createElement('button'); t.type = 'button'; t.className = 'kuka'; t.innerHTML = KUKA; t.dataset.tipp = 'Törlés'; t.setAttribute('aria-label', `${i + 1}. kiadás törlése`);
+    t.addEventListener('click', () => { allapot.kiadas.splice(i, 1); vkSorok(); });
+    d.append(n, o, t); w.appendChild(d);
+  });
+  const os = document.createElement('div'); os.className = 'vk-ossz'; os.id = 'vk-ossz'; os.hidden = !allapot.kiadas.length; w.appendChild(os); vkOssz();
+  $('vk-uj').disabled = allapot.kiadas.length >= maxKiadas();
+  $('vk-nincs').hidden = $('vk-vagy').hidden = allapot.kiadas.length > 0;   /* mint a 8. lépésben: ha van kiadás, a „Nem volt kifizetés” eltűnik */
+  $('vk-tovabb').closest('.valto-gombok').hidden = !allapot.kiadas.length;
+}
+function vkOssz() {
+  const os = $('vk-ossz'); if (!os) return;
+  const o = allapot.kiadas.map(x => szamOlvas(x.osszeg)).filter(x => x != null && !isNaN(x)).reduce((a, x) => a + x, 0);
+  os.innerHTML = '<span>Kiadás összesen</span><b></b>'; os.lastChild.textContent = szamIr(o) + ' Ft';
+}
+function vkKerdesMutat() {
+  $('valto-cim').textContent = 'Napi kiadás a kasszából';
+  $('valto-alcim').textContent = 'Volt ma kifizetés a kasszából? Ha igen, rögzítsd tételesen: mit vettetek, és mennyiért. A 8. lépésben (napi kiadások) már nem kell újra beírni.';
+  ['valto-lista', 'valto-boritek', 'valto-figy', 'valto-megj', 'vk-javit', 'vk-info'].forEach(id => { $(id).hidden = true; });
+  $('valto-ok').closest('.valto-gombok').hidden = true;
+  $('vk-blokk').hidden = false; $('vk-hiba').hidden = true; $('valto-ablak').classList.add('vk-mod'); vkSorok();
+  valtoElozo = valtoElozo || document.activeElement; $('valto-ablak').hidden = false; valtoIllesz(); $('valto-ablak').firstElementChild.scrollTop = 0;
+}
+function vkKesz() {
+  allapot.ertek.valtoKiadasKesz = '1'; erintett.add('kiadasValaszt');
+  allapot.kiadas.forEach((x, i) => { erintett.add('kn' + i); erintett.add('ko' + i); });
+  $('vk-blokk').hidden = true; $('valto-ok').closest('.valto-gombok').hidden = false; $('valto-lista').hidden = false; $('valto-boritek').hidden = false;
+  $('valto-ablak').classList.remove('vk-mod'); if (typeof billRejt === 'function' && billMezo) billRejt();
+  kiadasRajz(); frissit(); valtoAblakNyit();
+}
+$('vk-uj').addEventListener('click', () => { if (allapot.kiadas.length >= maxKiadas()) return; allapot.kiadas.push({ nev: '', osszeg: '' }); allapot.nincsKiadas = false; vkSorok(); const n = $('vk-sorok').querySelectorAll('.vk-n'); if (n.length) n[n.length - 1].focus(); });
+$('vk-nincs').addEventListener('click', () => { allapot.kiadas = []; allapot.nincsKiadas = true; vkKesz(); });
+$('vk-tovabb').addEventListener('click', () => {
+  let hiba = false;
+  $('vk-sorok').querySelectorAll('.vk-sor').forEach((d, i) => { const rr = allapot.kiadas[i], n = d.querySelector('.vk-n'), o = d.querySelector('.vk-o');
+    if (!String(rr.nev || '').trim()) { n.classList.add('hianyzik'); hiba = true; }
+    const x = szamOlvas(rr.osszeg); if (x == null || isNaN(x) || x <= 0) { o.classList.add('hianyzik'); hiba = true; } });
+  $('vk-hiba').hidden = !hiba; $('vk-hiba').textContent = '⚠ Töltsd ki a piros mezőket. Ha egy sor nem kell, töröld a kuka gombbal.';
+  if (!hiba) { allapot.nincsKiadas = false; vkKesz(); }
+});
+$('vk-javit').addEventListener('click', () => { allapot.ertek.valtoKiadasKesz = ''; vkKerdesMutat(); });
 function valtoAblakNyit() {
+  if (vkKell() && allapot.ertek.valtoKiadasKesz !== '1') return vkKerdesMutat();
+  $('vk-blokk').hidden = true; $('valto-ok').closest('.valto-gombok').hidden = false; $('valto-lista').hidden = false; $('valto-boritek').hidden = false;
   const v = boltValto(allapot.bolt); if (!v.beallitva) return;
   const lista = $('valto-lista'); lista.textContent = '';
   const kiosztas = valtoKiosztasKp(v.kasszak, allapot.cimlet.teljesKp || {});
@@ -7284,6 +7378,9 @@ function valtoAblakNyit() {
   $('valto-megj').hidden = valtoHianyos;   // a két gomb magától értetődő: a figyelmeztető sor csak helyet venne el
   $('valto-ablak').classList.toggle('hianyos', valtoHianyos);
   $('valto-alcim').textContent = v.kasszak.length > 1 ? 'Tedd vissza ezeket a címleteket a kasszákba.' : 'Tedd vissza ezeket a címleteket a kasszába.';
+  $('vk-info').hidden = !v.vissza;
+  if (v.vissza) $('vk-info').textContent = `A kiadás miatt ma ${szamIr(v.ossz)} Ft váltó marad a kasszában. A hiányzó ${szamIr(v.vissza)} Ft-ot az üzletvezető holnap reggel tölti vissza.`;
+  $('vk-javit').hidden = !vkKell();
   valtoElozo = document.activeElement; $('valto-ablak').hidden = false; valtoIllesz(); $('valto-ok').focus({ preventScroll: true }); $('valto-ablak').firstElementChild.scrollTop = 0;   // a tetejéről induljon (cím, első kassza)
 }
 function gombParIllesz(gs) {   /* egymás melletti gombok: legfeljebb 2 sor, egy szó se lógjon ki, mindkettő egyforma betűméretű */
@@ -8367,6 +8464,7 @@ function feladatNapra() {
 }
 function holnapiFeladatok(e) {
   const ki = []; if (!allapot.bolt) return ki;
+  if (e.valtoVissza > 0) ki.push({ sz: 4, t: `Váltópénz visszatöltése: ${szamIr(e.valtoVissza)} Ft. A napi kiadást a váltópénzből fizették: az üzletvezető holnap reggel töltse vissza a kasszába, hogy újra ${szamIr(e.valtoKp + e.valtoVissza)} Ft legyen benne.` });
   const ertek = mk => { const info = mezoInfo[mk]; if (!info) return null; const v = info.auto ? e[mk] : szamOlvas(allapot.ertek[mk]); return v == null || isNaN(v) ? null : v; };
   const ft = v => szamIr(v) + ' Ft', ora = v => szamIr(v, true) + ' óra';
   const szintNev = sz => ['enyhe', 'jelentős', 'kritikus'][sz];
@@ -8434,6 +8532,7 @@ function boltBeall(bolt) {
     if (m && m.szoveg) try { j = JSON.parse(m.szoveg) || {}; } catch (e) {}
     t = { szoveg: JSON.stringify(Object.assign({}, j, BOLT_INDULO[bn], KIEMELES_INDULO[bn] ? { kiemeles: Object.assign({}, j.kiemeles || KIEMELES_TESZT, KIEMELES_INDULO[bn]) } : {})) };
   }
+  let valtoKiadasbolMentett = null;
   let szendvicsMentett = null, cashlinkMentett = null, kezikasszaMentett = null, tipusMentett = '', kpKasszankentMentett = null, kpSorrendMentett = null;
   let kiemelesMentett, hatarMentett;
   let tartalekMentve = false, navTipusMentett = null, sablonMentett = '', modMentett = null, valtoMentett = [], nevekMentett = [], gepNevekMentett = [];
@@ -8445,6 +8544,7 @@ function boltBeall(bolt) {
     if (typeof j.szendvics === 'boolean') szendvicsMentett = j.szendvics;
     if (typeof j.cashlink === 'boolean') cashlinkMentett = j.cashlink;
     if (typeof j.kezikassza === 'boolean') kezikasszaMentett = j.kezikassza;
+    if (typeof j.valtoKiadasbol === 'boolean') valtoKiadasbolMentett = j.valtoKiadasbol;
     if (typeof j.kpKasszankent === 'boolean') kpKasszankentMentett = j.kpKasszankent; if (Array.isArray(j.kpSorrend)) kpSorrendMentett = j.kpSorrend;
     if (j.tipus === 'enterprise') tipusMentett = j.tipus; } catch (e) {} }
   if (!dolgozok.length && DOLGOZO_POTLAS[bn]) dolgozok = DOLGOZO_POTLAS[bn].slice();   // a beállítás korábban üres névsorral lett elmentve
@@ -8458,7 +8558,8 @@ function boltBeall(bolt) {
   ki.hatar = hatarTisztit(hatarMentett);
   ki.szendvics = szendvicsMentett === true;   // van-e szendvicsüzem (külön munkaóra)
   ki.cashlink = cashlinkMentett === true;
-  ki.kezikassza = kezikasszaMentett === true;   // CASHLINK-es boltban: „Kézi kassza forgalom” sor (a CASHLINK-en felüli készpénz)
+  ki.kezikassza = kezikasszaMentett === true;
+  ki.valtoKiadasbol = valtoKiadasbolMentett != null ? valtoKiadasbolMentett : bn === 'Győr, Bercsényi Liget';   /* a kiadást a váltópénzből fizetik, másnap reggel töltik vissza */   // CASHLINK-es boltban: „Kézi kassza forgalom” sor (a CASHLINK-en felüli készpénz)
   ki.tipus = tipusMentett || ((BOLT_INDULO[bn] || {}).tipus === 'enterprise' ? 'enterprise' : '');   // pénztárrendszer: '' = NAV + R_keeper, 'enterprise' = Enterprise POS (saját papír)   // CASHLINK-es bolt: a készpénzt automata fogadja („Forint CASHLINK” mező)
   ki.valto = valtoMentett.map(x => x == null || x === '' ? null : valtoTisztit(x));   /* null: nincs megadva; 0: ebben a kasszában nem marad váltó */ ki.kasszaNevek = nevekMentett.map(x => String(x || '').trim().slice(0, 40)); ki.kavegepNevek = gepNevekMentett.map(x => String(x || '').trim().slice(0, 60)).slice(0, ki.kavegep);   // kasszánként: címlet → darab, és a kassza neve   // új bolt: önálló beállítás, semmi nem jön át magától   // alapbeállítás: annyi tartalék terminál, amennyi kassza (1-1-1-1)
   /* kasszánkénti leszámolás: be van-e kapcsolva, és milyen sorrendben kéri a kasszákat (alapból a KASSZANKENT_KP szerint) */
@@ -8643,8 +8744,15 @@ function boltValto(bolt) {
     if (TESZT && !megadva) { o = 20000; megadva = true; }   // teszt: minta váltó
     kasszak.push({ nev: kasszaNeve(b, i), ossz: o, megadva });
   }
+  /* „A kiadást a váltópénzből fizetik” (pl. Győr, Bercsényi): este a napi kiadással kevesebb váltó marad, az üzletvezető másnap reggel tölti vissza */
+  let vissza = 0;
+  if (b.valtoKiadasbol && (bolt || allapot.bolt) === allapot.bolt) {
+    const ki = (allapot.kiadas || []).map(r => szamOlvas(r.osszeg)).filter(x => x != null && !isNaN(x) && x > 0).reduce((a, x) => a + x, 0);
+    let marad = Math.min(ki, kasszak.reduce((a, k) => a + k.ossz, 0)); vissza = marad;
+    [...kasszak].sort((x, y) => y.ossz - x.ossz).forEach(k => { const le = Math.min(k.ossz, marad); k.eredeti = k.ossz; k.ossz -= le; marad -= le; });
+  }
   const ossz = kasszak.reduce((a, k) => a + k.ossz, 0);
-  return { kasszak, ossz, beallitva: kasszak.length > 0 && kasszak.every(k => k.megadva) };   // 0 Ft is lehet (pl. csak kártyás kassza)
+  return { kasszak, ossz, vissza, beallitva: kasszak.length > 0 && kasszak.every(k => k.megadva) };   // 0 Ft is lehet (pl. csak kártyás kassza)
 }
 // Rontott nyugta: „Igen, volt” / „Nem volt” – kötelező választani (a régi mentésből: 0 = nem, több = igen)
 function rontottValasz() {
@@ -9083,7 +9191,7 @@ function hatarBeallRajz() {   // Bolt beállításai › Ellenőrzési határok 
   });
 }
 function boltAblakRajz() { for (const k of Object.keys(boltUj)) { const el = $('bb-' + k); if (el) el.value = boltUj[k]; }
-  dolgozoListaRajz(); navTipusRajz(); szendvicsRajz(); cashlinkRajz(); modRajz(); valtoBeallRajz(); kavegepNevRajz(); kiemelesBeallRajz(); hatarBeallRajz();
+  dolgozoListaRajz(); navTipusRajz(); szendvicsRajz(); cashlinkRajz(); valtoKiadasRajz(); modRajz(); valtoBeallRajz(); kavegepNevRajz(); kiemelesBeallRajz(); hatarBeallRajz();
   document.querySelectorAll('#bolt-urlap .pm').forEach(b => { const v = boltUj[b.dataset.cel] + (+b.dataset.lep); b.disabled = v < BOLT_MIN[b.dataset.cel] || v > BOLT_MAX; }); bbOsszegzes(); }
 /* --- Boltok és QR-kódok: mely boltok aktívak, saját link és QR-kód boltonként --- */
 let bkUj = null, bkElozo = null;
@@ -9727,6 +9835,8 @@ document.querySelectorAll('#bb-navTipus button').forEach(g => g.addEventListener
 document.querySelectorAll('#bb-szendvics button').forEach(g => g.addEventListener('click', () => { boltUj.szendvics = g.dataset.van === '1'; szendvicsRajz(); }));
 document.querySelectorAll('#bb-cashlink button').forEach(g => g.addEventListener('click', () => { boltUj.cashlink = g.dataset.van === '1'; cashlinkRajz(); }));
 document.querySelectorAll('#bb-kezikassza button').forEach(g => g.addEventListener('click', () => { boltUj.kezikassza = g.dataset.van === '1'; cashlinkRajz(); }));
+document.querySelectorAll('#bb-valto-kiadas button').forEach(g => g.addEventListener('click', () => { boltUj.valtoKiadasbol = g.dataset.van === '1'; valtoKiadasRajz(); }));
+function valtoKiadasRajz() { document.querySelectorAll('#bb-valto-kiadas button').forEach(g => { const be = !!boltUj.valtoKiadasbol === (g.dataset.van === '1'); g.className = be ? 'be-aktiv' : ''; g.setAttribute('aria-checked', String(be)); g.setAttribute('role', 'radio'); }); }
 function cashlinkRajz() {
   $('bb-kezikassza-sor').hidden = !boltUj.cashlink;   // a kézi kassza sor csak CASHLINK-es boltnál értelmes
   document.querySelectorAll('#bb-kezikassza button').forEach(g => { const be = !!boltUj.kezikassza === (g.dataset.van === '1'); g.className = be ? 'be-aktiv' : ''; g.setAttribute('aria-checked', String(be)); });
