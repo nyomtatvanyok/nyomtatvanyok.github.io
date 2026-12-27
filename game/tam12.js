@@ -144,6 +144,9 @@ const VEG = {
 };
 C.VEG12 = VEG;
 const EGY9 = [1, 1, 1];
+/* akiknek az első szintű képessége erősít vagy bénít, azok is egy valódi, látható csapással kezdik */
+const NYITO = { hos: 'szelcsik', elek: 'szelcsik', szabi: 'szelcsik', hajdu: 'szelcsik', kim: 'szelcsik', sun: 'szelcsik', ragcsi: 'szelcsik', teknos: 'szelcsik', lama: 'szelcsik', rkeeper: 'szelcsik', exec: 'szelcsik' };
+C.nyito = (S, h) => { const s = NYITO[S.ch]; if (!s) return; for (const [k, d] of [[14, 34], [22, 46]]) kesobb(S, k, () => { for (const i of [-1, 1]) dis(S, s, S.h.x + 6 + i * 34, S.h.y - 4 - k * .6, { l: 10, vx: i * 4 }); ev(S, 'boom', S.h.x + 6 + S.h.d * 30, S.h.y + 14, 30); for (const e of kozel(S, 96)) ut(S, e, d, { lo: 12, v: 1.6, ir: sg(kx(e) - S.h.x - 6) || 1 }); }); };
 C.u12be = (S, h) => { const q = VEG[S.ch], n = sz(S); S.t12 = 0; S.u12 = { c: S.ch, n, t: 0, T: q[0], D: [255, 390, 580][n] * ((C.VKM && C.VKM[S.ch] || EGY9)[n]) /* két töltést ér */ }; S.spc = { l: q[0] + 2, m: q[0] + 2, egy: 1 }; S.pr.length = 0; h.inv = max(h.inv, q[0] + 20); ev(S, 'u12', S.ch, h.x + 6, h.y); };
 C.S12 = { U, lo, dis, kesobb, talaj, robb, morzsa, csap, kozel, ut, kez, mind, uu, X0, XG, szov, huz, fig, lehet, sz, ob, L0 };
 C.u12tilt = S => S.u12 && !S.u12.szabad ? 1 : 0;

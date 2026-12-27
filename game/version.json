@@ -1,16 +1,16 @@
 {
- "v": "17.3.5",
- "cim": "ÚJ KEZELŐFELÜLET, SZABAD HARCTÉR",
- "szoveg": "Kisebb panelek, új fegyverváltó, és a boss csíkjai a jobb felső sarokba kerültek.",
+ "v": "17.4.0",
+ "cim": "ÚJ GYAKORLÓTÉR",
+ "szoveg": "Szintválasztó, külön gomb minden támadásnak, liszteszsák gyakorlóbábu és sebzésmérő.",
  "uj": [
-  "KOMPAKT PANEL A BAL FELSŐ SAROKBAN",
-  "A BOSS ADATAI JOBB FELÜL",
-  "ÚJ FEGYVERVÁLTÓ, GYORS VÁLASZTÓVAL",
-  "MINDEN GOMB ALUL, EGY SORBAN"
+  "1., 2. ÉS 3. SZINT KÖZVETLENÜL",
+  "ALAP, KÜLÖNLEGES ÉS VÉGSŐ TÁMADÁS",
+  "LASSÍTOTT LEJÁTSZÁS",
+  "MINDEN KAR ÜT"
  ],
  "reszl": [
-  "A fegyvergomb rövid érintésre vált, hosszú érintésre megnyitja a fegyverválasztót, és közben megáll a játék.",
-  "Bossharcban a kamera a gombok fölött tartja a padlót.",
+  "Az ugró rálépve is feldob.",
+  "A gyakorlás nem módosítja a történetet és a mentést.",
   "A mentések, a karakterek és a kiflik változatlanul megmaradtak."
  ]
 }
