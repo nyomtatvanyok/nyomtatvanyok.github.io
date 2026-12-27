@@ -634,7 +634,10 @@ li.nev-alairas-tipp { font-size: clamp(12.5px, calc((100vw - 82px) * .053), 16px
 .atkerdes.folytat-kerdes .atkerdes-gombok { gap: 16px; padding: 4px; }
 .atkerdes.kozep-kerdes .atkerdes-kartya { gap: 12px; }
 .atkerdes.kozep-kerdes .elt-piros, .atkerdes.kozep-kerdes .elt-piros b { color: #c62828; white-space: nowrap; }
-.atkerdes.kozep-kerdes .atkerdes-tetel { order: 1; }   /* sorrend: felirat, tények, kérdés, gombok */
+.atkerdes.kozep-kerdes .atkerdes-tetel { order: 1; }
+/* sorrend: felirat, tények, kérdés, gombok */
+.atkerdes.tetel-kozep .atkerdes-tetel { padding: 12px 8px; text-align: center; overflow-wrap: normal; min-width: 0; overflow: hidden; outline: 3px solid var(--gomb); outline-offset: 2px; }   /* „Hibás adat van a zárásban”: nagy, középen, kitölti a dobozt (mint a többi ilyen felirat) */
+.atkerdes.tetel-kozep .atkerdes-tetel small { margin-bottom: 0; white-space: nowrap; letter-spacing: 0; text-transform: none; font-size: 24px; color: #c62828; }
 .atkerdes.kozep-kerdes .atkerdes-kartya ul { order: 2; }
 .atkerdes.kozep-kerdes .atkerdes-kartya h3 { order: 3; text-align: center; margin-top: 4px; }
 .atkerdes.kozep-kerdes .atkerdes-gombok { order: 4; flex-direction: row; flex-wrap: nowrap; gap: 10px; }
@@ -6361,22 +6364,22 @@ function szokatlanok() {
       ki.push({ k: 'navVevo', villog: true, szoveg: `⚠ Vevőszám eltérés: ${szamIr(elt, true)} fő (NAV ${szamIr(nv, true)} · R_keeper ${szamIr(rv, true)}). Nézd át újra a számokat!` });
   }
   if (e.kosar != null && e.kosar > 0 && (e.kosar < KOSAR_MIN || e.kosar > KOSAR_MAX) && e.kosar >= KOSAR_TILT_MIN && e.kosar <= KOSAR_TILT_MAX && !Object.keys(forgVevoHibak()).length)
-    ki.push({ k: 'kosar', kerdes: true, szoveg: `⚠ A kosárérték ${szamIr(Math.round(e.kosar))} Ft lett, ez nagyon szokatlan (általában ${szamIr(KOSAR_MIN)}–${szamIr(KOSAR_MAX)} Ft). Nézd meg a forgalmat és a vevőszámot: lehet, hogy egy szám rossz mezőbe került.`,
+    ki.push({ k: 'kosar', kerdes: true, szoveg: `⚠ A kosárérték ${szamIr(Math.round(e.kosar))} Ft lett, ez nagyon szokatlan. Lehet, hogy a forgalom vagy a vevőszám rossz mezőbe került?`,
       pont: `A <b>kosárérték</b> <span class="elt-piros"><b>${szamIr(Math.round(e.kosar))} Ft</b></span> lett<small>Általában ${szamIr(KOSAR_MIN)}–${szamIr(KOSAR_MAX)} Ft között van.</small>` });
   { const kv = n('kave'), kf = n('kifli'), nvv = n('navVevo');   /* termék eladás a vevőszámhoz mérve (az archívum alapján a kávé legfeljebb a vevők 68%-a, a kifli legfeljebb 2,3-szorosa volt) */
     if (mezoAktiv('kave') && kv != null && nvv != null && kv > 0 && nvv > 0 && kv >= nvv)
-      ki.push({ k: 'kave', kerdes: true, szoveg: `⚠ A kávé eladás (${szamIr(kv, true)} db) ${kv === nvv ? 'pont ugyanannyi, mint' : 'több, mint'} a NAV vevőszám (${szamIr(nvv, true)}). Ez nagyon szokatlan: lehet, hogy rossz szám került ide. Nézd meg újra az R_keeper jelentésen.`,
+      ki.push({ k: 'kave', kerdes: true, szoveg: `⚠ A kávé eladás (${szamIr(kv, true)} db) ${kv === nvv ? 'pont annyi, mint' : 'több, mint'} a NAV vevőszám (${szamIr(nvv, true)}). Nézd meg újra az R_keeper jelentést.`,
         pont: `<b>Kávé eladás:</b> <span class="elt-piros"><b>${szamIr(kv, true)} db</b></span><small>${kv === nvv ? 'Pont ugyanannyi, mint' : 'Több, mint'} a NAV vevőszám (${szamIr(nvv, true)}).</small>` });
     if (mezoAktiv('kifli') && kf != null && nvv != null && nvv > 0 && kf > nvv * KIFLI_SZOR)
-      ki.push({ k: 'kifli', kerdes: true, szoveg: `⚠ A kifli eladás (${szamIr(kf, true)} db) nagyon sok a vevőszámhoz képest (${szamIr(nvv, true)} vevő). Lehet, hogy rossz szám került ide. Nézd meg újra az R_keeper jelentésen.`,
+      ki.push({ k: 'kifli', kerdes: true, szoveg: `⚠ A kifli eladás (${szamIr(kf, true)} db) nagyon sok a vevőszámhoz (${szamIr(nvv, true)}) képest. Nézd meg újra az R_keeper jelentést.`,
         pont: `<b>Kifli eladás:</b> <span class="elt-piros"><b>${szamIr(kf, true)} db</b></span><small>Nagyon sok a vevőszámhoz képest (${szamIr(nvv, true)} vevő).</small>` }); }
   { const pr = n('probaora'); let o = n('munkaora'); if (szendvicsE() && o != null && n('szendvicsOra') != null) o += n('szendvicsOra');
     if (pr != null && o != null && pr > 0 && pr === o)
-      ki.push({ k: 'probaora', kerdes: true, szoveg: `⚠ A próbanapos munkaóra (${szamIr(pr, true)} óra) pont ugyanannyi, mint az összes munkaóra. Ez azt jelenti, hogy ma csak próbanapos dolgozott. Biztosan jó?`,
+      ki.push({ k: 'probaora', kerdes: true, szoveg: `⚠ Próbanapos óra = összes munkaóra. Ma csak próbanapos dolgozott?`,
         pont: `<b>Próbanapos óra</b> = <b>összes munkaóra</b>: <span class="elt-piros"><b>${szamIr(pr, true)} óra</b></span><small>Ma csak próbanapos dolgozott?</small>` }); }
   { const sel = (n('t2') || 0) + (n('t3') || 0), fg = e.navTeljes;
     if (sel > 0 && fg != null && fg > 0 && sel > fg)
-      ki.push({ k: 't2', kerdes: true, szoveg: `⚠ A selejt (lejárt + hibás: ${szamIr(sel)} Ft) több, mint a napi forgalom (${szamIr(fg)} Ft). Ez nagyon sok. Biztosan jó?`,
+      ki.push({ k: 't2', kerdes: true, szoveg: `⚠ A selejt (${szamIr(sel)} Ft) több, mint a napi forgalom (${szamIr(fg)} Ft). Biztosan jó?`,
         pont: `<b>Selejt:</b> <span class="elt-piros"><b>${szamIr(sel)} Ft</b></span><small>Több, mint a napi forgalom (${szamIr(fg)} Ft).</small>` }); }
   const mo = n('munkaora');
   if (mo != null && mo > h.oraKerdez && mo <= h.oraTilt)
@@ -6385,23 +6388,23 @@ function szokatlanok() {
   if (elozoAllas && elozoAllas.datum) for (const [k, nev] of [['kavegep', 'kávégép'], ['fagyigep', 'fagyigép']]) {
     const most = n(k), volt = elozoAllas[k];
     if (most == null || volt == null || volt <= 0 || most <= 0) continue;
-    if (most < volt) ki.push({ k, szoveg: `⚠ A ${nev} óraállása (${szamIr(most, true)}) kevesebb, mint az előző zárásnál (${szamIr(volt, true)}, ${elozoAllas.datum}). Ha cserélték a gépet, ez rendben van. Ha nem, nézd meg újra a számot.` });
-    else if (most - volt > ORA_UGRAS) ki.push({ k, szoveg: `⚠ A ${nev} óraállása nagyon nagyot ugrott: az előző zárásnál (${elozoAllas.datum}) ${szamIr(volt, true)} volt, most ${szamIr(most, true)}. Biztosan jó a szám?` });
+    if (most < volt) ki.push({ k, szoveg: `⚠ A ${nev} óraállása (${szamIr(most, true)}) kevesebb, mint az előző zárásnál (${szamIr(volt, true)}). Cserélték a gépet? Ha nem, javítsd.` });
+    else if (most - volt > ORA_UGRAS) ki.push({ k, szoveg: `⚠ A ${nev} óraállása nagyot ugrott: az előző zárásnál ${szamIr(volt, true)} volt, most ${szamIr(most, true)}. Biztosan jó?` });
   }
   const penzAdatKesz = ['g-nav', 'g-rk', 'g-kassza'].every(cs => MEZOK[cs].every(([kk]) => kk.startsWith('=') || !mezoAktiv(kk) || String(allapot.ertek[kk] || '').trim() !== ''))
     && allapot.kiadas.every(r => String(r.osszeg || '').trim() !== '');   // a pénzes lépések (NAV, R_keeper, kassza, kiadás) mind ki vannak töltve
   if (penzAdatKesz && e.kartya != null && e.forgOssz != null && e.forgOssz > 0 && e.kartya <= e.forgOssz) {   /* az archívumban a kártyás fizetés a forgalom 26–84%-a volt */
     const ar = e.kartya / e.forgOssz;
-    if (ar < 0.1) ki.push({ k: 'kartya', kerdes: true, szoveg: `⚠ A kártyás forgalom ${e.kartya === 0 ? '0 Ft' : `csak ${szamIr(e.kartya)} Ft`}. Ez nagyon kevés: lehet, hogy kimaradt a terminál összege (SZÉP kártya vagy bankkártya). Nézd meg újra a terminál napi zárását.`,
+    if (ar < 0.1) ki.push({ k: 'kartya', kerdes: true, szoveg: `⚠ A kártyás forgalom ${e.kartya === 0 ? '0 Ft' : `csak ${szamIr(e.kartya)} Ft`}. Lehet, hogy kimaradt a terminál összege? Nézd meg újra.`,
       pont: `<b>Kártyás forgalom:</b> <span class="elt-piros"><b>${szamIr(e.kartya)} Ft</b></span><small>Nagyon kevés. Lehet, hogy kimaradt a terminál összege?</small>` });
-    else if (ar > 0.95) ki.push({ k: 'kartya', kerdes: true, szoveg: `⚠ A kártyás forgalom (${szamIr(e.kartya)} Ft) majdnem a teljes forgalom. Ez nagyon szokatlan: lehet, hogy rossz szám került ide. Nézd meg újra a terminál napi zárását.`,
+    else if (ar > 0.95) ki.push({ k: 'kartya', kerdes: true, szoveg: `⚠ A kártyás forgalom (${szamIr(e.kartya)} Ft) majdnem a teljes forgalom. Biztosan jó? Nézd meg újra.`,
       pont: `<b>Kártyás forgalom:</b> <span class="elt-piros"><b>${szamIr(e.kartya)} Ft</b></span><small>Majdnem a teljes forgalom. Lehet, hogy rossz szám került ide?</small>` });
   }
   if (penzAdatKesz && e.borravaloHiany > 50)
-    ki.push({ k: 'boritek', kerdes: true, szoveg: `⚠ Pénztárhiány: ${szamIr(e.borravaloHiany)} Ft-tal kevesebb a pénz, mint amennyinek lennie kellene. Számold le újra, és nézd át a kiadásokat és a kártyás forgalmat.`,
+    ki.push({ k: 'boritek', kerdes: true, szoveg: `⚠ Pénztárhiány: ${szamIr(e.borravaloHiany)} Ft-tal kevesebb a pénz a vártnál. Számold le újra, nézd át a kiadásokat és a kártyát.`,
       pont: `<b>Pénztárhiány:</b> <span class="elt-piros"><b>${szamIr(e.borravaloHiany)} Ft</b></span><small>Ennyivel kevesebb a pénz a vártnál. Számold le újra, és nézd át a kiadásokat és a kártyás forgalmat.</small>` });
   if (penzAdatKesz && e.borravalo != null && e.borravalo > h.borravalo && e.borravalo <= BORRAVALO_TILT)
-    ki.push({ k: 'borravalo', kerdes: true, szoveg: `⚠ A borravaló ${szamIr(e.borravalo)} Ft lett. Ez szokatlanul sok: lehet, hogy kimaradt egy kiadás, vagy rossz a kártyás forgalom? Nézd át az adatokat.`,
+    ki.push({ k: 'borravalo', kerdes: true, szoveg: `⚠ A borravaló ${szamIr(e.borravalo)} Ft lett, ez szokatlanul sok. Kimaradt egy kiadás, vagy rossz a kártyás forgalom?`,
       pont: `A <b>borravaló</b> <span class="elt-piros"><b>${szamIr(e.borravalo)} Ft</b></span> lett<small>Lehet, hogy kimaradt egy kiadás, vagy rossz a kártyás forgalom.</small>` });
   return ki;
 }
@@ -7230,16 +7233,18 @@ function kerdez(cim, tetelCim, tetel, pontok, igenFelirat, fn, opts) {
   pontok.forEach(p => { const li = document.createElement('li'); if (p && p.html) li.innerHTML = p.html; else li.textContent = p; ul.appendChild(li); });   // {html}: csak saját, rögzített szöveg
   $('atkerdes-megse').className = 'gomb-2' + (opts && opts.megseOsztaly ? ' ' + opts.megseOsztaly : ''); $('atkerdes-megse').hidden = !!(opts && opts.egyGomb);   /* egyGomb: csak az „igen” gomb látszik */
   $('atkerdes').classList.toggle('folytat-kerdes', !!(opts && opts.folytat));
-  $('atkerdes').classList.toggle('kozep-kerdes', !!(opts && opts.kozep));
+  $('atkerdes').classList.toggle('kozep-kerdes', !!(opts && opts.kozep)); $('atkerdes').classList.toggle('tetel-kozep', !!(opts && opts.egyGomb));
   $('atkerdes-igen').textContent = igenFelirat; $('atkerdes-igen').className = 'torles' + (opts && opts.igenOsztaly ? ' ' + opts.igenOsztaly : '');
   igenFn = fn; elozoFokusz = document.activeElement; $('atkerdes').hidden = false; gombParIllesz(document.querySelector('#atkerdes .atkerdes-gombok')); (opts && opts.egyGomb ? $('atkerdes-igen') : $('atkerdes-megse')).focus();
-  if (opts && opts.kozep) {   // a felső sor egy sorba férjen: a betűméretet addig csökkentjük, amíg kifér
+  if (opts && (opts.kozep || opts.egyGomb)) {   // a felső sor egy sorba férjen: a betűméretet addig csökkentjük, amíg kifér
     sm.style.fontSize = ''; let m = parseFloat(getComputedStyle(sm).fontSize);
     while (m > 12 && sm.scrollWidth > sm.clientWidth) { m -= .5; sm.style.fontSize = m + 'px'; }
+  }
+  if (opts && opts.kozep) {
     const ok = ul.lastElementChild;   // a „Gyakori ok” legfeljebb 3 sor legyen
     if (ok) { let f = parseFloat(getComputedStyle(ok).fontSize);
       while (f > 12 && ok.getBoundingClientRect().height > 3.2 * parseFloat(getComputedStyle(ok).lineHeight)) { f -= .5; ok.style.fontSize = f + 'px'; } }
-  } else sm.style.fontSize = '';
+  } else if (!(opts && opts.egyGomb)) sm.style.fontSize = '';
 }
 // „Fő kassza” → „a Fő kasszába”; „Első kassza” → „az Első kasszába”; más név → „a(z) „X” kasszába”
 function kasszabaNev(nev) {
