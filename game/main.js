@@ -1,7 +1,7 @@
 /* Lipóti Bakery Adventure – megjelenítés, menük, irányítás, mentés */
 (function () {
 'use strict';
-const VERSION = '17.3.1', ZIP = 'lipoti-bakery-adventure.zip';
+const VERSION = '17.3.2', ZIP = 'lipoti-bakery-adventure.zip';
 const { T, H, tile, solid, WP, EN, BO } = Core, DT = DATA, A = ATLAS, KEY = 'lipoti-bakery-adventure';
 const cv = document.getElementById('c'), X = cv.getContext('2d'), pad = document.getElementById('pad');
 /* negatív sugár ne állíthassa meg a játékot */
@@ -114,13 +114,13 @@ function parVissza() { const v = parV; parV = null; if (!v && DT.PAR[parC] && DT
 /* az Üzlethálózat külön ága: első megnyitáskor a belépőjelenet */
 function elsokNyit(k) { if (k !== undefined && k.length) Vil.valaszt(DT.HOSVIL[k]); else Vil.nyit(Vil.m && hodKK() ? 1 : 0, hodO()); if (!save.elsoBe) { save.elsoBe = 1; store(); return startCut(DT.SC.elsoBe(), hodMap); } hodMap(); }
 let hodNeh = 0; const hodDb = () => [0, 1, 2, 3, 4, 5].filter(i => save.hd.best[i]).length, hodKK = () => hodDb() >= 3 || save.hd.best.slice(6).some(Boolean);
-const hodAll = i => { const h = save.hd, l = LHD[i]; return { kesz: !!h.best[i], fut: !!(h.run && h.run.lv === i), nyit: i < 6 || hodKK() && (i === 6 || !!h.best[i - 1] || !!h.best[i]), er: !!h.er[i], neh: !!h.neh[i], hos: l.hos && !zarva(l.hos) }; };
+const hodAll = i => { const h = save.hd, l = LHD[i]; return { kesz: !!h.best[i], fut: !!(h.run && h.run.lv === i), nyit: i < 6 || hodKK() && (i === 6 || !!h.best[i - 1] || !!h.best[i]), er: !!h.er[i], uj: !!(h.pec && h.pec.includes(i)), neh: !!h.neh[i], hos: l.hos && !zarva(l.hos) }; };
 const hodMap = () => { Snd.song(Vil.m ? 'h5kozep' : 'h5terkep'); go('hodit'); Snd.song(Vil.m ? 'h5kozep' : 'h5terkep'); };
-const hodO = () => ({ allas: hodAll, kkNyit: hodKK(), db: hodDb(), vissza: openMap, valt: m => { const f = () => { Vil.nyit(m, hodO()); Snd.play('h5kapu'); hodMap(); }; if (m && !save.hd.kbe) { save.hd.kbe = 1; store(); return startCut(DT.SC.kozepBe(), f); } f(); }, indul: hodIndul });
+const hodO = () => ({ allas: hodAll, kkNyit: hodKK(), db: hodDb(), vissza: openMap, valt: m => { const f = () => { Vil.nyit(m, hodO()); Snd.play('h5kapu'); hodMap(); }; if (m && !save.hd.kbe) { save.hd.kbe = 1; store(); return startCut(DT.SC.kozepBe(), f); } f(); }, indul: hodIndul, pecset: i => { save.hd.pec = (save.hd.pec || []).filter(q => q !== i); save.hd.pk = (save.hd.pk || []).concat(i); store(); Snd.play('h5kapu'); } });
 /* hogyan = foly: a félbehagyott pálya a mentett ponttól; neh: Középkovász nehéz újrajátszása */
 function hodIndul(i, hogyan) { const h = save.hd; if (!hodAll(i).nyit) return Snd.play('nope'); const r = h.run; mode = 'hd'; if (hogyan === 'foly' && r && r.lv === i) { hodNeh = r.neh ? 1 : 0; return startLevel(i, r.score, r); } hodNeh = hogyan === 'neh' ? 1 : 0; startCut(DT.SC.hodBe(i), () => startLevel(i, 0)); }
 /* győzelem: ereklye, kitüntetés, karakter. A már meglévő karaktert semmi sem veszi el */
-function hodNyert() { const l = LHD[lv]; if (S.er5) save.hd.er[lv] = 1; if (hodNeh) save.hd.neh[lv] = 1; if (l.ki) ach('hd' + lv); if (l.fo && lv === 11) { save.hd.er[11] = 1; } const e = save.hd.er.filter(Boolean).length; if (e >= 6) ach('hderek6'); if (e >= 12) ach('hderek'); if (hodDb() === 6) ach('hdhat'); if (hodNeh && lv === 11) ach('hdneh'); }
+function hodNyert() { const l = LHD[lv]; if (S.er5) save.hd.er[lv] = 1; if (hodNeh) save.hd.neh[lv] = 1; if (!(save.hd.pk || []).includes(lv)) save.hd.pec = (save.hd.pec || []).filter(q => q !== lv).concat(lv); if (l.ki) ach('hd' + lv); if (l.fo && lv === 11) { save.hd.er[11] = 1; } const e = save.hd.er.filter(Boolean).length; if (e >= 6) ach('hderek6'); if (e >= 12) ach('hderek'); if (hodDb() === 6) ach('hdhat'); if (hodNeh && lv === 11) ach('hdneh'); }
 function hodTov() { const i = lv, l = LHD[i], c = l.hos, uj = c && zarva(c), vege = () => { Vil.valaszt(Math.min(11, i > 5 && i < 11 ? i + 1 : i)); hodMap(); }, zaro = () => { const h = save.hd; if (hodDb() === 6 && !h.veg && i < 6) { h.veg = 1; store(); return startCut(DT.SC.hodVeg().concat(save.elsoVeg ? [] : DT.SC.elsoVeg()), vege); } if (i === 11 && !h.kveg) { h.kveg = 1; store(); return startCut(DT.SC.kozepVeg(), vege); } vege(); }; startCut(DT.SC.hodVe(i), () => { if (uj) { save.nyitva[c] = 1; save.karL = 0; store(); return felvesz([c], zaro, DT.PAR[c].vege); } zaro(); }); }
 function parNyert() { bank(); const c = parC; if (zarva(c)) { save.nyitva[c] = 1; save.karL = 0; store(); return felvesz([c], parVissza, DT.PAR[c].vege); } store(); toast.push({ a: 'MEGINT TE NYERTÉL!', b: DT.CHAR[c].n, t: 0, i: 'i_arany' }); parVissza(); }
 function felvesz(L, f, s) { felv = L.map(c => ({ c, s: s || DT.CHAR[c].lose || DT.CHAR[c].say })); felvT = f; Snd.play('win'); go('felvett'); }
