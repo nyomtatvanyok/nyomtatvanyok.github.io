@@ -68,6 +68,7 @@ for (const c of UJ) {
   if (BSZ[c]) D.PARB[c][BSZ[c]] = P0[c]; ['m_liszt', 'm_teszta', 'm_sodro', 'm_orzo', 'm_pokol'].forEach((b, i) => { if (BO[b]) D.PARB[c][b] = [[1, BO[b].sub, 'sz', 'nn', 0], [0, HARC[c][i], 'gu', 'iz', 1]]; });
   D.ERTEK.push([c, { los: 'MEGSZERKESZTI A JEGYZŐKÖNYVET', nav: 'NYUGTÁT AD MINDENRŐL', sanyi: 'HOZOTT TIZENKÉT DIÓST', uzemv: 'LEÁLLÍTOTTA A SORT', eger: 'MEGETTE A POGÁCSÁT', keny: 'FÜSTÖL', gomboc: 'HELYET FOGLAL. KETTŐT.', oskov: 'KEL' }[c], 'k9']);
 }
+D.ERTEK.push(...D.ERTEK7);
 D.KTAL.los = [['joci', [[1, 'TE... TÉNYLEG TE VAGY AZ?', 'iz', 'nn', 0], [0, 'KÖSZÖNÖM, HOGY ÚJRATELEPÍTETTÉL.', 'nn', 'nn', 0], [1, 'A FIZETÉSEM IS MEGJAVÍTOD?', 'ke', 'nn', 0], [0, 'EZ JOGOSULTSÁGI KÉRDÉS.', 'nn', 'so', 1]]]];
 D.CHK = D.CHK.concat(UJ); D.STAB.find(q => q[0] === 'FŐSZEREPBEN')[1].push(...UJ.map(c => D.CHAR[c].n));
 /* kilenc kategória, mindben négy karakter; a harmadik elem a kategória színe */

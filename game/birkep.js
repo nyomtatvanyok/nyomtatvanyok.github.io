@@ -15,7 +15,7 @@ G.BirKep = function (api) {
   const sok = (P0, c) => { X.fillStyle = c; X.beginPath(); P0.forEach(([a, b], i) => i ? X.lineTo(a, b) : X.moveTo(a, b)); X.fill(); }, von = (P0, c, w) => { X.strokeStyle = c; X.lineWidth = w || 1; X.beginPath(); P0.forEach(([a, b], i) => i ? X.lineTo(a, b) : X.moveTo(a, b)); X.stroke(); };
   const csill = (x, y, s, c) => { rc(x - s, y, s * 2 + 1, 1, c); rc(x, y - s, 1, s * 2 + 1, c); };
   /* a figura állva; po: idle0, spec… */
-  const fig = B.fig = (c, po, x, gy, z, fl, al) => { const n = c === 'pek' ? 'h_' + (po === 'spec' ? 'win' : po) : 'c_' + c + '_' + po; all(n, x, gy + (c === 'pek' ? 1 : 4) * (z || 1), z, fl, al); };
+  const fig = B.fig = (c, po, x, gy, z, fl, al) => { if (G.E4AL && (D.ELSO.includes(c) || c === 'souron' || c === 'lisan')) { X.save(); if (al !== undefined) X.globalAlpha *= al; G.E4AL().alak(c, 0, po.replace(/\d$/, ''), x, gy + 1, fl ? -1 : 1, z || 1, api.fr ? api.fr() : performance.now() / 16 | 0, {}); X.restore(); return; } const n = c === 'pek' ? 'h_' + (po === 'spec' ? 'win' : po) : 'c_' + c + '_' + po; all(n, x, gy + (c === 'pek' ? 1 : 4) * (z || 1), z, fl, al); };
   /* új rangszínek: történelmi (bronz-bordó), különleges (zöld-vaj) */
   Mk.SZIN.push(['#ffe8c8', '#e0a050', '#a84a24', '#4a1a10'], ['#fbffd8', '#c8e060', '#6a9a3a', '#24401a'], ['#e8c8ff', '#b06aff', '#5a2a9a', '#180828'], ['#f4f0e0', '#c8b898', '#7a6a54', '#2a2018'], ['#e8ffff', '#8af0ff', '#ff9a3a', '#2a3a7a'], ['#fff0e8', '#ff6a5a', '#3a8a44', '#0c2410']);
   const GUN = { exec: 'g_kehely', sun: 'g_sun', foldes: 'g_rend', hajdu: 'g_ostor', croass: 'g_vaj', akcio: 'g_term', kim: 'g_nyr' };
@@ -211,21 +211,24 @@ G.BirKep = function (api) {
     else if (k === 'sor') { f('spec', -Math.min(18, w * .2)); for (let i = 0; i < 3; i++) all('e_crkat' + (t >> 3 & 1), x + 8 + i * 12, g + 3, .6, 1); }
     else if (k === 'zar') { f(t > 30 ? 'win' : 'ketkez'); rc(x + 14, g - 20, 22, 18, '#c4381e'); rc(x + 14, g - 20, 22, 5, '#ff8a6a'); txt('ZÁRVA', x + 25, g - 34, '#9af06a', 1, 1, COL.ou); }
     else if (k === 'nyr') { f('spec'); for (let i = 0; i < 4; i++) { const u = (t * 1.1 + i * 20) % 80; kep('i_nyr', x + (i - 1.5) * 18, g - 86 + u, .8, 0, 1 - u / 90, u / 9); } }
-    else if (k === 'k9') B.Ki.ertek(id, x, g, t, w, fr);
+    else if (k === 'k9') { if (c === 'ragcsi') B.Ki.ertek(c, x, g, t, w, fr); f(c === 'rkeeper' && t % 70 < 50 ? 'hurt' : t % 90 < 34 ? 'spec' : id, c === 'ragcsi' ? 8 : 0); if (c !== 'ragcsi') B.Ki.ertek(c, x, g, t, w, fr); }
     else if (k === 'kope') B.Kt.ertek(x, g, t, w, fr);
     else if (k === 'sut') { kep('o_khalk', x + 24, g - 16, .6); fig('pek', 'run' + (t >> 3 & 3), x - 10 + sin(t / 16) * 6, g, 1, cos(t / 16) < 0); X.globalAlpha = .14; korr(x + 24, g - 14, 20, '#ffb03a'); X.globalAlpha = 1; }
   };
+  /* a lapok száma a karakterekével nő; koppintani csak akkor lehet, ha a lapon már minden látszik és minden szöveg kiíródott */
+  const LAP9 = 300, LAPN = Math.ceil(D.ERTEK.length / 6), VEG9 = 26 + 4 * 72 + 30, betu = s => Math.floor(s * .9), kiirva = p => { let m = 0; D.ERTEK.slice(p * 6, p * 6 + 6).forEach((q, i) => { m = Math.max(m, 16 + i * 14 + Math.ceil(q[1].length / .9)); }); return m + 24; }; C.TEAM = LAP9 * LAPN + VEG9 + 240;
+  Mk.csapatTov = tm => { const t = C.TEAM - tm; if (t >= LAP9 * LAPN) return t - LAP9 * LAPN > VEG9 && tm > 16 ? 15 : 0; const p = t / LAP9 | 0; return t % LAP9 > kiirva(p) ? C.TEAM - (p + 1) * LAP9 : 0; };
   B.lapok = 3; Mk.csapat = (tm, VW, VH, fr, ins) => {
-    const N = C.TEAM, t = N - tm, port = VH > VW, L = D.ERTEK, lap = 120, ns = 6, ossz = Math.ceil(L.length / ns); rc(0, 0, VW, VH, '#0a0610');
+    const N = C.TEAM, t = N - tm, port = VH > VW, L = D.ERTEK, lap = LAP9, ns = 6, ossz = Math.ceil(L.length / ns); rc(0, 0, VW, VH, '#0a0610');
     if (t < lap * ossz) {
-      const p = t / lap | 0, u = t % lap, egy = L.length - p * ns === 1, cc = egy ? 1 : port ? 2 : 3, rr = egy ? 1 : ns / cc, y0 = 26 + ins.t, cw = VW / cc, ch = (VH - y0 - 4 - ins.b) / rr; rc(0, 0, VW, y0 - 2, '#1a0c03'); const cim = 'TELJES HÁLÓZATI ÉRTEKEZLET'; txt(cim, VW / 2, ins.t + (cim.length * 12 < VW - 8 ? 1 : 6), '#ffd84a', cim.length * 12 < VW - 8 ? 2 : 1, 1, '#8c1010'); if (u === 1) Snd.play('w2');
-      for (let i = 0; i < ns; i++) { const q = L[p * ns + i]; if (!q) break; const e = Math.max(0, 14 - u + i * 2), x = (i % cc) * cw - (i % cc < cc / 2 ? 1 : -1) * e * e * 1.2, y = y0 + (i / cc | 0) * ch, g = y + ch - (wrap(q[1], 1, cw - 8).length * 11 + 8), m = x + cw / 2; X.save(); X.beginPath(); X.rect(x + 1, y + 1, cw - 2, ch - 2); X.clip(); X.save(); X.translate(0, 0); hatK(q[0], x + 1, x + cw - 1, y, g, fr); X.restore(); moz(q[2], q[0], m, g, u, cw, fr); rc(x, g + 1, cw, ch, '#1a0c03'); wrap(q[1], 1, cw - 8).forEach((s, j) => txt(s, m, g + 4 + j * 11, '#fff', 1, 1)); X.restore(); const tier = (D.CHAR[q[0]] || {}).leg || 0, S0 = Mk.SZIN[tier]; X.strokeStyle = S0[1]; X.lineWidth = 2; X.strokeRect(x + 2, y + 2, cw - 4, ch - 4); }
+      const p = t / lap | 0, u = t % lap, egy = L.length - p * ns === 1, cc = egy ? 1 : port ? 2 : 3, rr = egy ? 1 : ns / cc, y0 = 26 + ins.t, cw = VW / cc, ch = (VH - y0 - 4 - ins.b) / rr; rc(0, 0, VW, y0 - 2, '#1a0c03'); const cim = 'TELJES HÁLÓZATI ÉRTEKEZLET'; txt(cim, VW / 2, ins.t + 1, '#ffd84a', cim.length * 12 < VW - 8 ? 2 : 1, 1, '#8c1010'); if (u === 1) Snd.play('w2');
+      for (let i = 0; i < ns; i++) { const q = L[p * ns + i]; if (!q) break; const e = Math.max(0, 14 - u + i * 2), x = (i % cc) * cw - (i % cc < cc / 2 ? 1 : -1) * e * e * 1.2, y = y0 + (i / cc | 0) * ch, g = y + ch - (wrap(q[1], 1, cw - 8).length * 11 + 8), m = x + cw / 2; X.save(); X.beginPath(); X.rect(x + 1, y + 1, cw - 2, ch - 2); X.clip(); X.save(); X.translate(0, 0); hatK(q[0], x + 1, x + cw - 1, y, g, fr); X.restore(); moz(q[2], q[0], m, g, u, cw, fr); rc(x, g + 1, cw, ch, '#1a0c03'); { let n = betu(Math.max(0, u - 16 - i * 14)); wrap(q[1], 1, cw - 8).forEach((s, j) => { const w9 = s.length * 6 - 1; txt(s.slice(0, Math.max(0, n)), m - w9 / 2, g + 4 + j * 11, '#fff'); n -= s.length; }); } X.restore(); const tier = (D.CHAR[q[0]] || {}).leg || 0, S0 = Mk.SZIN[tier]; X.strokeStyle = S0[1]; X.lineWidth = 2; X.strokeRect(x + 2, y + 2, cw - 4, ch - 4); }
       if (u > lap - 8) { X.globalAlpha = (u - lap + 8) / 8; rc(0, 0, VW, VH, '#fff'); X.globalAlpha = 1; }
     } else {
       const u = t - lap * ossz; rc(0, 0, VW, VH, '#000'); const V = D.ERTV, h = Math.min(62, (VH - 30) / 4), y0 = (VH - h * 4) / 2; V.forEach(([a, b], i) => { const s = u - 26 - i * 72; if (s < 0) return; if (s === 0) { Snd.play(i === 3 ? 'nagy' : 'tik'); vib(i === 3 ? [80, 40, 160] : 20); } txt(a, VW / 2, y0 + i * h, '#a8a0b0', 1, 1); if (s > 22) { const z = VW > 300 && h > 44 ? 3 : 2, k = s < 30 ? 1 + (30 - s) / 10 : 1; X.save(); X.translate(VW / 2, y0 + i * h + 12); X.scale(k, k); txt(b, 0, 0, i === 3 ? (fr & 16 ? '#ffd84a' : '#ff5a3a') : i === 1 ? '#ff7a5a' : '#fff', b.length * 6 * z < VW - 8 ? z : 2, 1); X.restore(); } });
-      if (u > 330) { X.globalAlpha = Math.min(1, (u - 330) / 20); const q = 26 + 3 * 72; fig('joci', 'hurt', VW - 34 - ins.r, VH - 8 - ins.b, 1); X.globalAlpha = 1; }
+      if (u > VEG9) { X.globalAlpha = Math.min(1, (u - VEG9) / 20); const q = 26 + 3 * 72; fig('joci', 'hurt', VW - 34 - ins.r, VH - 8 - ins.b, 1); X.globalAlpha = 1; }
     }
-    if (t > lap * ossz + 40 && fr & 32) txt('KOPPINTS: GYORSABBAN', VW - 6, VH - 13 - ins.b, '#8a7a9a', 1, 2, COL.ou);
+    if (Mk.csapatTov(tm) && fr & 32) { const veg = t >= lap * ossz, sz = VW > VH; txt(sz ? 'KOPPINTS: TOVÁBB' : 'TOVÁBB >', VW - 6 - ins.r, veg ? VH - 13 - ins.b : sz ? ins.t + 7 : ins.t + 13, '#ffe9a0', 1, 2, COL.ou); }
   };
   /* színpad egy kis ablakba: a padlóhoz igazítva */
   const hatK = (c, x0, x1, y, g, fr) => { X.save(); X.beginPath(); X.rect(x0, y, x1 - x0, g - y + 60); X.clip(); X.translate(0, g - 150); B.szinpad(c, x0, x1, 150, fr); X.restore(); };

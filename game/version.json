@@ -1,21 +1,17 @@
 {
- "v": "17.1.0",
- "cim": "FRISSEN SÜLT FRISSÍTÉSEK, IGAZI EURÓPA",
- "szoveg": "A frissítést a kiválasztott karaktered süti ki. Az Első Területiek valódi Európa-térképet kaptak.",
+ "v": "17.2.0",
+ "cim": "ÉLŐ PÉKSÉG A FRISSÍTÉSNÉL",
+ "szoveg": "A frissítési képernyő új, élő pékségi jelenet. Minden karakter másképp pihen.",
  "uj": [
-  "A FRISSÍTÉST A KARAKTERED SÜTI",
-  "HA NINCS FRISSÍTÉS, PIHEN",
-  "AZ ELSŐ TERÜLETIEK: IGAZI EURÓPA",
-  "KÉT UJJAL KICSINYÍTHETŐ TÉRKÉP",
-  "KORHŰ BIRODALMI HATÁROK"
+  "ÚJ FRISSÍTÉSI JELENET",
+  "MINDEN KARAKTER MÁSKÉPP PIHEN",
+  "ÚJ, NYUGODT KEMENCEZENE",
+  "AZ ÉRTEKEZLETET NEM LEHET TÚL KORÁN ÁTUGRANI"
  ],
  "reszl": [
-  "Frissítéskor a kiválasztott karaktered lapáttal áll a kemencénél, és a kenyér a letöltéssel együtt pirul.",
-  "Ha nincs frissítés, a lapátot a kemencének támasztja, hátradől a lisztesszsákokra, kávézik, szunyókál vagy dudorászik.",
-  "Telepítés után már nem sorolja fel az újdonságokat, csak azt írja ki, hogy kész.",
-  "Az Első Területiek térképe a valódi Európa: mindenki a maga helyén van.",
-  "Két ujjal, a + és - gombbal vagy görgővel kicsinyítheted és nagyíthatod. Középkovászét is.",
-  "Ha kijelölsz egy birodalmat, megjelenik a korabeli területe és az évszám.",
+  "A kiválasztott karaktered a frissítés valódi állapota szerint dolgozik a kemencénél.",
+  "Ha nincs frissítés, leül a padra, és a maga módján pihen.",
+  "A teljes hálózati értekezleten csak akkor léphetsz tovább, ha már minden kiíródott. Mind a 43 karakter ott van.",
   "A mentések, a karakterek és a kiflik változatlanul megmaradtak."
  ]
 }
