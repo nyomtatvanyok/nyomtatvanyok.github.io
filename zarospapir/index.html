@@ -6519,7 +6519,9 @@ function rajzol(canvas) {
   const feladatok = holnapiFeladatok(szamol());
   let FB = 26, FSOR, FKOZ;   // FKOZ: üres hely a pontok között
   let fSorok = [];
-  const fTord = (szel) => { fSorok = []; ctx.font = `400 ${FB}px ${TOLL_BETU}`; feladatok.forEach((f, i) => sorokra(ctx, `${i + 1}. ${f.t}`.replace(/(\d) (?=\d{3}\b)/g, '$1\u0001').replace(/(\d) (Ft|óra)/g, '$1\u0001$2'), szel).forEach((t, j) => fSorok.push({ t: t.replace(/\u0001/g, ' '), beh: j > 0, uj: j === 0 && i > 0 }))); };   // a számok és a „Ft” nem törnek el
+  /* két csoport: „Üzletvezetőnek holnap reggel” (pl. váltó visszatöltése) és a területi vezető feladatai; mindkettő saját piros címmel, saját számozással */
+  const fCsop = [{ cim: 'Üzletvezetőnek holnap reggel:', l: feladatok.filter(f => f.uv) }, { cim: `Területi vezetőnek feladat ${feladatNapra()}:`, l: feladatok.filter(f => !f.uv) }].filter(g => g.l.length);
+  const fTord = (szel) => { fSorok = []; ctx.font = `400 ${FB}px ${TOLL_BETU}`; fCsop.forEach((g, gi) => { fSorok.push({ cim: g.cim, elso: gi === 0 }); g.l.forEach((f, i) => sorokra(ctx, `${i + 1}. ${f.t}`.replace(/(\d) (?=\d{3}\b)/g, '$1\u0001').replace(/(\d) (Ft|óra)/g, '$1\u0001$2'), szel).forEach((t, j) => fSorok.push({ t: t.replace(/\u0001/g, ' '), beh: j > 0, uj: j === 0 && i > 0 }))); }); };   // a számok és a „Ft” nem törnek el
   const margoF = margo * 0.8;   // fent-lent kicsit keskenyebb margó: így nagyobb lehet a táblázat (a keret és a szöveg között marad hely)
   const FBX = margo * 1.25, FBW = W - 2 * FBX;   // a feladatok szövege: a keret mellett is marad levegő
   const FELSO = 10, ALSO = 0;   // kis köz a lap tetején (a „ne vágd le” sor kikerült)
@@ -6534,7 +6536,7 @@ function rajzol(canvas) {
       let sB = s0;
       for (let k = 0; k < 3; k++) {   // tördelés a lap teljes szélességére (margóval), a várható nagyítással
         fTord(FBW / sB);
-        fH = 14 + FSOR * 1.3 + fSorok.length * FSOR + (feladatok.length - 1) * FKOZ + 6;
+        fH = 14 + fCsop.length * FSOR * 1.3 + (fCsop.length - 1) * FKOZ * 1.6 + (fSorok.length - fCsop.length) * FSOR + (feladatok.length - fCsop.length) * FKOZ + 6;
         sB = Math.min(s0, (H - 2 * margoF) / (tablaH + fH + FELSO + ALSO));
       }
       const pont = Math.min(FB / 24, sB / s0);
@@ -6789,14 +6791,17 @@ function rajzol(canvas) {
     fTord(bw / s);   // a valódi szélességre tördelünk
     let y = ys[ys.length - 1] + 14 * s;
     ctx.save(); ctx.fillStyle = TOLL_SZIN; ctx.strokeStyle = TOLL_SZIN; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-    ctx.font = `700 ${FB * 1.2 * s}px ${TOLL_BETU}`; ctx.fillStyle = ctx.strokeStyle = '#C00000';   // a címsor piros
-    const cim = `Területi vezetőnek feladat ${feladatNapra()}:`;
-    ctx.fillText(cim, bx, y + FSOR * 1.2 * s * 0.75);
-    ctx.lineWidth = Math.max(1.5, 1.4 * s); ctx.beginPath(); const cw = ctx.measureText(cim).width; ctx.moveTo(bx, y + FSOR * 1.2 * s * 0.88); ctx.lineTo(bx + cw, y + FSOR * 1.2 * s * 0.88); ctx.stroke();
-    y += FSOR * 1.3 * s; ctx.fillStyle = TOLL_SZIN;
-    ctx.font = `400 ${FB * s}px ${TOLL_BETU}`;   // a pontok nem félkövérek, hogy olvashatóbb legyen
-    const behuz = ctx.measureText('9. ').width;
-    fSorok.forEach(sor => { if (sor.uj) y += FKOZ * s; ctx.fillText(sor.t, bx + (sor.beh ? behuz : 0), y + FSOR * s * 0.78); y += FSOR * s; });
+    ctx.font = `400 ${FB * s}px ${TOLL_BETU}`; const behuz = ctx.measureText('9. ').width;
+    fSorok.forEach(sor => {
+      if (sor.cim) {   // a címsor piros, aláhúzva
+        if (!sor.elso) y += FKOZ * 1.6 * s;
+        ctx.font = `700 ${FB * 1.2 * s}px ${TOLL_BETU}`; ctx.fillStyle = ctx.strokeStyle = '#C00000';
+        ctx.fillText(sor.cim, bx, y + FSOR * 1.2 * s * 0.75);
+        ctx.lineWidth = Math.max(1.5, 1.4 * s); ctx.beginPath(); const cw = ctx.measureText(sor.cim).width; ctx.moveTo(bx, y + FSOR * 1.2 * s * 0.88); ctx.lineTo(bx + cw, y + FSOR * 1.2 * s * 0.88); ctx.stroke();
+        y += FSOR * 1.3 * s; ctx.fillStyle = TOLL_SZIN; ctx.font = `400 ${FB * s}px ${TOLL_BETU}`;   // a pontok nem félkövérek, hogy olvashatóbb legyen
+        return;
+      }
+      if (sor.uj) y += FKOZ * s; ctx.fillText(sor.t, bx + (sor.beh ? behuz : 0), y + FSOR * s * 0.78); y += FSOR * s; });
     ctx.restore();
   }
   // Vastag fekete keret a lap szélén körbe: látszik, mi tartozik egybe (a táblázat és a feladatok is benne vannak)
@@ -8471,7 +8476,7 @@ function feladatNapra() {
 }
 function holnapiFeladatok(e) {
   const ki = []; if (!allapot.bolt) return ki;
-  if (e.valtoVissza > 0) ki.push({ sz: 4, t: `Váltópénz visszatöltése: ${szamIr(e.valtoVissza)} Ft. A napi kiadást a váltópénzből fizették: az üzletvezető holnap reggel töltse vissza a kasszába, hogy újra ${szamIr(e.valtoKp + e.valtoVissza)} Ft legyen benne.` });
+  if (e.valtoVissza > 0) ki.push({ sz: 4, uv: true, t: `Váltópénz visszatöltése: ${szamIr(e.valtoVissza)} Ft. A napi kiadást a váltópénzből fizették: töltsd vissza a kasszába, hogy újra ${szamIr(e.valtoKp + e.valtoVissza)} Ft legyen benne.` });
   const ertek = mk => { const info = mezoInfo[mk]; if (!info) return null; const v = info.auto ? e[mk] : szamOlvas(allapot.ertek[mk]); return v == null || isNaN(v) ? null : v; };
   const ft = v => szamIr(v) + ' Ft', ora = v => szamIr(v, true) + ' óra';
   const szintNev = sz => ['enyhe', 'jelentős', 'kritikus'][sz];
