@@ -309,7 +309,7 @@ function step(S, I) {
   for (const e of S.en) if (!e.dead && !((S.multi > 0 || S.las > 0) && t & 1)) { if (e.fl > 0) e.fl--; if (e.bu > 0 && --e.bu % 18 === 0) dmg(S, e, 4 + S.wl[5], e.x + e.w / 2, e.y, { nocrit: 1 }); if (e.dead) continue; if (G.Core.birE && G.Core.birE(S, e, h, t)) continue; if (e.zav > 0 && confused(S, e)) continue; if (e.frz > 0) { e.frz--; if (e.ai === undefined ? !(EN[e.k] || {}).fly && e.k !== 'evil' : e.k !== 'b_los') { e.vx = 0; phys(S, e); } continue; } if (e.bl > 0 && e.ai === undefined) { e.bl--; if (!(EN[e.k] || {}).fly && e.k !== 'evil') { e.vx = 0; phys(S, e); } } else enemy(S, e, S.csali ? G.Core.csal(S, e, h) : h, t); }
   if (S.en.length > 60) S.en.splice(0, 0); if (S.en.some(e => e.dead)) S.en = S.en.filter(e => !e.dead);
   /* lövedékek */
-  for (const p of S.pr) { if ((S.multi > 0 || S.las > 0) && t & 1) continue; p.vy += p.g; if (p.hm) { const a = Math.atan2(h.y + 12 - p.y, h.x - p.x); p.vx += Math.cos(a) * p.hm; p.vy += Math.sin(a) * p.hm; const q = Math.hypot(p.vx, p.vy); if (q > 2) { p.vx *= 2 / q; p.vy *= 2 / q; } } if (p.sn) p.y += Math.sin(p.l / 9) * p.sn; if (p.k === 'iv') { p.vy = Math.min(p.vy, .85); p.x += Math.sin(p.l / 11) * 1.1; } p.x += p.vx; p.y += p.vy; p.l--; if (titok(S, p.x + p.s / 2, p.y + p.s / 2)) { p.l = 0; S.ev.push(['puff', p.x + p.s / 2, p.y + p.s / 2, p.k]); continue; } if (p.ro) { if (moveY(S, { x: p.x, y: p.y, w: p.s, h: p.s }, .1) || solid(tile(S, Math.floor((p.x + p.s / 2) / T), Math.floor((p.y + p.s + 1) / T)))) { p.vy = -Math.abs(p.vy) * .55; if (Math.abs(p.vy) < .6) p.vy = 0; p.y = Math.floor((p.y + p.s + 1) / T) * T - p.s; } if (solid(tile(S, Math.floor((p.x + p.s / 2 + Math.sign(p.vx) * p.s / 2) / T), Math.floor((p.y + p.s / 2) / T)))) p.l = 0; } else if (!p.gh && solid(tile(S, Math.floor((p.x + p.s / 2) / T), Math.floor((p.y + p.s / 2 + 2) / T)))) { p.l = 0; S.ev.push(['puff', p.x + p.s / 2, p.y + p.s / 2, p.k]); if (p.k === 'csepp' || p.k === 'csep') S.hz.push({ k: 'tocsa', x: p.x - 6, y: Math.floor((p.y + 4) / T) * T - 5, w: 20, h: 5, l: 170, dm: 15 }); } if (hit(h, { x: p.x + 1, y: p.y + 1, w: p.s - 2, h: p.s - 2 })) { hurt(S, p.x + 4, p.dm, p.k); p.l = 0; } }
+  for (const p of S.pr) { if ((S.multi > 0 || S.las > 0) && t & 1) continue; p.vy += p.g; if (p.hm) { const a = Math.atan2(h.y + 12 - p.y, h.x - p.x); p.vx += Math.cos(a) * p.hm; p.vy += Math.sin(a) * p.hm; const q = Math.hypot(p.vx, p.vy); if (q > 2) { p.vx *= 2 / q; p.vy *= 2 / q; } } if (p.sn) p.y += Math.sin(p.l / 9) * p.sn; if (p.k === 'iv') { p.vy = Math.min(p.vy, .85); p.x += Math.sin(p.l / 11) * 1.1; } p.x += p.vx; p.y += p.vy; p.l--; if (titok(S, p.x + p.s / 2, p.y + p.s / 2)) { p.l = 0; S.ev.push(['puff', p.x + p.s / 2, p.y + p.s / 2, p.k]); continue; } if (p.ro) { if (moveY(S, { x: p.x, y: p.y, w: p.s, h: p.s }, .1) || solid(tile(S, Math.floor((p.x + p.s / 2) / T), Math.floor((p.y + p.s + 1) / T)))) { p.vy = -Math.abs(p.vy) * .55; if (Math.abs(p.vy) < .6) p.vy = 0; p.y = Math.floor((p.y + p.s + 1) / T) * T - p.s; } if (solid(tile(S, Math.floor((p.x + p.s / 2 + Math.sign(p.vx) * p.s / 2) / T), Math.floor((p.y + p.s / 2) / T)))) p.l = 0; } else if (!p.gh && solid(tile(S, Math.floor((p.x + p.s / 2) / T), Math.floor((p.y + p.s / 2 + 2) / T)))) { p.l = 0; S.ev.push(['puff', p.x + p.s / 2, p.y + p.s / 2, p.k]); if (p.k === 'csepp' || p.k === 'csep') S.hz.push({ k: 'tocsa', x: p.x - 6, y: Math.floor((p.y + 4) / T) * T - 5, w: 20, h: 5, l: 170, dm: 15 }); } if (!p.disz && hit(h, { x: p.x + 1, y: p.y + 1, w: p.s - 2, h: p.s - 2 })) { hurt(S, p.x + 4, p.dm, p.k); p.l = 0; } }
   if (S.pr.length) S.pr = S.pr.filter(p => p.l > 0);
   if (S.ob.length) for (const p of S.pr) if (p.l > 0 && !p.gh && !p.rk) { const o = G.Core.obE(S, { x: p.x + 2, y: p.y + 2, w: p.s - 4, h: p.s - 4 }); if (o) { p.l = 0; S.ev.push(['puff', p.x + p.s / 2, p.y + p.s / 2, p.k]); if (o.k !== 'kapu') { o.hp -= p.dm * .5; o.fl = 5; if (o.hp <= 0) G.Core.obDmg(S, o, 1); } } }
   if (S.mode === 'play' && S.ar < 0 && !S.o.endless && h.g && Math.abs(h.x + 6 - S.goal.x) < 9) {
@@ -352,33 +352,33 @@ function enemy(S, e, h, t) {
     if (e.inv > 0 || e.hp === undefined) return;
     if (e.shield) { h.vx = (dx < 0 ? -1 : 1) * 1.6; e.inv = 30; S.ev.push(['clank', cx, e.y]); return; }
     h.vx = (dx < 0 ? -1 : 1) * 1.8; if (e.k.length === 2) return classicHit(S, e, cx);
-    if (e.st === 'intro' || e.st === 'roar' || e.st === 'fake') return; e.inv = 40; const v5 = BO[e.k] && BO[e.k].v15; if (v5 && G.Core.ved5(S, e, cx, 1, {})) { S.ev.push(['block', cx, e.y]); return; } const d = v5 ? Math.max(1, Math.round(G.Core.dmg5(S, e, 24))) : Math.round(e.mh * .06); e.hp = Math.max(0, e.hp - d); S.ev.push(['dmg', cx, e.y, d, 1], ['bosshit', cx, e.y + 8, e.hp]);
+    if (e.st === 'intro' || e.st === 'roar' || e.st === 'fake') return; e.inv = 40; const v5 = BO[e.k] && BO[e.k].v15; if (G.Core.ved5(S, e, cx, 1, { fej: 1 })) { S.ev.push(['block', cx, e.y]); return; } const d = Math.max(1, Math.round(G.Core.dmg5(S, e, v5 ? 24 : e.mh * .04 / (BO[e.k].mul || 1)) * (v5 ? 1 : BO[e.k].mul || 1))); e.hp = Math.max(0, e.hp - d); S.ev.push(['dmg', cx, e.y, d, 1], ['bosshit', cx, e.y + 8, e.hp]);
   } else if (!(boss && (e.inv > 10 || e.st === 'shock' || e.st === 'fake'))  && h.inv <= 0 && !(boss && !hit(h, { x: e.x + 5, y: e.y + 8, w: e.w - 10, h: e.h - 8 }))) hurt(S, cx, boss ? 28 : D ? D.dm || 20 : 25, e.k);
 }
 function bossMouse(S, e, h, dx, cx) {
-  if (e.hp === undefined) { e.hp = e.mh = 3; e.st = 'walk'; e.w8 = 0; } if (e.st === 'init') e.st = 'walk';
+  if (e.hp === undefined) { e.hp = e.mh = 4; e.st = 'walk'; e.w8 = 0; } if (e.st === 'init') e.st = 'walk'; const m2 = e.hp <= 2; /* második életerőcsík: oda-vissza roham, padlórengés */
   e.w8++; e.wall = 0; const a = S.arenas[S.ar];
   if (e.st === 'walk') { e.d = Math.sign(dx) || 1; e.vx = e.d * .6; if (e.w8 > 90) { e.st = 'warn'; e.w8 = 0; S.ev.push(['roar']); } }
   else if (e.st === 'warn') { e.vx = 0; e.d = Math.sign(dx) || 1; if (e.w8 > 40) { e.st = 'dash'; e.w8 = 0; } }
-  else if (e.st === 'dash') { e.vx = e.d * (2.2 + (3 - e.hp) * .35); if (e.x <= a.x0 + 2 && e.d < 0 || e.x + e.w >= a.x1 - 2 && e.d > 0 || e.w8 > 150) { e.st = 'dizzy'; e.w8 = 0; e.vy = -2; S.ev.push(['quake']); } }
-  else if (e.st === 'dizzy') { e.vx = 0; if (e.w8 > 85) { e.st = 'walk'; e.w8 = 20; if (e.hp < 3 && S.en.length < 4) S.en.push({ k: 'mouse', x: e.d > 0 ? a.x0 + 20 : a.x1 - 40, y: e.y, w: 18, h: 14, vx: 0, vy: 0, d: e.d, t: 0, on: 1 }); } }
+  else if (e.st === 'dash') { e.vx = e.d * (2.1 + (4 - e.hp) * .28); if (e.x <= a.x0 + 2 && e.d < 0 || e.x + e.w >= a.x1 - 2 && e.d > 0 || e.w8 > 150) { S.ev.push(['quake']); if (m2 && !e.vis) { e.vis = 1; e.d = -e.d; e.w8 = 0; e.vy = -3.2; } else { e.vis = 0; e.st = 'dizzy'; e.w8 = 0; e.vy = -2; if (m2) for (const d of [-1, 1]) shoot(S, 'puff', cx + d * 24, e.y + e.h - 6, d * 1.8, 0, 0, 10); } } }
+  else if (e.st === 'dizzy') { e.vx = 0; if (e.w8 > 85) { e.st = 'walk'; e.w8 = 20; if (e.hp < 4 && S.en.length < 4) S.en.push({ k: 'mouse', x: e.d > 0 ? a.x0 + 20 : a.x1 - 40, y: e.y, w: 18, h: 14, vx: 0, vy: 0, d: e.d, t: 0, on: 1 }); } }
   else { e.vx = 0; if (e.w8 > 45) { e.st = 'walk'; e.w8 = 30; } }
   phys(S, e);
 }
 function bossDough(S, e, h, dx, cx) {
-  if (e.hp === undefined) { e.hp = e.mh = 4; e.st = 'rest'; e.w8 = 0; } if (e.st === 'init') e.st = 'rest';
+  if (e.hp === undefined) { e.hp = e.mh = 6; e.st = 'rest'; e.w8 = 0; } if (e.st === 'init') e.st = 'rest';
   e.w8++;
-  if (e.st === 'rest') { e.vx = 0; if (e.w8 > 38 + e.hp * 9) { e.st = 'air'; e.w8 = 0; e.d = Math.sign(dx) || 1; e.vy = -6; e.g = 0; e.vx = e.d * Math.min(1.9, Math.abs(dx) / 42 + .3); S.ev.push(['bossjump']); } }
-  else if (e.st === 'air') { if (e.g && e.w8 > 4) { e.st = 'rest'; e.w8 = 0; e.vx = 0; S.ev.push(['quake']); if (e.hp <= 2) for (const d of [-1, 1]) shoot(S, 'puff', cx + d * 24, e.y + e.h - 6, d * 1.7, 0, 0, 10); } }
+  if (e.st === 'rest') { e.vx = 0; if (e.w8 > (e.hp <= 3 && (e.sz3 = e.sz3 || 0) % 3 ? 16 : 32 + e.hp * 8)) { e.st = 'air'; e.w8 = 0; e.d = Math.sign(dx) || 1; e.vy = -6; e.g = 0; e.vx = e.d * Math.min(1.9, Math.abs(dx) / 42 + .3); S.ev.push(['bossjump']); } }
+  else if (e.st === 'air') { if (e.g && e.w8 > 4) { e.st = 'rest'; e.w8 = 0; e.vx = 0; S.ev.push(['quake']); e.sz3 = (e.sz3 || 0) + 1; if (e.hp <= 3) { for (const d of [-1, 1]) shoot(S, 'puff', cx + d * 24, e.y + e.h - 6, d * 1.7, 0, 0, 10); if (e.sz3 % 3 === 0) for (const v of [-1.8, -.9, .9, 1.8]) shoot(S, 'tesz', cx, e.y + 8, v, -3.4, .1, 11, 12); } } }
   else { e.vx = 0; if (e.w8 > 40) { e.st = 'rest'; e.w8 = 0; } }
   phys(S, e);
 }
 function bossBread(S, e, h, dx, cx) {
-  if (e.hp === undefined) { e.hp = e.mh = 5; e.st = 'walk'; e.w8 = 0; e.n = 0; } if (e.st === 'init') e.st = 'walk';
-  e.w8++; const f = 5 - e.hp;
-  if (e.st === 'walk') { e.d = Math.sign(dx) || 1; e.vx = e.d * (.55 + f * .08); if (e.w8 > 80) { e.w8 = 0; e.vx = 0; e.n++; e.st = e.n % 3 === 0 ? 'blaze' : 'throw'; if (e.st === 'blaze') S.ev.push(['roar']); } }
-  else if (e.st === 'throw') { e.vx = 0; const n = e.hp <= 2 ? 4 : 3; if (e.w8 % 22 === 10 && e.w8 < 22 * n) shoot(S, 'ember', cx, e.y + 6, (Math.sign(dx) || 1) * (.7 + (e.w8 / 22 | 0) * .55), -3.4, .1, 12); if (e.w8 > 22 * n + 30) { e.st = 'walk'; e.w8 = 0; } }
-  else if (e.st === 'blaze') { e.hot = 1; if (e.w8 < 45) { e.vx = 0; e.d = Math.sign(dx) || 1; } else { e.vx = e.d * 2.1; if (e.w8 > 150 || e.x <= S.arenas[S.ar].x0 + 2 && e.d < 0 || e.x + e.w >= S.arenas[S.ar].x1 - 2 && e.d > 0) { e.hot = 0; e.st = 'tired'; e.w8 = 0; S.ev.push(['quake']); } } }
+  if (e.hp === undefined) { e.hp = e.mh = 6; e.st = 'walk'; e.w8 = 0; e.n = 0; } if (e.st === 'init') e.st = 'walk';
+  e.w8++; const f = 6 - e.hp, m2 = e.hp <= 3;
+  if (e.st === 'walk') { e.d = Math.sign(dx) || 1; e.vx = e.d * (.55 + f * .08); if (e.w8 > 80) { e.w8 = 0; e.vx = 0; e.n++; e.st = e.n % (m2 ? 2 : 3) === 0 ? 'blaze' : 'throw'; if (e.st === 'blaze') S.ev.push(['roar']); } }
+  else if (e.st === 'throw') { e.vx = 0; const n = m2 ? 5 : 3; if (e.w8 % 22 === 10 && e.w8 < 22 * n) shoot(S, 'ember', cx, e.y + 6, (Math.sign(dx) || 1) * (.7 + (e.w8 / 22 | 0) * .55), -3.4, .1, 12); if (e.w8 > 22 * n + 30) { e.st = 'walk'; e.w8 = 0; } }
+  else if (e.st === 'blaze') { e.hot = 1; if (e.w8 < 45) { e.vx = 0; e.d = Math.sign(dx) || 1; } else { e.vx = e.d * 2.1; if (e.w8 > 150 || e.x <= S.arenas[S.ar].x0 + 2 && e.d < 0 || e.x + e.w >= S.arenas[S.ar].x1 - 2 && e.d > 0) { S.ev.push(['quake']); if (m2 && !e.vis && e.w8 <= 150) { e.vis = 1; e.d = -e.d; e.w8 = 30; } else { e.vis = 0; e.hot = 0; e.st = 'tired'; e.w8 = 0; } } } }
   else if (e.st === 'tired') { e.vx = 0; if (e.w8 > 90) { e.st = 'walk'; e.w8 = 0; } }
   else { e.vx = 0; if (e.w8 > 45) { e.st = 'walk'; e.w8 = 10; } }
   phys(S, e);
@@ -408,15 +408,15 @@ function tasks(S, h, fv) {
   }
 }
 function inspector(S, e, h, dx, cx) {
-  const a = S.arenas[S.ar], hard = e.lv > 1;
-  if (e.hp === undefined) { e.hp = e.mh = 3; e.st = 'init'; e.n = 0; }
+  const a = S.arenas[S.ar], m2 = e.hp <= 2, hard = e.lv > 1 || m2; /* a második csíkon gyorsabb, és kettős támadása van */
+  if (e.hp === undefined) { e.hp = e.mh = 4; e.st = 'init'; e.n = 0; }
   if (e.st === 'init') { e.st = 'intro'; e.w8 = 0; e.shield = 1; }
   e.w8++; e.f = 0;
   if (e.st === 'hit') { e.vx = 0; e.shield = 1; if (e.w8 > 50) { e.st = 'walk'; e.w8 = 0; newTasks(S, e); } return void phys(S, e); }
   if (e.st === 'intro') { e.vx = 0; e.d = Math.sign(dx) || 1; if (e.w8 > 100) { e.st = 'walk'; e.w8 = 0; newTasks(S, e); } return void phys(S, e); }
   if (e.shield && S.tasks.length && S.tasks.every(q => q.done)) { e.shield = 0; e.st = 'shock'; e.w8 = 0; S.pr.length = 0; S.hz = S.hz.filter(z => z.k === 'fust'); S.ev.push(['open', cx, e.y]); }
   if (e.st === 'shock') { e.vx = 0; if (e.w8 > 480) { e.st = 'walk'; e.w8 = 0; e.shield = 1; newTasks(S, e); } return void phys(S, e); }
-  const wait = (hard ? 62 : 88) - (3 - e.hp) * 8;
+  const wait = (hard ? 62 : 88) - (4 - e.hp) * 7;
   if (e.st === 'walk') { if (Math.abs(dx) > 20) e.d = Math.sign(dx); e.vx = Math.abs(dx) > 70 ? e.d * (hard ? .8 : .6) : e.k === 'im' ? 0 : e.d * .25; if (e.w8 > wait) { e.st = 'warn'; e.w8 = 0; e.n++; S.ev.push(['warn', e.k, cx, e.y]); } }
   else if (e.st === 'warn') { e.vx = 0; e.f = 1; if (e.w8 > 32) { e.st = 'atk'; e.w8 = 0; } }
   else if (e.st === 'atk') {
@@ -431,7 +431,7 @@ function inspector(S, e, h, dx, cx) {
       if (e.n % 4 === 0) { if (e.w8 === 1) { e.vy = -5; e.g = 0; e.jx = e.d * Math.min(1.9, Math.abs(dx) / 36); S.ev.push(['bossjump']); } if (!e.g) e.vx = e.jx; end = 60; }
       else if (e.w8 % 10 === 1 && e.w8 < 10 * (hard ? 5 : 3)) shoot(S, 'iv', cx, e.y, e.d * (.5 + (e.w8 / 10 | 0) * .5), -2.6, .07, 12, 18);
     }
-    if (e.w8 > end) { e.st = 'walk'; e.w8 = 0; e.jet = 0; }
+    if (e.w8 > end) { e.jet = 0; if (m2 && !e.vis) { e.vis = 1; e.st = 'warn'; e.w8 = 8; e.n++; S.ev.push(['warn', e.k, cx, e.y]); } else { e.vis = 0; e.st = 'walk'; e.w8 = 0; } }
   }
   phys(S, e);
 }

@@ -1,26 +1,27 @@
 {
- "v": "15.0.0",
- "cim": "A HÁLÓZAT MEGHÓDÍTÁSA",
- "szoveg": "Új birodalmak nyíltak meg. A történelem hat legkegyetlenebb területije saját pályát kapott, Morzsdor kapui pedig megnyíltak.",
+ "v": "16.0.0",
+ "cim": "KÉT ÉLETERŐ, EGY MŰSZAK",
+ "szoveg": "Minden boss két életerőcsíkot és saját harci tervet kapott. A tizenkét birodalmi pálya pedig korhű, illetve középkori fantasy külsőt.",
  "uj": [
-  "HAT ÖNÁLLÓ TÖRTÉNELMI PÁLYA",
-  "KÖZÉPKOVÁSZ TITKOS VILÁGA",
-  "SÓURON, AZ ÚJ MITIKUS KARAKTER",
-  "ÚJ MINIBOSSOK ÉS TÖBBFÁZISÚ BOSSHARCOK",
-  "ÚJ NÉV ÉS ARCULAT: PÉKURALOM"
+  "KÉT ÉLETERŐCSÍK MINDEN BOSSNÁL",
+  "KITÉRNEK, HÁRÍTANAK, KIISMERNEK",
+  "SAJÁT VÉGSŐ TÁMADÁS MINDENKINEK",
+  "TIZENKÉT ÚJRARAJZOLT HELYSZÍN",
+  "ÚJ, MODERN ALKALMAZÁSIKON"
  ],
  "reszl": [
-  "Az első területiek listája helyett húzható, élő világtérkép van.",
-  "Hat birodalom, tetszőleges sorrendben: mindegyiknek saját háttere, zenéje, akadályai és ellenfelei vannak.",
-  "Három győzelem után megnyílik Középkovász, hat egymásra épülő pályával.",
-  "Tizenegy új miniboss és hét többfázisú főboss.",
-  "Sóuron négy fázisban harcol, és megtanulja kivédeni az ismételt támadást.",
-  "Sóuron a 43. karakter: három alak, kilenc támadás. Csak Középkovász végén szerezhető meg.",
-  "Tizenkét rejtett ereklye és új kitüntetések.",
-  "A hat történelmi karakter most a saját pályáján szerezhető meg. Akid már megvan, megmarad.",
-  "Középkovász pályái nehéz módban is újrajátszhatók.",
-  "Tizenhét új zene.",
-  "Új frissítési képernyő: a letöltés valódi állását mutatja, és hiba esetén újrapróbálható.",
+  "Minden főbossnak, minibossnak és párbajellenfélnek két életerőcsíkja van. Az elsőt elfogyasztva jön a végső alak: új támadások, támadássorok, sokszor új aréna.",
+  "Az első csík nem töltődik vissza, és egyetlen hatalmas ütés sem ugorhat át fázist.",
+  "A bossok kitérnek, hárítanak és visszatámadnak. Közelre és távolra mást használnak.",
+  "Ha mindig ugyanazzal ütöd, kiismerik. Válts másik támadásra, és azonnal megtörik.",
+  "A támadássor után látszik a „MOST!” jelzés: ilyenkor nagyobbat sebzel.",
+  "Az első csík végén te is visszakapod az életerőd negyedét.",
+  "A korai bossok csak kicsit nehezebbek, a történet végére viszont igazi ellenfelek lesznek.",
+  "Dzsingisz: mongol sztyeppe, jurták, lovas szekerek. Attila: hun faluközpont cölöpfallal és fapalotával. Hengerik: Tudor királyi konyha.",
+  "Mákus: Ostia kikötői pékségnegyede. Sándwich: az aigai makedón palota. Julius: a köztársaság kori Forum Romanum.",
+  "Középkovász hat pályája részletes középkori fantasyvilág lett, élő tüzekkel, füsttel, víz- és karamelleséssel.",
+  "Új pályaelemek: kávégőzös rézüst, óriás habverő, karamell- és csokoládéragacs, kőmalmok, cölöpkapuk.",
+  "Új alkalmazásikon.",
   "A mentések, a karakterek és a rekordok változatlanul megmaradtak."
  ]
 }
