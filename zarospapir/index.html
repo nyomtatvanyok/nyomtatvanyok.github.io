@@ -13324,15 +13324,37 @@ try {
     + '.szil-udv{display:flex;align-items:center;justify-content:center;gap:10px;margin:2px auto 10px;font:800 20px/1.2 var(--cim);color:#9a6a00;text-align:center}'
     + '.szil-udv b{color:#b3261e}.szil-udv svg{width:28px;height:28px;flex:none}'
     + '.leltar-vissza{margin:0 auto 14px;max-width:560px;padding:12px 14px 14px;border-radius:18px;background:linear-gradient(180deg,#fffaf0,#fff3d6);border:2px solid #d9a93a;box-shadow:0 4px 14px rgba(150,100,20,.15);text-align:center}'
-    + '.leltar-vissza .lv-cim{display:flex;align-items:center;justify-content:center;gap:8px;font:800 19px/1.2 var(--cim);color:var(--barna)}'
+    + '.leltar-vissza .lv-cim{display:flex;align-items:baseline;justify-content:center;gap:6px;font:800 18px/1.2 var(--cim);color:var(--barna);white-space:nowrap}'
     + '.leltar-vissza .lv-cim svg{width:24px;height:24px;flex:none}'
-    + '.leltar-vissza .lv-ido{margin-top:2px;font:700 14px/1.3 var(--szoveg);color:#8a6a3a}'
+    + '.leltar-vissza .lv-ido{margin-top:8px;font:700 14px/1.3 var(--szoveg);color:#8a6a3a;display:flex;align-items:baseline;justify-content:center;gap:8px}'
     + '.leltar-vissza .lv-dobozok{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}'
     + '.leltar-vissza .lv-d{background:#fff;border:2px solid #ecd3a0;border-radius:12px;padding:6px 2px 5px}'
     + '.leltar-vissza .lv-d b{display:block;font:800 30px/1.05 var(--cim);color:#b3261e;font-variant-numeric:tabular-nums}'
     + '.leltar-vissza .lv-d span{display:block;margin-top:2px;font:700 13px/1.2 var(--szoveg);color:#8a6a3a;text-transform:uppercase;letter-spacing:.04em}'
     + '.leltar-vissza .lv-most{margin-top:8px;font:800 20px/1.25 var(--cim);color:#b3261e}'
-    + '@media (prefers-reduced-motion: reduce){.szil-sor .cs{animation:none}}';
+    + '.leltar-vissza{position:relative;cursor:pointer}.leltar-vissza .lv-ikon{display:inline-block;transform-origin:center bottom;place-items:center;padding:0;margin:0;background:none;border:0;flex:none;cursor:pointer;animation:lvLuktat 1.8s ease-in-out infinite}'
+    + '.leltar-vissza .lv-ikon svg{width:26px;height:26px;display:block;margin-bottom:-3px}.leltar-vissza .lv-ikon svg *{stroke:#1e5fbf !important}'
+    + '@keyframes lvLuktat{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}'
+    + '.leltar-vissza .lv-katt{flex:none;margin:0 0 0 16px;padding:0;background:none;border:0;font:800 14px/1.2 var(--cim);color:#1e5fbf;text-decoration:underline;text-underline-offset:3px;cursor:pointer;text-align:left}'
+    + '.leltar-vissza .lv-nyil{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}'
+    + '.lu-ablak{position:fixed;inset:0;z-index:2147483100;display:grid;place-items:center;padding:12px;background:rgba(74,40,16,.45)}'
+    + '.lu-ablak[hidden]{display:none}'
+    + '.lu-kartya{width:min(640px,100%);max-height:calc(100dvh - 24px);display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:#fff;border:2px solid #d9a93a;border-radius:18px;box-shadow:0 18px 50px rgba(0,0,0,.3);overflow:hidden}'
+    + '.lu-fej{display:flex;align-items:center;gap:10px;padding:14px 16px;background:#fff6dc;border-bottom:2px solid #ecd3a0}'
+    + '.lu-ik{flex:none}.lu-ik svg{width:30px;height:30px;display:block}.lu-ik svg *{stroke:#1e5fbf !important}'
+    + '.lu-fej h2{margin:0;flex:1;font:800 18px/1.25 var(--cim);color:var(--barna)}'
+    + '.lu-fej .lu-x{width:44px;height:44px;border-radius:12px;border:2px solid #d9b98a;background:#fff;font:800 22px var(--szoveg);color:var(--barna);cursor:pointer}'
+    + '.lu-tartalom{overflow-y:auto;overscroll-behavior:contain;padding:14px 18px 18px;font:500 17px/1.5 var(--szoveg);color:#3b2412}'
+    + '.lu-tartalom h3{margin:18px 0 6px;font:800 18px/1.3 var(--cim);color:var(--barna)}'
+    + '.lu-tartalom p{margin:8px 0}.lu-tartalom ul,.lu-tartalom ol{margin:6px 0;padding-left:24px}.lu-tartalom li{margin:4px 0}'
+    + '.lu-tartalom .lu-ido{padding:10px 12px;border-radius:12px;background:#fff6dc;border:2px solid #ecd3a0;font-weight:700}'
+    + '.lu-tartalom .lu-piros{color:#c62828;font-weight:800}'
+    + '.lu-tartalom .lu-hat{display:inline-block;margin:4px 0;padding:3px 10px;border-radius:999px;background:#fdecec;color:#b3261e;font-weight:800;font-size:16px}'
+    + '.lu-tartalom .lu-blokk{margin:10px 0;padding:10px 12px;border:2px solid #f0e2c8;border-radius:12px;background:#fffdf8}'
+    + '.lu-tartalom .lu-blokk h4{margin:0 0 4px;font:800 17px/1.3 var(--cim);color:var(--barna)}'
+    + '.lu-lab{padding:12px 16px;border-top:2px solid #f0e2c8;background:#fffaf0}'
+    + '.lu-lab button{width:100%;min-height:52px;border:0;border-radius:14px;background:var(--barna);color:#fff;font:800 18px var(--szoveg);cursor:pointer}'
+    + '@media (prefers-reduced-motion: reduce){.szil-sor .cs,.leltar-vissza .lv-ikon{animation:none}}';
   document.head.appendChild(st);
   /* zászlósor a lap tetején: arany, piros, ezüst, kék zászlók, köztük csillogó csillagok */
   const SZ = ['#e2b23a', '#c62828', '#b8bec7', '#1e5fbf', '#e2b23a', '#7b3fa0'];
@@ -13356,10 +13378,57 @@ try {
     udv = document.createElement('p'); udv.className = 'szil-udv disz'; udv.innerHTML = POHAR + '<span>Boldog új évet! <b>2027</b></span>' + TUZ; fej.after(udv);
     if (Date.now() < LELTAR_VEGE) {
       lv = document.createElement('section'); lv.className = 'leltar-vissza disz'; lv.setAttribute('aria-label', 'Év végi leltár visszaszámláló');
-      lv.innerHTML = '<div class="lv-cim">' + LELTAR_IK + '<span>Év végi leltár visszaszámláló</span></div><div class="lv-ido">2026.12.31. (csütörtök) 12:00</div>'
-        + '<div class="lv-dobozok"><div class="lv-d"><b data-k="n">0</b><span>nap</span></div><div class="lv-d"><b data-k="o">00</b><span>óra</span></div><div class="lv-d"><b data-k="p">00</b><span>perc</span></div><div class="lv-d"><b data-k="m">00</b><span>mp</span></div></div>';
+      lv.innerHTML = '<div class="lv-cim"><button type="button" class="lv-ikon" aria-label="Év végi leltár útmutató megnyitása">' + LELTAR_IK + '</button><span>Év végi leltár visszaszámláló</span></div><div class="lv-ido"><button type="button" class="lv-katt">Kattints ide</button><span>2026.12.31. (csütörtök) 12:00</span></div>'
+        + '<div class="lv-dobozok"><div class="lv-d"><b data-k="n">0</b><span>nap</span></div><div class="lv-d"><b data-k="o">00</b><span>óra</span></div><div class="lv-d"><b data-k="p">00</b><span>perc</span></div><div class="lv-d"><b data-k="m">00</b><span>mp</span></div></div>'
+        + '<svg class="lv-nyil" aria-hidden="true"><defs><marker id="lv-hegy" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:#1e5fbf;stroke:none"/></marker></defs><path style="fill:none;stroke:#1e5fbf;stroke-width:3px;stroke-linecap:round;stroke-dasharray:none" marker-end="url(#lv-hegy)"/></svg>';
       udv.after(lv);
+      lv.addEventListener('click', () => luNyit());
+      const nyilRajz = () => {   /* kék nyíl a „Kattints ide” feliratból a jegyzet ikonra */
+        if (!lv || !lv.isConnected) return; const kb = lv.getBoundingClientRect(), k = lv.querySelector('.lv-katt').getBoundingClientRect(), ik = lv.querySelector('.lv-ikon').getBoundingClientRect();
+        const x1 = k.left - kb.left - 3, y1 = k.top - kb.top + k.height / 2 + 1, y2 = ik.bottom - kb.top + 5, x2 = ik.left - kb.left + ik.width / 2;
+        lv.querySelector('.lv-nyil > path').setAttribute('d', `M${x1} ${y1} L ${x2 + 7} ${y1} Q ${x2} ${y1} ${x2} ${y1 - 7} L ${x2} ${y2}`);   /* balra, majd fel a jegyzetre */
+      };
+      nyilRajz(); requestAnimationFrame(nyilRajz); if (document.fonts) document.fonts.ready.then(nyilRajz); addEventListener('resize', nyilRajz);
     }
+  }
+  /* „Év végi leltár – Útmutató és határidők (2026)” ablak */
+  let lu = null;
+  function luNyit() {
+    if (!lu) {
+      lu = document.createElement('div'); lu.className = 'lu-ablak disz'; lu.setAttribute('role', 'dialog'); lu.setAttribute('aria-modal', 'true'); lu.setAttribute('aria-labelledby', 'lu-cim');
+      lu.innerHTML = '<div class="lu-kartya"><div class="lu-fej"><span class="lu-ik">' + LELTAR_IK + '</span><h2 id="lu-cim">Év végi leltár – Útmutató és határidők (2026)</h2><button type="button" class="lu-x" aria-label="Bezárás">×</button></div>'
+        + '<div class="lu-tartalom">'
+        + '<p class="lu-ido">Az év végi leltár időpontja: <b>2026.12.31., azaz csütörtök.</b><br>Minden üzlet egységesen <b>12:00-kor zár.</b></p>'
+        + '<p class="lu-piros">A leltár kötelező, minden üzletre vonatkozik, eltolni nem lehet!</p>'
+        + '<h3>A leltár elkészítésének módja</h3><ul>'
+        + '<li>Minden terméket a szokásos módon vezessetek fel az r_keeperbe, ahogy a havi/heti leltárnál.</li>'
+        + '<li>Az év végi leltár annyiban tér el, hogy a <b>csomagolóanyagokat és egyéb felhasznált anyagokat is leltározni kell</b> (pl.: papírzacskók, kalapcsomagoló, Julius Meinl poharak: nagy cappuccinos, kis cappuccinos, presszó kávéspohár, papír poharak, tetők, cukrok stb.).</li>'
+        + '<li>Ha valamit nem találtok az r_keeperben, külön e-mailben küldjétek el az alábbi címzetteknek: <b>Csáki Szilveszter, Jacsó József, Németh Szilvia</b>, és a saját területi vezetőtök legyen másolatban.</li></ul>'
+        + '<p>Az e-mail tartalmazza: <b>a hiányzó termék pontos nevét, súlyát (ha van), vonalkódját és a leszámolt darabszámot.</b></p>'
+        + '<p>Példa:</p><ul><li>Mintatermék 210 g – 3 db – 89898121212</li><li>Példatermék 350 g – 5 db – 87898454545</li></ul>'
+        + '<p><b>Fontos:</b> az üzletben lévő minden terméket, csomagolóanyagot, alapanyagot (pl. szendvics alapanyagok) leltározni kell.</p>'
+        + '<p>Területi vezetők: kérem, hogy a leltározást a fenti szabályok szerint szervezzétek meg!</p>'
+        + '<h3>Feladatok és határidők</h3>'
+        + '<div class="lu-blokk"><h4>Üzletvezetők</h4><ol>'
+        + '<li>Év végi leltár felvezetése az r_keeperbe és beküldése a „Lipóti – Leltár” csoportba.<br><span class="lu-hat">Határidő: 2026.12.31. 19:00</span></li>'
+        + '<li>A nem r_keeperes (hiányzó) tételek elküldése a fenti címzetteknek. Ha nincs ilyen tétel, akkor is menjen egy rövid üzenet: „Nincs egyéb termék az üzletben.”<br><span class="lu-hat">Határidő: 2026.12.31. 20:00</span></li></ol></div>'
+        + '<div class="lu-blokk"><h4>Területi vezetők</h4><ol>'
+        + '<li>Szervezzék meg és ellenőrizzék, hogy a leltár beküldésre került a „Lipóti – Leltár” csoportba.</li>'
+        + '<li>Ellenőrizzék, hogy az e-mail minden érintett üzletből kiment a fenti címzetteknek. Ha nem, intézkedjenek.</li></ol><span class="lu-hat">Határidő: 2026.12.31. 21:00</span></div>'
+        + '<div class="lu-blokk"><h4>Csáki Szilveszter</h4><ol>'
+        + '<li>Új Julius Meinl poharak felvezetése: nagy cappuccinós pohár, kis cappuccinós pohár, presszós pohár, lattés pohár, Julius Meinl-es teás bögre stb., ha még nem lenne benne.</li>'
+        + '<li>Vedrenne szirupoknak létrehozni az r_keeperben szintén tételt: az 1 l, 0,75 l és egyéb méretes üvegeknek, különböző ízeknek, amik a boltban megtalálhatóak. <b>Ha még van a boltban Monin szirup, és nincs benne az r_keeperben, azt is írjátok fel az e-mailben küldött egyéb tételek közé.</b></li>'
+        + '<li>Egyeztessen minden szendvicsüzemmel, szendvicskészítő bolttal, hogy milyen alapanyagok vannak, és azt is felvezetni.</li>'
+        + '<li>Minden egyéb termék, ami még nem szerepel az r_keeperben: egyeztetés szükséges a szendvicskészítős üzletekkel, minden üzlettel (a cél az, hogy minden alapanyagot, egyéb terméket fel tudjunk rögzíteni, elkerülni, hogy külön e-mailt kelljen írni!).</li></ol><span class="lu-hat">Határidő: 2026.12.24. 23:00</span></div>'
+        + '<div class="lu-blokk"><h4>Jacsó József</h4><p>2027.01.02. (szombat) reggel nézd meg, hogy a fenti feladatokat minden üzlet teljesítette-e, és küldj rövid összefoglalót Takáts Bálintnak.</p></div>'
+        + '</div><div class="lu-lab"><button type="button" class="lu-ok">Elolvastam, bezárom</button></div></div>';
+      document.body.appendChild(lu);
+      const zar = () => { lu.hidden = true; document.body.style.overflow = ''; };
+      lu.querySelector('.lu-x').addEventListener('click', zar); lu.querySelector('.lu-ok').addEventListener('click', zar);
+      lu.addEventListener('click', e => { if (e.target === lu) zar(); });
+      document.addEventListener('keydown', e => { if (e.key === 'Escape' && lu && !lu.hidden) zar(); });
+    }
+    lu.hidden = false; document.body.style.overflow = 'hidden'; lu.querySelector('.lu-tartalom').scrollTop = 0; lu.querySelector('.lu-ok').focus({ preventScroll: true });
   }
   function lvFrissit() {
     if (!lv) return; const most = Date.now();
@@ -13371,7 +13440,7 @@ try {
     lv.querySelectorAll('b[data-k]').forEach(b => { if (b.textContent !== k[b.dataset.k]) b.textContent = k[b.dataset.k]; });
   }
   lvFrissit(); const lvIdo = setInterval(() => { lvFrissit(); if (Date.now() >= VEGE) { clearInterval(lvIdo); minden(); } }, 1000);
-  function minden() { sor.remove(); st.remove(); if (udv) udv.remove(); if (lv) lv.remove(); if (c) c.remove(); }
+  function minden() { sor.remove(); st.remove(); if (udv) udv.remove(); if (lv) lv.remove(); if (lu) lu.remove(); if (c) c.remove(); }
   /* konfetti + időnként egy kis tűzijáték a lap tetején */
   let c = null; if (!mozog) return;
   c = document.createElement('canvas'); c.id = 'hoeses'; c.className = 'disz'; c.setAttribute('aria-hidden', 'true');
