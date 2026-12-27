@@ -10,6 +10,8 @@ const harit = (S, sx, tol, ig, f) => { const a = S.t12, h = S.h; if (!a || a.t <
 /* a mozdulat ideje alatt futó figyelő */
 const figy = (S, n, f) => ob(S, { s: 'ures', at: 1, x: S.h.x, y: S.h.y, l: n, d: 0, f: o => { if (S.mode === 'play' && S.t12) f(o, S.h, S.t12); else o.l = 0; } });
 const lovHarit = (S, tol, ig, f) => figy(S, ig + 1, (o, h, a) => { if (a.t < tol || a.t > ig) return; const p = elsoLov(S, h.x + 6 + h.d * 22, h.y + 6, 34); if (p) { eltunt(S, p); if (!a.par) { a.par = 1; f(S, h, a); } } });
+/* a kézből induló vízszintes lövés a legközelebbi cél magassága felé tart */
+const celra = (S, h, v) => { const e = kozel(S, 240, 1)[0], k = C.fegyVeg(S, .46, 0); return e ? max(-v * .7, min(v * .7, (ky(e) - k.y) / max(24, abs(kx(e) - k.x)) * v)) : 0; };
 /* ---------------- ALAPTÁMADÁSOK ---------------- */
 const csengo = (S, h, a) => { han(S, 'csengo'); for (const i of [0, 1]) dis(S, 'hangiv', h.x + 6 + h.d * 26, h.y + 2, { vx: h.d * 2, l: 16, kes: i * 5 }); for (const e of kozel(S, 78, 1)) ut(S, e, a.d * .8, { bl: 80, lo: 24, v: 1.6 }); },
   bogyo = (S, h, a) => { han(S, 'pirit'); lo(S, h, { s: 'olaj13', y: h.y - 6, vx: h.d * 6.4, vy: -.6, g: .05, r: 7, l: 50, d: a.d * 1.1, egy: 1 }); for (const e of kozel(S, 60, 1)) ut(S, e, .01, { lo: 20, bl: 30 }); },
@@ -17,9 +19,9 @@ const csengo = (S, h, a) => { han(S, 'csengo'); for (const i of [0, 1]) dis(S, '
 C.LEG.attila.nyel = (S, sx) => !S.l2 && harit(S, sx, 7, 18, csengo); C.LEG.sandwich.nyel = (S, sx) => !S.l2 && harit(S, sx, 2, 14, bogyo); C.LEG.julius.nyel = (S, sx) => S.l2 && !S.l3 && harit(S, sx, 1, 22, fordul);
 Object.assign(T, {
   dzsingisz: [
-    [Y, 0, (S, h, a) => { han(S, 'hur'); lo(S, h, { s: 'fank13', x: h.x + 6 + h.d * 26, y: h.y + 4, vx: h.d * 6, r: 8, rot: .3, l: 46, d: a.d, egy: 1, v: (o, e) => { ut(S, e, .01, { fz: 20 }); dis(S, 'maz13', kx(e), e.y + e.h - 1, { l: 46, e }); } }); }],
-    [N, 0, (S, h, a) => { han(S, 'hur'); h.vx = h.d * 3.6; lo(S, h, { s: 'fank13', x: h.x + 6 + h.d * 20, y: h.y + 14, vx: h.d * 6.4, vy: 2.4, g: .24, pt: 1, r: 9, rot: .34, l: 58, d: a.d, egy: 1, v: (o, e) => ut(S, e, .01, { lo: 12, v: 2 }) }); for (let i = 0; i < 3; i++) dis(S, 'nyom13', h.x + 6 - h.d * (10 + i * 12), h.y + 27, { l: 34, kes: i * 3 }); }, (S, h) => { h.vx = h.d * 2.6; }],
-    [N, U(64, { lo: 34, v: 2.4, dm: .7 }), (S, h, a) => { han(S, 'hur'); h.vx = h.d * 4.2; const L = kozel(S, 280, 1), e = L.filter(q => abs(kx(q) - h.x - 6) > 84).pop(), x = h.x + 6 + h.d * 46, y = h.y - 14, w = e ? atan2(ky(e) - y, kx(e) - x) : h.d > 0 ? 0 : PI, n = {}; for (const q of L) if (q !== e) n[q.id] = S.t; /* a közeliek a peremet kapják, a kis karika fölöttük megy el */ ob(S, { s: 'fank13', x, y, vx: cos(w) * 6.6, vy: sin(w) * 6.6, r: 9, rot: .3, l: 50, d: a.d * .55, egy: 1, n }); }]],
+    [Y, 0, (S, h, a) => { han(S, 'hur'); lo(S, h, { s: 'fank13', vx: h.d * 6, vy: celra(S, h, 6), r: 8, rot: .3, l: 46, d: a.d, egy: 1, v: (o, e) => { ut(S, e, .01, { fz: 20 }); dis(S, 'maz13', kx(e), e.y + e.h - 1, { l: 46, e }); } }); }],
+    [N, 0, (S, h, a) => { han(S, 'hur'); h.vx = h.d * 3.6; lo(S, h, { s: 'fank13', vx: h.d * 6.4, vy: 2.4, g: .24, pt: 1, r: 9, rot: .34, l: 58, d: a.d, egy: 1, v: (o, e) => ut(S, e, .01, { lo: 12, v: 2 }) }); for (let i = 0; i < 3; i++) dis(S, 'nyom13', h.x + 6 - h.d * (10 + i * 12), h.y + 27, { l: 34, kes: i * 3 }); }, (S, h) => { h.vx = h.d * 2.6; }],
+    [N, U(64, { lo: 34, v: 2.4, dm: .7 }), (S, h, a) => { han(S, 'hur'); h.vx = h.d * 4.2; const L = kozel(S, 280, 1), e = L.filter(q => abs(kx(q) - h.x - 6) > 84).pop(), v9 = C.fegyVeg(S, .46, 0), x = v9.x, y = v9.y, w = e ? atan2(ky(e) - y, kx(e) - x) : h.d > 0 ? 0 : PI, n = {}; for (const q of L) if (q !== e) n[q.id] = S.t; /* a közeliek a peremet kapják, a kis karika fölöttük megy el */ ob(S, { s: 'fank13', x, y, vx: cos(w) * 6.6, vy: sin(w) * 6.6, r: 9, rot: .3, l: 50, d: a.d * .55, egy: 1, n }); }]],
   attila: [
     [N, U(54, { lo: 16, v: 1, dm: 1 }), 0, S => { han(S, 'ketyeg'); lovHarit(S, 7, 18, csengo); }],
     [N, [U(56, { fel: 30, kicsi: 1, dm: .5, lo: 4 }), U(96, { kes: 12, fel: 96, dm: .65, lo: 20, v: 1.6 })], S => { kesobb(S, 6, () => han(S, 'ketyeg')); }],

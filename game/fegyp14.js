@@ -19,6 +19,9 @@ C.fegySzak = (S, tam, kk) => {
 /* a fő fegyver vége (lövedék innen indul) */
 const CSO = { sheriff1: [42, -38] }; /* a kinyújtott kézben tartott cső torkolata */
 C.fegyVeg = (S, tam, kk) => { const cs = CSO[S.ch + (S.l3 ? 2 : S.l2 ? 1 : 0)]; if (cs) { const K = G.koreo(S.ch + 1, tam, kk || 0) || [0, 0]; return { x: S.h.x + 6 + S.h.d * (cs[0] + K[0]), y: S.h.y + 28 + cs[1] + K[1] }; } const L = C.fegySzak(S, tam, kk), n = S.l3 ? 2 : S.l2 ? 1 : 0, f = G.BAB && G.BAB[S.ch + n]; if (!L.length) return { x: S.h.x + 6 + S.h.d * 20, y: S.h.y + 10 }; const q = kk !== undefined && L.find(s => s[4]) || L.find(s => f && s[5] === f.tip[0]) || L[0]; return { x: q[2], y: q[3] }; };
+/* a felvett fegyver a látható kézben van: a lövedék a cső végén jelenik meg, nem a test ütköződobozánál. Vissza: a kéz helye és a cső hossza */
+C.cso = (S, i) => { const h = S.h, n = S.l3 ? 2 : S.l2 ? 1 : 0, f = G.BAB && G.BAB[S.ch + n]; if (!f || S.lov > 0 && S.ch !== 'hajdu' || S.lyk > 0 || S.tus > 0) return 0; const t = f.r.find(p => p.n === f.tip[0]) || f.r.find(p => p.r === 'T' || p.r === 'I'), P = t && t.p[0], K15 = G.KF15 && G.KF15[S.ch + n], x = K15 ? K15.h[0] : P ? P[0] + (f.tip[1] - P[0]) * .52 : f.w * .75, y = K15 ? K15.h[1] : P ? P[1] + (f.tip[2] - P[1]) * .52 : f.h * .5, z = S.inFake ? min(1, 37 / (f.h + 4)) : 1, W = C.WP[i], g = G.ATLAS && W && G.ATLAS['g_' + W.k];
+  return { x: h.x + 6 + h.d * (x - f.cx) * z, y: h.y + 28 + (y - f.h) * z, l: ((g ? g[2] : 20) - 4) * [1, 1.15, 1.35][n] * z }; };
 const tav = (x, y, e) => hypot(max(e.x - x, 0, x - e.x - e.w), max(e.y - y, 0, y - e.y - e.h));
 /* a két egymást követő helyzet közt söpört terület; r: a fegyver vastagsága és a látható lendületcsík */
 C.fegySor = (S, a, tam, kk) => {
@@ -31,3 +34,7 @@ C.fegySor = (S, a, tam, kk) => {
 /* az ostor: csak a külső harmada üt, a vége a legerősebb */
 C.ostorSor = (S, a) => { const h = S.h, x0 = h.x + 6, y0 = h.y + 4, [x, y] = a.cel, P = []; for (let v = .62; v <= 1.001; v += .095) P.push([x0 + (x - x0) * v, y0 + (y - y0) * v]); return { P, r: abs(x - x0) + 10, er: e => P.some(p => tav(p[0], p[1], e) < 10) }; };
 })(typeof window !== 'undefined' ? window : globalThis);
+/* az első szint régebbi képességei a test közepéből szórták a lövedéket: mostantól a kézből, és újra céloznak */
+(function (G) { const C = G.Core, s0 = C.step; C.kezbol = S => { const h = S.h, n = S.l3 ? 2 : S.l2 ? 1 : 0; if (S.wp || S.mode !== 'play' || !S.bl.length) return; let k = 0; for (const b of S.bl) { if (b.k15) continue; b.k15 = 1; const x = b.x + b.s / 2, y = b.y + b.s / 2; if (!(S.spc || S.l3s || S.ezt > 0) || S.t12 || b.bo || b.sz || Math.abs(x - h.x - 6) > 26 || y < h.y - 6 || y > h.y + 30 || Math.abs(b.vx) + Math.abs(b.vy) < 2) continue;
+  k = k || C.cso(S, 0); if (!k || !C.lat12(S, h.x + 6, h.y + 6, { x: k.x - 1, y: k.y - 1, w: 2, h: 2 })) continue; b.x = k.x - b.s / 2; b.y = k.y - b.s / 2; if (b.g) continue; const v = Math.hypot(b.vx, b.vy); let e = null, m = 300; for (const q of S.en) { if (q.dead || q.hid || q.ai !== undefined && q.ai !== S.ar) continue; const dx = q.x + q.w / 2 - k.x, dy = q.y + q.h / 2 - k.y, d = Math.hypot(dx, dy); if (d < m && (b.vx * dx + b.vy * dy) > v * d * .4) { m = d; e = [dx / d, dy / d]; } } if (e && !b.vp) { b.vx = e[0] * v; b.vy = e[1] * v; } } };
+C.step = (S, I) => { const r = s0(S, I); C.kezbol(S); return r; }; })(typeof window !== 'undefined' ? window : globalThis);
