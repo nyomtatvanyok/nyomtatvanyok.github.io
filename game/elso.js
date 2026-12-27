@@ -73,17 +73,18 @@ const KATN = 'AZ ELSŐ TERÜLETIEK', N = {
     par: { hely: 'A BEOSZTÁSTÁBLA ELŐTT', tm: ['tv', 4], hp: 900, spd: .7, be: 'HUSZONHÁRMAN LÁTTÁK A BEOSZTÁST. TE VAGY A HUSZONNEGYEDIK.', say: ['ELSŐ SOR, ELŐRE!', 'PAJZSOT FEL! HÁTAT VÉDENI!', 'TE IS A HÁTAM MÖGÉ JÖTTÉL?!'], pat: [[P.wall('jegyzo')], [P.dash(2.6), P.aim('iv', 4, 2.3)], [P.fan('iv', 12, 2.4), P.wall('jegyzo'), P.dash(3)]], vege: 'TE LEGALÁBB SZEMBŐL JÖTTÉL. JÖHETSZ.' }, jel: ['HUSZONHÁRMAN LÁTTÁK A VASÁRNAPI BEOSZTÁST.', 'BRUTUS ÉPPEN GÉPEL…'] }
 };
 D.ELSOK = N; const nagy = s => s.toUpperCase();
-for (const c of SOR) { const q = N[c], u = q.ut, v = q.vg;
+const HOSFEL = D.HOSFEL = (c, q, hel) => { const u = q.ut, v = q.vg;
   C.CHR[c] = { hp: q.hp, v: q.v, at: q.at, df: q.df }; C.LEG[c] = {};
   D.CHAR[c] = { leg: q.leg, n: q.n, t: q.t, bs: q.bs, c: q.c, q: q.q, st: q.st, ta: nagy(u[0][0]) + ': ' + u[0][1], sp: q.sp[0], sd: q.sp[1], say: q.say, rel: q.rel, win: q.win, lose: q.lose, be: q.be, r10: q.r10 };
   C.L2[c] = { n: q.l2[0], s: q.s2[0], d: q.s2[1], e: [], f: [nagy(u[1][0]), 'kov'], c: q.l2[1], g: 'g_bagett', o: 'palast', fd: u[1][1] };
   C.L3[c] = { n: q.l3[0], c: q.l3[1], a: { t: 'iv', n: nagy(u[2][0]), d: u[2][1], cd: 24, r: 100, m: 1 }, s: { t: 'oszlop', n: q.s3[0], d: q.s3[1], st: 'bejgli', m: 1 } };
   D.T12E = D.T12E || {}; D.T12E[c] = { a: q.a, t: u, v };
   D.BESZ[c] = q.be; D.HARC[c] = q.harc; D.PARB[c] = {}; D.KTAL[c] = [['joci', [[1, 'TE NEM KÉT–HÁROMEZER ÉVVEL EZELŐTT VOLTÁL?', 'ke', 'nn', 0], [0, 'A DÁTUMSZŰRŐ ÜRES MARADT.', 'nn', 'me', 0], [1, 'AZT ÉN HAGYTAM ÜRESEN.', 'so', 'nn', 0], [0, q.say, 'gu', 'me', 1]]]];
-  D.MOTIV[c] = q.m; const p = q.par; D.PAR[c] = { m: 'elso', l: SOR.indexOf(c), elso: 1, tm: p.tm, hely: p.hely, be: p.be, vege: p.vege };
-  BO['d_' + c] = { w: 20, h: 42, hp: p.hp, n: q.n, sub: p.be, spd: p.spd, wait: 52, mul: 1, kar: c, song: 'b' + (2 + SOR.indexOf(c) % 8), ph: [1, .66, .33].map((at, i) => ({ at, say: p.say[i], pat: p.pat[i], rush: i === 2 ? 1 : 0 })) };
+  D.MOTIV[c] = q.m; const p = q.par; D.PAR[c] = { m: 'elso', l: hel === undefined ? SOR.indexOf(c) : hel, elso: 1, tm: p.tm, hely: p.hely, be: p.be, vege: p.vege };
+  BO['d_' + c] = { w: 20, h: 42, hp: p.hp, n: q.n, sub: p.be, spd: p.spd, wait: 52, mul: 1, kar: c, song: 'b' + (2 + (hel === undefined ? SOR.indexOf(c) : hel) % 8), ph: [1, .66, .33].map((at, i) => ({ at, say: p.say[i], pat: p.pat[i], rush: i === 2 ? 1 : 0 })) };
   if (!D.CHK.includes(c)) D.CHK = D.CHK.concat(c); if (D.UJ9 && !D.UJ9.includes(c)) D.UJ9.push(c); const f = D.STAB.find(s => s[0] === 'FŐSZEREPBEN'); if (f && !f[1].includes(q.n)) f[1].push(q.n);
-}
+};
+for (const c of SOR) HOSFEL(c, N[c]);
 { const k = D.KATEG.find(q => q[0] === KATN), e = [KATN, SOR.slice(), '#ffb43c', 'A VILÁGOT MÁR FELOSZTOTTÁK. VASÁRNAP DÉLUTÁNRA MÉG MINDIG NINCS EMBER.', 'ELSŐ TERÜLETIEK']; if (k) Object.assign(k, e); else D.KATEG.push(e); }
 /* a párharc helyszíne: a hozzá illő pálya hangulata */
 { const p0 = D.parPalya; D.parPalya = c => { const q = D.PAR[c]; if (!q || !q.elso) return p0(c); const [m, l] = q.m === 'elso' ? q.tm : [q.m, q.l]; D.PAR[c] = Object.assign({}, q, { m, l }); try { const d = p0(c); d.theme = 'e13' + c; d.indoor = false; return d; } finally { D.PAR[c] = q; } }; }

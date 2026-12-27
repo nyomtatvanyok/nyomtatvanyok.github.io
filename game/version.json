@@ -1,8 +1,26 @@
 {
- "v": "14.1.1",
+ "v": "15.0.0",
+ "cim": "A HÁLÓZAT MEGHÓDÍTÁSA",
+ "szoveg": "Új birodalmak nyíltak meg. A történelem hat legkegyetlenebb területije saját pályát kapott, Morzsdor kapui pedig megnyíltak.",
  "uj": [
-  "A LÖVEDÉK A FEGYVER CSÖVÉBŐL INDUL, NEM A LÁBADTÓL",
-  "FEGYVERVÁLTÁSKOR A HŐSÖD ELTESZI A SAJÁT ESZKÖZÉT, ÉS KÉZBE VESZI AZ ÚJAT",
-  "A CSŐ A CÉL FELÉ FORDUL, MIND A 126 ALAKNÁL"
+  "HAT ÖNÁLLÓ TÖRTÉNELMI PÁLYA",
+  "KÖZÉPKOVÁSZ TITKOS VILÁGA",
+  "SÓURON, AZ ÚJ MITIKUS KARAKTER",
+  "ÚJ MINIBOSSOK ÉS TÖBBFÁZISÚ BOSSHARCOK",
+  "ÚJ NÉV ÉS ARCULAT: PÉKURALOM"
+ ],
+ "reszl": [
+  "Az első területiek listája helyett húzható, élő világtérkép van.",
+  "Hat birodalom, tetszőleges sorrendben: mindegyiknek saját háttere, zenéje, akadályai és ellenfelei vannak.",
+  "Három győzelem után megnyílik Középkovász, hat egymásra épülő pályával.",
+  "Tizenegy új miniboss és hét többfázisú főboss.",
+  "Sóuron négy fázisban harcol, és megtanulja kivédeni az ismételt támadást.",
+  "Sóuron a 43. karakter: három alak, kilenc támadás. Csak Középkovász végén szerezhető meg.",
+  "Tizenkét rejtett ereklye és új kitüntetések.",
+  "A hat történelmi karakter most a saját pályáján szerezhető meg. Akid már megvan, megmarad.",
+  "Középkovász pályái nehéz módban is újrajátszhatók.",
+  "Tizenhét új zene.",
+  "Új frissítési képernyő: a letöltés valódi állását mutatja, és hiba esetén újrapróbálható.",
+  "A mentések, a karakterek és a rekordok változatlanul megmaradtak."
  ]
 }

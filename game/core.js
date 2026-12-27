@@ -115,7 +115,7 @@ function create(def, opt) {
 const addSp = (S, n) => { const r0 = S.sp; S.sp = Math.min(200, S.sp + n * (G.Core.toltes ? G.Core.toltes(S) : 1) * (S.ch === 'bnorbi' ? 1.3 : 1) * (1 + .2 * (S.own.tolto || 0))); if (r0 < 100 && S.sp >= 100) S.ev.push(['sp1', S.h.x + 6, S.h.y]); if (r0 < 200 && S.sp >= 200) S.ev.push(['sp2', S.h.x + 6, S.h.y]); };
 const rnd = S => (S.seed = (S.seed * 16807) % 2147483647) / 2147483647;
 function tile(S, x, y) { if (x < 0 || x >= S.w) return 1; if (y < 0) return S.indoor ? 1 : 0; if (y >= H) return 0; return S.grid[y * S.w + x]; }
-const solid = v => v === 1 || v === 4 || v === 5 || (v >= 10 && v <= 12) || v === 15, egyi = v => v === 2 || v === 13 || v === 14; /* egyi: csak felülről tartó palló, szalag */
+const solid = v => v === 1 || v === 4 || v === 5 || (v >= 10 && v <= 12) || v === 15 || v === 16, egyi = v => v === 2 || v === 13 || v === 14; /* egyi: csak felülről tartó palló, szalag */
 /* titkos helyiség: a fala a lövedékeknek mindkét irányban tömör, akkor is, ha éppen áttetsző */
 const titok = (S, x, y) => tile(S, Math.floor(x / T), Math.floor(y / T)) === 7, zart = v => v === 7 || solid(v);
 const hit = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
@@ -176,9 +176,10 @@ function kill(S, e) {
 function dmg(S, e, d, x, y, o) { /* sebzés lövedéktől; o: {bl, bu, nocrit} */
   if (S.kl9 > 0 && S.h && !lat12(S, S.h.x + 6, S.h.y + 6, e) && !lat12(S, S.h.x + 6, S.h.y + 22, e)) return; /* a képesség sem üt át falon, zárt kamrán */
   if (e.dead || S.inFake && !S.kil) return 0; o = o || {}; /* a búvóhelyről semmi sem sebez */ const boss = e.ai !== undefined; if (boss && (e.ai !== S.ar || e.hp === undefined)) return 0;
-  const lgd = LEG[S.ch]; if (lgd && lgd.dmg) d *= lgd.dmg(S); const crit = o.krit || !o.nocrit && rnd(S) < .1 + (S.own.gumi ? .06 : 0); if (crit) { d *= 2; S.st.crit++; } if (S.half) d *= .5; d *= S.cc.at * (S.l3 ? 1.4 : S.l2 ? 1.15 : 1) * (1 + S.lvb * .04) * (S.oven > 0 ? 1.5 : 1); if (S.kl9 > 0 && !S.tut && !S.u12 && G.Core.SPK) { const q = G.Core.SPK[S.ch]; if (q) d *= q[S.l3 ? 2 : S.l2 ? 1 : 0]; } /* a szintképességek kiegyenlítése */ const kb = !o.nocrit && ((e.bl > 0 && e.bu > 0) || e.frz > 0 && (o.bu || o.ex)); if (kb) { d *= 1.6; if (S.t - S.mbo > 20) { S.mbo = S.t; S.ev.push(['kombi', x, y]); } } d = Math.max(1, Math.round(d));
+  const lgd = LEG[S.ch]; if (lgd && lgd.dmg) d *= lgd.dmg(S); const crit = o.krit || !o.nocrit && rnd(S) < .1 + (S.own.gumi ? .06 : 0); if (crit) { d *= 2; S.st.crit++; } if (S.half) d *= .5; d *= S.cc.at * (S.l3 ? 1.4 : S.l2 ? 1.15 : 1) * (1 + S.lvb * .04) * (S.oven > 0 ? 1.5 : 1); if (S.kl9 > 0 && !S.tut && !S.u12 && G.Core.SPK) { const q = G.Core.SPK[S.ch]; if (q) d *= q[S.l3 ? 2 : S.l2 ? 1 : 0]; } /* a szintképességek kiegyenlítése */ const kb = !o.nocrit && ((e.bl > 0 && e.bu > 0) || e.frz > 0 && (o.bu || o.ex)); if (kb) { d *= 1.6; if (S.t - S.mbo > 20) { S.mbo = S.t; S.ev.push(['kombi', x, y]); } } if (boss && G.Core.dmg5) d = G.Core.dmg5(S, e, d); d = Math.max(1, Math.round(d));
   if (boss) {
     const cls = e.k.length === 2; if (e.shield || e.st === 'intro' || e.st === 'init' || e.st === 'roar' || e.st === 'fake' || (cls && (e.inv > 0 || e.hot))) { if (S.t - (e.ck || 0) > 24) { e.ck = S.t; S.ev.push([e.shield ? 'clank' : 'block', x, y]); } return 1; }
+    if (G.Core.ved5 && BO[e.k] && G.Core.ved5(S, e, x, d, o)) { if (S.t - (e.ck || 0) > 18) { e.ck = S.t; S.ev.push(['block', x, y]); } return 1; }
     e.fl = 5; addSp(S, .5);
     if (cls) { e.sd = (e.sd || 0) + d; S.ev.push(['dmg', x, y, d, crit]); if (e.sd >= 170) { e.sd = 0; classicHit(S, e, e.x + e.w / 2); } return 1; }
     d = Math.round(d * (BO[e.k].mul || 1)); e.hp = Math.max(0, e.hp - d); S.ev.push(['dmg', x, y, d, crit]); if (o.fz && S.t > (e.fzc || 0)) { e.fzc = S.t + 420; e.frz = 50; S.ev.push(['fagy', x, y]); } return 1;
@@ -351,7 +352,7 @@ function enemy(S, e, h, t) {
     if (e.inv > 0 || e.hp === undefined) return;
     if (e.shield) { h.vx = (dx < 0 ? -1 : 1) * 1.6; e.inv = 30; S.ev.push(['clank', cx, e.y]); return; }
     h.vx = (dx < 0 ? -1 : 1) * 1.8; if (e.k.length === 2) return classicHit(S, e, cx);
-    if (e.st === 'intro' || e.st === 'roar' || e.st === 'fake') return; e.inv = 40; const d = Math.round(e.mh * .06); e.hp = Math.max(0, e.hp - d); S.ev.push(['dmg', cx, e.y, d, 1], ['bosshit', cx, e.y + 8, e.hp]);
+    if (e.st === 'intro' || e.st === 'roar' || e.st === 'fake') return; e.inv = 40; const v5 = BO[e.k] && BO[e.k].v15; if (v5 && G.Core.ved5(S, e, cx, 1, {})) { S.ev.push(['block', cx, e.y]); return; } const d = v5 ? Math.max(1, Math.round(G.Core.dmg5(S, e, 24))) : Math.round(e.mh * .06); e.hp = Math.max(0, e.hp - d); S.ev.push(['dmg', cx, e.y, d, 1], ['bosshit', cx, e.y + 8, e.hp]);
   } else if (!(boss && (e.inv > 10 || e.st === 'shock' || e.st === 'fake'))  && h.inv <= 0 && !(boss && !hit(h, { x: e.x + 5, y: e.y + 8, w: e.w - 10, h: e.h - 8 }))) hurt(S, cx, boss ? 28 : D ? D.dm || 20 : 25, e.k);
 }
 function bossMouse(S, e, h, dx, cx) {

@@ -4,25 +4,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="author" content="Jacsó József">
-<title>Pékpokol</title>
-<meta name="description" content="8 bites retro platformjáték: gyűjtsd össze a pékárut, állj helyt az ellenőrökkel szemben, 56 pálya, 42 karakter, hat területi vezető, és a LOS!">
-<meta name="theme-color" content="#2b140a">
+<title>Pékuralom</title>
+<meta name="description" content="Pixeles platformjáték a pékségből: hódítsd meg a hálózatot, a hat történelmi birodalmat és Középkovászt, 43 karakterrel!">
+<meta name="theme-color" content="#24080a">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Pékpokol">
-<meta property="og:title" content="Pékpokol – Bakery Adventure">
-<meta property="og:description" content="Túlélés próbaidő után. 35 üzlet. 14 megválaszolatlan hívás. 1 szabadnap. Az is kérdéses.">
+<meta name="apple-mobile-web-app-title" content="Pékuralom">
+<meta property="og:title" content="Pékuralom – A műszaknak nincs vége.">
+<meta property="og:description" content="Hat birodalom. Középkovász. 43 karakter. 1 szabadnap. Az is kérdéses.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://nyomtatvanyok.github.io/game/">
 <meta property="og:image" content="https://nyomtatvanyok.github.io/game/icons/og.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/pp-192.png">
-<link rel="apple-touch-icon" href="icons/pp-apple.png">
+<link rel="icon" href="icons/pu-192.png">
+<link rel="apple-touch-icon" href="icons/pu-apple.png">
 <style>
 @font-face{font-family:Fira10;font-weight:600;src:url(fira.woff) format("woff");font-display:swap}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:#2b140a;overflow:hidden;overscroll-behavior:none;position:fixed;inset:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+html,body{margin:0;height:100%;background:#24080a;overflow:hidden;overscroll-behavior:none;position:fixed;inset:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
 #c{position:absolute;left:0;top:0;image-rendering:pixelated;image-rendering:crisp-edges;image-rendering:pixelated;display:block;touch-action:none}
 #pad{position:absolute;left:0;right:0;bottom:0;display:none;touch-action:none}
 #pad.on{display:block}
@@ -35,10 +35,11 @@ html,body{margin:0;height:100%;background:#2b140a;overflow:hidden;overscroll-beh
 #ktc{width:94%;height:94%;object-fit:contain;display:block;image-rendering:pixelated}
 .k.y{background:#e0a830;box-shadow:inset 0 5px 0 #ffe88a,inset 0 -6px 0 #a87318,0 0 0 3px #f7e3b6}.k.g{background:#5a5264;box-shadow:inset 0 5px 0 #8a8296,inset 0 -6px 0 #3a3444,0 0 0 3px #f7e3b6}.k.d{opacity:1!important}.k.o,.k.o.d{background:none;border:0;box-shadow:none}.k.o.d{filter:brightness(1.35)}
 #sa{position:absolute;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#tolto{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(ellipse at 50% 42%,#6a1410 0,#24080a 62%);color:#ffe9a0;font:600 17px Fira10,Arial,sans-serif}#tolto img{width:min(78vw,120vh,560px);height:auto}#tolto p{margin:0;letter-spacing:.04em}#tolto small{color:#d8a878;font-size:12px}#tolto i{width:min(48vw,260px);height:10px;border:2px solid #c8962c;background:#1a0606;overflow:hidden}#tolto b{display:block;width:34%;height:100%;background:#ffb03a;animation:tl 1.1s steps(14) infinite alternate}@keyframes tl{to{transform:translateX(196%)}}
 </style>
 </head>
 <body>
-<canvas id="c" role="img" aria-label="Lipóti Bakery Adventure – 8 bites platformjáték"></canvas>
+<canvas id="c" role="img" aria-label="Pékuralom – pixeles platformjáték"></canvas>
 <div id="pad">
   <div class="k" id="kl"><svg viewBox="0 0 8 8" shape-rendering="crispEdges"><path fill="#fcf8e8" d="M5 0h1v8H5zM4 1h1v6H4zM3 2h1v4H3zM2 3h1v2H2z"/></svg></div>
   <div class="k" id="kr"><svg viewBox="0 0 8 8" shape-rendering="crispEdges"><path fill="#fcf8e8" d="M2 0h1v8H2zM3 1h1v6H3zM4 2h1v4H4zM5 3h1v2H5z"/></svg></div>
@@ -50,6 +51,7 @@ html,body{margin:0;height:100%;background:#2b140a;overflow:hidden;overscroll-beh
   <div class="k" id="kj"><svg viewBox="0 0 8 8" shape-rendering="crispEdges"><path fill="#fcf8e8" d="M3 0h2v1H3zM2 1h4v1H2zM1 2h6v1H1zM0 3h8v1H0zM3 4h2v4H3z"/></svg></div>
 </div>
 <div id="sa"></div>
+<div id="tolto"><img src="kepek/pekuralom.png" alt="Pékuralom" width="900" height="299"><p>A műszaknak nincs vége.</p><i><b></b></i><small>Készítette: Jacsó József</small></div>
 <noscript><p style="color:#fcf8e8;padding:2em;font:18px sans-serif">A játékhoz engedélyezd a JavaScriptet.</p></noscript>
 <script src="atlas.js"></script>
 <script src="l2lap.js"></script>
@@ -85,6 +87,7 @@ html,body{margin:0;height:100%;background:#2b140a;overflow:hidden;overscroll-beh
 <script src="l3lap.js"></script>
 <script src="szint3.js"></script>
 <script src="elso.js"></script>
+<script src="souron.js"></script>
 <script src="mitkep.js"></script>
 <script src="uzemkep.js"></script>
 <script src="birkep.js"></script>
@@ -93,6 +96,7 @@ html,body{margin:0;height:100%;background:#2b140a;overflow:hidden;overscroll-beh
 <script src="l2rajz.js"></script>
 <script src="menu.js"></script>
 <script src="online.js"></script>
+<script src="zene15.js"></script>
 <script src="audio.js"></script>
 <script src="bg.js"></script>
 <script src="bg3.js"></script>
@@ -101,6 +105,11 @@ html,body{margin:0;height:100%;background:#2b140a;overflow:hidden;overscroll-beh
 <script src="terkep10.js"></script>
 <script src="felulet10.js"></script>
 <script src="pekmenu.js"></script>
-<script src="babadat.js"></script><script src="kar15.js"></script><script src="koreo14.js"></script><script src="evoszov.js"></script><script src="bab.js"></script><script src="evovalt.js"></script><script src="evokot.js"></script><script src="tam12szov.js"></script><script src="fegyp14.js"></script><script src="tam12.js"></script><script src="tam12kep.js"></script><script src="muszak12.js"></script><script src="tort12.js"></script><script src="elso12.js"></script><script src="elso13kep.js"></script><script src="harc14.js"></script><script src="harc14kep.js"></script><script src="mozd14.js"></script><script src="main.js"></script>
+<script src="babadat.js"></script><script src="bab15.js"></script><script src="kar15.js"></script><script src="koreo14.js"></script><script src="evoszov.js"></script><script src="bab.js"></script><script src="evovalt.js"></script><script src="evokot.js"></script><script src="tam12szov.js"></script><script src="fegyp14.js"></script><script src="tam12.js"></script><script src="tam12kep.js"></script><script src="muszak12.js"></script><script src="tort12.js"></script><script src="elso12.js"></script><script src="elso13kep.js"></script><script src="souronharc.js"></script>
+<script src="harc14.js"></script><script src="harc14kep.js"></script><script src="mozd14.js"></script><script src="hodit.js"></script><script src="hodhatter.js"></script>
+<script src="hoditkep.js"></script>
+<script src="terkep15.js"></script>
+<script src="frissit15.js"></script>
+<script src="main.js"></script>
 </body>
 </html>
