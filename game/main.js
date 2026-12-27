@@ -1,7 +1,7 @@
 /* Lipóti Bakery Adventure – megjelenítés, menük, irányítás, mentés */
 (function () {
 'use strict';
-const VERSION = '12.1.0', ZIP = 'lipoti-bakery-adventure.zip';
+const VERSION = '12.1.1', ZIP = 'lipoti-bakery-adventure.zip';
 const { T, H, tile, solid, WP, EN, BO } = Core, DT = DATA, A = ATLAS, KEY = 'lipoti-bakery-adventure';
 const cv = document.getElementById('c'), X = cv.getContext('2d'), pad = document.getElementById('pad');
 /* negatív sugár ne állíthassa meg a játékot */
@@ -60,7 +60,7 @@ function layout() {
   const s = { t: px('paddingTop'), r: px('paddingRight'), b: px('paddingBottom'), l: px('paddingLeft') };
   const pads = touch && playing(); padH = pads && port ? Math.min(300, Math.max(190, h * .3)) + s.b : 0;
   const dw = Math.round(w * dpr), dh = Math.round((h - padH) * dpr);
-  SC = Math.max(1, port ? Math.floor(dw / 226) : Math.floor(Math.min(dh / 212, dw / 360)));
+  SC = Math.max(1, port ? Math.floor(playing() ? dw / 226 : Math.min(dw / 226, dh / 380)) /* zömök kijelzőn a menü ne legyen túlnagyítva */ : Math.floor(Math.min(dh / 212, dw / 360)));
   VW = Math.ceil(dw / SC); VH = Math.ceil(dh / SC);
   vaszon();
   cv.style.width = VW * SC / dpr + 'px'; cv.style.height = VH * SC / dpr + 'px'; X.imageSmoothingEnabled = false;

@@ -52,7 +52,7 @@ G.PekMenu = api => {
     for (let i = 0; i < 3; i++) { const x = w * (.18 + i * .32), be = L > .6 && (fr + i * 70) % 190 < 14; rc(x - 1, 0, 2, max(4, g - 142), '#1c120c'); rc(x - 10, max(4, g - 142), 20, 5, '#2c3040'); if (!be) { X.globalAlpha = .1 * (1 - L * .5); X.fillStyle = L > .7 ? '#8affb8' : '#ffe8a0'; X.beginPath(); X.moveTo(x - 8, g - 137); X.lineTo(x + 8, g - 137); X.lineTo(x + 46, g); X.lineTo(x - 46, g); X.fill(); X.globalAlpha = 1; rc(x - 7, max(4, g - 142) + 5, 14, 2, '#fff8d0'); } }
     for (const f of elo) f(); if (o.ch !== 'pek') D.alak('pek', 1, D.pek ? D.pek.x : D.pol + 40 + sin(fr / 90) * 26, g + 1, 1, D.pek ? D.pek.po : 'run' + (fr >> 3 & 3), cos(fr / 90) < 0 && !D.pek ? -1 : 1);
     /* a kiválasztott karakter a középpontban */
-    X.fillStyle = 'rgba(10,4,2,.35)'; X.beginPath(); X.ellipse(hx, g + 4, 30, 5, 0, 0, 7); X.fill(); const q = fr % 520; o.alak(o.ch, o.sz, hx, g + 4, 1.5, q > 300 && q < 350 ? 'win' : q > 430 && q < 480 ? 'spec' : 0); for (const f of D.uto) f();
+    X.fillStyle = 'rgba(10,4,2,.35)'; X.beginPath(); X.ellipse(hx, g + 4, 30, 5, 0, 0, 7); X.fill(); const q = fr % 520; o.alak(o.ch, o.sz, hx, g + 4, max(.8, min(1.5, (g + 1 - D.fel) / 72)) /* a fej nem lóghat a cím mögé */, q > 300 && q < 350 ? 'win' : q > 430 && q < 480 ? 'spec' : 0); for (const f of D.uto) f();
     /* a LOS árnyéka */
     if (L > .3) { X.globalAlpha = min(.42, (L - .3) * .6); rc(0, 0, wt, h, L > .7 ? '#021a10' : '#0c0620'); X.globalAlpha = 1; if (L > .7 && fr % 240 < 5) { X.globalAlpha = .3; for (let i = 0; i < 6; i++) rc(0, (fr * 37 + i * 41) % h, wt, 3, '#5affa0'); X.globalAlpha = 1; } }
     X.restore();
