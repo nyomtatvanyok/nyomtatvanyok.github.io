@@ -5601,7 +5601,7 @@ const MEZOK = {
 };
 const ME = { ft: 'Ft', db: 'db', ora: 'óra', szam: '', szoveg: '' };
 // Szokatlan adatok figyelése (a szabályok lent, a „Szokatlan adatok” résznél)
-const SZOKATLAN_MEZOK = ['navVevo', 'kartya', 'kosar', 'munkaora', 'probaora', 'szendvicsOra', 'kavegep', 'fagyigep', 'borravalo', 'kave', 'kifli', 't2', 'navTeljes'];
+const SZOKATLAN_MEZOK = ['navVevo', 'kartya', 'kosar', 'munkaora', 'probaora', 'szendvicsOra', 'kavegep', 'fagyigep', 'borravalo', 'kave', 'kifli', 't2', 'navTeljes', 't4'];
 const HATAR_ALAP = { oraKerdez: 100, oraTilt: 120, borravalo: 30000 };
 const KOSAR_MIN = 300, KOSAR_MAX = 5000, VEVO_ELTERES_SZAZALEK = 10, ORA_UGRAS = 1000;
 const MAX_KIADAS = 11;
@@ -6380,6 +6380,11 @@ function szokatlanok() {
     if (fgN && mezoAktiv('kave') && kv === 0)
       ki.push({ k: 'kave', kerdes: true, szoveg: `⚠ Ma egy kávé sem fogyott? Nézd meg újra az R_keeper jelentést.`,
         pont: `<b>Kávé eladás:</b> <span class="elt-piros"><b>0 db</b></span><small>Ma egy kávé sem fogyott?</small>` }); }
+  { const t4 = n('t4'), t1 = elozoAllas && elozoAllas.t1, ma = isoDatum(allapot.datum);   /* az előző napi maradék a tegnap eltett maradékból fogy: nem lehet több annál (csak ha a tegnapi zárás megvan) */
+    const tegnapE = ma && elozoAllas && elozoAllas.iso && (Date.parse(ma) - Date.parse(elozoAllas.iso)) === 864e5;
+    if (tegnapE && mezoAktiv('t4') && t4 != null && typeof t1 === 'number' && t4 > t1)
+      ki.push({ k: 't4', kerdes: true, szoveg: `⚠ Ez több, mint amennyi maradékot tegnap eltettetek (${szamIr(t1)} Ft). Biztosan jó?`,
+        pont: `<b>Előző napi maradék:</b> <span class="elt-piros"><b>${szamIr(t4)} Ft</b></span><small>Tegnap csak ${szamIr(t1)} Ft maradékot tettetek el (${elozoAllas.datum}).</small>` }); }
   { const pr = n('probaora'); let o = n('munkaora'); if (szendvicsE() && o != null && n('szendvicsOra') != null) o += n('szendvicsOra');
     if (pr != null && o != null && pr > 0 && pr === o)
       ki.push({ k: 'probaora', kerdes: true, szoveg: `⚠ Próbanapos óra = összes munkaóra. Ma csak próbanapos dolgozott?`,
