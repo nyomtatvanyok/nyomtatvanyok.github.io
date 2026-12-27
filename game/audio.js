@@ -1,7 +1,7 @@
 /* Eredeti 8 bites zene és hangeffektek – minden hangot a böngésző állít elő, nincs hangfájl. */
 (function (G) {
 'use strict';
-let ac, mg, sg, master, nb, p25, p12, timer, song = null, sname = '', step = 0, nt = 0;
+let ac, mg, sg, master, nb, p25, p12, timer, song = null, sname = '', hg = null;
 const A = { music: true, sfx: true, mv: 8, sv: 8, count: {}, notes: 0 };
 const N = { c: 0, d: 2, e: 4, f: 5, g: 7, a: 9, b: 11 };
 const freq = m => 440 * Math.pow(2, (m - 69) / 12);
@@ -239,9 +239,10 @@ function init() {
   const C = G.AudioContext || G.webkitAudioContext; if (!C) return;
   try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
   ac = new C(); A.ctx = ac; master = ac.createDynamicsCompressor(); master.connect(ac.destination);
-  mg = ac.createGain(); sg = ac.createGain(); mg.gain.value = A.mv * .042; sg.gain.value = A.sv * .075; mg.connect(master); sg.connect(master);
+  mg = ac.createGain(); sg = ac.createGain(); mg.gain.value = A.mv * .05; sg.gain.value = A.sv * .075; mg.connect(master); sg.connect(master);
   const pw = d => { const n = 24, r = new Float32Array(n), i = new Float32Array(n); for (let k = 1; k < n; k++) r[k] = 2 / (k * Math.PI) * Math.sin(k * Math.PI * d); return ac.createPeriodicWave(r, i); }; p25 = pw(.25); p12 = pw(.125);
   nb = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = nb.getChannelData(0); let v = 0; for (let i = 0; i < d.length; i++) { if (i % 3 === 0) v = Math.random() * 2 - 1; d[i] = v; }
+  hg = ac.createGain(); mg.disconnect(); mg.connect(hg); hg.connect(master); Z17.be(ac, nb, mg); if (sname) Z17.dal(sname, song);
   timer = setInterval(tick, 50);
 }
 function osc(w, f0, f1, t, d, v, out) {
@@ -250,20 +251,7 @@ function osc(w, f0, f1, t, d, v, out) {
   g.gain.setValueAtTime(v, t); g.gain.setValueAtTime(v, t + d * .6); g.gain.linearRampToValueAtTime(.0001, t + d); o.connect(g); g.connect(out); o.start(t); o.stop(t + d + .02);
 }
 function noise(t, d, v, f, out, ty) { const s = ac.createBufferSource(), g = ac.createGain(), b = ac.createBiquadFilter(); s.buffer = nb; s.loop = true; b.type = ty || 'lowpass'; b.frequency.value = f; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d); s.connect(b); b.connect(g); g.connect(out); s.start(t, Math.random() * .5); s.stop(t + d); }
-function tick() {
-  if (!song || !ac || ac.state !== 'running') return;
-  if (nt < ac.currentTime) nt = ac.currentTime + .05;
-  while (nt < ac.currentTime + .22) {
-    const s = song, e = 30 / (s.bpm * (A.rate || 1)), i = step % s.len, bar = i >> 3, k = i & 7, c = CH[s.c[bar]], tk = s.m[i];
-    if (A.music) {
-      if (tk !== '.' && tk !== '-') { let l = 1; while (s.m[i + l] === '-' && l < 8) l++; const f = freq(midi(tk)); osc(s.hang || 'p25', f, f, nt, e * l * .92, s.hang ? s.hang === 'triangle' ? .5 : s.hang === 'p25' ? .3 : .17 : .3, mg); A.notes++; }
-      const b = s.bass[k]; if (b !== '.') { const f = freq(36 + (b === '5' ? c[2] - (c[2] > 11 ? 12 : 0) : c[0])); osc('triangle', f, f, nt, e * .85, .55, mg); }
-      const af = freq(60 + c[k % 3] - (c[0] > 6 ? 12 : 0)); osc('p12', af, af, nt, e * .4, .11, mg);
-      const dr = s.dr[k]; if (dr === 'k') osc('triangle', 150, 40, nt, .1, .7, mg); else if (dr === 's') noise(nt, .11, .32, 5000, mg); else if (dr === 'h') noise(nt, .035, .14, 8000, mg, 'highpass');
-    }
-    step++; nt += e;
-  }
-}
+const Z17 = G.Zene17(A), tick = () => Z17.tick();
 const seq = (w, ns, d, v, g) => ns.forEach((n, i) => { if (n) osc(w, freq(midi(n)), 0, ac.currentTime + i * d, d * (g || .95), v, sg); });
 const FX = {
   jump: t => osc('p25', 260, 620, t, .16, .3, sg),
@@ -495,10 +483,13 @@ let last = {};
 A.FX = FX;
 A.unlock = () => { init(); if (ac && ac.state !== 'running') ac.resume().catch(() => {}); };
 A.play = n => { A.count[n] = (A.count[n] || 0) + 1; if (!ac || !A.sfx || ac.state !== 'running' || !FX[n]) return; const t = ac.currentTime; if (last[n] && t - last[n] < .04) return; last[n] = t; FX[n](t); };
-A.song = n => { if (n === sname) return; sname = n; A.cur = n; song = SONGS[n] || null; step = 0; if (ac) nt = ac.currentTime + .08; };
+A.song = n => { if (n === sname) return; sname = n; A.cur = n; song = SONGS[n] || null; Z17.dal(n, song); };
+A.Z = Z17; A.fazis = k => Z17.fazis(k);
+/* a zene lehalkul, amíg a narrátor vagy egy párbeszéd beszél */
+A.halk = m => { A.hk = m; if (hg) { const t = ac.currentTime; hg.gain.cancelScheduledValues(t); hg.gain.setValueAtTime(hg.gain.value, t); hg.gain.linearRampToValueAtTime(m, t + (m < 1 ? .25 : .7)); } };
 /* 10.0: az átálltak hangjai a meglévő hangszerekből */
 A.uj10 = () => { for (const [c, o] of [['los', 'rkeeper'], ['nav', 'elek'], ['sanyi', 'gabor'], ['uzemv', 'hos'], ['eger', 'ragcsi'], ['keny', 'sztal'], ['gomboc', 'lama'], ['oskov', 'mao']]) for (const e of ['spec_', 'h_', 'bl_', 'v1_', 'v2_']) if (!FX[e + c] && FX[e + o]) FX[e + c] = FX[e + o]; };
-A.set = (m, s) => { A.mv = m; A.sv = s; A.music = m > 0; A.sfx = s > 0; if (ac) { mg.gain.value = m * .042; sg.gain.value = s * .075; } };
+A.set = (m, s) => { A.mv = m; A.sv = s; A.music = m > 0; A.sfx = s > 0; if (ac) { mg.gain.setTargetAtTime(m * .05, ac.currentTime, .04); sg.gain.value = s * .075; } };
 A.rate = 1; /* nagykor: a dalok neve üzlethelyszínenként */
 A.hide = h => { if (!ac) return; if (h) ac.suspend(); else ac.resume().catch(() => {}); };
 A.uj10(); G.Snd = A;

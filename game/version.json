@@ -1,27 +1,28 @@
 {
- "v": "16.0.2",
- "cim": "KÉT ÉLETERŐ, EGY MŰSZAK",
- "szoveg": "Minden boss két életerőcsíkot és saját harci tervet kapott. A tizenkét birodalmi pálya pedig korhű, illetve középkori fantasy külsőt.",
+ "v": "17.0.0",
+ "cim": "FRISSEN SÜLT MENÜK, ÚJ ZENE",
+ "szoveg": "Teljesen új főmenü és almenük: mindegyiknek saját helyszíne és hangulata van. Mellé vadonatúj Pékuralom-zene szól, helyszínenként más hangszerekkel.",
  "uj": [
-  "KÉT ÉLETERŐCSÍK MINDEN BOSSNÁL",
-  "KITÉRNEK, HÁRÍTANAK, KIISMERNEK",
-  "SAJÁT VÉGSŐ TÁMADÁS MINDENKINEK",
-  "TIZENKÉT ÚJRARAJZOLT HELYSZÍN",
-  "ÚJ IKON: KÓPÉ ÉS TÜSI"
+  "ÖT FŐ MENÜPONT, ÚJ FŐMENÜ",
+  "MINDEN ALMENÜ SAJÁT HELYSZÍNEN",
+  "SAJÁT PÉKURALOM-FŐTÉMA",
+  "A BOSS 2. CSÍKJÁNÁL ÚJ ZENE",
+  "ZENE, HANG, NARRÁCIÓ KÜLÖN"
  ],
  "reszl": [
-  "Minden főbossnak, minibossnak és párbajellenfélnek két életerőcsíkja van. Az elsőt elfogyasztva jön a végső alak: új támadások, támadássorok, sokszor új aréna.",
-  "Az első csík nem töltődik vissza, és egyetlen hatalmas ütés sem ugorhat át fázist.",
-  "A bossok kitérnek, hárítanak és visszatámadnak. Közelre és távolra mást használnak.",
-  "Ha mindig ugyanazzal ütöd, kiismerik. Válts másik támadásra, és azonnal megtörik.",
-  "A támadássor után látszik a „MOST!” jelzés: ilyenkor nagyobbat sebzel.",
-  "Az első csík végén te is visszakapod az életerőd negyedét.",
-  "A korai bossok csak kicsit nehezebbek, a történet végére viszont igazi ellenfelek lesznek.",
-  "Dzsingisz: mongol sztyeppe, jurták, lovas szekerek. Attila: hun faluközpont cölöpfallal és fapalotával. Hengerik: Tudor királyi konyha.",
-  "Mákus: Ostia kikötői pékségnegyede. Sándwich: az aigai makedón palota. Julius: a köztársaság kori Forum Romanum.",
-  "Középkovász hat pályája részletes középkori fantasyvilág lett, élő tüzekkel, füsttel, víz- és karamelleséssel.",
-  "Új pályaelemek: kávégőzös rézüst, óriás habverő, karamell- és csokoládéragacs, kőmalmok, cölöpkapuk.",
-  "Új alkalmazásikon: Kópé és Tüsi, a játék kabalafigurái.",
-  "A mentések, a karakterek és a rekordok változatlanul megmaradtak."
+  "A főmenüben alul öt pont van: Műszak, Hálózat, Karakterek, Rendkívüli és Napló. A Jelenléti ív, az Akták és a Dicsőségfal a Naplóban lakik.",
+  "A Gyakorlás, a Beszerzés és az Új műszak közvetlenül a főmenüből nyílik. A beállítások, a játékváltó és a frissítés fent, jobbra vannak.",
+  "Beszerzés: raktár, árukártyák, jobbra a kiválasztott áru. Első koppintás kiválaszt, a VÁSÁRLÁS gomb vesz.",
+  "Jelenléti ív: csíptetős pergamen, minden karakter saját FOLYTATOM gombbal.",
+  "Akták: irattárszekrény keresővel és kinyitott dossziéval.",
+  "Kitüntetések: rangod, szűrők, érmék és részletes lap.",
+  "Rendkívüli munka: képes kártyák, külön szabálylappal.",
+  "Beállítások: élő gombelőnézet, zeneelőzetes, külön hangerő a zenének, a hanghatásoknak és a narrációnak.",
+  "Új a szünet, a táska, a pálya vége és a megszakadt műszak képernyője is.",
+  "Új, saját főtéma: a menük, a vidéki és városi üzletek, a birodalmak és Középkovász mind a maga hangszerein játssza.",
+  "A főellenség második életerőcsíkjánál új hangnem, új dallam, kórus és új dobok lépnek be.",
+  "A narráció alatt és a jelenetekben a zene lehalkul, a dalok átúsznak egymásba.",
+  "Gyakorlás közben látod az összes sebzésedet.",
+  "A mentések, a karakterek, a kiflik és a rekordok változatlanul megmaradtak."
  ]
 }
