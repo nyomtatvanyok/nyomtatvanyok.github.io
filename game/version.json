@@ -1,5 +1,5 @@
 {
- "v": "17.0.0",
+ "v": "17.0.1",
  "cim": "FRISSEN SÜLT MENÜK, ÚJ ZENE",
  "szoveg": "Teljesen új főmenü és almenük: mindegyiknek saját helyszíne és hangulata van. Mellé vadonatúj Pékuralom-zene szól, helyszínenként más hangszerekkel.",
  "uj": [
@@ -7,9 +7,10 @@
   "MINDEN ALMENÜ SAJÁT HELYSZÍNEN",
   "SAJÁT PÉKURALOM-FŐTÉMA",
   "A BOSS 2. CSÍKJÁNÁL ÚJ ZENE",
-  "ZENE, HANG, NARRÁCIÓ KÜLÖN"
+  "KÖZÉPKOVÁSZ MÁR AZ ELEJÉTŐL LÁTSZIK"
  ],
  "reszl": [
+  "Középkovász az elejétől látszik a térképen: zárva, kiírva, hány győzelem kell még, és kik közül.",
   "A főmenüben alul öt pont van: Műszak, Hálózat, Karakterek, Rendkívüli és Napló. A Jelenléti ív, az Akták és a Dicsőségfal a Naplóban lakik.",
   "A Gyakorlás, a Beszerzés és az Új műszak közvetlenül a főmenüből nyílik. A beállítások, a játékváltó és a frissítés fent, jobbra vannak.",
   "Beszerzés: raktár, árukártyák, jobbra a kiválasztott áru. Első koppintás kiválaszt, a VÁSÁRLÁS gomb vesz.",
