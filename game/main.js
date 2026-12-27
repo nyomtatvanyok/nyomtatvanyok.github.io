@@ -1,7 +1,7 @@
 /* Lipóti Bakery Adventure – megjelenítés, menük, irányítás, mentés */
 (function () {
 'use strict';
-const VERSION = '17.3.0', ZIP = 'lipoti-bakery-adventure.zip';
+const VERSION = '17.3.1', ZIP = 'lipoti-bakery-adventure.zip';
 const { T, H, tile, solid, WP, EN, BO } = Core, DT = DATA, A = ATLAS, KEY = 'lipoti-bakery-adventure';
 const cv = document.getElementById('c'), X = cv.getContext('2d'), pad = document.getElementById('pad');
 /* negatív sugár ne állíthassa meg a játékot */
@@ -814,7 +814,7 @@ const SCREENS = {
   /* ---- KÖZPONTI BESZERZÉS: működő raktár, öt polc ---- */
   /* ---- SZEMÉLYÜGY: öt lap ---- */
   update() {
-    Fr15.rajz({ upd, ver: VERSION, ch: save.sel, F: M17.F, fejlec: M17.fejlec, tabla: M17.tabla, indit: applyUpd, keres: checkUpd, vissza: () => { upd.st = 'ok'; go('title'); }, kesobb: () => { upd.later = true; Fr15.nyit = 0; go('title'); } }, VW, VH, fr, ins);
+    Fr15.rajz({ upd, ver: VERSION, ch: save.sel, szint: kHal(save.sel).sz - 1, F: M17.F, fejlec: M17.fejlec, tabla: M17.tabla, indit: applyUpd, keres: checkUpd, vissza: () => { upd.st = 'ok'; go('title'); }, kesobb: () => { upd.later = true; Fr15.nyit = 0; go('title'); } }, VW, VH, fr, ins);
   },
   install() {
     scene(); const p = panel('TELEPÍTÉS', port ? 250 : 200), L = isIOS ? ['1. NYISD MEG EZT AZ OLDALT A SAFARIBAN.', '2. KOPPINTS A MEGOSZTÁS GOMBRA (NÉGYZET, FELFELÉ NYÍLLAL).', "3. VÁLASZD: 'FŐKÉPERNYŐHÖZ ADÁS', MAJD 'HOZZÁADÁS'."] : ['1. NYISD MEG A BÖNGÉSZŐ MENÜJÉT (HÁROM PONT).', "2. VÁLASZD: 'TELEPÍTÉS' VAGY 'HOZZÁADÁS A KEZDŐKÉPERNYŐHÖZ'.", '3. ERŐSÍTSD MEG.']; L.push('EZUTÁN INTERNET NÉLKÜL IS MŰKÖDIK!'); let y = p.y + 32; L.forEach((q, i) => { for (const l of wrap(q, 1, p.w - 16)) { txt(l, p.x + 8, y, i === 3 ? COL.go : COL.wh); y += 12; } y += 6; }); btn('VISSZA', p.x + 6, p.y2 - 30, p.w - 12, 25, () => go('title'));
