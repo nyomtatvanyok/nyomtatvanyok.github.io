@@ -1,12 +1,12 @@
 {
- "v": "17.5.1",
- "cim": "ÚJ FRISSÍTÉSI JELENET",
- "szoveg": "A karakter leteszi a fegyverét, minden kezével a lapátot fogja, és az arca is él.",
+ "v": "17.6.0",
+ "cim": "36 ÚJ ELLENFÉL",
+ "szoveg": "A hat birodalom és Középkovász új ellenfelei a látványtervek alapján.",
  "uj": [
-  "MOSOLYGÓ, NEVETŐ ÉS PISLOGÓ ARCOK",
-  "MINDEN KÉZ A LAPÁTON",
-  "VALÓDI KÁVÉSZÜRCSÖLÉS",
-  "GYAKORLÓTÉR MIND A HÁROM SZINTHEZ"
+  "36 ÚJ ELLENFÉL SAJÁT MOZGÁSSAL",
+  "PAJZSOS, LOVAS, ÍJÁSZ, VEZÉR ÉS MÁGUS",
+  "ÉLŐ ARCOK A FRISSÍTÉSI JELENETBEN",
+  "MINDEN KÉZ A LAPÁTON"
  ],
  "reszl": [
   "Az ugró rálépve is feldob.",

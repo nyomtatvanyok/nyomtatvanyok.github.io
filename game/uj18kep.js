@@ -1,0 +1,29 @@
+/* 18 – a két látványtervből kivágott 36 új ellenfél mozgása. A figurák eredeti rajza három-négy rétegre bontva mozog:
+   lábak (lépés), test (lélegzés, dőlés, rándulás), kar a fegyverrel (felhúzás–csapás), pajzs (emelés). */
+(function (G) {
+'use strict';
+const { sin, cos, max, min, abs, PI } = Math, LAP = new Image(); LAP.onload = () => { LAP.ok = 1; }; LAP.src = 'm17/ell18.webp';
+let FEH = 0; const feher = () => { if (!FEH && LAP.ok) { FEH = document.createElement('canvas'); FEH.width = LAP.width; FEH.height = LAP.height; const g = FEH.getContext('2d'); g.drawImage(LAP, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#fff'; g.fillRect(0, 0, FEH.width, FEH.height); } return FEH || LAP; };
+/* név: [magasság, felhúzás szöge, csapás szöge, előretolás, dőlés, lépés szöge] */
+const M = { rakodo: [58, 0, 0, 0, .16, .3], fanklo: [64, -.5, .45, 0, .1, .34], ijasz: [56, 0, 0, 0, -.1, .3], hun: [58, -.9, .75, 5, .12, .3], kurtos: [58, -.25, .1, 0, -.12, .3], keszlet: [62, .5, -.35, 16, .14, .28], pekm: [58, -.75, .5, 7, .1, .3], gardista: [59, -.05, .1, 20, .1, .28], szerzod: [58, -.35, .2, 8, .05, .28], bolcs: [58, -.45, .35, 6, .05, .16], molnar: [58, 0, 0, 0, .05, 0], zsakos: [58, 0, 0, 0, .22, .3], szendo: [64, -.55, .95, 14, .1, .26], parit: [57, -.8, .7, 0, .14, .3], talcas: [58, .1, -.25, 16, .1, .28], legios: [63, -.75, .85, 8, .12, .28], irnok: [56, -.4, .3, 6, .05, .16], raktar: [58, .1, -.12, 22, .14, .28], retes: [49, -.6, .25, 14, .16, .34], moly: [42, 0, 0, 0, .1, 0], meggy: [46, 0, 0, 0, .12, 0], banyasz: [52, -.8, .5, 8, .12, .3], parazsb: [34, 0, 0, 0, .06, .2], kemor: [66, -1, .95, 6, .12, .24], szirupm: [48, -.3, .12, 5, .08, .28], kristaly: [60, -.06, .1, 18, .1, .24], habvero: [58, -.5, .4, 12, .1, .26], lapszorny: [68, -1, .7, 12, .12, .24], spora: [46, 0, 0, 0, .05, .16], gyujto: [55, -.7, .35, 6, .08, .26], kapuor: [61, -.06, .1, 20, .1, .26], ladas: [62, 0, 0, 0, .24, .28], denever: [36, 0, 0, 0, .12, 0], bronz: [60, -.45, .3, 16, .12, .26], teszta: [72, -1, .6, 14, .12, .22], szalam: [42, .3, -.2, 12, .05, .2] };
+const SOT = /^(banyasz|parazsb|kemor|kapuor|ladas|bronz|denever|szalam|habvero|gyujto)$/;
+/* csapás íve: 0–0,5 felhúzás, 0,5–0,62 sújtás, utána visszatérés */
+const iv = (t, a, b) => t < .46 ? a * sin(t / .46 * PI / 2) : t < .6 ? a + (b - a) * (t - .46) / .14 : b * (1 - (t - .6) / .4);
+const U = G.UJ18 = { dol: [], M, kesz: () => LAP.ok };
+/* s: lep (lépésfázis vagy null), tam (0–1 vagy null), ved, rand (találat), fl, fr, rep */
+U.rajz = (X, n, x, y, d, s) => { const L = G.ELL18[n], m = M[n]; if (!L || !LAP.ok) return; const K = s.fl ? feher() : LAP, z = m[0] / L.h, fr = s.fr, t = s.tam, [tx, ty] = L.t, dolt = (t === null || t === undefined ? 0 : iv(t, -m[4] * .8, m[4])) + (s.rand ? -.2 : 0) + (s.lep !== null && s.lep !== undefined ? .04 : 0) + (s.dol || 0), legz = sin(fr / 22) * .008, lep = s.lep === null || s.lep === undefined ? 0 : 1, f = s.lep || 0, bob = lep ? -abs(sin(f)) * L.h * .018 : 0, repul = n === 'moly' || n === 'denever', cs = L.cs, D = (sx, sy, w, h, dx, dy) => { if (w > 0 && h > 0) X.drawImage(K, sx, sy, w, h, dx, dy, w, h); };
+  if (SOT.test(n) && !s.dolt) { /* a sötét figurák mögött halvány derengés, hogy a sötét háttéren is látszódjanak */ const r = m[0] * .72, ga = X.globalAlpha; X.save(); X.translate(x, y - m[0] * .5); X.scale(1, .86); const g = X.createRadialGradient(0, 0, r * .2, 0, 0, r); g.addColorStop(0, 'rgba(255,214,150,.42)'); g.addColorStop(.6, 'rgba(255,190,120,.2)'); g.addColorStop(1, 'rgba(255,180,110,0)'); X.fillStyle = g; X.fillRect(-r, -r, 2 * r, 2 * r); X.restore(); X.globalAlpha = ga; }
+  X.save(); X.translate(x, y); X.scale(d * z * (s.zx || 1), z * (s.zy || 1)); X.translate(-L.w * (n === 'legios' ? .56 : n === 'pekm' || n === 'banyasz' || n === 'habvero' ? .4 : n === 'molnar' ? .45 : .5), -L.h); X.imageSmoothingEnabled = false;
+  /* lábak */
+  if (cs) { const ho = L.h - cs + 7, A = m[5], b = L.os; [[0, b, sin(f), b * .6], [b, L.w - b, -sin(f), b + (L.w - b) * .35]].forEach(([lx, lw, w, px], i) => { X.save(); X.translate(px, cs); X.rotate(lep ? w * A : 0); const em = lep ? max(0, cos(f) * (i ? -1 : 1)) * L.h * .03 : 0; X.translate(-px, -cs - em); D(tx + lx, ty + cs - 7, lw, ho, lx, cs - 7); X.restore(); }); }
+  /* test: a csípő körül dől, a karok vele mozognak */
+  const cx = L.w * .45, cy = cs || L.h * .86; X.translate(cx, cy + bob); X.rotate(dolt); X.scale(1 - legz, 1 + legz); X.translate(-cx, -cy);
+  const kar = (q) => { const [nev, qx, qy, px, py, sx, sy, w, h] = q; let a = 0, tol = 0, tf = 0, ny = 1; if (repul) { const u = sin(fr / (n === 'moly' ? 3.2 : 4.6)); a = nev === 'kar' ? u * .3 : -u * .4; ny = .78 + .3 * abs(cos(fr / (n === 'moly' ? 3.2 : 4.6))); } else if (nev === 'paj') { a = .03 * sin(fr / 20); if (s.ved) { tol = 7; tf = -4; } if (t !== null && t !== undefined && L.d.length < 2) { tol = iv(t, -8, m[3]); a = iv(t, m[1], m[2]); } } else { a = .035 * sin(fr / 19) + (lep ? .05 * sin(f) : 0); if (t !== null && t !== undefined) { a = iv(t, m[1], m[2]); tol = iv(t, -m[3] * .5, m[3]); } }
+    X.save(); X.translate(px + tol, py + tf); X.rotate(a); if (ny !== 1) X.scale(1, ny); X.translate(-px, -py); D(sx, sy, w, h, qx, qy); X.restore(); };
+  if (repul) kar(L.d[0]);
+  D(tx, ty, L.w, cs ? cs + 1 : L.h, 0, 0);
+  if (repul) { if (L.d[1]) kar(L.d[1]); } else for (const q of L.d) kar(q);
+  X.restore(); };
+/* legyőzve: hátrazuhan, elhalványul */
+U.dolRajz = (X, cx, cy) => { U.dol = U.dol.filter(q => q.t++ < 46); for (const q of U.dol) { const u = min(1, q.t / 20), p = max(0, (q.t - 26) / 20); X.globalAlpha = 1 - p; const M9 = M[q.n]; X.save(); X.translate(q.x - cx, q.y - cy); X.rotate(-q.d * u * u * 1.35); U.rajz(X, q.n, 0, (q.t < 20 ? -sin(u * PI) * 9 : 0) + u * 2, q.d, { fr: 0, lep: null, tam: null, rand: 1, dolt: 1, fl: q.t < 4 }); X.restore(); X.globalAlpha = 1; } };
+})(window);
