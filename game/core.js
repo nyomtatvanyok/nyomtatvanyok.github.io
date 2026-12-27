@@ -128,7 +128,7 @@ function create(def, opt) {
   S.goldN = gi; S.mhp += S.lvb * 5; S.hp = S.mhp; if (S.o.timer && S.ch === 'nnorbi') S.o = Object.assign({}, S.o, { timer: S.o.timer * 1.3 });
   S.en.forEach((e, i) => { e.bx = e.x; e.by = e.y; e.id = i; }); S.seed0 = S.seed; S.w0 = S.w; S.enN = S.en.length; S.foE = S.en.filter(e => e.ai !== undefined).map(e => e.id); S.nyit = []; S.items0 = 0;
   S.evT = 540 + Math.floor(rnd(S) * 420);
-  for (const p of S.plats) { p.x = p.bx; p.y = p.by; p.dx = p.dy = 0; p.st = 0; }
+  for (const p of S.plats) { if (p.k === 'm' && p.w === 2 * T && !p.sk && !p.us) { p.w = 3 * T; p.bx -= T / 2; } /* a kétkockás tutaj a nagy alakoknak keskeny volt */ p.x = p.bx; p.y = p.by; p.dx = p.dy = 0; p.st = 0; }
   for (const p of S.pins) p.x = p.bx;
   if (opt.cpi >= 0 && S.cps[opt.cpi]) { /* folytatás mentett ellenőrzőponttól */
     const c = S.cps[opt.cpi]; S.cpi = opt.cpi; S.cp = { x: c.x, y: c.y }; S.h.x = c.x - 6; S.h.y = c.y - 28;
@@ -165,6 +165,7 @@ function moveY(S, o, dy, hero) { /* vissza: 1 talaj, -1 plafon */
   if (dy >= 0) {
     const ty = Math.floor((o.y + o.h) / T);
     for (let r = Math.floor(pb / T); r <= ty; r++) for (let x = x0; x <= x1; x++) { const v = tile(S, x, r); if ((solid(v) || (egyi(v) && pb <= r * T + .01)) && pb <= r * T + 8) { o.y = r * T - o.h; return 1; } }
+    if (hero) { /* a perem szélén a kilógó láb még megtart: csak szabad tetejű talajon, felülről érkezve */ const k = Math.min(5, Math.max(0, (S.talp || 0) - 8)); if (k) for (const X of [o.x - k, o.x + o.w + k - .01]) { const c = Math.floor(X / T); if (c >= x0 && c <= x1) continue; for (let r = Math.floor(pb / T); r <= ty; r++) { const v = tile(S, c, r); if ((solid(v) || egyi(v)) && pb <= r * T + .01 && !zart(tile(S, c, r - 1)) && !zart(tile(S, c, r - 2))) { o.y = r * T - o.h; return 1; } } } }
   } else {
     if (hero) { /* a láda a látható fejhez ér, nem a hős derekához */ const f0 = pb - (S.fej || 66), f1 = f0 + dy, r = Math.floor(f1 / T), al = (r + 1) * T; if (f0 >= al - .01 && f1 < al && r >= 0) { const k = [o.x + o.w / 2, o.x + 2, o.x + o.w - 2].map(x => Math.floor(x / T)).find(x => { const v = tile(S, x, r); return v === 4 || v === 5 || v === 6; }); if (k !== undefined) { bump(S, k, r); o.y -= f1 - al; return -1; } } }
     const ty = Math.floor(o.y / T);
@@ -312,7 +313,8 @@ function step(S, I) {
   if (S.ar >= 0) { const a = S.arenas[S.ar]; if (h.x < a.x0) { h.x = a.x0; h.vx = Math.max(0, h.vx); } if (h.x + h.w > a.x1) { h.x = a.x1 - h.w; h.vx = Math.min(0, h.vx); } }
   if (h.x < 0) h.x = 0;
   const wasG = h.g, pb = h.y + h.h, fv = h.vy; let r = moveY(S, h, h.vy, 1); h.on = -1; h.oid = 0; if (r !== 1 && S.ob.length) { const q = G.Core.obY(S, h, pb); if (q) r = q; }
-  if (r !== 1 && fv >= 0) for (let i = 0; i < S.plats.length; i++) { const p = S.plats[i]; if (h.x + h.w > p.x && h.x < p.x + p.w && pb <= p.y + 5 + Math.max(0, -p.dy) && h.y + h.h >= p.y - (wasG ? 3 : 0)) { h.y = p.y - h.h; h.on = i; r = 1; if (p.k === 'c' && !p.st) { p.st = 1; S.ev.push(['crack', p.x + 8, p.y]); } } }
+  /* a mozgó elemen a látható láb tart meg: alakonként mért talpszélesség */ const tp = Math.max(6, (S.talp || 12) * .85);
+  if (r !== 1 && fv >= 0) for (let i = 0; i < S.plats.length; i++) { const p = S.plats[i], t9 = p.k === 'c' ? Math.min(tp, 7) : tp; /* a ropogós csak attól törik, akinek a súlya rajta van */ if (h.x + 6 + t9 > p.x && h.x + 6 - t9 < p.x + p.w && pb <= p.y + 5 + Math.max(0, -p.dy) && h.y + h.h >= p.y - (wasG ? 3 : 0)) { if (h.on < 0 || Math.abs(p.x + p.w / 2 - h.x - 6) < Math.abs(S.plats[h.on].x + S.plats[h.on].w / 2 - h.x - 6)) { h.y = p.y - h.h; h.on = i; } r = 1; if (p.k === 'c' && !p.st) { p.st = 1; S.ev.push(['crack', p.x + 8, p.y]); } } }
   if (r === 1) { if (!wasG && fv > 2.5) S.ev.push(['land', h.x + 6, h.y + 28]); h.g = 1; h.vy = 0; h.coy = 7; S.combo = 0; } else { if (r === -1) { h.vy = .4; h.spr = 0; } h.g = 0; if (h.coy > 0) h.coy--; }
   h.run += Math.abs(h.vx);
   /* csempe-hatások */

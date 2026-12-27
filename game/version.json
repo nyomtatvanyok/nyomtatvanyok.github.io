@@ -1,12 +1,12 @@
 {
- "v": "18.0.3",
- "cim": "MINDENKI ELFÉR AZ ÉRTEKEZLETEN",
- "szoveg": "A Teljes hálózati értekezleten minden szereplő és felirat teljesen látszik.",
+ "v": "18.0.4",
+ "cim": "BIZTOS TALAJ A LÁBAD ALATT",
+ "szoveg": "Minden alak a saját lábán áll meg, és szélesebbek a mozgó elemek.",
  "uj": [
-  "ÉRTEKEZLET: NÉGY NAGYOBB KÉP EGY LAPON",
-  "FELVÉTEL FEJTŐL TALPIG",
-  "A LÁDÁT FEJJEL ÜTÖD MEG",
-  "SZŰK RÉS HELYETT LÉPCSŐ"
+  "KARAKTERENKÉNT MÉRT TALPSZÉLESSÉG",
+  "SZÉLESEBB MOZGÓ ELEMEK",
+  "ÉRTEKEZLET: MINDENKI BELEFÉR",
+  "FELVÉTEL FEJTŐL TALPIG"
  ],
  "reszl": [
   "A birodalmak pályái sorban nyílnak, a hatodikon vár a vezér.",
