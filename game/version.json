@@ -1,12 +1,12 @@
 {
- "v": "18.0.2",
- "cim": "AMIHEZ HOZZÁÉRSZ, A TIÉD",
- "szoveg": "Az árut már a fejeddel vagy a melleddel is fel tudod venni.",
+ "v": "18.0.3",
+ "cim": "MINDENKI ELFÉR AZ ÉRTEKEZLETEN",
+ "szoveg": "A Teljes hálózati értekezleten minden szereplő és felirat teljesen látszik.",
  "uj": [
+  "ÉRTEKEZLET: NÉGY NAGYOBB KÉP EGY LAPON",
   "FELVÉTEL FEJTŐL TALPIG",
   "A LÁDÁT FEJJEL ÜTÖD MEG",
-  "SZŰK RÉS HELYETT LÉPCSŐ",
-  "TISZTÁBB HÁTTEREK"
+  "SZŰK RÉS HELYETT LÉPCSŐ"
  ],
  "reszl": [
   "A birodalmak pályái sorban nyílnak, a hatodikon vár a vezér.",

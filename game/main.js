@@ -1,7 +1,7 @@
 /* Lipóti Bakery Adventure – megjelenítés, menük, irányítás, mentés */
 (function () {
 'use strict';
-const VERSION = '18.0.2', ZIP = 'lipoti-bakery-adventure.zip';
+const VERSION = '18.0.3', ZIP = 'lipoti-bakery-adventure.zip';
 const { T, H, tile, solid, WP, EN, BO } = Core, DT = DATA, A = ATLAS, KEY = 'lipoti-bakery-adventure';
 const cv = document.getElementById('c'), X = cv.getContext('2d'), pad = document.getElementById('pad');
 /* negatív sugár ne állíthassa meg a játékot */
@@ -81,7 +81,7 @@ function sp(n, x, y, fl, a) { const r = A[n]; if (!r) return; x = RQ(x); y = RQ(
 const spc = (n, cx, by, fl, a) => { const r = A[n]; sp(n, cx - r[2] / 2, by - r[3], fl, a); };
 const fonts = {};
 function font(col) { if (!fonts[col]) { const r = A.font, c = document.createElement('canvas'); c.width = r[2]; c.height = r[3]; const k = c.getContext('2d'); k.drawImage(img, r[0], r[1], r[2], r[3], 0, 0, r[2], r[3]); k.globalCompositeOperation = 'source-in'; k.fillStyle = col; k.fillRect(0, 0, r[2], r[3]); fonts[col] = c; } return fonts[col]; }
-function txt(s, x, y, col, z, al, ol) { if (nagyV) return U10.txt(s, x, y, col, z, al, ol); /* al: 0 bal, 1 közép, 2 jobb */
+function txt(s, x, y, col, z, al, ol) { if (window.TXTKERET) { /* szűk képkeretben a háttér felirata nem lóghat ki: beljebb csúszik, vagy elmarad */ const [a, b] = window.TXTKERET, w = String(s).length * 6 * (z || 1), k = al === 1 ? x - w / 2 : al === 2 ? x - w : x; if (w > b - a || k > b + 20 || k + w < a - 20) return; const d9 = Math.max(a, Math.min(b - w, k)) - k; if (Math.abs(d9) > 12) return; x += d9; } if (nagyV) return U10.txt(s, x, y, col, z, al, ol); /* al: 0 bal, 1 közép, 2 jobb */
   z = z || 1; s = String(s); const w = s.length * 6 * z - z; x = Math.round(al === 1 ? x - w / 2 : al === 2 ? x - w : x); y = Math.round(y);
   const go = (c, dx, dy) => { const f = font(c); for (let i = 0; i < s.length; i++) { const k = FONTCH.indexOf(s[i]); if (k >= 0) X.drawImage(f, k * 6, 0, 5, 10, x + i * 6 * z + dx, y + dy, 5 * z, 10 * z); } };
   if (ol) for (const [a, b] of [[-1, 0], [1, 0], [0, -1], [0, 1], [1, 1], [-1, 1], [1, -1], [-1, -1], [0, 2], [1, 2], [-1, 2]]) go(ol, a * (z > 1 ? z * .5 | 0 || 1 : 1), b * (z > 1 ? z * .5 | 0 || 1 : 1)); go(col || COL.wh, 0, 0); return w;
