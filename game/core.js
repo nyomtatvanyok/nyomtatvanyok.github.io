@@ -180,6 +180,12 @@ function moveY(S, o, dy, hero) { /* vissza: 1 talaj, -1 plafon */
   }
   return 0;
 }
+/* felvétel: az áru akkor is a hősé, ha a látható testéhez ér (fejtől talpig), nem csak a derekához. Falon, ládán és zárt kamrán át nem nyúl */
+function eler(S, i) {
+  const h = S.h, x = h.x + 6, al = h.y + h.h; if (Math.abs(i.x - x) >= 24 || i.y <= al - Math.max(37, S.fej || 66) - 6 || i.y >= al + 7) return 0;
+  const zar = (a, b) => { const v = tile(S, Math.floor(a / T), Math.floor(b / T)); return solid(v) || v === 7 && !S.inFake; }, y0 = h.y + 14, n = Math.ceil(Math.max(Math.abs(i.y - y0), Math.abs(i.x - x)) / 8) || 1;
+  for (let q = 1; q <= n; q++) if (zar(x, y0 + (i.y - y0) * q / n) || zar(x + (i.x - x) * q / n, i.y)) return 0; return 1;
+}
 function gain(S, k, x, y) {
   if (k[1] === '_') { const i = WP.findIndex(w => w.k === k.slice(2)); if (i > 0) { const isNew = !S.am[i]; S.am[i] = Math.min(i === 7 ? 9 : 999, S.am[i] + Math.ceil(WP[i].am * (1 + S.wl[i] * .25))); S.ev.push(['wep', i, x, y, isNew ? 1 : 0]); } else { addSp(S, 35); S.ev.push(['energia', x, y]); } return; }
   if (k === 'heart') { if (S.lives < S.maxLives) S.lives++; else S.score += 500; S.hp = S.mhp; S.ev.push(['heart', x, y]); return; }
@@ -325,7 +331,7 @@ function step(S, I) {
   for (const p of S.pins) if (hit(h, { x: p.x + 3, y: p.y + 2, w: 20, h: 9 })) hurt(S, p.x + 13, 25, 'gep');
   if (S.mode !== 'play') return;
   /* gyűjtés */
-  for (const i of S.it) if (!i.got && Math.abs(i.x - h.x - 6) < 15 && i.y > h.y - 9 && i.y < h.y + h.h + 7) { i.got = 1; if (i.k === 'arany') S.gold[i.g] = 1; gain(S, i.k, i.x, i.y); }
+  for (const i of S.it) if (!i.got && Math.abs(i.x - h.x - 6) < 15 && i.y > h.y - 9 && i.y < h.y + h.h + 7 || !i.got && eler(S, i)) { i.got = 1; if (i.k === 'arany') S.gold[i.g] = 1; gain(S, i.k, i.x, i.y); }
   for (let i = 0; i < S.cps.length; i++) { const c = S.cps[i]; if (i > S.cpi && h.x > c.x - 8 && h.g) { S.cpi = i; S.cp = { x: c.x, y: c.y }; S.ev.push(['cp', c.x, c.y]); } }
   /* főellenség kapu */
   if (S.ar < 0) for (let i = 0; i < S.arenas.length; i++) { const a = S.arenas[i]; if (!a.done && h.x > a.x0 + 24 && h.x < a.x1) { a.on = 1; S.ar = i; if (S.hy) S.hy = null; S.tr = null; if (S.ob.length) S.ob = S.ob.filter(o => !o.hy && (o.x > a.x1 || o.x + o.w < a.x0)); S.en = S.en.filter(e => e.ai !== undefined || e.x > a.x1 || e.x < a.x0); S.ev.push(['boss', a.k]); break; } }
@@ -569,8 +575,8 @@ function quest(S, n, ks, t) {
 }
 function extras(S, h, I) {
   if (S.pm) { if (I.e && !S.pe && !S.pm.a) { S.pm.a = 1; const v = Math.ceil(Math.abs(Math.min(0, S.pm.v)) / 2); S.hp = Math.min(S.mhp, S.hp + v); S.answered = (S.answered || 0) + 1; S.ev.push(['reply', v]); } if (--S.pm.l <= 0) { if (!S.pm.a) S.lat = (S.lat || 0) + 1; S.pm = null; } } S.pe = I.e;
-  if (S.q) { const q = S.q; q.t--; for (const i of q.it) if (!i.got && Math.abs(i.x - h.x - 6) < 16 && Math.abs(i.y - h.y - 14) < 24) { i.got = 1; S.score += S.ch === 'joci' && ITQ.has(i.k) ? 400 : 200; S.ev.push(['qitem', i.k, i.x, i.y, q.it.filter(z => !z.got).length]); } if (q.it.every(i => i.got)) { S.q = null; S.st.q++; S.score += 1500; S.kf += 15; S.hp = Math.min(S.mhp, S.hp + 25); S.ev.push(['questok', q.n]); } else if (q.t <= 0) { S.q = null; S.missed++; S.hp = Math.max(Math.min(S.hp, 5), S.hp - 15); S.ev.push(['questbad', q.n]); } }
-  for (const i of S.needs) if (!i.got && Math.abs(i.x - h.x - 6) < 16 && Math.abs(i.y - h.y - 14) < 24) { i.got = 1; S.score += S.ch === 'joci' && ITQ.has(i.k) ? 1000 : 500; S.kf += 5; S.ev.push(['need', i.k, i.x, i.y, S.needs.filter(z => !z.got).length]); }
+  if (S.q) { const q = S.q; q.t--; for (const i of q.it) if (!i.got && (Math.abs(i.x - h.x - 6) < 16 && Math.abs(i.y - h.y - 14) < 24 || eler(S, i))) { i.got = 1; S.score += S.ch === 'joci' && ITQ.has(i.k) ? 400 : 200; S.ev.push(['qitem', i.k, i.x, i.y, q.it.filter(z => !z.got).length]); } if (q.it.every(i => i.got)) { S.q = null; S.st.q++; S.score += 1500; S.kf += 15; S.hp = Math.min(S.mhp, S.hp + 25); S.ev.push(['questok', q.n]); } else if (q.t <= 0) { S.q = null; S.missed++; S.hp = Math.max(Math.min(S.hp, 5), S.hp - 15); S.ev.push(['questbad', q.n]); } }
+  for (const i of S.needs) if (!i.got && (Math.abs(i.x - h.x - 6) < 16 && Math.abs(i.y - h.y - 14) < 24 || eler(S, i))) { i.got = 1; S.score += S.ch === 'joci' && ITQ.has(i.k) ? 1000 : 500; S.kf += 5; S.ev.push(['need', i.k, i.x, i.y, S.needs.filter(z => !z.got).length]); }
   for (const m of S.minis) if (!m.done && S.ar < 0 && h.g && h.x > m.x) { m.done = 1; S.ev.push(['mini', m.k]); }
   if (S.o.timer) { if (S.cnt === undefined) S.cnt = S.o.timer * 60; if (S.ar < 0 && S.needs.some(q => !q.got) && --S.cnt <= 0) { S.cnt = 3600; S.missed++; S.hp = Math.max(Math.min(S.hp, 5), S.hp - 30); S.ev.push(['event', 'KÉSIK A NYITÁS!', -30]); } }
   if (S.o.fake && !S.fk && S.ar < 0 && h.x > S.goal.x - 74 && h.x < S.goal.x + 40 && S.arenas.every(a => a.done)) { S.fk = 1; let x = S.goal.x - 230, y = 0; while (!(y = groundY(S, x, 40))) x -= 8; S.needs.push({ k: 'beszam', x, y: y - 12 }); S.ev.push(['fake']); }

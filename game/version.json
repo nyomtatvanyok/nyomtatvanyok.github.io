@@ -1,12 +1,12 @@
 {
- "v": "18.0.1",
- "cim": "JAVÍTOTT PÁLYÁK",
- "szoveg": "A ládák fejmagasság fölé kerültek, a szűk rések eltűntek.",
+ "v": "18.0.2",
+ "cim": "AMIHEZ HOZZÁÉRSZ, A TIÉD",
+ "szoveg": "Az árut már a fejeddel vagy a melleddel is fel tudod venni.",
  "uj": [
-  "A LÁDÁT MOST FEJJEL ÜTÖD MEG",
+  "FELVÉTEL FEJTŐL TALPIG",
+  "A LÁDÁT FEJJEL ÜTÖD MEG",
   "SZŰK RÉS HELYETT LÉPCSŐ",
-  "TISZTÁBB HÁTTEREK",
-  "6 BIRODALOM, 36 KÜLÖN PÁLYA"
+  "TISZTÁBB HÁTTEREK"
  ],
  "reszl": [
   "A birodalmak pályái sorban nyílnak, a hatodikon vár a vezér.",
