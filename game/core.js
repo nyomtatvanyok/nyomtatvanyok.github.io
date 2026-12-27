@@ -21,6 +21,32 @@ const BAD = [['MINIMÁLBÉR-EMELÉS!', 30, 30], ['GARANTÁLT BÉRMINIMUM EMELÉS
 const GOOD = [['REKORDFORGALOM!', 30, 50], ['SIKERES ELLENŐRZÉS!', 25, 40], ['HIBÁTLAN LELTÁR!', 30, 30], ['MA NEM KELL NAPI BESZÁMOLÓT ÍRNI!', 50, 50], ['MINDENKI BEÉRT DOLGOZNI!', 40, 40], ['100%-OS ONIR!', 50, 50], ['JÓVÁHAGYOTT SZABADSÁG!', 0, 0, 'elet'], ['A FŐNÖK SZABADSÁGON VAN!', 0, 0, 'god'], ['ELÉGEDETT TÖRZSVÁSÁRLÓK!', 20, 30]];
 
 /* ---------- pályaépítő ---------- */
+/* a felugorható ládák fejmagasság fölé kerülnek: egy sor láda együtt emelkedik, amíg hat szabad sor lesz alatta (a harmadik szintű alakok 88 képpont magasak). A fölötte lebegő áru vele mozog */
+/* két fal közti rés, ahová a nagy alakok nem férnek be, betömődik az alacsonyabb fal magasságáig: lépcső lesz belőle */
+const SZUK = 5;
+function resek(b, w, g) {
+  const mag = x => { let h = 0; while (h < H - 1 && g[(H - 1 - h) * w + x] === 1) h++; return h; }, M = Array.from({ length: w }, (_, x) => mag(x));
+  for (let kor = 0; kor < 3; kor++) for (let x = 1; x < w; x++) {
+    if (!(M[x] > 0 && M[x - 1] - M[x] >= 2)) continue; const al = M[x]; let n = 0; while (x + n < w && n <= SZUK && M[x + n] >= al && M[x + n] < al + 2) n++; if (n > SZUK || x + n >= w || M[x + n] < al + 2) continue;
+    const cel = Math.min(M[x - 1], M[x + n]), y0 = H - cel, X0 = x * T, X1 = (x + n) * T; let ok = 1;
+    for (let i = x; i < x + n; i++) for (let y = y0; y < H - M[i]; y++) if (g[y * w + i]) ok = 0; /* tüske, palló, kamra: marad */
+    for (const L of [b.springs, b.jets, b.cps, b.np, b.minis, b.needs]) for (const q of L) if (q.x > X0 - 8 && q.x < X1 + 8) ok = 0;
+    for (const q of [...b.plats, ...b.pins]) if (q.bx < X1 && q.bx + (q.w || 16) > X0) ok = 0; if (b.goal && b.goal.x > X0 && b.goal.x < X1) ok = 0; for (const a of b.arenas) if (a.x0 < X1 && a.x1 > X0) ok = 0; for (const o of b.o.h5 || []) if (o.x < X1 && o.x + (o.w || 16) > X0 && !['vihar', 'omlas'].includes(o.k)) ok = 0; if (!ok) continue;
+    for (let i = x; i < x + n; i++) { for (let y = y0; y < H - M[i]; y++) g[y * w + i] = 1; const d = (cel - M[i]) * T; for (const q of b.it) if (F16(q.x) === i && q.y > y0 * T - 4) q.y -= d; for (const e of b.en) if (e.ai === undefined && F16(e.x + e.w / 2) === i && e.y + e.h > y0 * T) e.y = y0 * T - e.h; for (const q of b.deco) if (F16(q.x) === i && q.y > y0 * T) q.y = y0 * T; M[i] = cel; }
+  }
+}
+const F16 = v => Math.floor(v / T), SZABAD = 6;
+function ladak(b, w, g) {
+  const lad = v => v === 4 || v === 6, ures = (x, y) => y > (b.indoor ? 2 : 1) && (g[y * w + x] === 0);
+  for (let y = 2; y < H; y++) for (let x = 0; x < w; x++) {
+    if (!lad(g[y * w + x]) || x && lad(g[y * w + x - 1])) continue; let n = 1; while (x + n < w && lad(g[y * w + x + n])) n++;
+    let kell = 0; for (let i = x; i < x + n; i++) { let q = 0; while (y + q + 1 < H && g[(y + q + 1) * w + i] === 0) q++; if (y + q + 1 >= H || g[(y + q + 1) * w + i] === 8) continue; if (q > 0 && q < SZABAD) kell = Math.max(kell, SZABAD - q); }
+    let d = 0; while (d < kell) { let ok = 1; for (let i = x; i < x + n; i++) if (!ures(i, y - d - 1)) ok = 0; if (!ok) break; d++; } if (!d) continue;
+    for (let i = x; i < x + n; i++) { const v = g[y * w + i], a = i + ',' + y, c = b.cont[a]; g[y * w + i] = 0; g[(y - d) * w + i] = v; delete b.cont[a]; b.cont[i + ',' + (y - d)] = c; }
+    const X0 = x * T, X1 = (x + n) * T, Y = y * T; for (const i of b.it) if (i.x > X0 && i.x < X1 && i.y < Y && i.y > Y - 3 * T) i.y -= d * T;
+    for (const e of b.en) if (e.ai === undefined && e.x + e.w / 2 > X0 && e.x + e.w / 2 < X1 && Math.abs(e.y + e.h - Y) < 3) e.y -= d * T;
+  }
+}
 function Builder(theme, indoor) {
   const b = { theme, indoor: !!indoor, cols: [], tiles: [], en: [], it: [], plats: [], springs: [], jets: [], pins: [], deco: [], cps: [], goal: 0, arenas: [], np: [], needs: [], minis: [], shades: [], o: {}, cont: {}, x: 0, sx: 0, h: 3, start: null };
   const abs = (dx, up) => [b.sx + dx, H - b.h - up];
@@ -63,6 +89,7 @@ function Builder(theme, indoor) {
       const w = b.cols.length, grid = new Uint8Array(w * H);
       for (let x = 0; x < w; x++) { const c = b.cols[x]; for (let y = 0; y < H; y++) { if (c > 0 && y >= H - c) grid[y * w + x] = 1; if (c === -1 && y >= H - 1) grid[y * w + x] = 8; if (b.indoor && y < 2) grid[y * w + x] = 1; } }
       for (const [x, y, v] of b.tiles) if (x >= 0 && x < w && y >= 0 && y < H) grid[y * w + x] = v;
+      resek(b, w, grid); ladak(b, w, grid);
       return { theme: b.theme, indoor: b.indoor, w, grid, en: b.en, it: b.it, plats: b.plats, springs: b.springs, jets: b.jets, pins: b.pins, deco: b.deco, cps: b.cps, np: b.np, needs: b.needs, minis: b.minis, shades: b.shades, o: b.o, goal: b.goal, arenas: b.arenas, cont: b.cont, start: { x: 88, y: (H - b.cols[2]) * T } };
     }
   });
@@ -139,6 +166,7 @@ function moveY(S, o, dy, hero) { /* vissza: 1 talaj, -1 plafon */
     const ty = Math.floor((o.y + o.h) / T);
     for (let r = Math.floor(pb / T); r <= ty; r++) for (let x = x0; x <= x1; x++) { const v = tile(S, x, r); if ((solid(v) || (egyi(v) && pb <= r * T + .01)) && pb <= r * T + 8) { o.y = r * T - o.h; return 1; } }
   } else {
+    if (hero) { /* a láda a látható fejhez ér, nem a hős derekához */ const f0 = pb - (S.fej || 66), f1 = f0 + dy, r = Math.floor(f1 / T), al = (r + 1) * T; if (f0 >= al - .01 && f1 < al && r >= 0) { const k = [o.x + o.w / 2, o.x + 2, o.x + o.w - 2].map(x => Math.floor(x / T)).find(x => { const v = tile(S, x, r); return v === 4 || v === 5 || v === 6; }); if (k !== undefined) { bump(S, k, r); o.y -= f1 - al; return -1; } } }
     const ty = Math.floor(o.y / T);
     let bx = -1, best = 99;
     for (let x = x0; x <= x1; x++) { const v = tile(S, x, ty); if (solid(v) || (hero && v === 6 && pt >= (ty + 1) * T - .01)) { const d = Math.abs(x * T + 8 - o.x - o.w / 2); if (d < best) { best = d; bx = x; } } }
@@ -161,7 +189,7 @@ function gain(S, k, x, y) {
 }
 function bump(S, x, y) {
   const i = y * S.w + x, v = S.grid[i]; if (v !== 4 && v !== 6) return;
-  S.grid[i] = 5; S.nyit.push(x + ',' + y); const c = S.cont[x + ',' + y], X = x * T + 8, Y = y * T - 8;
+  S.grid[i] = 5; S.nyit.push(x + ',' + y); const c = S.cont[x + ',' + y], X = x * T + 8, Y = S.h.y > y * T && S.h.y - y * T < 72 && Math.abs(S.h.x + 6 - X) < 22 ? S.h.y + 6 : y * T - 8; /* a ládából kiesik az áru, a hős elkapja */
   S.ev.push(['bump', x, y, v === 6 ? 1 : 0]);
   if (c === 'heart') S.it.push({ k: 'heart', x: X, y: Y, ck: x + ',' + y }); else if (c.slice(0, 5) === 'arany') S.it.push({ k: 'arany', x: X, y: Y, g: +c.slice(5), ck: x + ',' + y }); else gain(S, c, X, Y);
   for (const e of S.en) if (e.ai === undefined && e.x + e.w > x * T && e.x < x * T + T && Math.abs(e.y + e.h - y * T) < 3) kill(S, e);

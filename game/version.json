@@ -1,12 +1,12 @@
 {
- "v": "18.0.0",
- "cim": "HAT BIRODALOM",
- "szoveg": "Harminchat pálya, háromszintű térkép és tizennyolc új kisfőnök.",
+ "v": "18.0.1",
+ "cim": "JAVÍTOTT PÁLYÁK",
+ "szoveg": "A ládák fejmagasság fölé kerültek, a szűk rések eltűntek.",
  "uj": [
-  "6 BIRODALOM, 36 KÜLÖN PÁLYA",
-  "HÁROMSZINTŰ, NAGYÍTHATÓ TÉRKÉP",
-  "18 ÚJ KISFŐNÖK, KÉT ÉLETERŐCSÍKKAL",
-  "SZÉLLÖKÉS ÉS OMLÁS A HÁGÓKON"
+  "A LÁDÁT MOST FEJJEL ÜTÖD MEG",
+  "SZŰK RÉS HELYETT LÉPCSŐ",
+  "TISZTÁBB HÁTTEREK",
+  "6 BIRODALOM, 36 KÜLÖN PÁLYA"
  ],
  "reszl": [
   "A birodalmak pályái sorban nyílnak, a hatodikon vár a vezér.",
