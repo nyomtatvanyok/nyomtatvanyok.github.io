@@ -6520,7 +6520,7 @@ function rajzol(canvas) {
   let FB = 26, FSOR, FKOZ;   // FKOZ: üres hely a pontok között
   let fSorok = [];
   /* két csoport: „Üzletvezetőnek holnap reggel” (pl. váltó visszatöltése) és a területi vezető feladatai; mindkettő saját piros címmel, saját számozással */
-  const fCsop = [{ cim: 'Üzletvezetőnek holnap reggel:', l: feladatok.filter(f => f.uv) }, { cim: `Területi vezetőnek feladat ${feladatNapra()}:`, l: feladatok.filter(f => !f.uv) }].filter(g => g.l.length);
+  const fCsop = [{ cim: `Üzletvezetőnek feladat ${uvNapra()} nyitás előtt:`, l: feladatok.filter(f => f.uv) }, { cim: `Területi vezetőnek feladat ${feladatNapra()}:`, l: feladatok.filter(f => !f.uv) }].filter(g => g.l.length);
   const fTord = (szel) => { fSorok = []; ctx.font = `400 ${FB}px ${TOLL_BETU}`; fCsop.forEach((g, gi) => { fSorok.push({ cim: g.cim, elso: gi === 0 }); g.l.forEach((f, i) => sorokra(ctx, `${i + 1}. ${f.t}`.replace(/(\d) (?=\d{3}\b)/g, '$1\u0001').replace(/(\d) (Ft|óra)/g, '$1\u0001$2'), szel).forEach((t, j) => fSorok.push({ t: t.replace(/\u0001/g, ' '), beh: j > 0, uj: j === 0 && i > 0 }))); }); };   // a számok és a „Ft” nem törnek el
   const margoF = margo * 0.8;   // fent-lent kicsit keskenyebb margó: így nagyobb lehet a táblázat (a keret és a szöveg között marad hely)
   const FBX = margo * 1.25, FBW = W - 2 * FBX;   // a feladatok szövege: a keret mellett is marad levegő
@@ -8474,9 +8474,18 @@ function feladatNapra() {
   const n = new Date(Date.UTC(d.y, d.mo - 1, d.d)).getUTCDay();
   return { 1: 'keddre', 2: 'szerdára', 3: 'csütörtökre', 4: 'péntekre' }[n] || 'hétfőre';
 }
+function uvNapra() {   /* a zárás utáni nap: pl. „12.28. (hétfő) reggel” */
+  const d = datumOlvas(allapot.datum); if (!d) return 'holnap';
+  const t = new Date(Date.UTC(d.y, d.mo - 1, d.d + 1));
+  return `${String(t.getUTCMonth() + 1).padStart(2, '0')}.${String(t.getUTCDate()).padStart(2, '0')}. (${NAPOK[t.getUTCDay()]})`;
+}
 function holnapiFeladatok(e) {
   const ki = []; if (!allapot.bolt) return ki;
-  if (e.valtoVissza > 0) ki.push({ sz: 4, uv: true, t: `Váltópénz visszatöltése: ${szamIr(e.valtoVissza)} Ft. A napi kiadást a váltópénzből fizették: töltsd vissza a kasszába, hogy újra ${szamIr(e.valtoKp + e.valtoVissza)} Ft legyen benne.` });
+  if (e.valtoVissza > 0) {   /* pontosan: mit fizettek, melyik kasszából hiányzik mennyi, mennyit kell visszatenni */
+    const vk = boltValto(allapot.bolt).kasszak.filter(k => k.eredeti != null && k.eredeti > k.ossz);
+    const hova = vk.length === 1 ? ` ${kasszabaNev(vk[0].nev)}` : vk.length > 1 ? ' a kasszákba' : ' a kasszába';
+    ki.push({ sz: 4, uv: true, t: `Tegyél vissza ${szamIr(e.valtoVissza)} Ft váltót${hova}, mert a napi kiadást a váltóból fizették. Így újra ${szamIr(e.valtoKp + e.valtoVissza)} Ft lesz benne.` });
+  }
   const ertek = mk => { const info = mezoInfo[mk]; if (!info) return null; const v = info.auto ? e[mk] : szamOlvas(allapot.ertek[mk]); return v == null || isNaN(v) ? null : v; };
   const ft = v => szamIr(v) + ' Ft', ora = v => szamIr(v, true) + ' óra';
   const szintNev = sz => ['enyhe', 'jelentős', 'kritikus'][sz];
