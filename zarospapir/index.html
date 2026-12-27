@@ -6833,13 +6833,14 @@ function rajzol(canvas) {
     if (r === KICSI_R) kezd = y1 + 2 * s + sorMag / 2;
     if (ENT && nev === 'D15') kezd = y1 + 2 * s + sorMag / 2;   // Enterprise papír: a képlet-magyarázat közvetlenül az eladóra jutó árbevétel alá
     const alapSzin = ctx.fillStyle;
+    const hm = ctx.measureText('H'), capIgazit = vanErtek ? 0 : ((hm.actualBoundingBoxAscent || 0) - (hm.actualBoundingBoxDescent || 0)) / 2;   /* a fekete felirat a nagybetűk magassága szerint kerül a cella közepére (a lelógó szárak helye nem tolja fel) */
     sorok.forEach((s, i) => {
       let x = x1 + pad; ctx.textAlign = 'left';
       if (vanErtek && (c === 1 || c === 4)) { ctx.textAlign = 'right'; x = x2 - pad; }
       if (igazit === 'c' || (!ENT && (nev === 'D21' || nev === 'A15' || nev === 'A31')) || (ENT && (nev === 'A7' || nev === 'A11'))) { ctx.textAlign = 'center'; x = (x1 + x2) / 2; }
       if (nev === ONLINE_C) { ctx.textAlign = 'right'; x = x2 - pad; }
       ctx.fillStyle = alapSzin;
-      ctx.fillText(s, x, kezd + i * sorMag);
+      ctx.fillText(s, x, kezd + i * sorMag + capIgazit);
     });
   };
   LAY.forEach((sor, r) => sor[1].forEach((cell, c) => cellaSzoveg(cell, r, c)));
