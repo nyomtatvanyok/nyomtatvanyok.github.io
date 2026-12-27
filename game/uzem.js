@@ -290,6 +290,6 @@ if (C.Builder) {
 C.uzInit = (S, def, opt) => {
   S.ob = []; S.gp = JSON.parse(JSON.stringify(def.gp || [])); S.be = def.be || []; S.jr = def.jr ? JSON.parse(JSON.stringify(def.jr)) : null; S.lf = []; S.hy = null; S.tr = null; S.gyv = 1; S.rag = 0; S.all = 0; S.lgs = { rek: 0, plusz: 0, teves: 0, ido: 0, hy: 0 }; S.log = opt.log ? 1 : 0;
   for (const o of def.ob || []) { const q = ob(S, o.k, o.x, o.y, o.h ? { h: o.h, y: 0 } : 0); q.g = 1; if (o.jr) q.jr = 1; }
-  if (opt.log) C.szor(S); if (S.cpi >= 0) S.ob = S.ob.filter(o => o.x > S.cp.x + 40 || o.x < S.cp.x - 60);
+  if (opt.log) C.szor(S);
 };
 })(typeof window !== 'undefined' ? window : globalThis);

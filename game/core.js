@@ -71,8 +71,22 @@ function Builder(theme, indoor) {
 
 /* ---------- állapot ---------- */
 const cl = o => JSON.parse(JSON.stringify(o));
+/* a pálya megmaradó nyoma: ami egyszer eltűnt (legyőzött ellenfél, felvett tárgy, összetört láda, kinyitott doboz), folytatáskor sem jön vissza */
+const nyJel = S => [S.w0, S.enN, S.itN, S.obN].join();
+function nyomok(S) {
+  const el = (L, N) => { const v = new Set(L), k = []; for (let i = 0; i < N; i++) if (!v.has(i)) k.push(i); return k; }, ix = (L, f) => L.reduce((a, q, i) => (f(q) && a.push(i), a), []), kint = new Set(S.it.filter(i => i.ck && !i.got).map(i => i.ck));
+  const fo = new Set(S.foE), J = S.jr;
+  return { s: S.seed0, h: nyJel(S), e: el(S.en.filter(e => !e.dead && e.id < 1000).map(e => e.id), S.enN).filter(i => !fo.has(i)), i: el(S.it.filter(i => !i.got && i.n0 !== undefined).map(i => i.n0), S.itN), o: el(S.ob.filter(o => !o.dead && o.n0 !== undefined).map(o => o.n0), S.obN), c: S.nyit.filter(k => !kint.has(k)), n: ix(S.needs, q => q.got), m: ix(S.minis, q => q.done), p: ix(S.np, q => q.used), a: ix(S.arenas, q => q.done), j: J ? [J.kesz ? 1 : 0].concat(ix(J.db, q => q.ok)) : 0, db: S.items };
+}
+function nyomRak(S, P) {
+  S.seed = 1 + Math.floor(Math.random() * 2e9); if (P.h !== nyJel(S)) return; const E = new Set(P.e), I = new Set(P.i), O = new Set(P.o), A = new Set(P.a);
+  S.en = S.en.filter(e => !E.has(e.id) && !(e.ai !== undefined && A.has(e.ai))); for (const i of S.it) if (I.has(i.n0)) { i.got = 1; if (i.k === 'arany') S.gold[i.g] = 1; } S.ob = S.ob.filter(o => !O.has(o.n0));
+  for (const k of P.c) if (S.cont[k] !== undefined) { const [x, y] = k.split(',').map(Number); S.grid[y * S.w + x] = 5; S.nyit.push(k); if (S.cont[k].slice(0, 5) === 'arany') S.gold[+S.cont[k].slice(5)] = 1; }
+  for (const i of P.n) if (S.needs[i]) S.needs[i].got = 1; for (const i of P.m) if (S.minis[i]) S.minis[i].done = 1; for (const i of P.p) if (S.np[i]) S.np[i].used = 1; for (const i of P.a) if (S.arenas[i]) S.arenas[i].done = 1;
+  if (P.j && S.jr) { S.jr.kesz = P.j[0]; for (const i of P.j.slice(1)) if (S.jr.db[i]) S.jr.db[i].ok = 1; } S.items = S.items0 = P.db || 0;
+}
 function create(def, opt) {
-  opt = opt || {};
+  opt = opt || {}; if (opt.ny && opt.ny.s) opt = Object.assign({}, opt, { seed: opt.ny.s });
   const S = {
     lvn: opt.lvn || 0, w: def.w, grid: def.grid.slice(), theme: def.theme, indoor: def.indoor, cont: cl(def.cont),
     en: cl(def.en), it: cl(def.it), plats: cl(def.plats), springs: cl(def.springs), jets: cl(def.jets), pins: cl(def.pins), cps: cl(def.cps),
@@ -85,7 +99,7 @@ function create(def, opt) {
   for (const k in S.cont) if (S.cont[k] === 'arany') S.cont[k] = 'arany' + gi++; else if (S.cont[k] !== 'heart') S.total++;
   if (S.ch === 'nnorbi') { for (const e of S.en) if (e.k === 'b_norbi') e.k = 'b_norbix'; for (const r of S.arenas) if (r.k === 'b_norbi') r.k = 'b_norbix'; } /* önmaga ellen az értekezlet utáni változat jön */
   S.goldN = gi; S.mhp += S.lvb * 5; S.hp = S.mhp; if (S.o.timer && S.ch === 'nnorbi') S.o = Object.assign({}, S.o, { timer: S.o.timer * 1.3 });
-  S.en.forEach((e, i) => { e.bx = e.x; e.by = e.y; e.id = i; });
+  S.en.forEach((e, i) => { e.bx = e.x; e.by = e.y; e.id = i; }); S.seed0 = S.seed; S.w0 = S.w; S.enN = S.en.length; S.foE = S.en.filter(e => e.ai !== undefined).map(e => e.id); S.nyit = []; S.items0 = 0;
   S.evT = 540 + Math.floor(rnd(S) * 420);
   for (const p of S.plats) { p.x = p.bx; p.y = p.by; p.dx = p.dy = 0; p.st = 0; }
   for (const p of S.pins) p.x = p.bx;
@@ -94,6 +108,7 @@ function create(def, opt) {
     S.arenas.forEach((a, i) => { if (a.x1 <= c.x) { a.done = 1; S.en = S.en.filter(e => e.ai !== i); } });
   }
   S.ob = []; S.lf = []; S.gp = []; if (G.Core.uzInit) G.Core.uzInit(S, def, opt);
+  S.it.forEach((i, n) => i.n0 = n); S.ob.forEach((o, n) => o.n0 = n); S.itN = S.it.length; S.obN = S.ob.length; if (opt.ny && opt.ny.s) nyomRak(S, opt.ny); if (S.cpi >= 0) S.ob = S.ob.filter(o => o.x > S.cp.x + 40 || o.x < S.cp.x - 60);
   if (opt.gold) { S.gold = opt.gold.slice(); S.it = S.it.filter(i => i.k !== 'arany' || !S.gold[i.g]); }
   return S;
 }
@@ -146,9 +161,9 @@ function gain(S, k, x, y) {
 }
 function bump(S, x, y) {
   const i = y * S.w + x, v = S.grid[i]; if (v !== 4 && v !== 6) return;
-  S.grid[i] = 5; const c = S.cont[x + ',' + y], X = x * T + 8, Y = y * T - 8;
+  S.grid[i] = 5; S.nyit.push(x + ',' + y); const c = S.cont[x + ',' + y], X = x * T + 8, Y = y * T - 8;
   S.ev.push(['bump', x, y, v === 6 ? 1 : 0]);
-  if (c === 'heart') S.it.push({ k: 'heart', x: X, y: Y }); else if (c.slice(0, 5) === 'arany') S.it.push({ k: 'arany', x: X, y: Y, g: +c.slice(5) }); else gain(S, c, X, Y);
+  if (c === 'heart') S.it.push({ k: 'heart', x: X, y: Y, ck: x + ',' + y }); else if (c.slice(0, 5) === 'arany') S.it.push({ k: 'arany', x: X, y: Y, g: +c.slice(5), ck: x + ',' + y }); else gain(S, c, X, Y);
   for (const e of S.en) if (e.ai === undefined && e.x + e.w > x * T && e.x < x * T + T && Math.abs(e.y + e.h - y * T) < 3) kill(S, e);
 }
 function kill(S, e) {
@@ -536,5 +551,5 @@ function extras(S, h, I) {
     else if (n.k === 'n_arus') { if (S.kf >= 8) { n.used = 1; S.kf -= 8; const w = RW[Math.floor(rnd(S) * RW.length)]; gain(S, 'w_' + WP[w].k, n.x, n.y - 30); S.ev.push(['npc', n, 'JÓ VÉTEL VOLT, FŐNÖK!']); } }
     else if (n.k === 'n_turista') { n.used = 1; S.kf += 8; S.ev.push(['npc', n, 'KÖSZI! +8 KIFLI']); } else if (n.k === 'n_mikulas') { n.used = 1; gain(S, 'w_arany', n.x, n.y - 30); S.ev.push(['npc', n, 'HO-HO! ARANYKIFLI!']); } else if (n.k.startsWith('n_dolgozo')) { n.used = 1; S.hp = Math.min(S.mhp, S.hp + 15); S.ev.push(['npc', n, 'HAJRÁ, FŐNÖK! +15 HP']); } }
 }
-G.Core = { lat12, TEAM, LEG, CHR, TECH, XL, ITQ, NW, RW, wps, EN, BO, WP, HPS, ES, doTask, freeze, clearBad, dmg, kill, hurt, spawn, shoot, phys, foot, edge, moveX, moveY, rnd, hit, newTasks, bossDead, quest, message, groundY, gain, untow, BAD, GOOD, T, H, PTS, Builder, create, step, tile, solid };
+G.Core = { nyomok, bump, lat12, TEAM, LEG, CHR, TECH, XL, ITQ, NW, RW, wps, EN, BO, WP, HPS, ES, doTask, freeze, clearBad, dmg, kill, hurt, spawn, shoot, phys, foot, edge, moveX, moveY, rnd, hit, newTasks, bossDead, quest, message, groundY, gain, untow, BAD, GOOD, T, H, PTS, Builder, create, step, tile, solid };
 })(typeof window !== 'undefined' ? window : globalThis);
