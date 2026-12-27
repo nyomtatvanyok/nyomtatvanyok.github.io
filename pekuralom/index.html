@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pékuralom – friss telepítés</title>
+<link rel="icon" href="../game/icons/kt-192.png">
+<style>*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#1b0609;color:#ffe9c0;font:17px/1.5 system-ui,sans-serif;display:flex;align-items:center;justify-content:center;padding:20px;text-align:center}main{max-width:420px;width:100%}img{width:190px;height:190px;border-radius:44px}h1{font-size:26px;margin:16px 0 6px}p{margin:8px 0}#a{color:#ffd84a;font-weight:700}button{margin-top:16px;width:100%;padding:16px;border:0;border-radius:12px;background:#ff8f2a;color:#2a0c04;font:700 19px system-ui,sans-serif}small{color:#c8a07a}</style></head>
+<body><main><img src="../game/icons/kt-512.png?v=3" alt="Kópé és Tüsi"><h1>Pékuralom</h1><p id="a" role="status">Előkészítem a legfrissebb változatot…</p><p id="b"></p><button id="g" hidden></button><p><small>A játékállásod megmarad.</small></p></main>
+<script>
+'use strict';
+const J = new URL('../game/', location.href), a = document.getElementById('a'), b = document.getElementById('b'), g = document.getElementById('g');
+async function keszit() {
+  g.hidden = true; b.textContent = ''; a.textContent = 'Előkészítem a legfrissebb változatot…';
+  try {
+    // előbb ellenőrizzük, hogy a friss változat elérhető; csak utána törlünk bármit
+    const kell = async u => { const r = await fetch(new URL(u, J).href + (u ? '?t=' + Date.now() : 'version.json?t=' + Date.now()), { cache: 'no-store' }); if (!r.ok) throw new Error(u); return r; };
+    const v = (await (await kell('')).json()).v;
+    // csak a játék saját háttérszolgáltatása és tárolója; a mentés (localStorage) és a többi alkalmazás érintetlen
+    if ('serviceWorker' in navigator) for (const r of await navigator.serviceWorker.getRegistrations()) if (r.scope === J.href) await r.unregister();
+    if ('caches' in window) for (const n of await caches.keys()) if (n.startsWith('lipoti-game-')) await caches.delete(n);
+    // a böngésző saját gyorstárát is felfrissítjük
+    const m = await (await fetch(new URL('manifest.webmanifest', J), { cache: 'reload' })).json();
+    await Promise.all(['', 'index.html', 'main.js', 'sw.js'].concat(m.icons.map(i => i.src)).map(u => fetch(new URL(u, J), { cache: 'reload' })));
+    a.textContent = 'Kész! Friss változat: ' + v; b.textContent = 'Nyisd meg a játékot, majd nyomd meg a letöltés gombot (lefelé mutató nyíl, jobb felül).'; g.textContent = 'JÁTÉK MEGNYITÁSA'; g.onclick = () => { location.href = J.href; };
+  } catch (e) { a.textContent = 'Nem sikerült elérni a friss változatot.'; b.textContent = 'Nézd meg az internetkapcsolatot. Semmit nem töröltem.'; g.textContent = 'ÚJRAPRÓBÁLOM'; g.onclick = keszit; }
+  g.hidden = false;
+}
+keszit();
+</script></body></html>
