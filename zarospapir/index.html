@@ -6261,6 +6261,7 @@ function darabHiba([ok, dk, mezo, mi, fonev]) {
   return `⚠ ${mezo} mezőben ${szamIr(o)} Ft van, ezért ${mi} nem lehet 0. Nézd meg a jelentésen, hány ilyen nyugta volt, és azt írd be.`;
 }
 // Forgalom mellett a vevőszám sem lehet 0: NAV (a négy ÁFA-kulcs összege → Vevőszám NAV), R_keeper délelőtt / délután
+const VEVO_MAX = 3000, KOSAR_TILT_MIN = 400, KOSAR_TILT_MAX = 5000;   /* ennél több vevő egy nap nem lehet; ezen kívüli kosárérték biztosan elírás */
 function forgVevoHibak() {
   const n = k => { const x = szamOlvas(allapot.ertek[k]); return x == null || isNaN(x) ? null : x; };
   const navF = ['f0', 'f5', 'f18', 'f27'].reduce((a, k) => a + (n(k) || 0), 0);
@@ -6269,12 +6270,18 @@ function forgVevoHibak() {
   const navFKi = ['f0', 'f5', 'f18', 'f27'].every(k => n(k) != null);
   if (navFKi && navF === 0 && navVOssz > 0) ki.navVevo = `⚠ A NAV-os forgalom 0 Ft volt, ezért nem lehet vevőszám. Írj be 0-t, vagy ha volt vásárló, javítsd a forgalmat.`;
   if (navF > 0 && navVKi && navVOssz <= 0) ki.navVevo = `⚠ A NAV-os forgalom ${szamIr(navF)} Ft, ezért a Vevőszám NAV nem lehet 0. Nézd meg a NAV-os zárás jelentésen, hány vásárló volt, és azt írd be.`;
+  if (navVKi && navVOssz > VEVO_MAX) ki.navVevo = `⚠ A Vevőszám NAV nem lehet ${szamIr(navVOssz, true)}: egy nap legfeljebb ${szamIr(VEVO_MAX, true)} vásárló lehet. Valószínűleg a forgalmat írtad a vevőszám helyére. Ide a vásárlók száma kell, nem a forint.`;
+  else if (navFKi && navF > 0 && navVOssz > navF) ki.navVevo = `⚠ A Vevőszám NAV (${szamIr(navVOssz, true)}) nem lehet több, mint a NAV-os forgalom (${szamIr(navF)} Ft). Valamelyik szám rossz mezőbe került.`;
   const RK = entE() ? ['A', 'az Enterprise POS jelentésen'] : ['Az R_keeper', 'az R_keeper jelentésen'];
   for (const [fk, vk, nap] of [['forgDe', 'vevoDe', 'délelőtti'], ['forgDu', 'vevoDu', 'délutáni']]) {
     const f = n(fk), v = n(vk);
     if (f === 0 && v != null && v > 0) ki[vk] = `⚠ ${RK[0]} ${nap} forgalma 0 Ft volt, ezért nem lehet vevőszám. Írj be 0-t, vagy ha volt vásárló, javítsd a forgalmat.`;
     if (f != null && f > 0 && v != null && v <= 0) ki[vk] = `⚠ ${RK[0]} ${nap} forgalma ${szamIr(f)} Ft, ezért a ${nap} vevőszám nem lehet 0. Nézd meg ${RK[1]}, hány vásárló volt, és azt írd be.`;
+    if (v != null && v > VEVO_MAX) ki[vk] = `⚠ A ${nap} vevőszám nem lehet ${szamIr(v, true)}: egy nap legfeljebb ${szamIr(VEVO_MAX, true)} vásárló lehet. Valószínűleg a forgalmat írtad a vevőszám helyére.`;
+    else if (f != null && f > 0 && v != null && v > f) ki[vk] = `⚠ A ${nap} vevőszám (${szamIr(v, true)}) nem lehet több, mint a ${nap} forgalom (${szamIr(f)} Ft). Valószínűleg felcserélted a forgalmat és a vevőszámot.`;
   }
+  { const vd = n('vevoDe'), vu = n('vevoDu');   /* a kettő együtt sem lehet több a napi maximumnál */
+    if (vd != null && vu != null && vd + vu > VEVO_MAX && !ki.vevoDe && !ki.vevoDu) ki.vevoDu = `⚠ A délelőtti és a délutáni vevőszám együtt ${szamIr(vd + vu, true)}, de egy nap legfeljebb ${szamIr(VEVO_MAX, true)} vásárló lehet. Nézd át újra a két számot.`; }
   return ki;
 }
 /* ---------- Szokatlan adatok: narancs jelzés a mező alatt, beküldéskor „Biztosan jók?” kérdés; a lehetetlen esetek pirosak (tiltás) ---------- */
@@ -6324,6 +6331,10 @@ function tobbletHibak() {
     ki.kartya = `⚠ A kártyás forgalom (SZÉP + bankkártya: ${szamIr(e.kartya)} Ft) nem lehet több, mint ${entE() ? 'a forgalom összesen' : 'az R_keeper forgalom összesen'} (${szamIr(e.forgOssz)} Ft). Valamelyik szám el van írva.`;
   const md = n('megszDb'), nv = n('navVevo');
   if (md != null && nv != null && md > 0 && md > nv) ki.megszDb = `⚠ A nyugta megszakítások száma (${szamIr(md, true)}) nem lehet több, mint a NAV vevőszám (${szamIr(nv, true)}).`;
+  const mo0 = n('megszOssz'), navF = ['f0', 'f5', 'f18', 'f27'].every(k => n(k) != null) ? ['f0', 'f5', 'f18', 'f27'].reduce((a, k) => a + n(k), 0) : null;
+  if (!ki.megszDb && mo0 != null && navF != null && mo0 > 0 && mo0 > navF) ki.megszDb = `⚠ A nyugta megszakítások összege (${szamIr(mo0)} Ft) nem lehet több, mint a NAV-os forgalom (${szamIr(navF)} Ft). Valamelyik szám el van írva.`;
+  if (e.kosar != null && e.kosar > 0 && vevoKitoltve() && !Object.keys(forgVevoHibak()).length && (e.kosar < KOSAR_TILT_MIN || e.kosar > KOSAR_TILT_MAX))
+    ki.kosar = `⚠ A kosárérték ${szamIr(Math.round(e.kosar))} Ft lett. Ez nem lehet (${szamIr(KOSAR_TILT_MIN)} Ft és ${szamIr(KOSAR_TILT_MAX)} Ft között kell lennie). A forgalom vagy a vevőszám biztosan el van írva: nézd át újra.`;
   const fd = n('fizetoDb'), vd = n('vevoDe'), vu = n('vevoDu');
   if (fd != null && fd > 0 && vd != null && vu != null && fd > vd + vu) ki.fizetoDb = `⚠ A ${fizetoKartyas()} nyugták száma (${szamIr(fd, true)}) nem lehet több, mint az R_keeper összes vevője (${szamIr(vd + vu, true)}).`;
   const mo = n('munkaora'), h = boltHatar();
@@ -6338,12 +6349,12 @@ function szokatlanok() {
   const n = k => { const x = szamOlvas(allapot.ertek[k]); return x == null || isNaN(x) ? null : x; };
   const e = szamol(), h = boltHatar(), ki = [];
   const nv = n('navVevo'), rv = e.vevoOssz;
-  if (nv != null && rv != null && vevoKitoltve()) {
+  if (nv != null && rv != null && vevoKitoltve() && !Object.keys(forgVevoHibak()).length) {
     const elt = Math.abs(nv - rv);
     if (elt >= ELTERES_FO)   // 10 fő eltérés felett már piros, villogó jelzés
       ki.push({ k: 'navVevo', villog: true, szoveg: `⚠ Vevőszám eltérés: ${szamIr(elt, true)} fő (NAV ${szamIr(nv, true)} · R_keeper ${szamIr(rv, true)}). Nézd át újra a számokat!` });
   }
-  if (e.kosar != null && e.kosar > 0 && (e.kosar < KOSAR_MIN || e.kosar > KOSAR_MAX))
+  if (e.kosar != null && e.kosar > 0 && (e.kosar < KOSAR_MIN || e.kosar > KOSAR_MAX) && e.kosar >= KOSAR_TILT_MIN && e.kosar <= KOSAR_TILT_MAX && !Object.keys(forgVevoHibak()).length)
     ki.push({ k: 'kosar', kerdes: true, szoveg: `⚠ A kosárérték ${szamIr(Math.round(e.kosar))} Ft lett, ez nagyon szokatlan (általában ${szamIr(KOSAR_MIN)}–${szamIr(KOSAR_MAX)} Ft). Nézd meg a forgalmat és a vevőszámot: lehet, hogy egy szám rossz mezőbe került.`,
       pont: `A <b>kosárérték</b> <span class="elt-piros"><b>${szamIr(Math.round(e.kosar))} Ft</b></span> lett<small>Általában ${szamIr(KOSAR_MIN)}–${szamIr(KOSAR_MAX)} Ft között van.</small>` });
   const mo = n('munkaora');
@@ -7553,7 +7564,11 @@ $('letoltes').addEventListener('click', async () => {
   const hibak = ellenoriz();
   if (hibak.length) {
     hibak.forEach(h => { const li = document.createElement('li'); li.textContent = h; hl.appendChild(li); });
-    hl.hidden = false; uzenet('Javítsd a pirossal jelölt mezőket, utána töltsd le újra.', false); return;
+    hl.hidden = false; uzenet('Javítsd a pirossal jelölt mezőket, utána töltsd le újra.', false);
+    const mutat = () => { const el = document.querySelector('input.rossz:not([readonly])') || document.querySelector('[id^="figy-"]:not([hidden]), .figy-narancs.piros:not([hidden])'); if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); if (el.tagName === 'INPUT') setTimeout(() => el.focus({ preventScroll: true }), 350); } };
+    kerdez('Így nem lehet lezárni', hibak.length > 1 ? `${hibak.length} hibás adat van a zárásban` : 'Hibás adat van a zárásban', '', hibak.slice(0, 4).concat(['Javítsd ki, utána nyomd meg újra a „Zárás elkészítése” gombot.']), 'Mutasd a hibát', mutat,
+      { megse: 'Bezárás', igenOsztaly: 'visszaallit' });   /* lehetetlen adat: nincs „lezárom mégis” gomb */
+    return;
   }
   hl.hidden = true;
   vanZarasKer(true);   // friss lekérdezés: mire a következő ablakot jóváhagyja, megvan a válasz
