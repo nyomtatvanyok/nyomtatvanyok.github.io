@@ -1,16 +1,16 @@
 {
- "v": "17.6.0",
- "cim": "36 ÚJ ELLENFÉL",
- "szoveg": "A hat birodalom és Középkovász új ellenfelei a látványtervek alapján.",
+ "v": "18.0.0",
+ "cim": "HAT BIRODALOM",
+ "szoveg": "Harminchat pálya, háromszintű térkép és tizennyolc új kisfőnök.",
  "uj": [
-  "36 ÚJ ELLENFÉL SAJÁT MOZGÁSSAL",
-  "PAJZSOS, LOVAS, ÍJÁSZ, VEZÉR ÉS MÁGUS",
-  "ÉLŐ ARCOK A FRISSÍTÉSI JELENETBEN",
-  "MINDEN KÉZ A LAPÁTON"
+  "6 BIRODALOM, 36 KÜLÖN PÁLYA",
+  "HÁROMSZINTŰ, NAGYÍTHATÓ TÉRKÉP",
+  "18 ÚJ KISFŐNÖK, KÉT ÉLETERŐCSÍKKAL",
+  "SZÉLLÖKÉS ÉS OMLÁS A HÁGÓKON"
  ],
  "reszl": [
-  "Az ugró rálépve is feldob.",
-  "A gyakorlás nem módosítja a történetet és a mentést.",
-  "A mentések, a karakterek és a kiflik változatlanul megmaradtak."
+  "A birodalmak pályái sorban nyílnak, a hatodikon vár a vezér.",
+  "A régi győzelmek, karakterek és ereklyék megmaradtak.",
+  "Szélben bújj a zsákok mögé."
  ]
 }

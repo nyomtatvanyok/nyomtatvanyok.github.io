@@ -231,6 +231,24 @@ f5_hengerik|n|also|t|A HATODIK FELMONDÁS|.6
 f5_makus|n|zapor|k|MÁKFELHŐ-MEDITÁCIÓ|.58
 f5_sandwich|v|slam3|h|PÁNCÉLOS FALANX|.6
 f5_julius|i|fal|h|VENI, VIDI, ZSEMLE|.62
+m8_futar|r|zigzag|s|KÉZBESÍTÉS MINDEN SAROKRA|.36
+m8_hago|l|res|-|A HEGY FELÉBRED|.4
+m8_maz|r|sav|-|TELJES MÁZOLÁS|.44
+m8_valto|v|ketto|-|HUSZONNÉGY ÓRÁS VÁLTÁS|.42
+m8_nadas|t|gyuru|-|AZ UTOLSÓ MÁSODPERC|.46
+m8_kapuor|n|slam3|-|ZÁRÓRA|.5
+m8_pites|l|zapor|-|TÉTELES PITELELTÁR|.44
+m8_barka|n|zigzag|h|HULLÁMTÖRŐ ROHAM|.48
+m8_cukrasz|b|also|t|KIRÁLYI KINYÚJTÁS|.54
+m8_horrea|n|akna|-|HATEZER ZSÁK|.44
+m8_komalom|n|spiral|h|TELJES ŐRLÉS|.5
+m8_makado|l|vonz|k|A CÉZÁR TIZEDE|.52
+m8_palcas|v|tele3|-|ZÁRÓVIZSGA|.46
+m8_reteg|b|fal|e|HÉTRÉTEGŰ SZENDVICS|.52
+m8_olaj|i|raj|-|MAGZÁPOR|.54
+m8_gall|n|kereszt|-|KÉSZLETKISÖPRÉS|.48
+m8_centurio|v|fal|h|ZSEMLETEKNŐS|.54
+m8_brutus|t|klon|-|HUSZONHÁROM CETLI|.56
 m5_gandal|l|raj|s|A SZÜRKE LISZT VIHARA|.66
 m5_balropi|n|ketto|t|ÁTSÜLT HARAG|.72
 m5_szirup|l|akna|e|ÚJ RECEPTÚRA|.74
