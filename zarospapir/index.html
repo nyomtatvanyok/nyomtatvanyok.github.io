@@ -1004,7 +1004,7 @@ html.bill-nyitva .kezelo-kartya.ku-mod .ku-gorgo { overflow: visible; }
   margin: 0 -24px calc(-22px - var(--also-sav)); padding: 12px 24px calc(22px + var(--also-sav));
   border-top: 1px solid var(--morzsa); border-radius: 0 0 12px 12px; box-shadow: 0 -8px 16px -10px rgba(74,40,16,.25); }
 .qrn-kartya { width: min(860px, 100%); }
-.qrn-lap { width: min(100%, max(280px, calc((100dvh - 360px) * 1.414))); margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(2, auto); aspect-ratio: 297 / 210; background: #fff; border: 2px solid var(--morzsa); border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(74,40,16,.12); }
+.qrn-lap { width: min(100%, max(280px, calc((100dvh - 360px) * 1.414))); margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(2, minmax(0, 1fr)); aspect-ratio: 297 / 210; background: #fff; border: 2px solid var(--morzsa); border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(74,40,16,.12); }
 .qrn-hely { position: relative; display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 0; padding: 0; border: 0; border-right: 1px dashed #aaa; border-bottom: 1px dashed #aaa; background: #fff; cursor: pointer; border-radius: 0; }
 .qrn-hely:nth-child(4n) { border-right: 0; } .qrn-hely:nth-child(n+5) { border-bottom: 0; }
 .qrn-hely img { display: block; width: 100%; height: 100%; object-fit: contain; }
