@@ -5934,7 +5934,7 @@ for (const [csoport, lista] of Object.entries(MEZOK)) {
     hely.appendChild(wrap);
     if (k === 'szendvicsOra' || k === 'cashlink' || k === 'kezikassza' || EUR_MEZOK.has(k)) wrap.hidden = true;   // csak szendvicsüzemes / CASHLINK-es boltban látszik
     if (k === 'boritek') { inp.readOnly = true; inp.tabIndex = -1; inp.classList.add('auto'); }
-    if (['fizetoDb', 'szamlaDb', 'munchDb', 'megszDb', 'utalasDb', 'navVevo', 'vevoDe', 'vevoDu', 'teljesKp'].includes(k)) { const f = document.createElement('p'); f.className = 'hiany-uzenet'; f.id = 'figy-' + k; f.hidden = true; f.setAttribute('role', 'alert'); wrap.appendChild(f); }
+    if (['fizetoDb', 'szamlaDb', 'munchDb', 'megszDb', 'utalasDb', 'euroDb', 'navVevo', 'vevoDe', 'vevoDu', 'teljesKp'].includes(k)) { const f = document.createElement('p'); f.className = 'hiany-uzenet'; f.id = 'figy-' + k; f.hidden = true; f.setAttribute('role', 'alert'); wrap.appendChild(f); }
     if (SZOKATLAN_MEZOK.includes(k)) { const f = document.createElement('p'); f.className = 'figy-narancs'; f.id = 'narancs-' + k; f.hidden = true; f.setAttribute('role', 'status'); wrap.appendChild(f); }
     if (k === 'valtoKp') { const f = document.createElement('p'); f.className = 'hiany-uzenet'; f.id = 'figy-valto'; f.hidden = true; f.setAttribute('role', 'alert'); wrap.appendChild(f); }
     if (CIMLETES.has(k)) {
@@ -6414,12 +6414,14 @@ function darabHiba([ok, dk, mezo, mi, fonev]) {
   if (!mezoAktiv(dk)) return '';   /* pl. „Ft” mező nélküli boltban nincs mit ellenőrizni */
   const o = szamOlvas(allapot.ertek[ok]), db = szamOlvas(allapot.ertek[dk]);
   if (o == null || isNaN(o) || db == null || isNaN(db)) return '';
+  if (VEVO_DB[dk] && db > VEVO_MAX) return '';   /* a napi vevőmaximum hibája (tobbletHibak) az erősebb */
   if (o === 0 && db > 0) return `⚠ ${mezo} 0 Ft volt, ezért nem lehet ${fonev || 'nyugtaszám'}. Írj be 0-t, vagy ha volt ilyen nyugta, javítsd az összeget.`;
   if (o > 0 && db > o) return `⚠ ${mezo} összege ${szamIr(o)} Ft, de ${mi} ${szamIr(db, true)} db. Ez nem lehet: valószínűleg felcserélted az összeget és a darabszámot. Az összeghez a forint, ide a nyugták száma kell (pl. 2 db).`;   /* pl. Nyugati tér 12.22.: 2 Ft és 9 535 db */
   if (o <= 0 || db > 0) return '';
   return `⚠ ${mezo} mezőben ${szamIr(o)} Ft van, ezért ${mi} nem lehet 0. Nézd meg a jelentésen, hány ilyen nyugta volt, és azt írd be.`;
 }
 // Forgalom mellett a vevőszám sem lehet 0: NAV (a négy ÁFA-kulcs összege → Vevőszám NAV), R_keeper délelőtt / délután
+const VEVO_DB = { fizetoDb: '', euroDb: 'Az euróval fizető vevők száma', utalasDb: 'A Ft-tal fizető vevők száma' };   /* vevőszámok, amelyekre a napi maximum érvényes (mint a NAV és az R_keeper vevőszámra) */
 const VEVO_MAX = 3000, KOSAR_TILT_MIN = 400, KOSAR_TILT_MAX = 5000, KIFLI_SZOR = 3, BORRAVALO_TILT = 30000;   /* ennél több vevő egy nap nem lehet; ezen kívüli kosárérték biztosan elírás */
 function forgVevoHibak() {
   const n = k => { const x = szamOlvas(allapot.ertek[k]); return x == null || isNaN(x) ? null : x; };
@@ -6496,6 +6498,8 @@ function tobbletHibak() {
   const rkBeirva = ['forgDe', 'forgDu'].every(k => reszesE(k) ? Array.from({ length: reszDb(k) }, (_, i) => String((allapot.reszek[k] || [])[i] || '').trim() !== '').every(Boolean) : String(allapot.ertek[k] || '').trim() !== '');   // csak ha az R_keeper délelőtti és délutáni forgalma is be van írva (0 is lehet)
   if (rkBeirva && e.kartya != null && e.forgOssz != null && e.kartya > e.forgOssz)
     ki.kartya = `⚠ A kártyás forgalom (SZÉP + bankkártya: ${szamIr(e.kartya)} Ft) nem lehet több, mint ${entE() ? 'a forgalom összesen' : 'az R_keeper forgalom összesen'} (${szamIr(e.forgOssz)} Ft). Valamelyik szám el van írva.`;
+  for (const [k, c] of Object.entries(VEVO_DB)) { const v = n(k); if (mezoAktiv(k) && v != null && v > VEVO_MAX)   /* nincs alsó határ, de egy nap legfeljebb VEVO_MAX vásárló lehet */
+    ki[k] = `⚠ ${k === 'fizetoDb' ? 'A ' + fizetoKartyas() + ' nyugták száma' : c} nem lehet ${szamIr(v, true)}: egy nap legfeljebb ${szamIr(VEVO_MAX, true)} vásárló lehet. Valószínűleg az összeget írtad ide. Ide a vásárlók száma kell.`; }
   const md = n('megszDb'), nv = n('navVevo');
   if (md != null && nv != null && md > 0 && md > nv) ki.megszDb = `⚠ A nyugta megszakítások száma (${szamIr(md, true)}) nem lehet több, mint a NAV vevőszám (${szamIr(nv, true)}).`;
   const mo0 = n('megszOssz'), navF = ['f0', 'f5', 'f18', 'f27'].every(k => n(k) != null) ? ['f0', 'f5', 'f18', 'f27'].reduce((a, k) => a + n(k), 0) : null;
@@ -6506,7 +6510,7 @@ function tobbletHibak() {
     if (penzKesz && e.borravalo != null && e.borravalo > BORRAVALO_TILT)
       ki.borravalo = `⚠ A borravaló ${szamIr(e.borravalo)} Ft lett. Ennyi borravaló nem lehet, így nem lehet lezárni. Valószínűleg kimaradt egy kiadás, rossz a kártyás forgalom, vagy rosszul számoltad le a pénzt. Nézd át újra.`; }
   const fd = n('fizetoDb'), vd = n('vevoDe'), vu = n('vevoDu');
-  if (fd != null && fd > 0 && vd != null && vu != null && fd > vd + vu) ki.fizetoDb = `⚠ A ${fizetoKartyas()} nyugták száma (${szamIr(fd, true)}) nem lehet több, mint az R_keeper összes vevője (${szamIr(vd + vu, true)}).`;
+  if (!ki.fizetoDb && fd != null && fd > 0 && vd != null && vu != null && fd > vd + vu) ki.fizetoDb = `⚠ A ${fizetoKartyas()} nyugták száma (${szamIr(fd, true)}) nem lehet több, mint az R_keeper összes vevője (${szamIr(vd + vu, true)}).`;
   const mo = n('munkaora'), h = boltHatar();
   if (mo === 0 && ((e.navTeljes || 0) > 0 || (e.forgOssz || 0) > 0)) ki.munkaora = `⚠ A ${cimMost('munkaora').replace(/ \(.*/, '').toLowerCase()} nem lehet 0, ha volt forgalom. Írd be, hány órát dolgoztatok összesen.`;
   if (mo != null && mo > h.oraTilt) ki.munkaora = `⚠ ${szamIr(mo, true)} munkaóra egy napra nem lehet. Lehet, hogy kimaradt a vessző? (pl. 28,52)`;
@@ -7184,6 +7188,7 @@ function frissitMostBelso() {
     }
     const tb = tobbletHibak();
     for (const par of DB_PAROK) { const h = darabHiba(par) || tb[par[1]] || '', f = $('figy-' + par[1]); if (f) { f.hidden = !h; f.textContent = h; } const i = $('m-' + par[1]); if (i) i.classList.toggle('rossz', !!h); }
+    { const h = tb.euroDb || '', f = $('figy-euroDb'); if (f) { f.hidden = !h; f.textContent = h; } const i = $('m-euroDb'); if (i) i.classList.toggle('rossz', !!h); }
     const kh = kevesKpHiba(), kf = $('figy-teljesKp');   // a leszámolt pénz kevesebb, mint a váltópénz
     if (kf) { kf.hidden = !kh; kf.textContent = kh; }
     const ki = $('m-teljesKp'); if (ki) ki.classList.toggle('rossz', !!kh);
