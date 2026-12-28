@@ -5601,7 +5601,7 @@ const MEZOK = {
 };
 const ME = { ft: 'Ft', db: 'db', ora: 'óra', szam: '', szoveg: '' };
 // Szokatlan adatok figyelése (a szabályok lent, a „Szokatlan adatok” résznél)
-const SZOKATLAN_MEZOK = ['navVevo', 'kartya', 'kosar', 'munkaora', 'probaora', 'szendvicsOra', 'kavegep', 'fagyigep', 'borravalo', 'kave', 'kifli', 't2', 'navTeljes', 't4', 't1', 't5', 't7', 't8', 't9', 't10', 't11', 't13', 't14', 'szep'];
+const SZOKATLAN_MEZOK = ['navVevo', 'kartya', 'kosar', 'munkaora', 'probaora', 'szendvicsOra', 'kavegep', 'fagyigep', 'borravalo', 'kave', 'kifli', 't2', 'navTeljes', 't4', 't1', 't5', 't7', 't8', 't9', 't10', 't11', 't13', 't14', 'szep', 'bank', 'cashlink'];
 const HATAR_ALAP = { oraKerdez: 100, oraTilt: 120, borravalo: 30000 };
 const KOSAR_MIN = 300, KOSAR_MAX = 5000, VEVO_ELTERES_SZAZALEK = 10, ORA_UGRAS = 1000;
 const MAX_KIADAS = 11;
@@ -6354,6 +6354,23 @@ function tobbletHibak() {
   return ki;
 }
 // Szokatlan, de előfordulhat (narancs jelzés; „kerdes”: beküldéskor rákérdezünk)
+function elirasJeloltek(hiany) {   /* kártyás / CASHLINK összeg, amelyben egy kimaradt vagy két felcserélt számjegy pont a pénztárhiányt adná ki (legfeljebb 1500 Ft borravalóval) */
+  const ki = [];
+  for (const [k, nev] of [['bank', 'Bankkártya'], ['szep', 'SZÉP kártya'], ['cashlink', 'CASHLINK']]) {
+    if (!mezoAktiv(k)) continue;
+    const db = reszesE(k) ? reszDb(k) : 0, rr = allapot.reszek[k] || [], tobb = rr.filter(x => (szamOlvas(x) || 0) > 0).length > 1;   /* a terminál nevét csak akkor írjuk ki, ha több terminálon is van összeg */
+    const lista = db > 0 ? Array.from({ length: db }, (_, i) => [rr[i], tobb ? reszCimke(k, i) : '']) : [[allapot.ertek[k], '']];
+    for (const [x, hol] of lista) {
+      const v = szamOlvas(x); if (v == null || isNaN(v) || v <= 0 || v !== Math.floor(v)) continue;
+      const s = String(v), jo = w => { const d = Number(w) - v; return w[0] !== '0' && d >= hiany && d <= hiany + 1500; };
+      let mod = null;
+      for (let i = 0; i <= s.length && !mod; i++) for (let c = 0; c <= 9 && !mod; c++) if (jo(s.slice(0, i) + c + s.slice(i))) mod = 'kimaradt';
+      for (let i = 0; i < s.length - 1 && !mod; i++) if (jo(s.slice(0, i) + s[i + 1] + s[i] + s.slice(i + 2))) mod = 'csere';
+      if (mod) ki.push({ k, nev, hol, v, mod });
+    }
+  }
+  return ki;
+}
 function szokatlanok() {
   const n = k => { const x = szamOlvas(allapot.ertek[k]); return x == null || isNaN(x) ? null : x; };
   const e = szamol(), h = boltHatar(), ki = [];
@@ -6443,9 +6460,19 @@ function szokatlanok() {
     ki.push({ k, kerdes: true, szoveg: `⚠ ${nev} (${szamIr(most)} Ft) forintra ugyanannyi, mint az előző zárásnál. Nem a tegnapi blokkot írtad be?`,
       pont: `<b>${cim}:</b> <span class="elt-piros"><b>${szamIr(most)} Ft</b></span><small>Forintra ugyanannyi, mint az előző zárásnál (${elozoAllas.datum}). Nem a tegnapi blokkot írtad be?</small>` });
   });
-  if (penzAdatKesz && e.borravaloHiany > 50)
+  if (penzAdatKesz && e.borravaloHiany > 50) {
+    const kpOssz = [['bank', 'bankkártya'], ['szep', 'SZÉP kártya'], ['cashlink', 'CASHLINK']].filter(([k]) => mezoAktiv(k) && n(k) != null).map(([k, nev]) => `${nev} <b>${szamIr(n(k))}&nbsp;Ft</b>`).join(', ');
     ki.push({ k: 'boritek', kerdes: true, szoveg: `⚠ Pénztárhiány: ${szamIr(e.borravaloHiany)} Ft-tal kevesebb a pénz a vártnál. Számold le újra, nézd át a kiadásokat és a kártyát.`,
-      pont: `<b>Pénztárhiány:</b> <span class="elt-piros"><b>${szamIr(e.borravaloHiany)} Ft</b></span><small>Ennyivel kevesebb a pénz a vártnál. Számold le újra, és nézd át a kiadásokat és a kártyás forgalmat.</small>` });
+      pont: `<b>Pénztárhiány:</b> <span class="elt-piros"><b>${szamIr(e.borravaloHiany)} Ft</b></span><small>Ennyivel kevesebb a pénz a vártnál. Számold le újra, nézd át a kiadásokat, és vesd össze a blokkokkal a beírt összegeket${kpOssz ? `: ${kpOssz}` : ''}.</small>` });
+    const jel = e.borravaloHiany >= 5000 && Math.abs(e.elteres || 0) * 2 < e.borravaloHiany ? elirasJeloltek(e.borravaloHiany) : [];   /* kis hiánynál, vagy ha a NAV–R_keeper eltérés magyarázza, nem találgatunk (archívum: Újpest 12.18., Szentendre 12.14.) */   /* archívum: Csillag 12.23. – SZÉP 29 408 Ft helyett 2 948 Ft-ot írtak (kimaradt a 0) → 25 950 Ft „pénztárhiány” */
+    if (jel.length === 1 && !ki.some(x => x.k === jel[0].k)) {
+      const j = jel[0], cs = j.mod === 'csere', mit = cs ? 'felcserélődött két számjegy' : 'kimaradt egy számjegy', hol = j.hol ? ` (${j.hol})` : '',
+        hon = j.k === 'cashlink' ? 'a CASHLINK blokkon' : 'újra a blokkon',
+        mibol = j.hol ? `az egyik ${j.k === 'cashlink' ? 'kassza' : 'terminál'} összeg${cs ? 'ében' : 'éből'}` : (cs ? 'ebben az összegben' : 'ebből az összegből');   /* a pontos helyet a lezáráskori ablak írja ki (3 sorba férjen) */
+      ki.push({ k: j.k, kerdes: true, szoveg: `⚠ Pénztárhiány van. Lehet, hogy ${mibol} ${mit}? Nézd meg ${hon}.`,
+        pont: `<b>${j.nev}${hol}:</b> <span class="elt-piros"><b>${szamIr(j.v)} Ft</b></span><small>Pénztárhiány van. Lehet, hogy ${cs ? 'felcserélődött benne két számjegy' : 'kimaradt belőle egy számjegy'}? Nézd meg ${hon}.</small>` });
+    }
+  }
   if (penzAdatKesz && e.borravalo != null && e.borravalo > h.borravalo && e.borravalo <= BORRAVALO_TILT)
     ki.push({ k: 'borravalo', kerdes: true, szoveg: `⚠ A borravaló ${szamIr(e.borravalo)} Ft lett, ez szokatlanul sok. Kimaradt egy kiadás, vagy rossz a kártyás forgalom?`,
       pont: `A <b>borravaló</b> <span class="elt-piros"><b>${szamIr(e.borravalo)} Ft</b></span> lett<small>Lehet, hogy kimaradt egy kiadás, vagy rossz a kártyás forgalom.</small>` });
