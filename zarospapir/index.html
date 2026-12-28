@@ -571,7 +571,7 @@ details.bb-csoport > summary:focus-visible { outline: 3px solid var(--gomb); out
 /* Ünnepi díszek (hóesés, égősor stb., class="disz"): a kész kép nézetén (képernyőfotó) soha nem látszanak */
 body:has(#kep-keret) #hoeses, body:has(#kep-keret) .disz { display: none !important; }
 /* címletezés, figyelmeztetés és gépelés (saját billentyűzet) közben a díszek (konfetti, hóesés) nem zavarnak */
-body:has(#cimlet-ablak:not([hidden]), #kv-ablak:not([hidden]), #valto-ablak:not([hidden]), #elso-ablak:not([hidden]), #billentyuzet:not([hidden])) .disz, html.bill-nyitva .disz { display: none !important; }
+body:has(#cimlet-ablak:not([hidden]), #kv-ablak:not([hidden]), #valto-ablak:not([hidden]), #elso-ablak:not([hidden]), #billentyuzet:not([hidden]), #tz-ablak:not([hidden]), #zn-ablak:not([hidden])) .disz, html.bill-nyitva .disz { display: none !important; }
 .vk-blokk[hidden], .vk-javit[hidden], .vk-megj[hidden], .vk-info[hidden] { display: none !important; }
 html.bill-nyitva #valto-ablak.vk-mod { z-index: 91; padding-bottom: calc(8px + var(--billentyu-h, 0px)); place-items: end center; }   /* a saját billentyűzet az ablak alatt, nem takarja */
 html.bill-nyitva #valto-ablak.vk-mod .valto-ablak-kartya { max-height: calc(100dvh - 16px - var(--billentyu-h, 0px)); }
@@ -1367,12 +1367,22 @@ body.zt-nem-admin #zt-lista .kuka, body.zt-nem-admin #zn-torol, body.zt-vezeto #
 .tegnapi-gomb .tz-nyil { width: 20px; height: 20px; margin-left: auto; transition: transform .15s; }
 .tegnapi-gomb[aria-expanded="true"] .tz-nyil { transform: rotate(180deg); }
 .tegnapi-gomb span { flex: 1; text-align: center; }
-.tz-lista { list-style: none; margin: 6px 0 0; padding: 0; background: #fff; border: 2px solid var(--morzsa); border-radius: 14px; overflow: hidden; }
-.tz-lista li + li { border-top: 1px solid var(--morzsa); }
-.tz-lista button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 10px 16px; border: 0; background: none; color: var(--kakao); font: 700 18px var(--szoveg); text-align: left; cursor: pointer; }
-.tz-lista button:hover, .tz-lista button:focus-visible { background: var(--krem); outline: none; }
-.tz-lista button b { font-variant-numeric: tabular-nums; }
-.tz-lista button small { font-weight: 600; color: #8a6a4e; font-size: 16px; }
+.tz-lista { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
+.tz-lista[hidden] { display: none; }
+.tz-lista .tz-tipp { margin: 0 2px; color: var(--masodlagos); font-size: 15px; font-weight: 600; }
+.tz-lista button { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 8px 10px 8px 8px; border: 2px solid var(--morzsa); border-radius: 14px; background: #fff; color: var(--kakao); font: 700 18px var(--szoveg); text-align: left; cursor: pointer; box-shadow: 0 2px 0 var(--morzsa); }
+.tz-lista button:hover, .tz-lista button:focus-visible { border-color: var(--barna); background: #fffaf1; outline: none; }
+.tz-lista button:active { transform: translateY(1px); box-shadow: none; }
+.tz-lista .tz-ik { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 10px; background: var(--krem); color: var(--barna); }
+.tz-lista .tz-ik svg { width: 24px; height: 24px; }
+.tz-lista .tz-nap { display: grid; gap: 1px; min-width: 0; }
+.tz-lista .tz-nap b { font-variant-numeric: tabular-nums; font-size: 18px; }
+.tz-lista .tz-nap small { font-weight: 600; color: var(--masodlagos); font-size: 15px; }
+.tz-lista .tz-megnez { display: inline-flex; align-items: center; gap: 4px; padding: 8px 10px 8px 14px; border-radius: 999px; background: var(--barna); color: #fff; font-size: 15px; font-weight: 700; white-space: nowrap; }
+.tz-lista .tz-megnez svg { width: 16px; height: 16px; }
+@media (max-width: 340px) { .tz-lista .tz-ik { display: none; } .tz-lista button { grid-template-columns: minmax(0, 1fr) auto; padding-left: 12px; } .tz-lista .tz-megnez { padding: 8px 8px 8px 12px; } }
+.tz-utasitas { display: flex; align-items: flex-start; gap: 8px; margin: 0; padding: 7px 10px; border-radius: 10px; background: #fff7e0; border: 2px solid #f0d58a; color: var(--kakao); font-size: 14px; line-height: 1.3; }
+.tz-utasitas svg { flex: none; width: 18px; height: 18px; margin-top: 1px; color: var(--barna); }
 .tz-keret { display: flex; overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
 .tz-keret { container-type: size; }
 .tz-keret #tz-kep { display: block; flex: none; width: 100%; height: auto; margin: auto; max-width: calc((100cqh - 4px) * .7069); }   /* teljes szélesség; ha alacsonyabb, függőlegesen középen, ha magasabb, görgethető */
@@ -1394,6 +1404,18 @@ body.zt-nem-admin #zt-lista .kuka, body.zt-nem-admin #zn-torol, body.zt-vezeto #
 .tz-folyamat .betolto-szazalek small { font-size: .5em; margin-left: 2px; }
 .tz-folyamat .betolto-csik { height: 12px; }
 .zn-kartya { width: min(900px, 100%); height: calc(100dvh - 32px); display: flex; flex-direction: column; }
+/* Mai / előző zárás: teljes képernyő, a zárós papír kitölti a felületet; fent egy sor cím és egy rövid utasítás, bezárni a jobb felső X-szel */
+#tz-ablak { padding: 0; background: #fff; overflow: hidden; }
+#tz-ablak .zn-kartya { width: 100%; max-width: none; height: 100vh; height: 100dvh; margin: 0; padding: 0 0 var(--also-sav, 0px); gap: 0; border: 0; border-radius: 0; box-shadow: none; }
+#tz-ablak .belepo-fej { padding: 0 62px 0 12px; min-height: 58px; }
+#tz-ablak .belepo-fej h3 { font-size: 17px; line-height: 1.25; padding: 0; }
+#tz-ablak .zn-al, #tz-ablak .parban { display: none; }
+#tz-ablak .bezar-x { top: 8px; right: 8px; width: 42px; height: 42px; }
+#tz-ablak .tz-utasitas { margin: 0 8px 6px; padding: 5px 8px; font-size: 13px; border-width: 1px; }
+#tz-ablak .tz-utasitas svg { width: 16px; height: 16px; }
+#tz-ablak .tz-keret { min-height: 0; border: 0; border-radius: 0; background: #fff; }
+#tz-ablak .tz-keret #tz-kep { margin: 0 auto auto; }
+@media (max-height: 620px) { #tz-ablak .belepo-fej { min-height: 50px; } #tz-ablak .bezar-x { top: 5px; } #tz-ablak .tz-utasitas { font-size: 12px; padding: 3px 8px; margin-bottom: 4px; } }   /* kis telefonon is minél nagyobb legyen a papír */
 .zn-kartya > .belepo-fej h3 { font-size: 24px; padding-right: 56px; }
 .zn-kartya .parban { flex: none; }
 .zn-al { margin: -6px 0 0; color: var(--masodlagos); font-size: 16px; }
@@ -2714,6 +2736,7 @@ window.ceruzaLap = function (keret) {
     </button>
     <div class="belepo-fej"><h3 id="tz-cim">Tegnapi zárás</h3></div>
     <p class="zn-al" id="tz-al"></p>
+    <p class="tz-utasitas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>A forgalom beküldéséhez <b>készíts képernyőfotót</b>, és <b>a fekete szegély mellett vágd körbe</b>.</span></p>
     <div class="zn-keret tz-keret"><div class="tz-tolto"><div class="tz-folyamat" id="tz-folyamat" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="betolto-gyuru"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="sav" cx="50" cy="50" r="42"/><circle class="telt" id="tz-gyuru" cx="50" cy="50" r="42" stroke-dasharray="263.9" stroke-dashoffset="263.9"/></svg><span class="betolto-szazalek"><span id="tz-szazalek">0</span><small>%</small></span></div><div class="betolto-csik"><i id="tz-csik"></i></div></div><p class="zn-tolt" id="tz-tolt">A zárós papír betöltése</p></div><img id="tz-kep" alt="A bolt előző zárós papírja" hidden></div>
     <div class="parban"><button type="button" class="gomb-fo" id="tz-vissza">Bezárás</button></div>
   </div>
@@ -11009,13 +11032,18 @@ function tzMaKer() {   // csak olvasás: van-e már mai zárás a felhőben (a l
 function tzElsoNap() { return tzMaVan() ? 0 : 1; }
 function tzListaRajz() {
   const ul = $('tz-lista'); ul.textContent = '';
+  const tipp = document.createElement('li'); tipp.setAttribute('role', 'none'); tipp.className = 'tz-tipp'; tipp.textContent = 'Koppints egy napra, és megnyílik az aznapi zárós papír.'; ul.appendChild(tipp);
   const n0 = tzElsoNap();
   for (let n = n0; n < n0 + TZ_NAPOK; n++) {
     const d = tzNapDatum(n), li = document.createElement('li'), g = document.createElement('button');
     li.setAttribute('role', 'none'); g.type = 'button'; g.setAttribute('role', 'menuitem');
-    const b = document.createElement('b'); b.textContent = tzDatumSzoveg(d);
-    const sm = document.createElement('small'); sm.textContent = '– ' + NAPOK[d.getDay()] + (n === 0 ? ' (ma)' : n === 1 ? ' (tegnap)' : '');
-    g.append(b, sm); g.addEventListener('click', () => { tzListaZar(); tzNyit(n); });
+    const nap = NAPOK[d.getDay()];
+    g.innerHTML = '<span class="tz-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>'
+      + '<span class="tz-nap"><b></b><small></small></span><span class="tz-megnez">Megnézem<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
+    g.querySelector('b').textContent = tzDatumSzoveg(d);
+    g.querySelector('small').textContent = nap.charAt(0).toUpperCase() + nap.slice(1) + (n === 0 ? ' (ma)' : n === 1 ? ' (tegnap)' : '');
+    g.setAttribute('aria-label', `${tzDatumSzoveg(d)} ${nap} zárásának megnézése`);
+    g.addEventListener('click', () => { tzListaZar(); tzNyit(n); });
     li.appendChild(g); ul.appendChild(li);
   }
 }
@@ -11070,7 +11098,7 @@ async function tzNyit(nap) {
   if (!allapot.bolt) return;
   nap = Number(nap); if (!(nap >= 0 && nap <= 3)) nap = 1;
   const kertD = tzNapDatum(nap), kertDatum = `${kertD.getFullYear()}.${tzDatumSzoveg(kertD)}`, napNev = NAPOK[kertD.getDay()];
-  tzElozo = $('tz-lista-gomb'); $('tz-cim').textContent = nap === 0 ? 'Mai zárás' : 'Előző zárás'; $('tz-al').textContent = `${allapot.bolt} · ${kertDatum} ${napNev}`;
+  tzElozo = $('tz-lista-gomb'); $('tz-cim').textContent = `${nap === 0 ? 'Mai zárás' : 'Előző zárás'} · ${tzDatumSzoveg(kertD)} ${napNev}`; $('tz-al').textContent = `${allapot.bolt} · ${kertDatum} ${napNev}`;
   const kep = $('tz-kep'), t = $('tz-tolt'); kep.hidden = true; kep.removeAttribute('src'); t.hidden = false; t.textContent = 'A zárós papír betöltése';
   // százalék: a szerver nem jelzi, hol tart, ezért az eltelt időből becsüljük (lassulva 95%-ig), a végén 100%
   const tk = allapot.bolt + '|' + tzDatumSzoveg(kertD), sor = ++tzSor;
@@ -11078,7 +11106,11 @@ async function tzNyit(nap) {
   const ido = () => { const kz = tzKezd.get(tk); return kz ? (Date.now() - kz) / 1000 : 0; };
   tzIdozito = setInterval(() => { const cel = 95 * (1 - Math.exp(-ido() / 2.2)); if (tzP < cel) tzFolyamat(Math.min(cel, tzP + Math.max(0.4, (cel - tzP) * 0.25))); }, 60);
   if (tzUrl) { URL.revokeObjectURL(tzUrl); tzUrl = ''; }
-  $('tz-ablak').hidden = false; $('tz-x').focus();
+  $('tz-ablak').hidden = false; tzIllesztes(); $('tz-x').focus();
+  if (window.visualViewport && visualViewport.scale > 1.01) {   /* két ujjal nagyított lap: a böngésző visszakicsinyít (ahol engedi), utána újra igazítunk */
+    const mv = document.querySelector('meta[name="viewport"]'), eredeti = mv && mv.content;
+    if (mv) { mv.content = eredeti + ', maximum-scale=1'; setTimeout(() => { mv.content = eredeti; tzIllesztes(); }, 350); }
+  }
   const bolt = allapot.bolt;
   try {
     const d = await tzLeker(bolt, nap);
@@ -11091,6 +11123,13 @@ async function tzNyit(nap) {
     kep.onload = () => { setTimeout(() => { if (kep.src !== tzUrl) return; tzFolyamatLeall(false); t.hidden = true; kep.hidden = false; }, 150); };
     kep.src = tzUrl;
   } catch (er) { if (sor !== tzSor) return; tzFolyamatLeall(false); t.textContent = er && er.code === 'BAD' && /Ismeretlen kérés/.test(er.message) ? 'Ez a funkció még nem érhető el (a szervert frissíteni kell).' : '⚠ Nem sikerült betölteni. Ellenőrizd az internetet, és próbáld újra.'; }
+}
+/* Ha a lapot előtte két ujjal kinagyították, az ablak a képernyő látható részéhez igazodik (különben a papír kilógna).
+   Megnyitás után a nagyítás szabad: a papírt ki lehet nagyítani és körbe lehet húzni. */
+function tzIllesztes() {
+  const a = $('tz-ablak'), k = a.querySelector('.zn-kartya'), vv = window.visualViewport;
+  if (!vv || vv.scale <= 1.01) { a.style.removeProperty('left'); a.style.removeProperty('top'); a.style.removeProperty('width'); a.style.removeProperty('height'); a.style.removeProperty('inset'); k.style.removeProperty('height'); return; }
+  a.style.inset = 'auto'; a.style.left = vv.offsetLeft + 'px'; a.style.top = vv.offsetTop + 'px'; a.style.width = vv.width + 'px'; a.style.height = vv.height + 'px'; k.style.height = vv.height + 'px';
 }
 function tzZar() { tzFolyamatLeall(false); $('tz-ablak').hidden = true; if (tzElozo && tzElozo.isConnected) tzElozo.focus(); }
 $('tz-x').addEventListener('click', tzZar); $('tz-vissza').addEventListener('click', tzZar);
