@@ -773,6 +773,11 @@ textarea:focus-visible { outline: 3px solid var(--gomb); outline-offset: 2px; }
 #belepes.nyilik .lakat-test { animation: lakatTest .6s ease-out; transform-origin: 12px 22px; }
 @keyframes lakatKengyel { 0% { transform: translateY(0) rotate(0); } 35% { transform: translateY(-3.5px) rotate(0); } 100% { transform: translateY(-3.5px) rotate(-38deg); } }
 @keyframes lakatTest { 0%, 30% { transform: scale(1); } 55% { transform: scale(1.12); } 100% { transform: scale(1); } }
+#belepo-ablak.nyilik .belepo-fej .kor { background: #2e7d32 !important; transition: background .25s; }
+#belepo-ablak.nyilik #belepo-cim { color: #2e7d32; }
+#belepo-ablak.nyilik .lakat-kengyel { animation: lakatKengyel .9s cubic-bezier(.3,1.3,.5,1) forwards; transform-origin: 16px 11px; }
+#belepo-ablak.nyilik .lakat-test { animation: lakatTest .6s ease-out; transform-origin: 12px 21px; }
+@media (prefers-reduced-motion: reduce) { #belepo-ablak.nyilik .lakat-kengyel { animation-duration: .01s; } #belepo-ablak.nyilik .lakat-test { animation: none; } }
 @media (prefers-reduced-motion: reduce) { #belepes.nyilik .lakat-kengyel { animation-duration: .01s; } #belepes.nyilik .lakat-test { animation: none; } }
 #szerk-ki.megy .kilep-nyil { animation: kilepNyil .48s ease-in forwards; }
 #kilep-fent.megy .kor { animation: kilepKor .42s cubic-bezier(.45,0,.4,1) forwards; position: relative; z-index: 1; }   /* a kör az ikonnal balról jobbra végigcsúszik a gombon */
@@ -2472,7 +2477,7 @@ window.ceruzaLap = function (keret) {
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
     </button>
     <div class="belepo-fej">
-      <span class="kor" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>
+      <span class="kor" aria-hidden="true"><svg viewBox="0 0 24 24"><rect class="lakat-test" x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path class="lakat-kengyel" d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>
       <h3 id="belepo-cim">Vezetői belépés</h3>
     </div>
     <label for="belepo-email">E-mail-cím</label>
@@ -10598,6 +10603,14 @@ function lakatNyit() {   /* sikeres belépés: a Vezetői belépés gomb lakatja
   const lassu = !matchMedia('(prefers-reduced-motion: reduce)').matches;
   return varj(lassu ? 300 : 0).then(() => { g.classList.add('nyilik'); b.textContent = 'Sikeres belépés'; return varj(lassu ? 1300 : 400); }).then(() => { g.classList.remove('nyilik'); b.textContent = regi; });
 }
+function lakatNyitAblak() {   /* sikeres belépés: a belépő ablak fejlécében kinyílik a lakat (kb. 1 mp), a cím „Sikeres belépés” lesz */
+  const a = $('belepo-ablak'), c = $('belepo-cim');
+  if (!a || a.hidden) return Promise.resolve();
+  try { billRejt(); } catch (e) {} if (document.activeElement) document.activeElement.blur();   /* a billentyűzet ne takarja */
+  const regi = c.textContent, lassu = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  a.classList.add('nyilik'); c.textContent = 'Sikeres belépés';
+  return varj(lassu ? 1200 : 400).then(() => { a.classList.remove('nyilik'); c.textContent = regi; });
+}
 function lablecBelepve(be) { $('lablec').hidden = false; $('belepes').hidden = be; $('kilep-fent').hidden = !be; }   /* belépve: a Vezetői belépés helyén a Kijelentkezés */
 document.addEventListener('click', e => {   /* a menü Kijelentkezés csempéje (webes felület): előbb a nyíl kicsúszik, utána a kijelentkezés */
   const g = e.isTrusted && e.target.closest && e.target.closest('#szerk-ki'); if (!g) return;
@@ -12572,7 +12585,7 @@ $('belepo-urlap').addEventListener('submit', async e => {
     const d = await gasHivas('belepes', { email, jelszo });
     await betoltoKesz();
     gasToken = d.token; tarol('zarospapir:token', d.token); tarol('zarospapir:email', email);
-    belepoZar(); await lakatNyit(); belepettBe(Object.assign({ email }, d));
+    await lakatNyitAblak(); belepoZar(); belepettBe(Object.assign({ email }, d));   /* előbb kinyílik a lakat, utána jön a betöltés */
   } catch (err) {
     await betoltoKesz();
     belepoHiba(err.message); $('belepo-jelszo').select();
@@ -12673,6 +12686,8 @@ function cimletNyit(k) {
   const valtoGomb = k === 'teljesKp' && allapot.bolt && boltValto(allapot.bolt).beallitva;   // a teljes készpénz után: rögtön a váltópénz
   $('cimlet-kesz').textContent = valtoGomb ? (boltValto(allapot.bolt).kasszak.length > 1 ? 'Tovább: mit tegyek vissza a kasszákba?' : 'Tovább: mit tegyek vissza a kasszába?') : 'Kész, beírom';
   $('cimlet-nullaz').hidden = valtoGomb; $('cimlet-kesz').classList.toggle('kozep', valtoGomb);
+  if (k === 'teljesKp' && euroE()) $('cimlet-kesz').textContent = 'Tovább: az euró kassza';   /* euró kasszás bolt: a forint után rögtön az euró leszámolása */
+  if (k === 'teljesEur' && euroLanc) { $('cimlet-kesz').textContent = boltValto(allapot.bolt).beallitva ? (boltValto(allapot.bolt).kasszak.length > 1 ? 'Tovább: mit tegyek vissza a kasszákba?' : 'Tovább: mit tegyek vissza a kasszába?') : 'Kész, beírom'; }
   cimletKotelezo = valtoGomb; $('cimlet-x').hidden = true;   // az ablakot nem lehet bezárni: csak a lenti gombbal lehet továbblépni
   cimletKassza = k === 'teljesKp' && valtoGomb ? kasszankentSor() : null; $('cimlet-elozo').hidden = true; $('cimlet-lepes').hidden = true;
   $('cimlet-segit').hidden = false;
@@ -12683,6 +12698,7 @@ function cimletNyit(k) {
   $('cimlet-lista').scrollTop = 0;
   { const c = $('cimlet-cim'); c.tabIndex = -1; c.focus({ preventScroll: true }); }   // ne ugorjon mezőbe, a billentyűzet csak koppintásra jöjjön fel
 }
+let euroLanc = false;   /* a forint leszámolásból jött: az euró után jön a váltópénz ablak */
 let cimletKotelezo = false, cimletKassza = null, cimletLepes = 0, kpSzovegAllapot = null;
 function kpSzovegek() {   /* kasszánkénti leszámolásnál a kezdő ablak és a mező magyarázata is ezt mondja */
   const sor = kasszankentSor(), kulcs = sor ? sor.join(',') : '';
@@ -12709,7 +12725,7 @@ function cimletKasszaMutat() {   /* kasszánkénti leszámolás: melyik kasszán
   sor.forEach((_, j) => { const p = document.createElement('i'); if (j < cimletLepes) p.className = 'kesz'; else if (j === cimletLepes) p.className = 'most'; pontok.appendChild(p); });
   l.append(pontok, szoveg);
   $('cimlet-segit').hidden = true;
-  $('cimlet-kesz').textContent = utolso ? 'Tovább: mit tegyek vissza?' : `Tovább: ${v.kasszak[sor[cimletLepes + 1]].nev}`;
+  $('cimlet-kesz').textContent = utolso ? (euroE() ? 'Tovább: az euró kassza' : 'Tovább: mit tegyek vissza?') : `Tovább: ${v.kasszak[sor[cimletLepes + 1]].nev}`;
   $('cimlet-elozo').hidden = !cimletLepes; $('cimlet-kesz').classList.toggle('kozep', !cimletLepes);
 }
 /* A súgók szövege egységes szóhasználattal jelenik meg (a szerkesztőben mentve így is tárolódik):
@@ -12747,24 +12763,37 @@ $('cimlet-kesz').addEventListener('click', () => {
     const vo = boltValto(allapot.bolt).ossz;
     if (ossz < vo && !vkNyitott()) { kevesValtoMutat(vo, ossz); return; }   /* ha a kiadást a váltóból fizetik, előbb a kiadást kérdezzük (vkKesz ellenőriz) */
   }
+  if (k === 'teljesEur' && euroE() && ossz < euroValto()) { kevesEurMutat(euroValto(), ossz); return; }   // az euró kasszában legalább az euró váltónak lennie kell
   const valtott = k === 'teljesKp' && JSON.stringify(allapot.cimlet[k] || {}) !== JSON.stringify(cimletDb);
   allapot.cimlet[k] = Object.assign({}, cimletDb);
   allapot.ertek[k] = tagolSzoveg(String(ossz));
   $('m-' + k).value = allapot.ertek[k];
   if (valtott) { allapot.ertek.valtoVissza = ''; valtoKimaradtNem = false; }   // más lett a leszámolt pénz: a váltópénzt újra jóvá kell hagyni
-  const valtoUtana = cimletKotelezo;
+  const valtoUtana = k === 'teljesEur' ? euroLanc : cimletKotelezo, euroUtana = k === 'teljesKp' && euroE();
   frissit(); cimletZar();
+  if (k === 'teljesEur') euroLanc = false;
+  if (euroUtana) {   /* euró kasszás bolt: a forint után rögtön az euró kassza leszámolása (nem lehet kihagyni), utána a váltópénz */
+    euroLanc = valtoUtana; if (valtoUtana) { allapot.ertek.valtoVissza = ''; frissit(); }
+    setTimeout(() => { const m = $('m-teljesEur'); if (m) (m.closest('.mezo') || m).scrollIntoView({ block: 'start', behavior: 'instant' }); cimletNyit('teljesEur'); }, 150); return;
+  }
   if (valtoUtana) { allapot.ertek.valtoVissza = ''; frissit(); setTimeout(valtoAblakNyit, 150); }   // mindig felugrik, és mindig újra jóvá kell hagyni
 });
 
 function kevesValtoMutat(valto, ossz, kiadas) {
-  $('kv-szoveg').innerHTML = '';
+  $('kv-szoveg').innerHTML = ''; $('kv-cim').textContent = 'Kevesebb a pénz, mint a váltópénz';
   const p1 = document.createElement('p'); p1.innerHTML = 'A váltópénzed <b></b> összegű.'; p1.querySelector('b').textContent = szamIr(valto) + ' Ft';
   if (kiadas) { p1.innerHTML = 'A kiadás (<b></b>) levonása után is <b></b> váltónak kell maradnia a kasszában.'; p1.querySelectorAll('b')[0].textContent = szamIr(kiadas) + ' Ft'; p1.querySelectorAll('b')[1].textContent = szamIr(valto) + ' Ft'; }
   const p2 = document.createElement('p'); p2.innerHTML = 'Te <b></b> kevesebb összeget rögzítettél.'; p2.querySelector('b').textContent = szamIr(valto - ossz) + ' Ft-tal';
   const p3 = document.createElement('p'); p3.className = 'kv-kerdes'; p3.textContent = 'Számold át újra a pénzt!';
   $('kv-szoveg').append(p1, p2, p3);
   billRejt(); $('kv-ablak').hidden = false; $('kv-ok').focus();
+}
+function kevesEurMutat(valto, ossz) {   /* euró kassza: kevesebb, mint az euró váltó */
+  kevesValtoMutat(valto, ossz);
+  $('kv-cim').textContent = 'Kevesebb az euró, mint az euró váltó';
+  const b = $('kv-szoveg').querySelectorAll('b'); b[0].textContent = eurIr(valto) + ' €'; b[1].textContent = eurIr(Math.round((valto - ossz) * 100) / 100) + ' €-val';
+  $('kv-szoveg').querySelector('p').firstChild.textContent = 'Az euró váltód ';
+  $('kv-szoveg').querySelector('.kv-kerdes').textContent = 'Számold át újra az eurót!';
 }
 $('kv-ok').addEventListener('click', () => {   // újrakezdés: minden beírt címlet törlődik
   $('kv-ablak').hidden = true;
