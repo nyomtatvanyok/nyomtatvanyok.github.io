@@ -5724,7 +5724,7 @@ const EUR_MEZOK = new Set(['teljesEur', 'euro', 'euroDb', 'utalas', 'utalasDb', 
 // Szokatlan adatok figyelése (a szabályok lent, a „Szokatlan adatok” résznél)
 const SZOKATLAN_MEZOK = ['navVevo', 'kartya', 'kosar', 'munkaora', 'probaora', 'szendvicsOra', 'kavegep', 'fagyigep', 'borravalo', 'kave', 'kifli', 't2', 'navTeljes', 't4', 't1', 't5', 't7', 't8', 't9', 't10', 't11', 't13', 't14', 'szep', 'bank', 'cashlink'];
 const HATAR_ALAP = { oraKerdez: 100, oraTilt: 120, borravalo: 30000 };
-const KOSAR_MIN = 300, KOSAR_MAX = 5000, VEVO_ELTERES_SZAZALEK = 10, ORA_UGRAS = 1000;
+const VEVO_ELTERES_SZAZALEK = 10, ORA_UGRAS = 1000;
 const MAX_KIADAS = 11;
 function maxKiadas() { return kezikasszaE() || euroE() ? 9 : MAX_KIADAS; }   // kézi kasszás papíron a Kiadás összesen két sorral feljebb van
 const CIMLETES = new Set(['teljesKp', 'teljesEur']);   // a teljes készpénzt címletenként számolják le; a borítékba tett összeget a gép számolja
@@ -6400,12 +6400,21 @@ function kevesKpHiba() {
   return `⚠ A váltópénzed ${szamIr(boltValto(allapot.bolt).ossz)} Ft, de csak ${szamIr(szamOlvas(allapot.ertek.teljesKp))} Ft-ot rögzítettél (${szamIr(h)} Ft-tal kevesebb). Kattints a mezőre, és számold át újra a pénzt.`;
 }
 function fizetoNev() { return allapot.bolt && boltBeall().navTipus === 'osszekotott' ? 'Dolgozói kártya' : 'Fizető kártya'; }
+function euroDbHiba() {   /* euró kassza: ha van euró forgalom, a vevőszám nem lehet 0 – és 0 € mellett vevő sem lehet (a vevőszám lehet több az összegnél: 0,5 € is lehet egy vásárlás) */
+  if (!mezoAktiv('euroDb')) return '';
+  const o = szamOlvas(allapot.ertek.euro), db = szamOlvas(allapot.ertek.euroDb);
+  if (o == null || isNaN(o) || db == null || isNaN(db)) return '';
+  if (o === 0 && db > 0) return `⚠ Az „Euro (R_keeper)” 0 € volt, ezért nem lehet euróval fizető vevő. Írj be 0-t, vagy ha volt ilyen vevő, javítsd az összeget.`;
+  if (o > 0 && db === 0) return `⚠ Az „Euro (R_keeper)” mezőben ${eurIr(o)} € van, ezért az euróval fizető vevők száma nem lehet 0. Nézd meg az R_keeper jelentésen, hány euróval fizető vevő volt, és azt írd be.`;
+  return '';
+}
 function fizetoKartyas() { return fizetoNev() === 'Dolgozói kártya' ? 'dolgozói kártyás' : 'fizető kártyás'; }   // helyes ragozás: kártyás
 function fizetoDbHiba() {   // ha a fizető / dolgozói kártyán van összeg, a nyugták száma nem lehet 0
   const o = szamOlvas(allapot.ertek.fizeto), db = szamOlvas(allapot.ertek.fizetoDb);
   if (o == null || isNaN(o) || db == null || isNaN(db)) return '';
   const nev = fizetoNev();
   if (o === 0 && db > 0) return `⚠ A „${nev}” 0 Ft volt, ezért nem lehet ${fizetoKartyas()} nyugta. Írj be 0-t, vagy ha volt ilyen nyugta, javítsd az összeget.`;
+  if (o > 0 && db > o && db <= VEVO_MAX) return `⚠ A „${nev}” összege ${szamIr(o)} Ft, de a ${fizetoKartyas()} nyugták száma ${szamIr(db, true)} db. Ez nem lehet: valószínűleg felcserélted az összeget és a darabszámot. Az összeghez a forint, ide a nyugták száma kell.`;   /* mint a számlánál és a MUNCH-nál (3 000 felett a napi maximum hibája jön) */
   if (o <= 0 || db > 0) return '';
   return `⚠ A „${nev}” mezőben ${szamIr(o)} Ft van, ezért a ${fizetoKartyas()} nyugták száma nem lehet 0. Nézd meg az R_keeper jelentésen, hány ilyen nyugta volt, és azt írd be.`;
 }
@@ -6419,7 +6428,7 @@ function darabHiba([ok, dk, mezo, mi, fonev]) {
   if (o == null || isNaN(o) || db == null || isNaN(db)) return '';
   if (VEVO_DB[dk] && db > VEVO_MAX) return '';   /* a napi vevőmaximum hibája (tobbletHibak) az erősebb */
   if (o === 0 && db > 0) return `⚠ ${mezo} 0 Ft volt, ezért nem lehet ${fonev || 'nyugtaszám'}. Írj be 0-t, vagy ha volt ilyen nyugta, javítsd az összeget.`;
-  if (o > 0 && db > o) return `⚠ ${mezo} összege ${szamIr(o)} Ft, de ${mi} ${szamIr(db, true)} db. Ez nem lehet: valószínűleg felcserélted az összeget és a darabszámot. Az összeghez a forint, ide a nyugták száma kell (pl. 2 db).`;   /* pl. Nyugati tér 12.22.: 2 Ft és 9 535 db */
+  if (o > 0 && db > o) return `⚠ ${mezo} összege ${szamIr(o)} Ft, de ${mi} ${szamIr(db, true)} db. Ez nem lehet: valószínűleg felcserélted az összeget és a darabszámot. Az összeghez a forint, ide a nyugták száma kell.`;   /* pl. Nyugati tér 12.22.: 2 Ft és 9 535 db */
   if (o <= 0 || db > 0) return '';
   return `⚠ ${mezo} mezőben ${szamIr(o)} Ft van, ezért ${mi} nem lehet 0. Nézd meg a jelentésen, hány ilyen nyugta volt, és azt írd be.`;
 }
@@ -6548,9 +6557,6 @@ function szokatlanok() {
     if (elt >= ELTERES_FO)   // 10 fő eltérés felett már piros, villogó jelzés
       ki.push({ k: 'navVevo', villog: true, szoveg: `⚠ Vevőszám eltérés: ${szamIr(elt, true)} fő (NAV ${szamIr(nv, true)} · R_keeper ${szamIr(rv, true)}). Nézd át újra a számokat!` });
   }
-  if (e.kosar != null && e.kosar > 0 && (e.kosar < KOSAR_MIN || e.kosar > KOSAR_MAX) && e.kosar >= KOSAR_TILT_MIN && e.kosar <= KOSAR_TILT_MAX && !Object.keys(forgVevoHibak()).length)
-    ki.push({ k: 'kosar', kerdes: true, szoveg: `⚠ A kosárérték ${szamIr(Math.round(e.kosar))} Ft lett, ez nagyon szokatlan. Lehet, hogy a forgalom vagy a vevőszám rossz mezőbe került?`,
-      pont: `A <b>kosárérték</b> <span class="elt-piros"><b>${szamIr(Math.round(e.kosar))} Ft</b></span> lett<small>Általában ${szamIr(KOSAR_MIN)}–${szamIr(KOSAR_MAX)} Ft között van.</small>` });
   { const kv = n('kave'), kf = n('kifli'), nvv = n('navVevo');   /* termék eladás a vevőszámhoz mérve (az archívum alapján a kávé legfeljebb a vevők 68%-a, a kifli legfeljebb 2,3-szorosa volt) */
     if (mezoAktiv('kave') && kv != null && nvv != null && kv > 0 && nvv > 0 && kv >= nvv)
       ki.push({ k: 'kave', kerdes: true, szoveg: `⚠ A kávé eladás (${szamIr(kv, true)} db) ${kv === nvv ? 'pont annyi, mint' : 'több, mint'} a NAV vevőszám (${szamIr(nvv, true)}). Nézd meg újra az R_keeper jelentést.`,
@@ -6655,7 +6661,7 @@ const KIADAS_SEMMIS = new Set(['bolt', 'kiadas', 'koltseg', 'vasarlas', 'vasarol
 function ellenoriz() {
   const hibak = [];
   Object.values(forgVevoHibak()).forEach(h => hibak.push(h.replace(/^⚠ /, '')));
-  for (const fh of [fizetoDbHiba(), ...DB_PAROK.map(darabHiba)]) if (fh) hibak.push(fh.replace(/^⚠ /, ''));
+  for (const fh of [fizetoDbHiba(), euroDbHiba(), ...DB_PAROK.map(darabHiba)]) if (fh) hibak.push(fh.replace(/^⚠ /, ''));
   { const tb = tobbletHibak(); for (const k of Object.keys(tb)) if (!(k === 'megszDb' && darabHiba(DB_PAROK[2])) && !(k === 'fizetoDb' && fizetoDbHiba())) hibak.push(tb[k].replace(/^⚠ /, '')); }
   if (allapot.bolt && mezoAktiv('hibas') && rontottValasz() === 'igen') {   // „Volt rontott nyugtám”: egyik összeg sem lehet 0
     const r = allapot.reszek.hibas || [];
@@ -7191,7 +7197,7 @@ function frissitMostBelso() {
     }
     const tb = tobbletHibak();
     for (const par of DB_PAROK) { const h = darabHiba(par) || tb[par[1]] || '', f = $('figy-' + par[1]); if (f) { f.hidden = !h; f.textContent = h; } const i = $('m-' + par[1]); if (i) i.classList.toggle('rossz', !!h); }
-    { const h = tb.euroDb || '', f = $('figy-euroDb'); if (f) { f.hidden = !h; f.textContent = h; } const i = $('m-euroDb'); if (i) i.classList.toggle('rossz', !!h); }
+    { const h = tb.euroDb || euroDbHiba() || '', f = $('figy-euroDb'); if (f) { f.hidden = !h; f.textContent = h; } const i = $('m-euroDb'); if (i) i.classList.toggle('rossz', !!h); }
     const kh = kevesKpHiba(), kf = $('figy-teljesKp');   // a leszámolt pénz kevesebb, mint a váltópénz
     if (kf) { kf.hidden = !kh; kf.textContent = kh; }
     const ki = $('m-teljesKp'); if (ki) ki.classList.toggle('rossz', !!kh);
