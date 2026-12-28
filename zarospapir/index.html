@@ -1000,6 +1000,8 @@ html.vezeto-mod .bevezeto, html.vezeto-mod #l-bolt, html.vezeto-mod #l-datum, ht
 .vf-blokk .vn-tabla-hely { margin: 0; border: 0; border-radius: 0; }
 /* Új / módosított felhasználó: a cím, az e-mail, a név, a pozíció és a jogosultság fent rögzítve marad, alatta görgethető a többi */
 #kezelo-urlap .ku-fej, #kezelo-urlap .ku-gorgo { display: grid; gap: 8px; }
+#kezelo-urlap .ku-par, #kezelo-urlap .ku-mezo { display: grid; gap: 8px; align-content: start; }
+@media (min-width: 600px) { #kezelo-urlap .ku-par { grid-template-columns: 1fr 1fr; column-gap: 14px; } }   /* széles képernyőn két mező egy sorban: az egész ablak görgetés nélkül kifér */
 .kezelo-kartya.ku-mod { display: block; overflow-y: auto; overscroll-behavior: contain; }
 .kezelo-kartya.ku-mod .ku-gorgo { overflow: visible !important; }
 .kezelo-kartya.ku-mod > .belepo-fej, .kezelo-kartya.ku-mod > .ablak-fej { flex: none; }
@@ -2763,10 +2765,14 @@ window.ceruzaLap = function (keret) {
     </div>
     <form id="kezelo-urlap" class="kezelo-urlap" novalidate hidden>
       <div class="ku-fej">
+      <div class="ku-par"><div class="ku-mezo">
       <label for="ku-email">E-mail-cím</label>
       <input type="email" id="ku-email" autocomplete="off" inputmode="email" placeholder="E-mail-cím">
+      </div><div class="ku-mezo">
       <label for="ku-nev">Név</label>
       <input type="text" id="ku-nev" autocomplete="off" autocapitalize="words" placeholder="Név">
+      </div></div>
+      <div class="ku-par"><div class="ku-mezo">
       <label for="ku-poz-gomb">Pozíció / megnevezés</label>
       <div class="poz-doboz" id="ku-poz-doboz">
         <input type="hidden" id="ku-pozicio">
@@ -2780,11 +2786,13 @@ window.ceruzaLap = function (keret) {
           </div>
         </div>
       </div>
+      </div><div class="ku-mezo">
       <label for="ku-jog-gomb">Jogosultság</label>
       <div class="poz-doboz">
         <button type="button" class="poz-gomb" id="ku-jog-gomb" aria-haspopup="listbox" aria-expanded="false"><span id="ku-jog-felirat"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         <div class="poz-panel" id="ku-jog-panel" hidden><ul class="poz-lista jog-lista" id="ku-jog-lista" role="listbox" aria-label="Jogosultság"></ul></div>
       </div>
+      </div></div>
       <select id="ku-szerep" class="rejtett-valaszto" tabindex="-1" aria-hidden="true"><option value="vezető">Vezető – a kiválasztott boltok zárásait nézi meg</option><option value="szerkesztő">Szerkesztő – magyarázatokat és beállításokat ír</option><option value="admin">Admin – mindenhez hozzáfér</option></select>
       </div>
       <div class="ku-gorgo">
