@@ -1387,7 +1387,7 @@ body.zt-nem-admin #zt-lista .kuka, body.zt-nem-admin #zn-torol, body.zt-vezeto #
 .tz-keret { container-type: size; }
 .tz-keret #tz-kep { display: block; flex: none; width: 100%; height: auto; margin: auto; max-width: calc((100cqh - 4px) * .7069); }   /* teljes szélesség; ha alacsonyabb, függőlegesen középen, ha magasabb, görgethető */
 .tz-keret #tz-kep[hidden] { display: none; }
-.tz-tolto { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 16px; text-align: center; }
+.tz-tolto { pointer-events: none; position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 16px; text-align: center; }
 .tz-tolto .zn-tolt { position: static; padding: 0; margin: 0; }
 .tz-folyamat { width: min(240px, 80%); display: grid; justify-items: center; gap: 12px; }
 .tz-folyamat[hidden] { display: none; }
@@ -1405,17 +1405,16 @@ body.zt-nem-admin #zt-lista .kuka, body.zt-nem-admin #zn-torol, body.zt-vezeto #
 .tz-folyamat .betolto-csik { height: 12px; }
 .zn-kartya { width: min(900px, 100%); height: calc(100dvh - 32px); display: flex; flex-direction: column; }
 /* Mai / előző zárás: teljes képernyő, a zárós papír kitölti a felületet; fent egy sor cím és egy rövid utasítás, bezárni a jobb felső X-szel */
-#tz-ablak { padding: 0; background: #fff; overflow: hidden; }
+#tz-ablak { padding: 0; background: #fff; overflow: hidden; touch-action: pan-x pan-y; }   /* nem nagyítható (dupla koppintással sem) */
 #tz-ablak .zn-kartya { width: 100%; max-width: none; height: 100vh; height: 100dvh; margin: 0; padding: 0 0 var(--also-sav, 0px); gap: 0; border: 0; border-radius: 0; box-shadow: none; }
-#tz-ablak .belepo-fej { padding: 0 62px 0 12px; min-height: 58px; }
-#tz-ablak .belepo-fej h3 { font-size: 17px; line-height: 1.25; padding: 0; }
+#tz-ablak .belepo-fej { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }   /* a cím csak felolvasóknak: a dátum a papíron is rajta van */
 #tz-ablak .zn-al, #tz-ablak .parban { display: none; }
-#tz-ablak .bezar-x { top: 8px; right: 8px; width: 42px; height: 42px; }
-#tz-ablak .tz-utasitas { margin: 0 8px 6px; padding: 5px 8px; font-size: 13px; border-width: 1px; }
-#tz-ablak .tz-utasitas svg { width: 16px; height: 16px; }
+#tz-ablak .bezar-x { top: 6px; right: 8px; width: 34px; height: 34px; }
+#tz-ablak .tz-utasitas { margin: 0; min-height: 46px; padding: 4px 54px 4px 8px; align-items: center; font-size: 13px; line-height: 1.25; border: 0; border-radius: 0; border-bottom: 1px solid #f0d58a; }
+#tz-ablak .tz-utasitas svg { width: 16px; height: 16px; margin: 0; }
 #tz-ablak .tz-keret { min-height: 0; border: 0; border-radius: 0; background: #fff; }
 #tz-ablak .tz-keret #tz-kep { margin: 0 auto auto; }
-@media (max-height: 620px) { #tz-ablak .belepo-fej { min-height: 50px; } #tz-ablak .bezar-x { top: 5px; } #tz-ablak .tz-utasitas { font-size: 12px; padding: 3px 8px; margin-bottom: 4px; } }   /* kis telefonon is minél nagyobb legyen a papír */
+@media (max-height: 620px) { #tz-ablak .tz-utasitas { font-size: 12px; min-height: 40px; } #tz-ablak .bezar-x { top: 4px; } }   /* kis telefonon is minél nagyobb legyen a papír */
 .zn-kartya > .belepo-fej h3 { font-size: 24px; padding-right: 56px; }
 .zn-kartya .parban { flex: none; }
 .zn-al { margin: -6px 0 0; color: var(--masodlagos); font-size: 16px; }
@@ -11125,10 +11124,8 @@ async function tzNyit(nap) {
   tzIdozito = setInterval(() => { const cel = 95 * (1 - Math.exp(-ido() / 2.2)); if (tzP < cel) tzFolyamat(Math.min(cel, tzP + Math.max(0.4, (cel - tzP) * 0.25))); }, 60);
   if (tzUrl) { URL.revokeObjectURL(tzUrl); tzUrl = ''; }
   $('tz-ablak').hidden = false; tzIllesztes(); $('tz-x').focus();
-  if (window.visualViewport && visualViewport.scale > 1.01) {   /* két ujjal nagyított lap: a böngésző visszakicsinyít (ahol engedi), utána újra igazítunk */
-    const mv = document.querySelector('meta[name="viewport"]'), eredeti = mv && mv.content;
-    if (mv) { mv.content = eredeti + ', maximum-scale=1'; setTimeout(() => { mv.content = eredeti; tzIllesztes(); }, 350); }
-  }
+  tzNagyitasTilt(true);   /* nyitott zárásnál nem lehet nagyítani; ha a lap előtte nagyítva volt, a böngésző visszakicsinyít */
+  setTimeout(tzIllesztes, 350);
   const bolt = allapot.bolt;
   try {
     const d = await tzLeker(bolt, nap);
@@ -11149,7 +11146,16 @@ function tzIllesztes() {
   if (!vv || vv.scale <= 1.01) { a.style.removeProperty('left'); a.style.removeProperty('top'); a.style.removeProperty('width'); a.style.removeProperty('height'); a.style.removeProperty('inset'); k.style.removeProperty('height'); return; }
   a.style.inset = 'auto'; a.style.left = vv.offsetLeft + 'px'; a.style.top = vv.offsetTop + 'px'; a.style.width = vv.width + 'px'; a.style.height = vv.height + 'px'; k.style.height = vv.height + 'px';
 }
-function tzZar() { tzFolyamatLeall(false); $('tz-ablak').hidden = true; if (tzElozo && tzElozo.isConnected) tzElozo.focus(); }
+/* A zárás ablakában a nagyítás tiltva (két ujjal és dupla koppintással sem), bezáráskor újra lehet nagyítani */
+let tzViewportEredeti = null;
+function tzNagyitasTilt(be) {
+  const mv = document.querySelector('meta[name="viewport"]'); if (!mv) return;
+  if (be) { if (tzViewportEredeti == null) tzViewportEredeti = mv.content; mv.content = tzViewportEredeti + ', maximum-scale=1, user-scalable=no'; }
+  else if (tzViewportEredeti != null) { mv.content = tzViewportEredeti; tzViewportEredeti = null; }
+}
+['gesturestart', 'gesturechange'].forEach(t => document.addEventListener(t, e => { if (!$('tz-ablak').hidden) e.preventDefault(); }, { passive: false }));   /* iPhone: két ujjas nagyítás */
+$('tz-ablak').addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+function tzZar() { tzNagyitasTilt(false); tzFolyamatLeall(false); $('tz-ablak').hidden = true; if (tzElozo && tzElozo.isConnected) tzElozo.focus(); }
 $('tz-x').addEventListener('click', tzZar); $('tz-vissza').addEventListener('click', tzZar);
 $('tz-ablak').addEventListener('mousedown', e => { if (e.target === $('tz-ablak')) tzZar(); });
 $('tz-ablak').addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); tzZar(); } });
