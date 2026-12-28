@@ -65,7 +65,7 @@ function doPost(e) {
       case 'sugok':   sugokepekRendezeseEgyszer(); return ok(sugokOlvas());
       case 'kep':     return ok(kepOlvas(p.id));
       case 'belepes': return ok(belepes(p.email, p.jelszo));
-      case 'en':      var t = belepettKell(kulcs); return ok({ email: t.email, nev: t.nev, admin: t.admin, szerep: t.szerep, boltok: t.boltok });
+      case 'en':      var t = belepettKell(kulcs); belepesIdoIr(t.email); return ok({ email: t.email, nev: t.nev, admin: t.admin, szerep: t.szerep, boltok: t.boltok });
       case 'kilepes': tokenTorol(kulcs); return ok({});
       case 'mentes':  return ok(mentes(szerkesztoKell(kulcs), p));
       case 'atvetel': return ok(atvetel(szerkesztoKell(kulcs), p));
@@ -252,6 +252,7 @@ function belepes(email, jelszo) {
     }
     if (jo) {
       cache.remove(hibaKulcs);
+      belepesIdoIr(email, lap, i + 1);
       tokenTakarit();
       var token = Utilities.getUuid() + Utilities.getUuid().replace(/-/g, '');
       PropertiesService.getScriptProperties().setProperty('t_' + token,
@@ -263,6 +264,17 @@ function belepes(email, jelszo) {
   }
   cache.put(hibaKulcs, String(hibak + 1), 900);
   dob('Hibás e-mail-cím vagy jelszó. Ellenőrizd, és próbáld újra.', 'AUTH');
+}
+
+/** Az utolsó belépés ideje a Szerkesztők fül G oszlopába („Utolsó belépés”). Jelszóval és a megjegyzett belépéssel is. Hiba esetén sem akadályozza a belépést. */
+function belepesIdoIr(email, lap, sor) {
+  try {
+    lap = lap || lapKell(LAP_SZERK);
+    if (!sor) { var a = lap.getRange(1, 1, lap.getLastRow(), 1).getValues(); for (var i = 1; i < a.length; i++) if (String(a[i][0] || '').trim().toLowerCase() === String(email || '').toLowerCase()) { sor = i + 1; break; } }
+    if (!sor) return;
+    if (!lap.getRange(1, 7).getValue()) lap.getRange(1, 7).setValue('Utolsó belépés');
+    lap.getRange(sor, 7).setValue(new Date()).setNumberFormat('yyyy.mm.dd. hh:mm');
+  } catch (e) { console.error(e && e.stack || e); }
 }
 
 /** Bárki, aki be van lépve (admin, szerkesztő vagy vezető). A vezető csak a saját boltjait látja, és nem szerkeszthet. */
@@ -314,7 +326,7 @@ function szerkesztokLista(admin) {
     var email = String(adat[i][0] || '').trim();
     if (!email) continue;
     var szr = szerepOlvas(adat[i][3]);
-    ki.push({ email: email, nev: String(adat[i][1] || ''), szerep: szr, boltok: szr === 'vezető' ? boltokOlvas(adat[i][4]) : [], pozicio: String(adat[i][5] || '').trim(), vanJelszo: !!String(adat[i][2] || ''), en: email.toLowerCase() === admin.email });
+    ki.push({ email: email, nev: String(adat[i][1] || ''), szerep: szr, boltok: szr === 'vezető' ? boltokOlvas(adat[i][4]) : [], pozicio: String(adat[i][5] || '').trim(), vanJelszo: !!String(adat[i][2] || ''), utolsoBelepes: adat[i][6] instanceof Date ? adat[i][6].toISOString() : '', en: email.toLowerCase() === admin.email });
   }
   ki.sort(function (a, b) { return a.nev.localeCompare(b.nev, 'hu') || a.email.localeCompare(b.email); });
   return ki;
