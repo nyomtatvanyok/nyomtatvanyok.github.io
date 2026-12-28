@@ -6379,7 +6379,19 @@ function szokatlanok() {
         pont: `<b>Kifli eladás:</b> <span class="elt-piros"><b>0 db</b></span><small>Ma egy kifli sem fogyott?</small>` });
     if (fgN && mezoAktiv('kave') && kv === 0)
       ki.push({ k: 'kave', kerdes: true, szoveg: `⚠ Ma egy kávé sem fogyott? Nézd meg újra az R_keeper jelentést.`,
-        pont: `<b>Kávé eladás:</b> <span class="elt-piros"><b>0 db</b></span><small>Ma egy kávé sem fogyott?</small>` }); }
+        pont: `<b>Kávé eladás:</b> <span class="elt-piros"><b>0 db</b></span><small>Ma egy kávé sem fogyott?</small>` });
+    if (allapot.bolt && boltBeall().navKassza > 1) for (const [k, nev, cim] of [['kifli', 'kifli', 'Kifli eladás'], ['kave', 'kávé', 'Kávé eladás']]) {   /* több kasszás boltban egy kassza kiflije/kávéja könnyen kimarad (archívum: Római tér 12.12., Nyugati tér 12.14.): ha egy kasszán nagy volt a forgalom, de 0 db fogyott, rákérdezünk */
+      if (!mezoAktiv(k) || ki.some(x => x.k === k) || !reszesE(k)) continue;
+      const db = reszDb(k), rk = allapot.reszek[k] || [], de = allapot.reszek.forgDe || [], du = allapot.reszek.forgDu || [], sz = x => { const v = szamOlvas(x); return v == null || isNaN(v) ? null : v; };
+      for (let i = 0; i < db; i++) {
+        const fg = (sz(de[i]) || 0) + (sz(du[i]) || 0);
+        if (sz(rk[i]) !== 0 || fg <= 100000) continue;
+        const hol = `${[1, 5].includes(i + 1) ? 'az' : 'a'} ${reszCimke(k, i).replace(/a$/, 'á')}n`, fgSz = szamIr(fg).replace(/ /g, '\u00a0') + '\u00a0Ft';
+        ki.push({ k, kerdes: true, szoveg: `⚠ ${hol[0].toUpperCase() + hol.slice(1)} 0 ${nev} fogyott, pedig ott ${fgSz} volt a forgalom. Nem maradt ki?`,
+          pont: `<b>${cim} (${reszCimke(k, i)}):</b> <span class="elt-piros"><b>0 db</b></span><small>Pedig ezen a kasszán ${fgSz} volt a forgalom. Nem maradt ki?</small>` });
+        break;
+      }
+    } }
   { const t4 = n('t4'), t1 = elozoAllas && elozoAllas.t1, ma = isoDatum(allapot.datum);   /* az előző napi maradék a tegnap eltett maradékból fogy: nem lehet több annál (csak ha a tegnapi zárás megvan) */
     const tegnapE = ma && elozoAllas && elozoAllas.iso && (Date.parse(ma) - Date.parse(elozoAllas.iso)) === 864e5;
     if (tegnapE && mezoAktiv('t4') && t4 != null && typeof t1 === 'number' && t4 > t1)
