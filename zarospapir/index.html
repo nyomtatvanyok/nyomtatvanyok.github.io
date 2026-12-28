@@ -1199,7 +1199,17 @@ html.bill-nyitva .kezelo-kartya.ku-mod .ku-gorgo { overflow: visible; }
 .vk-kartya { width: min(760px, 100%); }
 #vk-ablak { z-index: 89; }   /* a nagyított kép a részletes nézet fölött */
 .zr-kartya { width: min(760px, 100%); }
-.zr-kartya .vf-r-fej { padding-right: 46px; }
+.vf-r-teteje { position: sticky; top: 0; z-index: 5; background: var(--liszt); padding-top: 8px; }   /* görgetéskor a bolt, az eltérés és a dátum fent marad */
+.vf-r-fej { flex-wrap: nowrap !important; }
+.vf-r-fej h2 { flex: 1 1 auto; min-width: 0; }
+.vf-r-fej .vf-jel { flex: none; }
+.vf-r-gombok { display: flex; gap: 8px; flex: none; }
+.vf-r-gombok:empty, .vf-r-gombok:not(:has(> :not([hidden]))) { display: none; }
+.vf-r-gombok .bezar-x { position: static; }
+.vf-kuka { color: #c62828 !important; border-color: #e7b3b3 !important; background: linear-gradient(180deg, #fff, #fff1f1) !important; }
+.vf-kuka:hover, .vf-kuka:focus-visible { border-color: #c62828 !important; }
+.vf-kuka:active { background: #c62828 !important; color: #fff !important; }
+.zr-kartya .vf-r-teteje { top: -22px; margin: -22px -24px 0; padding: 22px 24px 0; background: var(--feher); border-radius: 12px 12px 0 0; }   /* az ablakban az X és a kuka is fent marad */
 .zr-kartya .vf-vissza { display: none; }
 .zr-kartya .vf-r-fej h2 { font: 700 24px var(--szoveg); color: var(--barna); }
 .zr-kartya .vf-r-al { padding-bottom: 12px; border-bottom: 2px solid var(--morzsa); }
@@ -2194,8 +2204,10 @@ window.ceruzaLap = function (keret) {
     </div>
     <div class="vf-reszlet" id="vf-reszlet" hidden>
       <button type="button" class="vf-vissza" id="vf-vissza">← Vissza a zárásokhoz</button>
-      <div class="vf-r-fej"><h2 id="vf-r-bolt"></h2><span class="vf-jel" id="vf-r-jel"></span></div>
+      <div class="vf-r-teteje">   <!-- görgetéskor fent marad: bolt, eltérés, dátum, kitöltő (az ablakban a kuka és az X is) -->
+      <div class="vf-r-fej"><h2 id="vf-r-bolt"></h2><span class="vf-jel" id="vf-r-jel"></span><span class="vf-r-gombok" id="vf-r-gombok"><button type="button" class="bezar-x vf-kuka" id="vf-kuka" hidden aria-label="Zárás törlése" title="Zárás törlése"></button></span></div>
       <p class="vf-r-al" id="vf-r-al"></p>
+      </div>
       <div class="vf-papir"><div class="vf-papir-kep" id="vf-papir-kep"><span>A kép betöltése</span></div>
         <div class="vf-papir-gombok"><button type="button" class="gomb-2" id="vf-nagyit">Nagyítás</button><button type="button" class="gomb-fo" id="vf-letolt">Letöltés</button></div></div>
       <div id="vf-adatok"></div>
@@ -11545,8 +11557,8 @@ function vnTabla(fej, sorok) {   // sorok: { cellak: [...], osztaly, th }
   });
   hely.appendChild(t); return hely;
 }
-function vnPenzSorok(a) {   // címletenként: este leszámolt, kasszánként visszarakott, borítékba tett
-  const oszl = [['Este leszámolt készpénz (összes)', a.teljesKp || {}]].concat((a.valto || []).map(v => [`Visszarakva a kasszába: ${v.nev}`, v.db || {}])).concat([['Borítékba került', (a.boritek && a.boritek.db) || {}]]);
+function vnPenzSorok(a) {   // címletenként: záráskor leszámolt, kasszánként visszarakott, borítékba tett
+  const oszl = [['Záráskor leszámolt készpénz (összes)', a.teljesKp || {}]].concat((a.valto || []).map(v => [`Visszarakva a kasszába: ${v.nev}`, v.db || {}])).concat([['Borítékba került', (a.boritek && a.boritek.db) || {}]]);
   const cimletek = CIMLETEK.map(c => c[0]).filter(c => oszl.some(([, db]) => +db[c] > 0));
   const sorok = cimletek.map(c => [`${szamIr(c)} Ft`].concat(oszl.map(([, db]) => +db[c] > 0 ? `${db[c]} db` : '')));
   const ossz = oszl.map(([, db]) => Object.keys(db).reduce((s, c) => s + c * (+db[c] || 0), 0));
@@ -12369,7 +12381,8 @@ async function vfReszlet(z, ablakban) {
   vfAktiv = z;
   if (!ablakban) $('vf-lista').hidden = true;
   $('vf-reszlet').hidden = false;
-  { const t = $('vf-torol'); t.hidden = !(ablakban && zrOpts && zrOpts.torol && szerkAdmin); const ik = t.querySelector('.zn-kuka'); if (!ik.firstChild) ik.innerHTML = KUKA; }
+  { const t = $('vf-torol'); t.hidden = !(ablakban && zrOpts && zrOpts.torol && szerkAdmin); const ik = t.querySelector('.zn-kuka'); if (!ik.firstChild) ik.innerHTML = KUKA;
+    const k = $('vf-kuka'); k.hidden = t.hidden; if (!k.firstChild) k.innerHTML = KUKA; }   /* a kuka fent, az X mellett is */
   $('vf-r-bolt').textContent = z.bolt;
   const elt = z.a ? vfErt(z.a, 'elteres') : null, nagy = vfEltNagy(elt);
   $('vf-r-jel').className = 'vf-jel' + (nagy ? ' r' : ''); $('vf-r-jel').textContent = nagy ? `Eltérés ${szamIr(Math.abs(Math.round(elt)))} Ft` : 'Rendben';
@@ -12428,12 +12441,13 @@ async function vfReszlet(z, ablakban) {
 let zrElozo = null, zrOpts = null;
 function zrNyit(z, opts) {
   zrElozo = document.activeElement; zrOpts = opts || {};
-  $('zr-kartya').appendChild($('vf-reszlet')); $('vf-vissza').textContent = '← Vissza';
+  $('zr-kartya').appendChild($('vf-reszlet')); $('vf-vissza').textContent = '← Vissza'; $('vf-r-gombok').appendChild($('zr-x'));   /* az X a fix felső sorba kerül */
   $('zr-ablak').hidden = false; vfReszlet(z, true); $('zr-x').focus();
 }
 function zrZar() {
   if ($('zr-ablak').hidden) return;
   vfAktiv = null; zrOpts = null; $('zr-ablak').hidden = true;
+  $('zr-kartya').prepend($('zr-x')); $('vf-kuka').hidden = true;
   $('vf-reszlet').hidden = true; $('vf-torol').hidden = true; $('vf').appendChild($('vf-reszlet')); $('vf-vissza').textContent = '← Vissza a zárásokhoz';
   if (zrElozo && zrElozo.isConnected) zrElozo.focus();
 }
@@ -12441,6 +12455,7 @@ $('zr-x').addEventListener('click', zrZar);
 $('zr-ablak').addEventListener('mousedown', e => { if (e.target === $('zr-ablak')) zrZar(); });
 $('zr-ablak').addEventListener('keydown', e => { if (e.key === 'Escape' && $('atkerdes').hidden) { e.preventDefault(); e.stopPropagation(); zrZar(); } });
 $('vf-torol').addEventListener('click', () => { if (zrOpts && zrOpts.torol) zrOpts.torol(); });
+$('vf-kuka').addEventListener('click', () => { if (zrOpts && zrOpts.torol) zrOpts.torol(); });
 async function ztReszlet(z) {   // Beérkezett zárások → „Megnézem”: kép + minden adat
   const m = /^(\d{4})\.(\d{1,2})\.(\d{1,2})/.exec(String(z.datum || '').trim());
   if (!m) { znNyit(z); return; }
