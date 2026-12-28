@@ -6417,7 +6417,12 @@ function szokatlanok() {
   { const pr = n('probaora'); let o = n('munkaora'); if (szendvicsE() && o != null && n('szendvicsOra') != null) o += n('szendvicsOra');
     if (pr != null && o != null && pr > 0 && pr === o)
       ki.push({ k: 'probaora', kerdes: true, szoveg: `⚠ Próbanapos óra = összes munkaóra. Ma csak próbanapos dolgozott?`,
-        pont: `<b>Próbanapos óra</b> = <b>összes munkaóra</b>: <span class="elt-piros"><b>${szamIr(pr, true)} óra</b></span><small>Ma csak próbanapos dolgozott?</small>` }); }
+        pont: `<b>Próbanapos óra</b> = <b>összes munkaóra</b>: <span class="elt-piros"><b>${szamIr(pr, true)} óra</b></span><small>Ma csak próbanapos dolgozott?</small>` });
+    const berSor = allapot.kiadas.find(r => /alkalmi|pr[óo]banap|\bb[ée]r(?!l)|\befo\b/i.test(String(r.nev || '')) && (szamOlvas(r.osszeg) || 0) > 0);   /* archívum: Bécsi út 12.08. „Alkalmi bér” 14 000 Ft, Kőris utca 12.27. „Efo bérkifizetés” 12 000 Ft, de a próbanapos óra 0 volt */
+    if (berSor && mezoAktiv('probaora') && pr === 0 && !ki.some(x => x.k === 'probaora')) {
+      let bn = String(berSor.nev).trim(); if (bn.length > 22) bn = bn.slice(0, 21).trim() + '…';
+      ki.push({ k: 'probaora', kerdes: true, szoveg: `⚠ A kiadásoknál bérkifizetés van („${bn}”), de a próbanapos munkaóra 0. Nem maradt ki?`,
+        pont: `<b>Próbanapos óra:</b> <span class="elt-piros"><b>0 óra</b></span><small>Pedig a kiadásoknál bérkifizetés van („${bn}”). Nem maradt ki?</small>` }); } }
   { const sel = (n('t2') || 0) + (n('t3') || 0), fg = e.navTeljes;
     if (sel > 0 && fg != null && fg > 0 && sel > fg)
       ki.push({ k: 't2', kerdes: true, szoveg: `⚠ A selejt (${szamIr(sel)} Ft) több, mint a napi forgalom (${szamIr(fg)} Ft). Biztosan jó?`,
