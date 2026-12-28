@@ -11,3 +11,6 @@
 - Vevői kérdőív boltonként: https://nyomtatvanyok.github.io/kerdoiv/<bolt-rövid-neve> ; szabályzat: …/kerdoiv/szabalyzat ; eladói beváltó: …/kerdoiv/bevaltas
 - A `kerdoiv/` oldalakat NE kézzel szerkeszd: a „Lipóti – QR kérdőív és kávékód” Apps Script élő oldalaiból generálódnak
   (`Downloads\Vevo_kerdoiv_QR\gh_gen\general.js`). A háttér az Apps Script webalkalmazás (doPost / ?api=…).
+- Változatszám: a `zarospapir/index.html` minden módosításakor a GitHub Action (`.github/workflows/valtozat.yml`) magától
+  lépteti a `VALTOZAT` időbélyeget és a `VERZIO_SZAM`-ot (az oldal alján „V… · Frissítve: …”). Kézzel nem kell átírni.
+- A szerverkód (`sugo-apps-script.gs`) minden módosításakor a `doGet` `verzio` szövegét is át kell írni (dátum + rövid leírás).

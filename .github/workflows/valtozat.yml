@@ -1,0 +1,42 @@
+# Zárós papír: minden frissítésnél magától lép a változatszám (az oldal alján: „V435 · Frissítve: …”).
+# Ha a zarospapir/index.html változik, ez a lépés átírja a VALTOZAT időbélyeget (ebből tudják a nyitott
+# telefonok, hogy új változat jött ki, és frissülnek) és eggyel növeli a VERZIO_SZAM-ot.
+name: Változatszám léptetése
+on:
+  push:
+    branches: [main]
+    paths: ['zarospapir/index.html']
+permissions:
+  contents: write
+concurrency:
+  group: valtozat
+  cancel-in-progress: false
+jobs:
+  leptet:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: VALTOZAT és VERZIO_SZAM léptetése
+        run: |
+          python3 - <<'PY'
+          import re, datetime
+          p = 'zarospapir/index.html'
+          s = open(p, encoding='utf8').read()
+          most = datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%d%H%M%S')
+          s, n1 = re.subn(r"const VALTOZAT = '\d{14}';", f"const VALTOZAT = '{most}';", s, count=1)
+          m = re.search(r"const VERZIO_SZAM = '(\d+)';", s)
+          assert n1 == 1 and m, 'nem találom a VALTOZAT / VERZIO_SZAM sort'
+          uj = int(m.group(1)) + 1
+          s = s[:m.start()] + f"const VERZIO_SZAM = '{uj}';" + s[m.end():]
+          open(p, 'w', encoding='utf8').write(s)
+          open('/tmp/v', 'w').write(str(uj))
+          PY
+      - name: Mentés
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -qam "Változatszám: V$(cat /tmp/v)"
+          for i in 1 2 3 4; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep 5; done
