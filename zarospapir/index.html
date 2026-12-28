@@ -9611,7 +9611,8 @@ $('qr-nyomtat').addEventListener('click', async () => {
 $('qr-masol').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('qr-link').href); $('qr-masol').textContent = '✓ Kimásolva'; setTimeout(() => { $('qr-masol').textContent = 'Link másolása'; }, 2000); } catch (e) {} });
 $('qr-letolt').addEventListener('click', async () => { const b = $('qr-kep').dataset.bolt || 'bolt'; const url = URL.createObjectURL(new Blob([await qrPdf(b)], { type: 'application/pdf' })); const a = document.createElement('a'); a.href = url; a.download = b.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\\/:*?"<>|]/g, '') + '_QR.pdf'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000); });
 /* ---------- QR-kódok nyomtatása: A/4 fekvő lap, 8 hely (4 × 2), mindegyikbe tetszőleges aktív bolt QR-kártyája ---------- */
-let qrnHelyek = (() => { const v = olvas('zarospapir:qr-lap'); return Array.isArray(v) && v.length === 8 ? v.map(x => typeof x === 'string' ? x : null) : Array(8).fill(null); })();
+let qrnHelyek = Array(8).fill(null);   /* az oldal újratöltésekor üres lappal indul (nem tároljuk) */
+try { localStorage.removeItem('zarospapir:qr-lap'); } catch (e) {}
 const qrnKepek = new Map();   // bolt → kész kártya képe (PNG adat-URL)
 let qrnMost = -1, qrnElozo = null;
 function qrnBoltok() { return BOLTOK.filter(b => KESZ.has(b) && !TOROLT.has(b)).sort((a, b) => a.localeCompare(b, 'hu')); }
@@ -9627,7 +9628,6 @@ function qrnRajz() {
   const db = qrnHelyek.filter(Boolean).length;
   $('qrn-db').textContent = db ? `${db} / 8 hely kitöltve` : 'Még üres a lap.';
   $('qrn-nyomtat').disabled = $('qrn-pdf').disabled = $('qrn-urit').disabled = !db;
-  tarol('zarospapir:qr-lap', qrnHelyek);
 }
 function qrnValaszt(i) {
   qrnMost = i; const most = qrnHelyek[i], l = $('qrn-v-lista'); l.textContent = '';
