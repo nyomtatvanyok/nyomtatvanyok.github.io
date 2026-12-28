@@ -1,16 +1,16 @@
 {
- "v": "19.1.0",
- "cim": "AZ ÜZEM IS ÚJRA KÉSZ",
- "szoveg": "Új Lipóti Üzem, új 1792, új főnökök, és két új terület Középkovászban.",
+ "v": "20.0.0",
+ "cim": "NAGY FELÚJÍTÁS",
+ "szoveg": "Új talajok, élesebb hátterek, új tárgyak, új főmenü és új adatlap, egységes rajzokkal.",
  "uj": [
-  "ÚJ LIPÓTI ÜZEM ÉS LISZTKIRÁLY",
-  "ÚJRARAJZOLT KAMPÁNYFŐNÖKÖK",
-  "ÚJ BÁRÓ, ÚJ JÁRÓKELŐK",
-  "ÚJ ELLENFÉL: A KEMENCEURA"
+  "ÚJRARAJZOLT TÁRGYAK ÉS FEGYVEREK",
+  "ÚJ TALAJOK, VALÓDI SZAKADÉKOK",
+  "KISEBB GOMBOK, TÖBB HELY A HARCNAK",
+  "ÚJ FŐMENÜ ÉS SAJÁT KARAKTERHÁTTEREK"
  ],
  "reszl": [
-  "Középkovász hat helyett nyolc területből áll, a végén a Győzelmi kávéházzal.",
-  "Hat bolti pálya hátterét kijavítottuk.",
+  "A gombok mérete, átlátszósága és magassága a beállításokban állítható.",
+  "A frissítésnél a karakterek asztalhoz ülnek pihenni.",
   "A régi győzelmek, karakterek és ereklyék megmaradtak."
  ]
 }

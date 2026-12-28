@@ -28,13 +28,13 @@ html,body{margin:0;height:100%;background:#24080a;overflow:hidden;overscroll-beh
 #pad{position:absolute;left:0;right:0;bottom:0;display:none;touch-action:none}
 #pad.on{display:block}
 #pad.szunet>*{visibility:hidden}
-#pad.port{height:var(--ph);background:#3a1a0a;border-top:4px solid #f7e3b6;box-shadow:inset 0 6px 0 #1a0c03}
-.k{position:absolute;pointer-events:none;display:grid;place-items:center;background:#943902;border:4px solid #1a0c03;box-shadow:inset 0 5px 0 #c4622a,inset 0 -7px 0 #6d2a06,0 0 0 3px #f7e3b6}
-.k.d{background:#c97f22;box-shadow:inset 0 5px 0 #6d2a06,0 0 0 3px #ffe88a;transform:translateY(3px)}
-.k svg{width:52%;height:52%;display:block}
+#pad.port{height:var(--ph);background:#201511;border-top:3px solid #e4a63d;box-shadow:inset 0 4px 0 #120a07}
+.k{position:absolute;pointer-events:none;display:grid;place-items:center;background:rgba(32,21,17,.78);border:2.5px solid #f4e4c8;border-radius:50%;box-shadow:0 0 0 2px rgba(20,10,6,.75),inset 0 3px 0 rgba(255,240,210,.12)}
+.k.d{background:rgba(185,108,53,.92);border-color:#ffdf8a;transform:scale(.95)}#pad.port .k:not(.o){border-radius:22px}
+.k svg{width:46%;height:46%;display:block}#kf canvas{width:66%;height:66%;object-fit:contain;image-rendering:pixelated}
 #kwc{width:102%;height:102%;object-fit:contain;display:block}#ksc,#kxc{width:100%;height:100%;object-fit:contain;display:block;image-rendering:pixelated}
 #ktc{width:94%;height:94%;object-fit:contain;display:block;image-rendering:pixelated}
-.k.y{background:#e0a830;box-shadow:inset 0 5px 0 #ffe88a,inset 0 -6px 0 #a87318,0 0 0 3px #f7e3b6}.k.g{background:#5a5264;box-shadow:inset 0 5px 0 #8a8296,inset 0 -6px 0 #3a3444,0 0 0 3px #f7e3b6}.k.d{opacity:1!important}.k.o,.k.o.d{background:none;border:0;box-shadow:none}.k.o.d{filter:brightness(1.35)}
+.k.y{background:#e4a63d}.k.g{background:rgba(70,62,80,.85)}.k.d{opacity:1!important}.k.o,.k.o.d{background:none;border:0;box-shadow:none}.k.o.d{filter:brightness(1.35)}
 #sa{position:absolute;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 #tolto{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(ellipse at 50% 42%,#6a1410 0,#24080a 62%);color:#ffe9a0;font:600 17px Fira10,Arial,sans-serif}#tolto img{width:min(78vw,120vh,560px);height:auto}#tolto p{margin:0;letter-spacing:.04em}#tolto small{color:#d8a878;font-size:12px}#tolto i{width:min(48vw,260px);height:10px;border:2px solid #c8962c;background:#1a0606;overflow:hidden}#tolto b{display:block;width:34%;height:100%;background:#ffb03a;animation:tl 1.1s steps(14) infinite alternate}@keyframes tl{to{transform:translateX(196%)}}
 </style>
@@ -44,7 +44,7 @@ html,body{margin:0;height:100%;background:#24080a;overflow:hidden;overscroll-beh
 <div id="pad">
   <div class="k" id="kl"><svg viewBox="0 0 8 8" shape-rendering="crispEdges"><path fill="#fcf8e8" d="M5 0h1v8H5zM4 1h1v6H4zM3 2h1v4H3zM2 3h1v2H2z"/></svg></div>
   <div class="k" id="kr"><svg viewBox="0 0 8 8" shape-rendering="crispEdges"><path fill="#fcf8e8" d="M2 0h1v8H2zM3 1h1v6H3zM4 2h1v4H4zM5 3h1v2H5z"/></svg></div>
-  <div class="k" id="kf"><img alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA8AAAALCAYAAACgR9dcAAABXElEQVR4Xo2Sz0oCURTGv3tnTMYaQ6WSECpwV5uCQAiil3DVI/QKbeoV2tS2RS3auAihjbTp3yKCFm3E1FKRqAFHmYmrMyfuFa0Ri77lOfzO/c53LsMvWo3rNGiFJ3y0BcEVDM8dnw3q+jg2k+R0eTDVb7kuigUP6XUNxzkPh/c6PVg9NWA4RWprUaOVacL+NhBJhhBKp0DVOuxXofqyBsPA2o6NpzefBV7e2wAy2Sicdwf1G4FYswxjksOq+qjUgLmYQMQQYL2+qSEsX81kTeizCZjuJx5tjvKVh6V5Ajiwe8fV3jNRDlJx0Dcs7d6etZGKtrCwGUa346HkMOSuGfKlH0FZ3jAmtXMiolHjxFTF2kULjgscPUgIgXRHpWybYYBsF06zi3KDkKtwnL8wVDpeINCx8EAyGAmeFhk+nL/BQGDFgoDV1ZAv0b/AwJ2X44xI77uUNxz3eUb1BW9njbI7PxN9AAAAAElFTkSuQmCC" style="width:58%;image-rendering:pixelated"></div>
+  <div class="k" id="kf"><canvas id="kfc" width="44" height="36"></canvas></div>
   <div class="k o" id="ks"><canvas id="ksc" width="60" height="60"></canvas></div>
   <div class="k o" id="kx"><canvas id="kxc" width="60" height="60"></canvas></div>
   <div class="k o" id="kw"><canvas id="kwc" width="96" height="96"></canvas></div>
@@ -55,7 +55,7 @@ html,body{margin:0;height:100%;background:#24080a;overflow:hidden;overscroll-beh
 <div id="tolto"><img src="kepek/pekuralom.png" alt="Pékuralom" width="900" height="299"><p>A műszaknak nincs vége.</p><i><b></b></i><small>Készítette: Jacsó József</small></div>
 <noscript><p style="color:#fcf8e8;padding:2em;font:18px sans-serif">A játékhoz engedélyezd a JavaScriptet.</p></noscript>
 <script src="atlas.js"></script>
-<script src="l2lap.js"></script>
+<script src="targy20.js"></script> <script src="l2lap.js"></script>
 <script src="atalltlap.js"></script>
 <script src="talp18.js"></script>
 <script src="core.js"></script>
@@ -105,11 +105,11 @@ html,body{margin:0;height:100%;background:#24080a;overflow:hidden;overscroll-beh
 <script src="bg4.js"></script>
 <script src="bg5.js"></script>
 <script src="terkep10.js"></script>
-<script src="felulet10.js"></script><script src="menu17.js"></script>
+<script src="lap20.js"></script> <script src="felulet10.js"></script><script src="menu17.js"></script>
 <script src="pekmenu.js"></script>
 <script src="babadat.js"></script><script src="bab15.js"></script><script src="kar15.js"></script><script src="koreo14.js"></script><script src="evoszov.js"></script><script src="bab.js"></script><script src="evovalt.js"></script><script src="evokot.js"></script><script src="tam12szov.js"></script><script src="fegyp14.js"></script><script src="tam12.js"></script><script src="tam12kep.js"></script><script src="muszak12.js"></script><script src="tort12.js"></script><script src="elso12.js"></script><script src="elso13kep.js"></script><script src="souronharc.js"></script>
 <script src="harc14.js"></script><script src="harc14kep.js"></script><script src="mozd14.js"></script><script src="hodit.js"></script>
-<script src="bir18.js"></script><script src="hodhatter.js"></script><script src="hatter16.js"></script>
+<script src="bir18.js"></script><script src="hodhatter.js"></script><script src="talaj20.js"></script><script src="hatter16.js"></script>
 <script src="hat18.js"></script>
 <script src="hat19.js"></script>
 <script src="tutaj19.js"></script>

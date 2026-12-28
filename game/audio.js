@@ -255,6 +255,7 @@ const Z17 = G.Zene17(A), tick = () => Z17.tick();
 const seq = (w, ns, d, v, g) => ns.forEach((n, i) => { if (n) osc(w, freq(midi(n)), 0, ac.currentTime + i * d, d * (g || .95), v, sg); });
 const FX = {
   jump: t => osc('p25', 260, 620, t, .16, .3, sg),
+  szurcs: t => { noise(t, .16, .035, 2600, sg); noise(t + .19, .1, .028, 1900, sg); osc('sine', 300, 190, t + .32, .09, .05, sg); },
   item: t => { osc('square', 988, 0, t, .05, .22, sg); osc('square', 1319, 0, t + .05, .12, .22, sg); },
   gold: () => seq('square', ['e5', 'g5', 'b5', 'e6', 'g6', 'b6'], .06, .25),
   heart: () => seq('triangle', ['c5', 'e5', 'g5', 'c6', 'g5', 'c6'], .07, .6),
