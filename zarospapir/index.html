@@ -795,7 +795,10 @@ textarea:focus-visible { outline: 3px solid var(--gomb); outline-offset: 2px; }
 @keyframes lsSzikra { 0% { opacity: 0; stroke-dashoffset: 10; } 40% { opacity: 1; } 100% { opacity: 0; stroke-dashoffset: -10; } }
 @keyframes lsSzoveg { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .lakat-siker, .lakat-siker * { animation-duration: .01s !important; animation-delay: 0s !important; } }
-#belepo-gomb.ellenoriz { pointer-events: none; opacity: .85; }
+#belepo-gomb.ellenoriz, #belepes.ellenoriz { pointer-events: none; opacity: .85; }
+#belepes.ellenoriz .kor svg { animation: porog .9s linear infinite; }
+.lakat-reteg { position: fixed; inset: 0; z-index: 95; display: grid; place-items: center; padding: 16px; background: rgba(74,40,16,.35); animation: lsBe .2s ease-out both; }
+.lakat-kartya { position: relative; width: min(380px, 100%); height: 400px; background: var(--feher); border: 4px solid var(--barna); border-radius: 16px; box-shadow: 0 18px 50px rgba(74,40,16,.25); }
 #belepo-gomb.ellenoriz::before { content: ''; display: inline-block; width: 18px; height: 18px; margin-right: 10px; vertical-align: -3px; border: 3px solid rgba(255,255,255,.4); border-top-color: #fff; border-radius: 50%; animation: porog .8s linear infinite; }
 @media (prefers-reduced-motion: reduce) { #belepes.nyilik .lakat-kengyel { animation-duration: .01s; } #belepes.nyilik .lakat-test { animation: none; } }
 #szerk-ki.megy .kilep-nyil { animation: kilepNyil .48s ease-in forwards; }
@@ -2512,10 +2515,10 @@ window.ceruzaLap = function (keret) {
       <h3 id="belepo-cim">Vezetői belépés</h3>
     </div>
     <label for="belepo-email">E-mail-cím</label>
-    <input type="email" id="belepo-email" autocomplete="username" inputmode="email" placeholder="pl. nev@lipotipekseg.hu">
+    <input type="email" id="belepo-email" autocomplete="username" inputmode="email" placeholder="Add meg a céges e-mail-címedet">
     <label for="belepo-jelszo">Jelszó</label>
     <div class="jelszo-sor">
-      <input type="password" id="belepo-jelszo" autocomplete="current-password">
+      <input type="password" id="belepo-jelszo" autocomplete="current-password" placeholder="Add meg a jelszavadat">
       <button type="button" class="szem-gomb" id="belepo-mutat" aria-label="Jelszó megjelenítése" data-tipp="Jelszó megjelenítése"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0"/><circle cx="12" cy="12" r="3"/></g></svg></button>
     </div>
     <p class="uzenet hiba" id="belepo-hiba" role="alert" hidden></p>
@@ -10617,9 +10620,10 @@ $('belepes').addEventListener('click', async () => {
   belepesHiba('');
   if (gasMod) {
     if (gasToken) {
-      betoltoMutat('Belépés'); merfold(90);
-      try { const d = await gasHivas('en', {}); await betoltoKesz(); await lakatNyit(); belepettBe(d); return; }
-      catch (e) { await betoltoKesz(); gasToken = ''; tarol('zarospapir:token', ''); }
+      const gb = $('belepes').querySelector('b'), gSz = gb.textContent;   /* már be volt lépve: jelszó nélkül, de ugyanúgy a kinyíló lakattal lép be */
+      $('belepes').classList.add('ellenoriz'); gb.textContent = 'Ellenőrzöm';
+      try { const d = await gasHivas('en', {}); $('belepes').classList.remove('ellenoriz'); gb.textContent = gSz; await lakatNyitAblak(d.nev); belepettBe(d); return; }
+      catch (e) { $('belepes').classList.remove('ellenoriz'); gb.textContent = gSz; gasToken = ''; tarol('zarospapir:token', ''); }
     }
     belepoNyit(); return;
   }
@@ -10636,8 +10640,12 @@ function lakatNyit() {   /* sikeres belépés: a Vezetői belépés gomb lakatja
   return varj(lassu ? 300 : 0).then(() => { g.classList.add('nyilik'); b.textContent = 'Sikeres belépés'; return varj(lassu ? 1300 : 400); }).then(() => { g.classList.remove('nyilik'); b.textContent = regi; });
 }
 function lakatNyitAblak(nev) {   /* sikeres belépés: a belépő ablakot egy nagy, kinyíló lakat tölti ki, utána jön a betöltés */
-  const a = $('belepo-ablak'), k = $('belepo-urlap');
-  if (!a || a.hidden) return Promise.resolve();
+  const a = $('belepo-ablak');
+  let k = $('belepo-urlap'), reteg = null;
+  if (!a || a.hidden) {   /* a belépő ablak nélkül (már be volt lépve): külön kis ablakban jelenik meg */
+    reteg = document.createElement('div'); reteg.className = 'lakat-reteg';
+    k = document.createElement('div'); k.className = 'lakat-kartya'; reteg.appendChild(k); document.body.appendChild(reteg);
+  }
   try { billRejt(); } catch (e) {} if (document.activeElement) document.activeElement.blur();   /* a billentyűzet ne takarja */
   const d = document.createElement('div'); d.className = 'lakat-siker'; d.setAttribute('role', 'status');
   d.innerHTML = '<svg viewBox="0 0 120 140" aria-hidden="true">'
@@ -10652,7 +10660,7 @@ function lakatNyitAblak(nev) {   /* sikeres belépés: a belépő ablakot egy na
   d.querySelector('small').textContent = nev ? `Üdvözlünk, ${nev}!` : 'Egy pillanat, és indul a vezetői felület.';
   k.appendChild(d);
   const lassu = !matchMedia('(prefers-reduced-motion: reduce)').matches;
-  return varj(lassu ? 2300 : 500).then(() => { d.remove(); });
+  return varj(lassu ? 2300 : 500).then(() => { d.remove(); if (reteg) reteg.remove(); });
 }
 function lablecBelepve(be) { $('lablec').hidden = false; $('belepes').hidden = be; $('kilep-fent').hidden = !be; }   /* belépve: a Vezetői belépés helyén a Kijelentkezés */
 document.addEventListener('click', e => {   /* a menü Kijelentkezés csempéje (webes felület): előbb a nyíl kicsúszik, utána a kijelentkezés */
