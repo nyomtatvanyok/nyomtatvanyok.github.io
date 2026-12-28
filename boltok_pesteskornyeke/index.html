@@ -31,11 +31,11 @@
   .terkep { flex: none; display: grid; place-items: center; min-height: 44px; padding: 0 14px; border-radius: 12px; background: var(--gomb); color: #fff; font-weight: 700; font-size: 17px; text-decoration: none; }
   .terkep:hover { background: var(--barna); }
   a:focus-visible { outline: 3px solid var(--kakao); outline-offset: 2px; }
-  nav { margin-top: 24px; text-align: center; }
-  nav h2 { margin: 0 0 10px; }
-  nav div { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
-  nav a { display: grid; place-items: center; min-height: 44px; padding: 0 15px; border: 1px solid var(--barna); border-radius: 12px; background: #fff; color: var(--barna); font-weight: 700; font-size: 17px; text-decoration: none; }
-  nav a:hover { background: var(--krem); }
+  [hidden] { display: none !important; }
+  .lab { margin: 24px auto 0; max-width: 30em; text-align: center; }
+  .lab p { margin: 0 0 12px; text-wrap: balance; }
+  .lab a { display: inline-grid; place-items: center; min-height: 44px; padding: 0 18px; border: 1px solid var(--barna); border-radius: 12px; background: #fff; color: var(--barna); font-weight: 700; font-size: 17px; text-decoration: none; }
+  .lab a:hover { background: var(--krem); }
 </style>
 </head>
 <body>
@@ -51,7 +51,7 @@
 <section><h2>Szentendre <span class="db">1 üzlet</span></h2><ul><li><span class="it"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.6"/></svg></span><div class="sz"><b>Dózsa György út 1</b><span>2000 Szentendre</span></div><a class="terkep" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=Lip%C3%B3ti%20P%C3%A9ks%C3%A9g%2C%202000%20Szentendre%2C%20D%C3%B3zsa%20Gy%C3%B6rgy%20%C3%BAt%201" aria-label="Térkép: 2000 Szentendre, Dózsa György út 1">Térkép</a></li></ul></section>
 <section><h2>Tahitótfalu <span class="db">1 üzlet</span></h2><ul><li><span class="it"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.6"/></svg></span><div class="sz"><b>Szentendrei út 5–15</b><span>2022 Tahitótfalu</span></div><a class="terkep" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=Lip%C3%B3ti%20P%C3%A9ks%C3%A9g%2C%202022%20Tahit%C3%B3tfalu%2C%20Szentendrei%20%C3%BAt%205%E2%80%9315" aria-label="Térkép: 2022 Tahitótfalu, Szentendrei út 5–15">Térkép</a></li></ul></section>
 </div>
-<nav aria-label="További területek"><h2>További területek</h2><div><a href="/boltok_gyor/">Győr</a><a href="/boltok_szombathely/">Szombathely</a><a href="/boltok_sopron/">Sopron</a><a href="/boltok_mosonmagyarovar/">Mosonmagyaróvár</a><a href="/boltok_oroszlany_tatabanya/">Oroszlány – Tatabánya</a><a href="/boltok_balaton/">Balaton</a></div></nav>
+<div class="lab"><p>A kupon kizárólag a fent felsorolt üzletekben érvényes, nem terjed ki a Lipóti Pékség összes üzletére.</p><a href="/boltok_szabalyzat/">Részvételi szabályzat</a></div>
 </main>
 </body>
 </html>
