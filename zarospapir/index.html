@@ -3095,11 +3095,11 @@ window.ceruzaLap = function (keret) {
         <span class="bk-valaszto" id="bb-cashlink" role="radiogroup" aria-label="CASHLINK"><button type="button" data-van="0">Nincs</button><button type="button" data-van="1">Van</button></span>
       </div>
       <div class="szamlalo-sor">
-        <span class="cim">Euró kassza<small>Ha van, a zárásban megjelenik az euró kassza leszámolása (címletenként), az „Euro (R_keeper)” és az „Ft” mező, és a borravaló euróban is. Az euró forgalom (forintban) és az „Ft” az eltérésnél a NAV-hoz adódik. A papír a bolt euró kasszás papírja lesz.</small></span>
+        <span class="cim">Euró kassza<small>Ha van, a zárásban megjelenik az euró kassza leszámolása (címletenként), az „Euró (R_keeper)” és az „Ft” mező, és a borravaló euróban is. Az euró forgalom (forintban) és az „Ft” az eltérésnél a NAV-hoz adódik. A papír a bolt euró kasszás papírja lesz.</small></span>
         <span class="bk-valaszto" id="bb-euro" role="radiogroup" aria-label="Euró kassza"><button type="button" data-van="0">Nincs</button><button type="button" data-van="1">Van</button></span>
       </div>
       <div class="szamlalo-sor" id="bb-ft-sor">
-        <span class="cim">„Ft” mező (forintos fizetés külön)<small>Ha van, a zárásban megjelenik az „Ft” és a „Ft-tal fizető vevők száma (R_keeper)” mező. Az „Ft” az eltérésnél a NAV-hoz adódik, a vevők száma a Vevőszám NAV-hoz. A papíron „Utalás (Ft)” sor lesz a NAV-os rész alatt. Euró kasszás boltnál ez magától benne van.</small></span>
+        <span class="cim">„Ft” mező (forintos fizetés külön)<small>Ha van, a zárásban megjelenik az „Ft” és a „Ft nyugtaszám (vevőszám)” mező. Az „Ft” az eltérésnél a NAV-hoz adódik, a vevők száma a Vevőszám NAV-hoz. A papíron „Utalás (Ft)” sor lesz a NAV-os rész alatt. Euró kasszás boltnál ez magától benne van.</small></span>
         <span class="bk-valaszto" id="bb-ft" role="radiogroup" aria-label="„Ft” mező"><button type="button" data-van="0">Nincs</button><button type="button" data-van="1">Van</button></span>
       </div>
       <div class="szamlalo-sor" id="bb-euro-reszlet" hidden>
@@ -5548,7 +5548,7 @@ const ENT_CELLA = { forgDe: 'B2', vevoDe: 'E2', forgDu: 'B3', vevoDu: 'E3', forg
   munkaora: 'E11', eSelejt: 'B8', probaora: 'E12', eMaradek: 'B9', borravalo: 'E13', eladora: 'E14',
   kifli: 'B12', szendvics: 'B13', matcha: 'B14', kave: 'B15', kavegep: 'B16', boritek: 'E16', fagyi: 'B17', nev: 'E17', fagyigep: 'B18' };
 const ENT_CSAK = new Set(['eSelejt', 'eMaradek']);   // csak az Enterprise POS-os papíron
-/* Euró kasszás bolt (pl. Móvár, Magyar utca): a bolt saját papírja szerint a NAV-os rész alá kerül az „Euro (R_keeper)” és az „Utalás (Ft)” (a kitöltésben: „Ft”),
+/* Euró kasszás bolt (pl. Móvár, Magyar utca): a bolt saját papírja szerint a NAV-os rész alá kerül az „Euró (R_keeper)” és az „Utalás (Ft)” (a kitöltésben: „Ft”),
    a nyugta megszakítás mindkét sora jobbra; jobbra a „Borravaló (€)”, lent a forint és az euró boríték, és az euró boríték forintban.
    A napi kiadásnak 9 sora van. A normál papír sorai: bal oldalon a 13. sortól eggyel lejjebb; a cellák átszámolása: eurCella. */
 const LAYOUT_EUR = (() => {
@@ -5556,7 +5556,7 @@ const LAYOUT_EUR = (() => {
   const sor = (h, bal, jobb) => [h, [bal[0], bal[1], ['', 0, '', 'l'], jobb[0], jobb[1]]];
   const bal = r => [L[r][1][0], L[r][1][1]], jobb = r => [L[r][1][3], L[r][1][4]];
   const ki = L.slice(0, 11);
-  ki.push(sor(33.75, keret('Euro (R_keeper)'), [['Fizető kártya (saját fogyasztás)', 0, 'LRTB', 'l'], ['', 0, 'LRTB', 'l']]));
+  ki.push(sor(33.75, keret('Euró (R_keeper)'), [['Fizető kártya (saját fogyasztás)', 0, 'LRTB', 'l'], ['', 0, 'LRTB', 'l']]));
   ki.push(sor(33.75, keret('Utalás (Ft)'), [[L[12][1][3][0], 0, 'LRTB', 'l'], ['', 0, 'LRTB', 'l']]));
   ki.push(sor(33.75, [[L[11][1][0][0], 1, 'LRTB', 'l'], ['', 0, 'LRTB', 'l']], [[L[12][1][0][0], 0, 'LRTB', 'l'], ['', 0, 'LRTB', 'l']]));
   ki.push(L[13]);
@@ -5682,12 +5682,12 @@ const MEZOK = {
     ['szep', 'E3', 'SZÉP kártya', 'ft'],
     ['=kartya', 'E5', 'SZÉP + Bankkártya összesen', 'ft', 'Automata kiszámolás: SZÉP + bankkártya'],
     ['fizeto', 'E12', 'Fizető kártya', 'ft'],   // összekötött pénztárgépnél: „Dolgozói kártya”
-    ['fizetoDb', '', 'Fizető kártyás nyugták száma', 'db'],
+    ['fizetoDb', '', 'Fizető kártyás nyugtaszám (vevőszám)', 'db'],
     ['cashlink', 'E35', 'Forint CASHLINK', 'ft'],   // csak CASHLINK-es boltban   // nem kerül a papírra; a Vevőszám összesen R_keeper-ből levonódik
-    ['euro', '', 'Euro (R_keeper)', 'eur'],   // csak euró kasszás boltban (a papíron: EUR_CELLA); az eltérésnél a NAV-hoz adódik (forintban)
-    ['euroDb', '', 'Euróval fizető vevők száma (R_keeper)', 'db'],   // a Vevőszám NAV-hoz adódik (a NAV-os gépen nincs nyugtájuk)
+    ['euro', '', 'Euró (R_keeper)', 'eur'],   // csak euró kasszás boltban (a papíron: EUR_CELLA); az eltérésnél a NAV-hoz adódik (forintban)
+    ['euroDb', '', 'Euró nyugtaszám (vevőszám)', 'db'],   // a Vevőszám NAV-hoz adódik (a NAV-os gépen nincs nyugtájuk)
     ['utalas', '', 'Ft', 'ft'],   // készpénz a kasszában, de nincs NAV-os nyugtája: az eltérésnél a NAV-hoz adódik
-    ['utalasDb', '', 'Ft-tal fizető vevők száma (R_keeper)', 'db'],
+    ['utalasDb', '', 'Ft nyugtaszám (vevőszám)', 'db'],
     ['=euroFt', '', 'Euró forgalom forintban', 'ft', 'Automata kiszámolás: euró forgalom × euró árfolyam'],
     ['forgDe', 'E8', 'Forgalom délelőtt R_keeper', 'ft'],   // R_keeper: délelőtt forgalom + vevőszám, utána délután (párban, egy sorban)
     ['vevoDe', 'E6', 'Vevőszám délelőtt R_keeper', 'db'],
@@ -6426,8 +6426,8 @@ function euroDbHiba() {   /* euró kassza: ha van euró forgalom, a vevőszám n
   if (!mezoAktiv('euroDb')) return '';
   const o = szamOlvas(allapot.ertek.euro), db = szamOlvas(allapot.ertek.euroDb);
   if (o == null || isNaN(o) || db == null || isNaN(db)) return '';
-  if (o === 0 && db > 0) return `⚠ Az „Euro (R_keeper)” 0 € volt, ezért nem lehet euróval fizető vevő. Írj be 0-t, vagy ha volt ilyen vevő, javítsd az összeget.`;
-  if (o > 0 && db === 0) return `⚠ Az „Euro (R_keeper)” mezőben ${eurIr(o)} € van, ezért az euróval fizető vevők száma nem lehet 0. Nézd meg az R_keeper jelentésen, hány euróval fizető vevő volt, és azt írd be.`;
+  if (o === 0 && db > 0) return `⚠ Az „Euró (R_keeper)” 0 € volt, ezért az euró nyugtaszám csak 0 lehet. Írj be 0-t, vagy ha volt ilyen vevő, javítsd az összeget.`;
+  if (o > 0 && db === 0) return `⚠ Az „Euró (R_keeper)” mezőben ${eurIr(o)} € van, ezért az euró nyugtaszám nem lehet 0. Nézd meg az R_keeper jelentésen, hány euróval fizető vevő volt, és azt írd be.`;
   return '';
 }
 function fizetoKartyas() { return fizetoNev() === 'Dolgozói kártya' ? 'dolgozói kártyás' : 'fizető kártyás'; }   // helyes ragozás: kártyás
@@ -6436,14 +6436,14 @@ function fizetoDbHiba() {   // ha a fizető / dolgozói kártyán van összeg, a
   if (o == null || isNaN(o) || db == null || isNaN(db)) return '';
   const nev = fizetoNev();
   if (o === 0 && db > 0) return `⚠ A „${nev}” 0 Ft volt, ezért nem lehet ${fizetoKartyas()} nyugta. Írj be 0-t, vagy ha volt ilyen nyugta, javítsd az összeget.`;
-  if (o > 0 && db > o && db <= VEVO_MAX) return `⚠ A „${nev}” összege ${szamIr(o)} Ft, de a ${fizetoKartyas()} nyugták száma ${szamIr(db, true)} db. Ez nem lehet: valószínűleg felcserélted az összeget és a darabszámot. Az összeghez a forint, ide a nyugták száma kell.`;   /* mint a számlánál és a MUNCH-nál (3 000 felett a napi maximum hibája jön) */
+  if (o > 0 && db > o && db <= VEVO_MAX) return `⚠ A „${nev}” összege ${szamIr(o)} Ft, de a ${fizetoKartyas()} nyugtaszám ${szamIr(db, true)} db. Ez nem lehet: valószínűleg felcserélted az összeget és a darabszámot. Az összeghez a forint, ide a nyugták száma kell.`;   /* mint a számlánál és a MUNCH-nál (3 000 felett a napi maximum hibája jön) */
   if (o <= 0 || db > 0) return '';
-  return `⚠ A „${nev}” mezőben ${szamIr(o)} Ft van, ezért a ${fizetoKartyas()} nyugták száma nem lehet 0. Nézd meg az R_keeper jelentésen, hány ilyen nyugta volt, és azt írd be.`;
+  return `⚠ A „${nev}” mezőben ${szamIr(o)} Ft van, ezért a ${fizetoKartyas()} nyugtaszám nem lehet 0. Nézd meg az R_keeper jelentésen, hány ilyen nyugta volt, és azt írd be.`;
 }
 // Ha az összeg mezőben van szám, a hozzá tartozó nyugtaszám nem lehet 0 – és fordítva: 0 Ft mellett a nyugtaszám is csak 0 lehet
 const DB_PAROK = [['szamla', 'szamlaDb', 'Az „Általunk kiállított számla”', 'a számla nyugtaszáma'], ['munch', 'munchDb', 'A „MUNCH”', 'a MUNCH nyugtaszáma'],
   ['megszOssz', 'megszDb', 'A „Nyugta megszakítások összege”', 'a nyugta megszakítások száma', 'megszakítás'],
-  ['utalas', 'utalasDb', 'A „Ft”', 'a Ft-tal fizető vevők száma', 'vevőszám']];   /* euró kasszás bolt: a Ft-os vevők száma sem lehet több a Ft összegnél */
+  ['utalas', 'utalasDb', 'A „Ft”', 'a Ft nyugtaszám']];   /* euró kasszás bolt: a Ft-os vevők száma sem lehet több a Ft összegnél */
 function darabHiba([ok, dk, mezo, mi, fonev]) {
   if (!mezoAktiv(dk)) return '';   /* pl. „Ft” mező nélküli boltban nincs mit ellenőrizni */
   const o = szamOlvas(allapot.ertek[ok]), db = szamOlvas(allapot.ertek[dk]);
@@ -6455,7 +6455,7 @@ function darabHiba([ok, dk, mezo, mi, fonev]) {
   return `⚠ ${mezo} mezőben ${szamIr(o)} Ft van, ezért ${mi} nem lehet 0. Nézd meg a jelentésen, hány ilyen nyugta volt, és azt írd be.`;
 }
 // Forgalom mellett a vevőszám sem lehet 0: NAV (a négy ÁFA-kulcs összege → Vevőszám NAV), R_keeper délelőtt / délután
-const VEVO_DB = { fizetoDb: '', euroDb: 'Az euróval fizető vevők száma', utalasDb: 'A Ft-tal fizető vevők száma' };   /* vevőszámok, amelyekre a napi maximum érvényes (mint a NAV és az R_keeper vevőszámra) */
+const VEVO_DB = { fizetoDb: '', euroDb: 'Az euró nyugtaszám', utalasDb: 'A Ft nyugtaszám' };   /* vevőszámok, amelyekre a napi maximum érvényes (mint a NAV és az R_keeper vevőszámra) */
 const VEVO_MAX = 3000, KOSAR_TILT_MIN = 400, KOSAR_TILT_MAX = 5000, KIFLI_SZOR = 3, BORRAVALO_TILT = 30000;   /* ennél több vevő egy nap nem lehet; ezen kívüli kosárérték biztosan elírás */
 function forgVevoHibak() {
   const n = k => { const x = szamOlvas(allapot.ertek[k]); return x == null || isNaN(x) ? null : x; };
@@ -6533,7 +6533,7 @@ function tobbletHibak() {
   if (rkBeirva && e.kartya != null && e.forgOssz != null && e.kartya > e.forgOssz)
     ki.kartya = `⚠ A kártyás forgalom (SZÉP + bankkártya: ${szamIr(e.kartya)} Ft) nem lehet több, mint ${entE() ? 'a forgalom összesen' : 'az R_keeper forgalom összesen'} (${szamIr(e.forgOssz)} Ft). Valamelyik szám el van írva.`;
   for (const [k, c] of Object.entries(VEVO_DB)) { const v = n(k); if (mezoAktiv(k) && v != null && v > VEVO_MAX)   /* nincs alsó határ, de egy nap legfeljebb VEVO_MAX vásárló lehet */
-    ki[k] = `⚠ ${k === 'fizetoDb' ? 'A ' + fizetoKartyas() + ' nyugták száma' : c} nem lehet ${szamIr(v, true)}: egy nap legfeljebb ${szamIr(VEVO_MAX, true)} vásárló lehet. Valószínűleg az összeget írtad ide. Ide a vásárlók száma kell.`; }
+    ki[k] = `⚠ ${k === 'fizetoDb' ? 'A ' + fizetoKartyas() + ' nyugtaszám' : c} nem lehet ${szamIr(v, true)}: egy nap legfeljebb ${szamIr(VEVO_MAX, true)} vásárló lehet. Valószínűleg az összeget írtad ide. Ide a vásárlók száma kell.`; }
   const md = n('megszDb'), nv = n('navVevo');
   if (md != null && nv != null && md > 0 && md > nv) ki.megszDb = `⚠ A nyugta megszakítások száma (${szamIr(md, true)}) nem lehet több, mint a NAV vevőszám (${szamIr(nv, true)}).`;
   const mo0 = n('megszOssz'), navF = ['f0', 'f5', 'f18', 'f27'].every(k => n(k) != null) ? ['f0', 'f5', 'f18', 'f27'].reduce((a, k) => a + n(k), 0) : null;
@@ -6544,7 +6544,7 @@ function tobbletHibak() {
     if (penzKesz && e.borravalo != null && e.borravalo > BORRAVALO_TILT)
       ki.borravalo = `⚠ A borravaló ${szamIr(e.borravalo)} Ft lett. Ennyi borravaló nem lehet, így nem lehet lezárni. Valószínűleg kimaradt egy kiadás, rossz a kártyás forgalom, vagy rosszul számoltad le a pénzt. Nézd át újra.`; }
   const fd = n('fizetoDb'), vd = n('vevoDe'), vu = n('vevoDu');
-  if (!ki.fizetoDb && fd != null && fd > 0 && vd != null && vu != null && fd > vd + vu) ki.fizetoDb = `⚠ A ${fizetoKartyas()} nyugták száma (${szamIr(fd, true)}) nem lehet több, mint az R_keeper összes vevője (${szamIr(vd + vu, true)}).`;
+  if (!ki.fizetoDb && fd != null && fd > 0 && vd != null && vu != null && fd > vd + vu) ki.fizetoDb = `⚠ A ${fizetoKartyas()} nyugtaszám (${szamIr(fd, true)}) nem lehet több, mint az R_keeper összes vevője (${szamIr(vd + vu, true)}).`;
   const mo = n('munkaora'), h = boltHatar();
   if (mo === 0 && ((e.navTeljes || 0) > 0 || (e.forgOssz || 0) > 0)) ki.munkaora = `⚠ A ${cimMost('munkaora').replace(/ \(.*/, '').toLowerCase()} nem lehet 0, ha volt forgalom. Írd be, hány órát dolgoztatok összesen.`;
   if (mo != null && mo > h.oraTilt) ki.munkaora = `⚠ ${szamIr(mo, true)} munkaóra egy napra nem lehet. Lehet, hogy kimaradt a vessző?`;
@@ -7206,7 +7206,7 @@ function frissitMostBelso() {
     if (neg) bf.textContent = `⚠ Pénztárhiány: a borítékban ${szamIr(e.borravaloHiany)} Ft-tal kevesebb pénz van, mint a várt készpénz. Kérjük, számold meg újra a borítékban lévő pénzt, és ellenőrizd a beírt adatokat (${entE() ? 'forgalom, kártyás forgalom, MUNCH, kiadások' : 'NAV- és R_keeper-forgalom, kártyás forgalom, kiadások'}), mert egy elírás is okozhat eltérést.`; }
   napsugarTema(); kataTema(); juliaTema(); valtoKartyaRajz();
   {   // fizető / dolgozói kártya: a név a pénztárgép típusához igazodik; 0 nyugta összeg mellett hibaüzenet
-    const nev = fizetoNev(), k2 = fizetoKartyas(), cimek = { fizeto: nev, fizetoDb: k2.charAt(0).toUpperCase() + k2.slice(1) + ' nyugták száma' };
+    const nev = fizetoNev(), k2 = fizetoKartyas(), cimek = { fizeto: nev, fizetoDb: k2.charAt(0).toUpperCase() + k2.slice(1) + ' nyugtaszám (vevőszám)' };
     for (const [k, c] of Object.entries(cimek)) {
       mezoInfo[k].cim = c;
       const sp = $('m-' + k) && $('m-' + k).closest('.mezo').querySelector('.mezo-fej > span');
