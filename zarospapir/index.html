@@ -2590,7 +2590,7 @@ window.ceruzaLap = function (keret) {
         <label for="vg-visz-gomb">Mihez viszonyítsuk?</label>
         <div class="poz-doboz">
           <button type="button" class="poz-gomb" id="vg-visz-gomb" aria-expanded="false"><span class="vg-felirat" id="vg-visz-felirat"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-          <div class="poz-panel vg-panel" id="vg-visz-panel" hidden><div class="vg-ido-lista" id="vg-visz-lista" role="radiogroup" aria-label="Mihez viszonyítsuk"></div><p class="vg-megj">Például: a törlés a forgalom hány %-a, vagy hány kávé jut 100 vevőre.</p></div>
+          <div class="poz-panel vg-panel" id="vg-visz-panel" hidden><div class="vg-ido-lista" id="vg-visz-lista" role="radiogroup" aria-label="Mihez viszonyítsuk"></div><p class="vg-megj">A törlés a forgalom hány %-a, vagy hány kávé jut 100 vevőre.</p></div>
         </div>
       </div>
       <div class="vg-szuro" id="vg-bolt-szuro">
@@ -2613,7 +2613,7 @@ window.ceruzaLap = function (keret) {
             <div id="vg-naptar-hely" hidden>
               <div class="vg-naptar-fej"><button type="button" id="vg-ho-elozo" aria-label="Előző hónap">‹</button><span id="vg-ho-cim"></span><button type="button" id="vg-ho-kov" aria-label="Következő hónap">›</button></div>
               <div class="vg-naptar" id="vg-naptar"></div>
-              <p class="vg-megj">Koppints a napokra, például csak a hétvégékre.</p>
+              <p class="vg-megj">Koppints a napokra, amelyeket látni szeretnél.</p>
             </div>
             <div class="vg-panel-lab" id="vg-ido-lab" hidden><button type="button" class="gomb-2" id="vg-napok-torol">Kijelölés törlése</button><button type="button" class="gomb-fo" id="vg-ido-kesz">Kész</button></div>
           </div>
@@ -12165,7 +12165,7 @@ function vgBlokk(k, ido, W) {
 function vgOsszetetel(ido) {   /* a kijelölt mutatók egymás mellett, boltonként egy sávban (pl. törlési indokok a forgalom %-ában) */
   const k = vgElem('div', 'vg-blokk'), boltok = vg.boltok, mut = vg.mut.filter(x => vgMutato(x)[3]);
   k.appendChild(vgElem('h4', '', 'Összetétel' + (vg.visz ? ' ' + VG_VISZ[vg.visz].cim : '')));
-  if (mut.length < 2) { k.appendChild(vgElem('p', 'vg-megj', 'Jelölj ki legalább 2 összeadható mutatót a „Mit nézünk?” listában (például a Törlések csoportnál a „Mind” gombbal az összes törlési indokot).')); return k; }
+  if (mut.length < 2) { k.appendChild(vgElem('p', 'vg-megj', 'Jelölj ki legalább 2 összeadható mutatót a „Mit nézünk?” listában. A Törlések csoportnál a „Mind” gombbal az összes törlési indokot egyszerre kijelölheted.')); return k; }
   const Ms = mut.map(vgM), me = Ms[0].me, sorBoltok = boltok.length > 1 ? boltok.map(b => [b, [b]]).concat([['Összesen', boltok]]) : [[boltok[0], boltok]];
   const ertek = (M, bb) => M.agg(bb, ido.napok) || 0;
   let reszek = Ms.map(M => ({ M, nev: vgMutato(M.k)[1], ossz: ertek(M, boltok) })).filter(r => r.ossz > 0).sort((a, b) => b.ossz - a.ossz);
@@ -12191,7 +12191,7 @@ function vgOsszetetel(ido) {   /* a kijelölt mutatók egymás mellett, boltonk�
 }
 function vgPontNezet(ido, W) {   /* összefüggés: az első kijelölt mutató a vízszintes, a második a függőleges tengely */
   const k = vgElem('div', 'vg-blokk'), boltok = vg.boltok;
-  if (vg.mut.length < 2) { k.appendChild(vgElem('h4', '', 'Összefüggés')); k.appendChild(vgElem('p', 'vg-megj', 'Jelölj ki 2 mutatót a „Mit nézünk?” listában: az elsőt a vízszintes, a másodikat a függőleges tengelyre teszem (például Vevőszám NAV és Kávé eladás).')); return k; }
+  if (vg.mut.length < 2) { k.appendChild(vgElem('h4', '', 'Összefüggés')); k.appendChild(vgElem('p', 'vg-megj', 'Jelölj ki 2 mutatót a „Mit nézünk?” listában: az elsőt a vízszintes, a másodikat a függőleges tengelyre teszem.')); return k; }
   const [kx, ky] = vg.mut, [, nx, mx] = vgMutato(kx), [, ny, my] = vgMutato(ky);
   k.appendChild(vgElem('h4', '', `${ny} és ${nx}`));
   const cs = vgElem('button', 'gomb-2 vg-csere', '⇄ Tengelyek cseréje'); cs.type = 'button'; cs.addEventListener('click', () => { vg.mut = [ky, kx].concat(vg.mut.slice(2)); vgMent(); vgFeliratok(); vgRajz(); }); k.appendChild(cs);
