@@ -35,18 +35,21 @@
     .szab { font-size: 15px; padding: 4px 9px; width: min-content; }
     .fej h1 { font-size: 22px; }
     .fej .be { font-size: 16px; margin: 4px auto 8px; }
-    .fej .ugras { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; margin: 0 -20px; padding: 3px 20px; -webkit-mask-image: linear-gradient(90deg, transparent, #000 20px, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(90deg, transparent, #000 20px, #000 calc(100% - 36px), transparent); }
-    .fej .ugras::-webkit-scrollbar { display: none; }
-    .fej .ugras a { flex: none; white-space: nowrap; font-size: 16px; padding: 0 10px; }
+    .fej.lista { top: -62px; }
+    .fej .ugras { gap: 6px; margin: 0 -8px; }
+    .fej .ugras a { flex: 1 1 auto; min-height: 40px; padding: 0 8px; font-size: 16px; white-space: nowrap; }
   }
+  @media (max-width: 385px) { .fej .ugras a { font-size: 15px; padding: 0 5px; } }
+  @media (max-width: 345px) { .fej h1 { font-size: 19px; } }
   @media (max-height: 520px) {
     .fej { padding: 6px 20px; }
     .felso { margin-bottom: 2px; }
     .felso .logo { width: 84px; }
     .fej h1 { font-size: 17px; margin-bottom: 4px; }
     .fej .be { display: none; }
-    .fej .ugras { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; }
-    .fej .ugras a { flex: none; white-space: nowrap; }
+    .fej.lista { top: -48px; }
+    .fej .ugras { gap: 5px; }
+    .fej .ugras a { min-height: 34px; padding: 0 9px; font-size: 15px; }
   }
   section { scroll-margin-top: 260px; }
   section.itt h2 { background: var(--krem); border-radius: 10px; padding: 8px 12px; }
@@ -79,6 +82,8 @@
   .szoveg .szab { text-decoration: none; }
   @media (max-width: 385px) { .felso { gap: 6px; } .felso .logo { width: 88px; } .szab { font-size: 14px; padding: 4px 5px; } }
   @media (max-height: 520px) { .szoveg .hataly { font-size: 14px; margin: 0 auto; } }
+  .szoveg > h2 { margin: 18px 0 6px; padding-top: 18px; border-top: 1px solid #c9a877; }
+  .szoveg li { padding: 7px 0; } .szoveg li + li { border-top: 1px solid var(--morzsa); }
   .fontos { background: var(--krem); border: 1px solid var(--morzsa); border-radius: 12px; padding: 14px 16px 8px; margin-top: 18px; }
   .fontos h2 { margin-top: 0; }
 </style>
@@ -96,7 +101,7 @@
 <h2>A legfontosabb tudnivalók</h2>
 <ul>
 <li>A kávékupon <b>kizárólag a boltlistán felsorolt üzletekben</b> érvényes.</li>
-<li>Az akció <b>nem terjed ki a Lipóti Pékség összes üzletére</b>.</li>
+<li>Az akció <b>nem terjed ki a Lipóti Pékség hálózat összes üzletére</b>.</li>
 <li>A boltlista a kuponon lévő QR-kóddal nyitható meg.</li>
 </ul>
 </div>
