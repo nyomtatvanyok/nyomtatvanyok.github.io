@@ -9610,22 +9610,25 @@ async function qrA7(b) {   /* QR-kártya (A/7, álló, 300 dpi): Lipóti-logó, 
   // a dokumentum megnevezése: nagy, karakteres
   const cm = illeszt('ZÁRÓS PAPÍR', W - 190, 104, 600, 5); x.fillStyle = SOT; y += 52 + cm * 0.74; kozep('ZÁRÓS PAPÍR', y, 5);   /* az ékezetek ne érjenek az elválasztóhoz */
   // utasítás alul (telefon-ikon + egy sor), a QR-kód a fennmaradó hely közepén
-  const t = 'OLVASD BE A TELEFONOD KAMERÁJÁVAL!', ih = 50, iw = 30, res = 18;
-  const tm = illeszt(t, W - 200 - iw - res, 30, 600, 1.5); x.font = `600 ${tm}px ${BOD}`; ritkit(1.5); const tsz = x.measureText(t).width - 1.5; ritkit(0);
-  const ay = H - 54 - 92, csop = iw + res + tsz, ix = (W - csop) / 2;
+  const t1 = 'OLVASD BE', t2 = 'A TELEFONOD KAMERÁJÁVAL!', ih = 66, iw = 40, res = 22;   /* két sorban, nagyobb betűvel */
+  const tm = illeszt(t2, W - 180, 54, 600, 1.5), t1m = Math.round(tm * 1.2); x.font = `600 ${t1m}px ${BOD}`; ritkit(1.5); const t1sz = x.measureText(t1).width - 1.5; ritkit(0);
+  const tb = t1m + tm * 1.25, ay = H - 54 - 40 - tb / 2, l1 = ay - tb / 2 + t1m * 0.78, l2 = ay + tb / 2 - tm * 0.05;   /* 1. sor: telefon-ikon + „OLVASD BE” nagyobban, 2. sor: a teljes szélességben */
+  const csop = iw + res + t1sz, ix = (W - csop) / 2;
   // QR-kód: a mostani méretben (cellaméret = 600 / (modulok + 6)), fehér mezőben, legalább 4 modulnyi üres szegéllyel, semmi nem ér hozzá
   const q = qrcode(0, 'M'); q.addData(boltLink(b)); q.make();
-  const n = q.getModuleCount(), cella = Math.floor(600 / (n + 6)), qw = cella * n, felso = y + 4 * cella + 16, also = ay - ih / 2 - 22 - 4 * cella - 8;   /* fent és lent is legalább 4 modulnyi üres hely */
+  const n = q.getModuleCount(), cella = Math.floor(600 / (n + 6)), qw = cella * n, felso = y + 4 * cella + 16, also = ay - tb / 2 - 30 - 4 * cella - 8;   /* fent és lent is legalább 4 modulnyi üres hely */
   const qx = Math.round((W - qw) / 2), qy = Math.round(felso + (also - felso - qw) / 2);
   x.fillStyle = '#000'; for (let r = 0; r < n; r++) for (let o = 0; o < n; o++) if (q.isDark(r, o)) x.fillRect(qx + o * cella, qy + r * cella, cella, cella);
   // vékony vonal az utasítás fölött
-  x.strokeStyle = BEZS; x.lineWidth = 1.5; x.beginPath(); x.moveTo(110, ay - ih / 2 - 22); x.lineTo(W - 110, ay - ih / 2 - 22); x.stroke();
+  x.strokeStyle = BEZS; x.lineWidth = 1.5; x.beginPath(); x.moveTo(110, ay - tb / 2 - 30); x.lineTo(W - 110, ay - tb / 2 - 30); x.stroke();
   // egyszerű telefon-ikon (vonalas)
-  x.strokeStyle = SOT; x.fillStyle = SOT; x.lineWidth = 3.2; x.lineJoin = 'round'; x.lineCap = 'round';
-  x.beginPath(); x.roundRect ? x.roundRect(ix, ay - ih / 2, iw, ih, 6) : x.rect(ix, ay - ih / 2, iw, ih); x.stroke();
-  x.beginPath(); x.moveTo(ix + iw / 2 - 4, ay - ih / 2 + 6); x.lineTo(ix + iw / 2 + 4, ay - ih / 2 + 6); x.stroke();
-  x.fillRect(ix + iw / 2 - 6, ay - 4, 12, 12);
-  x.textAlign = 'left'; x.font = `600 ${tm}px ${BOD}`; ritkit(1.5); x.fillText(t, ix + iw + res, ay + tm * 0.36); ritkit(0);
+  x.strokeStyle = SOT; x.fillStyle = SOT; x.lineWidth = 4; x.lineJoin = 'round'; x.lineCap = 'round';
+  const iy = l1 - t1m * 0.36;   /* az ikon közepe az 1. sor nagybetűinek közepén */
+  x.beginPath(); x.roundRect ? x.roundRect(ix, iy - ih / 2, iw, ih, 8) : x.rect(ix, iy - ih / 2, iw, ih); x.stroke();
+  x.beginPath(); x.moveTo(ix + iw / 2 - 5, iy - ih / 2 + 8); x.lineTo(ix + iw / 2 + 5, iy - ih / 2 + 8); x.stroke();
+  x.fillRect(ix + iw / 2 - 8, iy - 5, 16, 16);
+  x.textAlign = 'left'; x.font = `600 ${t1m}px ${BOD}`; ritkit(1.5); x.fillText(t1, ix + iw + res, l1); ritkit(0);
+  x.textAlign = 'center'; x.font = `600 ${tm}px ${BOD}`; kozep(t2, l2, 1.5);
   return c.toDataURL('image/png');
 }
 // PDF összeállítása: A/4 fekvő oldalak, oldalanként 8 db A/7-es kártya (4 oszlop × 2 sor), szaggatott vágóvonalakkal.
