@@ -1,16 +1,16 @@
 {
- "v": "18.0.4",
- "cim": "BIZTOS TALAJ A LÁBAD ALATT",
- "szoveg": "Minden alak a saját lábán áll meg, és szélesebbek a mozgó elemek.",
+ "v": "19.0.0",
+ "cim": "MINDEN ÜZLET MEGMUTATJA MAGÁT",
+ "szoveg": "Új hátterek, új ellenfelek és új főnökök a látványtervek alapján.",
  "uj": [
-  "KARAKTERENKÉNT MÉRT TALPSZÉLESSÉG",
-  "SZÉLESEBB MOZGÓ ELEMEK",
-  "ÉRTEKEZLET: MINDENKI BELEFÉR",
-  "FELVÉTEL FEJTŐL TALPIG"
+  "34 ÜZLET SAJÁT HÁTTÉRREL",
+  "ÚJRARAJZOLT ELLENFELEK ÉS FŐNÖKÖK",
+  "IGAZI TUTAJOK ÉS BÁRKÁK",
+  "ÚJ TÖLTŐKÉPERNYŐ, RÖVID PÁLYAFELIRAT"
  ],
  "reszl": [
-  "A birodalmak pályái sorban nyílnak, a hatodikon vár a vezér.",
-  "A régi győzelmek, karakterek és ereklyék megmaradtak.",
-  "Szélben bújj a zsákok mögé."
+  "A menüben a tényleges következő pálya látszik.",
+  "Gyengébb telefonon kapcsold ki a részletes hátteret a beállításokban.",
+  "A régi győzelmek, karakterek és ereklyék megmaradtak."
  ]
 }
