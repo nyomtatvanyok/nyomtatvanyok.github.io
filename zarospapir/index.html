@@ -13253,7 +13253,7 @@ function billMutat(el) {
   $('billentyuzet-cim').textContent = billMezoCim(el);
   const ib = billSugoGomb(el); $('billentyuzet-cim').disabled = !ib;   // csak ha a szerkesztőben be van kapcsolva (látszik a „Honnan tudod leírni?”)
   $('billentyuzet-cim').setAttribute('aria-label', ib ? billMezoCim(el) + ' – Honnan tudod leírni?' : billMezoCim(el));
-  $('billentyu-vesszo').disabled = !/munkaora|probaora|szendvicsOra/.test(el.id);
+  $('billentyu-vesszo').disabled = !VESSZOS_MEZO.test(el.id);   /* vessző: munkaóráknál és az euró forgalomnál (cent) */
   const szoveg = szovegMezoE(el);
   $('bill-szam').hidden = szoveg; $('bill-betu').hidden = !szoveg;
   if (szoveg) { billJelek = false; billNagy = nagyKezdo(el); betuRajz(); }
