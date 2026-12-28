@@ -567,6 +567,8 @@ details.bb-csoport > summary:focus-visible { outline: 3px solid var(--gomb); out
 .vk-blokk { display: grid; gap: 10px; }
 /* Ünnepi díszek (hóesés, égősor stb., class="disz"): a kész kép nézetén (képernyőfotó) soha nem látszanak */
 body:has(#kep-keret) #hoeses, body:has(#kep-keret) .disz { display: none !important; }
+/* címletezés, figyelmeztetés és gépelés (saját billentyűzet) közben a díszek (konfetti, hóesés) nem zavarnak */
+body:has(#cimlet-ablak:not([hidden]), #kv-ablak:not([hidden]), #valto-ablak:not([hidden]), #elso-ablak:not([hidden]), #billentyuzet:not([hidden])) .disz, html.bill-nyitva .disz { display: none !important; }
 .vk-blokk[hidden], .vk-javit[hidden], .vk-megj[hidden], .vk-info[hidden] { display: none !important; }
 html.bill-nyitva #valto-ablak.vk-mod { z-index: 91; padding-bottom: calc(8px + var(--billentyu-h, 0px)); place-items: end center; }   /* a saját billentyűzet az ablak alatt, nem takarja */
 html.bill-nyitva #valto-ablak.vk-mod .valto-ablak-kartya { max-height: calc(100dvh - 16px - var(--billentyu-h, 0px)); }
@@ -12825,12 +12827,14 @@ $('cimlet-kesz').addEventListener('click', () => {
   $('m-' + k).value = allapot.ertek[k];
   if (valtott) { allapot.ertek.valtoVissza = ''; valtoKimaradtNem = false; }   // más lett a leszámolt pénz: a váltópénzt újra jóvá kell hagyni
   const valtoUtana = k === 'teljesEur' ? euroLanc : cimletKotelezo, euroUtana = k === 'teljesKp' && euroE();
+  if (euroUtana) {   /* euró kasszás bolt: a forint után rögtön az euró kassza leszámolása (nem lehet kihagyni), utána a váltópénz – az ablak közben nem csukódik be */
+    erintett.add(k); euroLanc = valtoUtana; if (valtoUtana) allapot.ertek.valtoVissza = ''; frissit();
+    if (typeof billRejt === 'function' && billMezo) billRejt();
+    const m = $('m-teljesEur'); if (m) (m.closest('.mezo') || m).scrollIntoView({ block: 'start', behavior: 'instant' });
+    cimletNyit('teljesEur'); return;
+  }
   frissit(); cimletZar();
   if (k === 'teljesEur') euroLanc = false;
-  if (euroUtana) {   /* euró kasszás bolt: a forint után rögtön az euró kassza leszámolása (nem lehet kihagyni), utána a váltópénz */
-    euroLanc = valtoUtana; if (valtoUtana) { allapot.ertek.valtoVissza = ''; frissit(); }
-    setTimeout(() => { const m = $('m-teljesEur'); if (m) (m.closest('.mezo') || m).scrollIntoView({ block: 'start', behavior: 'instant' }); cimletNyit('teljesEur'); }, 150); return;
-  }
   if (valtoUtana) { allapot.ertek.valtoVissza = ''; frissit(); setTimeout(valtoAblakNyit, 150); }   // mindig felugrik, és mindig újra jóvá kell hagyni
 });
 
@@ -12854,7 +12858,7 @@ $('kv-ok').addEventListener('click', () => {   // újrakezdés: minden beírt c�
   $('kv-ablak').hidden = true;
   if (cimletKassza) { allapot.cimlet.kasszaKp = {}; cimletLepes = 0; cimletKasszaMutat(); }
   cimletDb = {}; cimletRajz(); $('cimlet-lista').scrollTop = 0;
-  const elso = $('cimlet-lista').querySelector('input'); if (elso) elso.focus({ preventScroll: true });
+  { const c = $('cimlet-cim'); c.tabIndex = -1; c.focus({ preventScroll: true }); }   /* az alap címletező marad: nem ugrik mezőbe, a billentyűzet csak koppintásra jön fel */
 });
 $('kv-ablak').addEventListener('keydown', e => { if (e.key === 'Escape') e.preventDefault(); });
 
