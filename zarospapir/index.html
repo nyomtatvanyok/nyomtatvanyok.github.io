@@ -784,10 +784,11 @@ textarea:focus-visible { outline: 3px solid var(--gomb); outline-offset: 2px; }
 .lakat-siker svg { width: 170px; height: 190px; overflow: visible; }
 .lakat-siker .ls-egesz { transform-box: view-box; transform-origin: 60px 128px; animation: lsUgras 2s cubic-bezier(.3,.7,.4,1) .15s both; }
 .lakat-siker .ls-test { transform-box: view-box; transform-origin: 60px 128px; animation: lsRazas .45s ease-in-out 1.05s; }
-.lakat-siker .ls-lyuk { transform-box: fill-box; transform-origin: 50% 35%; animation: lsLyuk 1.4s ease-in-out 1s; }
+.lakat-siker .ls-zar { transform-box: view-box; transform-origin: 64px 91px; animation: lsFordul 2.2s ease-in-out .4s both; }   /* a kulcs és a kulcslyuk egy csoport: együtt fordulnak */
 .lakat-siker .ls-kengyel { transform-box: view-box; transform-origin: 84px 66px; animation: lsKengyel .8s cubic-bezier(.34,1.7,.5,1) 1.3s forwards; }
 .lakat-siker .ls-kulcs { transform-box: view-box; transform-origin: 64px 91px; opacity: 0; animation: lsKulcs 2.2s ease-in-out .4s forwards; }
-@keyframes lsKulcs { 0% { opacity: 0; transform: translateX(46px); } 12% { opacity: 1; } 32% { transform: translateX(0); } 38% { transform: translateX(0) scaleY(1); } 60%, 66% { transform: translateX(0) scaleY(-1); } 84% { opacity: 1; transform: translateX(0) scaleY(1); } 100% { opacity: 0; transform: translateX(30px) scaleY(1); } }
+@keyframes lsKulcs { 0% { opacity: 0; transform: translateX(46px); } 12% { opacity: 1; } 32%, 84% { opacity: 1; transform: translateX(0); } 100% { opacity: 0; transform: translateX(30px); } }
+@keyframes lsFordul { 0%, 38% { transform: scaleY(1); } 60%, 66% { transform: scaleY(-1); } 84%, 100% { transform: scaleY(1); } }
 .lakat-siker .ls-arnyek { transform-box: view-box; transform-origin: 60px 134px; animation: lsArnyek 1.5s cubic-bezier(.3,.7,.4,1) .15s both; }
 .lakat-siker .ls-szikra { opacity: 0; animation: lsSzikra .55s ease-out 1.42s forwards; }
 .lakat-siker b { font: 800 26px var(--cim); color: #2e7d32; opacity: 0; animation: lsSzoveg .4s ease-out 1.6s forwards; }
@@ -796,7 +797,6 @@ textarea:focus-visible { outline: 3px solid var(--gomb); outline-offset: 2px; }
 @keyframes lsUgras { 0% { transform: translateY(-40px) scale(.6); opacity: 0; } 18% { transform: translateY(0) scale(1.06, .9); opacity: 1; } 28% { transform: translateY(0) scale(.97, 1.03); }
   36% { transform: none; } 50% { transform: none; } 58% { transform: translateY(0) scale(1.06, .92); } 68% { transform: translateY(-16px) scale(.96, 1.05); } 80% { transform: translateY(0) scale(1.04, .95); } 90%, 100% { transform: none; } }
 @keyframes lsRazas { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-5deg); } 50% { transform: rotate(4deg); } 75% { transform: rotate(-2deg); } }
-@keyframes lsLyuk { 0%, 100% { transform: rotate(0); } 30%, 55% { transform: rotate(90deg); } }
 @keyframes lsKengyel { 0% { transform: translateY(0) rotate(0); } 35% { transform: translateY(-15px) rotate(0); } 100% { transform: translateY(-15px) rotate(32deg); } }
 @keyframes lsArnyek { 0% { transform: scale(.3); opacity: 0; } 18% { transform: scale(1.1); opacity: 1; } 36%, 58% { transform: scale(1); } 68% { transform: scale(.75); opacity: .6; } 80% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); } }
 @keyframes lsSzikra { 0% { opacity: 0; stroke-dashoffset: 10; } 40% { opacity: 1; } 100% { opacity: 0; stroke-dashoffset: -10; } }
@@ -2259,7 +2259,7 @@ window.ceruzaLap = function (keret) {
       <div class="kereso-panel" id="kereso-panel" hidden>
         <div class="kereso-mezo">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-          <input type="text" id="kereso-input" placeholder="Keresés: pl. oroszlány, győr, bp" autocomplete="off" aria-controls="kereso-lista" aria-label="Üzlet keresése">
+          <input type="text" id="kereso-input" placeholder="Keresés" autocomplete="off" aria-controls="kereso-lista" aria-label="Üzlet keresése">
         </div>
         <ul class="kereso-lista" id="kereso-lista" role="listbox" aria-label="Üzletek"></ul>
       </div>
@@ -2449,7 +2449,7 @@ window.ceruzaLap = function (keret) {
           <button type="button" data-cmd="removeFormat" aria-label="Formázás törlése" title="A kijelölt szöveg formázásának törlése">✕ Formázás</button>
         </div>
         <div class="formazott" id="sugo-textarea" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="sugo-szoveg-cim"
-          data-ures="pl. A napi zárás (Z) nyugta alján, a „Forgalom 18%” sorban."></div>
+          data-ures="A napi zárás (Z) nyugta alján, a „Forgalom 18%” sorban."></div>
       </div>
       <p class="tipp">Jelöld ki a szöveget, majd kattints a fenti gombok egyikére. A „• Lista” gombbal pontokba szedheted a lépéseket.</p>
       <p class="mezo-cim">Kép</p>
@@ -2462,7 +2462,7 @@ window.ceruzaLap = function (keret) {
       <label class="feltolto" id="feltolto">
         <input type="file" id="kep-input" accept="image/*">
         <span id="feltolto-felirat">Kattints ide, vagy húzd ide a képet</span>
-        <small>JPG vagy PNG fotó, pl. a nyugtáról vagy a képernyőről. Mentéskor kicsinyítjük.</small>
+        <small>JPG vagy PNG fotó a nyugtáról vagy a képernyőről. Mentéskor kicsinyítjük.</small>
       </label>
       <p class="uzenet hiba" id="szerk-hiba" hidden></p>
       <div class="parban">
@@ -2654,7 +2654,7 @@ window.ceruzaLap = function (keret) {
             <label class="zt-szuro"><span>Nap</span><input type="date" id="nyt-datum"></label>
             <label class="zt-szuro"><span>Üzlet</span><select id="nyt-bolt"></select></label>
             <label class="zt-szuro"><span>Állapot</span><select id="nyt-allapot"><option value="1">Zárva</option><option value="0">Nyitva</option></select></label>
-            <label class="zt-szuro"><span>Megjegyzés</span><input type="text" id="nyt-megj" maxlength="40" placeholder="pl. Karácsony" autocomplete="off"></label>
+            <label class="zt-szuro"><span>Megjegyzés</span><input type="text" id="nyt-megj" maxlength="40" placeholder="Megjegyzés" autocomplete="off"></label>
             <button type="button" class="gomb-2" id="nyt-hozzaad">+ Hozzáadás</button>
           </div>
           <ul class="nyt-esetek" id="nyt-esetek"></ul>
@@ -2662,7 +2662,7 @@ window.ceruzaLap = function (keret) {
           <button type="button" class="gomb-fo" id="nyt-ment">Nyitvatartás mentése</button>
         </div>
       </div>
-      <label class="zt-szuro"><span>Keresés</span><input type="search" id="zt-kereso" placeholder="pl. 12.10 vagy Anna" autocomplete="off" enterkeyhint="search"></label>
+      <label class="zt-szuro"><span>Keresés</span><input type="search" id="zt-kereso" placeholder="Dátum vagy név" autocomplete="off" enterkeyhint="search"></label>
       <div class="zt-hiany" id="zt-hiany">
         <button type="button" class="zt-hiany-fej" id="zt-hiany-fej" aria-expanded="false" aria-controls="zt-hiany-test"><span>Hiányzó zárások</span><small id="zt-hiany-db"></small></button>
         <div class="zt-hiany-test" id="zt-hiany-test" hidden>
@@ -2729,8 +2729,8 @@ window.ceruzaLap = function (keret) {
       <label for="ru-uj">Címzettek</label>
       <ul class="cimzett-lista" id="ru-lista" aria-label="Címzettek"></ul>
       <p class="cimzett-ures" id="ru-ures">Még nincs címzett.</p>
-      <div class="cimzett-uj"><input type="email" id="ru-uj" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="pl. vezeto@lipotipekseg.hu" enterkeyhint="done"><button type="button" class="gomb-2" id="ru-hozzaad">+ Hozzáadás</button></div>
-      <textarea id="ru-cimek" rows="5" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="pl. vezeto@lipotipekseg.hu"></textarea>
+      <div class="cimzett-uj"><input type="email" id="ru-uj" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="E-mail-cím" enterkeyhint="done"><button type="button" class="gomb-2" id="ru-hozzaad">+ Hozzáadás</button></div>
+      <textarea id="ru-cimek" rows="5" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="E-mail-cím"></textarea>
       <p class="uzenet hiba" id="ru-hiba" role="alert" hidden></p>
       <p class="uzenet ok" id="ru-ok" role="status" hidden></p>
       <div class="parban"><button type="button" class="gomb-2" id="ru-megse">Vissza</button><button type="submit" class="gomb-fo">Mentés</button></div>
@@ -2764,9 +2764,9 @@ window.ceruzaLap = function (keret) {
     <form id="kezelo-urlap" class="kezelo-urlap" novalidate hidden>
       <div class="ku-fej">
       <label for="ku-email">E-mail-cím</label>
-      <input type="email" id="ku-email" autocomplete="off" inputmode="email" placeholder="pl. nev@lipotipekseg.hu">
+      <input type="email" id="ku-email" autocomplete="off" inputmode="email" placeholder="E-mail-cím">
       <label for="ku-nev">Név</label>
-      <input type="text" id="ku-nev" autocomplete="off" autocapitalize="words" placeholder="pl. Kiss Anna">
+      <input type="text" id="ku-nev" autocomplete="off" autocapitalize="words" placeholder="Név">
       <label for="ku-poz-gomb">Pozíció / megnevezés</label>
       <div class="poz-doboz" id="ku-poz-doboz">
         <input type="hidden" id="ku-pozicio">
@@ -2898,7 +2898,7 @@ window.ceruzaLap = function (keret) {
     <label for="keplet-leiras">Mit írjon ki a dolgozóknak? („Automata kiszámolás: …”)</label>
     <input type="text" id="keplet-leiras" maxlength="160" autocomplete="off">
     <ul class="tipp">
-      <li>A mezőket szögletes zárójelben írd, pontosan a nevükkel, pl. <b>[Forgalom 0% (AM)]</b>. A legegyszerűbb a „+ Mező beszúrása” gombbal.</li>
+      <li>A mezőket szögletes zárójelben írd, pontosan a nevükkel. A legegyszerűbb a „+ Mező beszúrása” gombbal.</li>
       <li>Műveletek: <b>+ − × ÷</b> és zárójel. <b>NAGYOBB(a; b)</b>: a kettő közül a nagyobb. <b>KEREK5(a)</b>: kerekítés 5 Ft-ra, mint a kasszában.</li>
     </ul>
     <p class="uzenet hiba" id="keplet-hiba" role="alert" hidden></p>
@@ -3120,7 +3120,7 @@ window.ceruzaLap = function (keret) {
         <span class="cim csak-leiras"><small>Ők jelennek meg a „Kitöltő neve” legördülő listájában, ABC-sorrendben. A zöld ceruzával javíthatod a nevet, a kukával törölheted.</small></span>
         <ul class="dolgozo-lista" id="bb-dolgozok"></ul>
         <div class="jelszo-sor">
-          <input type="text" id="bb-uj-dolgozo" placeholder="Új dolgozó neve, pl. Kiss Anna" autocomplete="off" aria-label="Új dolgozó neve">
+          <input type="text" id="bb-uj-dolgozo" placeholder="Új dolgozó neve" autocomplete="off" aria-label="Új dolgozó neve">
           <button type="button" class="gomb-2" id="bb-dolgozo-hozzaad">+ Hozzáadás</button>
         </div>
       </div>
@@ -6525,9 +6525,9 @@ function tobbletHibak() {
   if (!ki.fizetoDb && fd != null && fd > 0 && vd != null && vu != null && fd > vd + vu) ki.fizetoDb = `⚠ A ${fizetoKartyas()} nyugták száma (${szamIr(fd, true)}) nem lehet több, mint az R_keeper összes vevője (${szamIr(vd + vu, true)}).`;
   const mo = n('munkaora'), h = boltHatar();
   if (mo === 0 && ((e.navTeljes || 0) > 0 || (e.forgOssz || 0) > 0)) ki.munkaora = `⚠ A ${cimMost('munkaora').replace(/ \(.*/, '').toLowerCase()} nem lehet 0, ha volt forgalom. Írd be, hány órát dolgoztatok összesen.`;
-  if (mo != null && mo > h.oraTilt) ki.munkaora = `⚠ ${szamIr(mo, true)} munkaóra egy napra nem lehet. Lehet, hogy kimaradt a vessző? (pl. 28,52)`;
+  if (mo != null && mo > h.oraTilt) ki.munkaora = `⚠ ${szamIr(mo, true)} munkaóra egy napra nem lehet. Lehet, hogy kimaradt a vessző?`;
   const so = n('szendvicsOra');
-  if (szendvicsE() && so != null && so > h.oraTilt) ki.szendvicsOra = `⚠ ${szamIr(so, true)} munkaóra egy napra nem lehet. Lehet, hogy kimaradt a vessző? (pl. 12,5)`;
+  if (szendvicsE() && so != null && so > h.oraTilt) ki.szendvicsOra = `⚠ ${szamIr(so, true)} munkaóra egy napra nem lehet. Lehet, hogy kimaradt a vessző?`;
   return ki;
 }
 // Szokatlan, de előfordulhat (narancs jelzés; „kerdes”: beküldéskor rákérdezünk)
@@ -6679,15 +6679,15 @@ function ellenoriz() {
     const n = szamOlvas(allapot.ertek[k]);
     const rossz = n != null && isNaN(n);
     inp.classList.toggle('rossz', rossz);
-    if (rossz) hibak.push(`${cimMost(k)}: „${allapot.ertek[k]}” nem szám. Csak számot írj, pl. 12500 vagy 8,5.`);
+    if (rossz) hibak.push(`${cimMost(k)}: „${allapot.ertek[k]}” nem szám. Csak számot írj.`);
     else if (n != null && n < 0) { inp.classList.add('rossz'); hibak.push(`${cimMost(k)}: nem lehet mínusz szám (${szamIr(n, true)}). Írd be mínuszjel nélkül.`); }
-    else if (n != null && info.tipus === 'ft' && n !== Math.round(n)) { inp.classList.add('rossz'); hibak.push(`${cimMost(k)}: „${allapot.ertek[k]}” – forintban nincs tizedes. Írd be pont és vessző nélkül, pl. 39048.`); }
+    else if (n != null && info.tipus === 'ft' && n !== Math.round(n)) { inp.classList.add('rossz'); hibak.push(`${cimMost(k)}: „${allapot.ertek[k]}” – forintban nincs tizedes. Írd be pont és vessző nélkül.`); }
   }
   allapot.kiadas.forEach((r, i) => {   // a kiadás neve: ki kell írni, mit vettek (legalább 3 betű, és ne egy semmitmondó szó)
     const nev = String(r.nev || '').trim(); if (!nev) return;
     const betuk = (nev.match(/\p{L}/gu) || []).length, kis = nev.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]/g, ' ').trim();
     const ni = $('k-nev-' + i);
-    if (betuk < 3 || KIADAS_SEMMIS.has(kis)) { if (ni) ni.classList.add('rossz'); hibak.push(`Napi kiadás ${i + 1}. sor: „${nev}” – írd ki, mit vettél és hol, pl. „Tej, Tesco” vagy „Tisztítószer, DM”.`); }
+    if (betuk < 3 || KIADAS_SEMMIS.has(kis)) { if (ni) ni.classList.add('rossz'); hibak.push(`Napi kiadás ${i + 1}. sor: „${nev}” – írd ki, mit vettél és hol.`); }
     else if (ni) ni.classList.remove('rossz');
   });
   allapot.kiadas.forEach((r, i) => {
@@ -6701,7 +6701,7 @@ function ellenoriz() {
   });
   const tul = probaTul();
   if (tul) { $('m-probaora').classList.add('rossz'); hibak.push(`${cimMost('probaora')}: nem lehet több, mint ${szendvicsE() ? 'a pult és a szendvicsüzem munkaórája együtt' : 'a teljes munkaóra'} (${szamIr(tul.ossz, true)} óra).`); }
-  if (!datumOlvas(allapot.datum)) hibak.push('Dátum: írd be így: ÉÉÉÉ.HH.NN., pl. 2026.11.24.');
+  if (!datumOlvas(allapot.datum)) hibak.push('Dátum: írd be így: ÉÉÉÉ.HH.NN.');
   else if (datumOlvas(allapot.datum).szoveg > maiDatum()) { $('datum').classList.add('rossz'); hibak.push(`Dátum: ${datumOlvas(allapot.datum).szoveg} még nem volt, ez egy jövőbeli nap. Jövőbeli napra nem lehet zárni. Kattints a „Mai nap” gombra.`); }
   return hibak;
 }
@@ -7336,7 +7336,7 @@ function datumFrissit() {
   const d = datumOlvas($('datum').value);
   $('nap-jel').textContent = d ? 'Nap: ' + d.nap : '–';
   $('datum-hiba').hidden = !!d || !$('datum').value;
-  $('datum-hiba').textContent = 'A dátumot így írd be: ÉÉÉÉ.HH.NN., pl. 2026.11.24.';
+  $('datum-hiba').textContent = 'A dátumot így írd be: ÉÉÉÉ.HH.NN.';
   $('datum').classList.toggle('rossz', !d && !!$('datum').value);
   try { vanZarasKer(); } catch (e) {}   // van-e már zárás erre a napra (előre lekérdezve)
 }
@@ -7418,7 +7418,7 @@ function kiadasRajz(fokuszSor) {
   allapot.kiadas.forEach((r, i) => {
     const tr = document.createElement('tr');
     const td1 = document.createElement('td'), td2 = document.createElement('td'), td3 = document.createElement('td');
-    const n = document.createElement('input'); n.type = 'text'; n.id = 'k-nev-' + i; n.value = r.nev || ''; n.placeholder = 'pl. Tej, Tesco';
+    const n = document.createElement('input'); n.type = 'text'; n.id = 'k-nev-' + i; n.value = r.nev || ''; n.placeholder = 'Mit vettél és hol';
     n.setAttribute('aria-label', `${i + 1}. kiadás neve`);
     const o = document.createElement('input'); o.type = 'text'; o.id = 'k-ossz-' + i; o.value = tagolSzoveg(r.osszeg || ''); o.inputMode = 'decimal'; o.className = 'szamos'; o.placeholder = '0';
     o.setAttribute('aria-label', `${i + 1}. kiadás összege forintban`);
@@ -7607,7 +7607,7 @@ function vkSorok() {
   if (allapot.kiadas.length) { const f = document.createElement('div'); f.className = 'vk-fej'; f.innerHTML = '<span>Készpénz számla / költség neve</span><span>Összeg (Ft)</span><span></span>'; w.appendChild(f); }
   allapot.kiadas.forEach((rr, i) => {
     const d = document.createElement('div'); d.className = 'vk-sor';
-    const n = document.createElement('input'); n.type = 'text'; n.value = rr.nev || ''; n.placeholder = 'pl. Tej, Tesco'; n.setAttribute('aria-label', `${i + 1}. kiadás neve`); n.className = 'vk-n';
+    const n = document.createElement('input'); n.type = 'text'; n.value = rr.nev || ''; n.placeholder = 'Mit vettél és hol'; n.setAttribute('aria-label', `${i + 1}. kiadás neve`); n.className = 'vk-n';
     const o = document.createElement('input'); o.type = 'text'; o.inputMode = 'numeric'; o.value = tagolSzoveg(rr.osszeg || ''); o.placeholder = 'Ft'; o.setAttribute('aria-label', `${i + 1}. kiadás összege forintban`); o.className = 'vk-o';
     const javult = () => { if (!$('vk-sorok').querySelector('.hianyzik')) $('vk-hiba').hidden = true; };
     n.addEventListener('input', () => { rr.nev = n.value; n.classList.remove('hianyzik'); javult(); });
@@ -9431,12 +9431,12 @@ function valtoBeallRajz() {   // Bolt beállításai › Váltópénz kasszánk�
   boltUj.valto.forEach((o, i) => {
     const k = document.createElement('div'); k.className = 'valto-kassza';
     const nl = document.createElement('label'); nl.className = 'valto-nev'; nl.textContent = boltUj.navKassza === 1 ? 'Kassza megnevezése' : `${i + 1}. kassza megnevezése`;
-    const ni = document.createElement('input'); ni.type = 'text'; ni.maxLength = 40; ni.placeholder = boltUj.navKassza === 1 ? 'Fő kassza' : 'pl. Jobb oldali kassza'; ni.value = boltUj.kasszaNevek[i] || ''; ni.id = 'bb-kassza-nev-' + i;
+    const ni = document.createElement('input'); ni.type = 'text'; ni.maxLength = 40; ni.placeholder = boltUj.navKassza === 1 ? 'Fő kassza' : 'Kassza neve'; ni.value = boltUj.kasszaNevek[i] || ''; ni.id = 'bb-kassza-nev-' + i;
     ni.addEventListener('input', () => { boltUj.kasszaNevek[i] = ni.value; kpSorrendRajz(); });
     nl.appendChild(ni);
     const ol = document.createElement('label'); ol.className = 'valto-nev'; ol.textContent = 'Váltópénz összege';
     const ob = document.createElement('div'); ob.className = 'bemenet';
-    const oi = document.createElement('input'); oi.type = 'text'; oi.inputMode = 'numeric'; oi.autocomplete = 'off'; oi.id = 'bb-valto-' + i; oi.className = 'szamos vanme'; oi.placeholder = 'pl. 20 000 (kártyás: 0)';
+    const oi = document.createElement('input'); oi.type = 'text'; oi.inputMode = 'numeric'; oi.autocomplete = 'off'; oi.id = 'bb-valto-' + i; oi.className = 'szamos vanme'; oi.placeholder = 'Ft (kártyás: 0)';
     oi.value = o == null ? '' : tagolSzoveg(String(valtoOssz(o)));   // 0 Ft is látszik (csak kártyás kassza)
     oi.addEventListener('input', () => { tagolva(oi); boltUj.valto[i] = oi.value.trim() === '' ? null : valtoTisztit(szamOlvas(oi.value)); oi.classList.toggle('hianyzik', false); frissOssz(); });
     const me = document.createElement('span'); me.className = 'me'; me.textContent = 'Ft';
@@ -9484,7 +9484,7 @@ function kavegepNevRajz() {   // Bolt beállításai › kávégépek / daráló
   boltUj.kavegepNevek.forEach((nv, i) => {
     const l = document.createElement('label'); l.className = 'valto-nev'; l.textContent = `${i + 1}. gép megnevezése`;
     const ni = document.createElement('input'); ni.type = 'text'; ni.maxLength = 60; ni.id = 'bb-kavegep-nev-' + i; ni.value = nv || '';
-    ni.placeholder = i === 0 ? 'pl. Kicsi bolt Kávégép/daráló mérő óraállás' : 'pl. Nagy bolt Kávégép/daráló mérő óraállás';
+    ni.placeholder = 'Kávégép neve';
     ni.addEventListener('input', () => { boltUj.kavegepNevek[i] = ni.value; });
     l.appendChild(ni); d.appendChild(l);
   });
@@ -9953,7 +9953,7 @@ const KAT_ALAP = {
   'g-ora': 'Írd be a mai munkaórákat.',
   'zaras': 'Ha mindent kitöltöttél, nyomd meg a gombot. Ha valami hiányzik, a gép szól.'
 };
-const KAT_CIM = { 'g-rk-ent': 'Kártyás és Enterprise POS adatok (csak az Enterprise POS-os boltban, pl. Tatabánya)', 'g-zaro-tata': 'Boríték és borravaló (csak Tatabánya: ott nincs pénzszámolás)' };
+const KAT_CIM = { 'g-rk-ent': 'Kártyás és Enterprise POS adatok (csak az Enterprise POS-os boltban)', 'g-zaro-tata': 'Boríték és borravaló (csak Tatabánya: ott nincs pénzszámolás)' };
 function katMentett() { try { const t = sugok[KAT_KULCS]; const j = t && t.szoveg ? JSON.parse(t.szoveg) : {}; return j && typeof j === 'object' ? j : {}; } catch (e) { return {}; } }
 function katSzoveg(k) { const m = katMentett(); return (typeof m[k] === 'string' && !szovegUres(m[k])) ? m[k] : KAT_ALAP[k]; }
 function katRajz() {
@@ -10737,9 +10737,9 @@ function lakatNyitAblak(nev) {   /* sikeres belépés: a belépő ablakot egy na
     + '<g class="ls-szikra" fill="none" stroke="#f2b705" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="10 20"><path d="M100 22l9-8"/><path d="M106 40l12-2"/><path d="M92 8l2-11"/></g>'
     + '<g class="ls-test" stroke="#2b2b2b" stroke-width="4" stroke-linejoin="round"><rect x="18" y="64" width="72" height="64" rx="13" fill="#e2a22a"/><rect x="28" y="64" width="72" height="64" rx="13" fill="#f6c51e"/>'
     + '<path d="M86 72h4a4 4 0 0 1 4 4v3" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><path d="M23 96v18" stroke="#f3c561" stroke-width="3.5" stroke-linecap="round"/>'
-    + '<path class="ls-lyuk" d="M64 84a7.5 7.5 0 0 0-4.2 13.7L57.5 110h13l-2.3-12.3A7.5 7.5 0 0 0 64 84z" fill="#2b2b2b" stroke="none"/>'
+    + '<g class="ls-zar"><path class="ls-lyuk" d="M64 84a7.5 7.5 0 0 0-4.2 13.7L57.5 110h13l-2.3-12.3A7.5 7.5 0 0 0 64 84z" fill="#2b2b2b" stroke="none"/>'
     + '<g class="ls-kulcs" stroke="#2b2b2b" stroke-width="3" stroke-linejoin="round"><path d="M62 88h40v6H80v5h-5v-3h-4v4h-5v-6h-4z" fill="#d5dbe0"/>'
-    + '<path d="M101 82h6a12 12 0 0 1 0 18h-6z" fill="#d5dbe0"/><circle cx="114" cy="91" r="12" fill="#e3e8ec"/><circle cx="117" cy="91" r="3.6" fill="#fff"/><path d="M108 84a8 8 0 0 1 6-3" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></g></g>'   /* a kulcs a lakat testén belül van: együtt mozog vele (rázkódás, ugrás) */
+    + '<path d="M101 82h6a12 12 0 0 1 0 18h-6z" fill="#d5dbe0"/><circle cx="114" cy="91" r="12" fill="#e3e8ec"/><circle cx="117" cy="91" r="3.6" fill="#fff"/><path d="M108 84a8 8 0 0 1 6-3" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></g></g></g>'   /* a kulcs a lakat testén belül van: együtt mozog vele (rázkódás, ugrás) */
     + '</g></svg><b>Sikeres belépés</b><small></small>';
   d.querySelector('small').textContent = nev ? `Üdvözlünk, ${nev}!` : 'Egy pillanat, és indul a vezetői felület.';
   k.appendChild(d);
@@ -11469,7 +11469,7 @@ $('kezelo-urlap').addEventListener('submit', async e => {
   const h = t => { $('ku-hiba').textContent = t; $('ku-hiba').hidden = false; };
   $('ku-hiba').hidden = true;
   const email = $('ku-email').value.trim(), nev = $('ku-nev').value.trim(), jelszo = $('ku-jelszo').value;
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return h('Írd be helyesen az e-mail-címet, pl. nev@lipotipekseg.hu');
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return h('Írd be helyesen az e-mail-címet.');
   if (!nev) return h('Írd be a nevét.');
   if (!kezeloSzerk && jelszo.length < 6) return h('A jelszó legalább 6 karakter legyen.');
   if (kezeloSzerk && jelszo && jelszo.length < 6) return h('Az új jelszó legalább 6 karakter legyen.');
@@ -12515,7 +12515,7 @@ async function vfReszlet(z, ablakban) {
   const hova = $('vf-adatok'); hova.textContent = '';
   const blokk = cim => { const b = document.createElement('div'); b.className = 'vf-blokk'; const h = document.createElement('h4'); h.textContent = cim; b.appendChild(h); hova.appendChild(b); return b; };
   const sor = (racs, cim, ert, osztaly) => { const d = document.createElement('div'); if (osztaly) d.className = osztaly; const s = document.createElement('span'); s.textContent = cim; const b = document.createElement('b'); b.textContent = ert; d.append(s, b); racs.appendChild(d); };
-  if (!z.a) { const x = document.createElement('p'); x.className = 'vf-adat-nincs'; x.textContent = 'Ehhez a zárós papírhoz nincsenek külön adatok (pl. régebbi vagy javított változat). A papíron minden látszik.'; hova.appendChild(x); }
+  if (!z.a) { const x = document.createElement('p'); x.className = 'vf-adat-nincs'; x.textContent = 'Ehhez a zárós papírhoz nincsenek külön adatok (régebbi vagy javított változat). A papíron minden látszik.'; hova.appendChild(x); }
   const a = z.a || {};
   (a.csoportok || []).forEach(cs => {
     if (!cs.sorok || !cs.sorok.length) return;
@@ -13853,11 +13853,11 @@ try {
         + '<p class="lu-piros">A leltár kötelező, minden üzletre vonatkozik, eltolni nem lehet!</p>'
         + '<h3>A leltár elkészítésének módja</h3><ul>'
         + '<li>Minden terméket a szokásos módon vezessetek fel az r_keeperbe, ahogy a havi/heti leltárnál.</li>'
-        + '<li>Az év végi leltár annyiban tér el, hogy a <b>csomagolóanyagokat és egyéb felhasznált anyagokat is leltározni kell</b> (pl.: papírzacskók, kalapcsomagoló, Julius Meinl poharak: nagy cappuccinos, kis cappuccinos, presszó kávéspohár, papír poharak, tetők, cukrok stb.).</li>'
+        + '<li>Az év végi leltár annyiban tér el, hogy a <b>csomagolóanyagokat és egyéb felhasznált anyagokat is leltározni kell</b> (papírzacskók, kalapcsomagoló, Julius Meinl poharak: nagy cappuccinos, kis cappuccinos, presszó kávéspohár, papír poharak, tetők, cukrok stb.).</li>'
         + '<li>Ha valamit nem találtok az r_keeperben, külön e-mailben küldjétek el az alábbi címzetteknek:<ul class="lu-cimz"><li><b>Csáki Szilveszter</b><br><a href="mailto:csaki.szilveszter@lipotipekseg.hu">csaki.szilveszter@lipotipekseg.hu</a></li><li><b>Jacsó József</b><br><a href="mailto:jacso.jozsef@lipotipekseg.hu">jacso.jozsef@lipotipekseg.hu</a></li><li><b>Németh Szilvia</b><br><a href="mailto:nemeth.szilvia@lipotipekseg.hu">nemeth.szilvia@lipotipekseg.hu</a></li></ul>és a saját területi vezetőtök legyen másolatban.</li></ul>'
         + '<p>Az e-mail tartalmazza: <b>a hiányzó termék pontos nevét, súlyát (ha van), vonalkódját és a leszámolt darabszámot.</b></p>'
         + '<p>Példa:</p><ul><li>Mintatermék 210 g – 3 db – 89898121212</li><li>Példatermék 350 g – 5 db – 87898454545</li></ul>'
-        + '<p><b>Fontos:</b> az üzletben lévő minden terméket, csomagolóanyagot, alapanyagot (pl. szendvics alapanyagok) leltározni kell.</p>'
+        + '<p><b>Fontos:</b> az üzletben lévő minden terméket, csomagolóanyagot, alapanyagot (szendvics alapanyagok) leltározni kell.</p>'
         + '<p>Területi vezetők: kérem, hogy a leltározást a fenti szabályok szerint szervezzétek meg!</p>'
         + '<h3>Feladatok és határidők</h3>'
         + '<div class="lu-blokk"><h4>Üzletvezetők</h4><ol>'
