@@ -18,7 +18,7 @@ const ARC = G.ARC = {
 G.MitKep = function (api) {
   const { X, A, txt, wrap, P, COL, Lg, Los, Snd, vib } = api, R = Math.random, D = G.DATA, M = {}, leg = c => (D.CHAR[c] || {}).leg || 0;
   const rc = (x, y, w, h, c) => { X.fillStyle = c; X.fillRect(RQ(x), RQ(y), Math.round(w), Math.round(h)); };
-  const kep = (n, x, y, z, fl, al, rot) => { const r = A[n]; if (!r) return; X.save(); X.globalAlpha *= al === undefined ? 1 : al; X.translate(RQ(x), RQ(y)); if (rot) X.rotate(rot); X.scale((fl ? -1 : 1) * (z || 1), z || 1); X.drawImage(api.img, r[0], r[1], r[2], r[3], -r[2] >> 1, -r[3] >> 1, r[2], r[3]); X.restore(); };
+  const kep = (n, x, y, z, fl, al, rot) => { const r = A[n]; if (!rot && r && window.E19 && E19.regi(X, n, RQ(x), RQ(y) + (r[3] * (z || 1) >> 1), fl, performance.now() / 16 | 0, al === undefined ? undefined : X.globalAlpha * al, z)) return; if (!r) return; X.save(); X.globalAlpha *= al === undefined ? 1 : al; X.translate(RQ(x), RQ(y)); if (rot) X.rotate(rot); X.scale((fl ? -1 : 1) * (z || 1), z || 1); X.drawImage(api.img, r[0], r[1], r[2], r[3], -r[2] >> 1, -r[3] >> 1, r[2], r[3]); X.restore(); };
   const csill = (x, y, s, c) => { rc(x - s, y, s * 2 + 1, 1, c); rc(x, y - s, 1, s * 2 + 1, c); };
   /* rang szerinti színek: legendás arany, mitikus lila-kék, elpusztíthatatlan tűzpiros */
   const SZIN = M.SZIN = [['#fff1cf', '#e6bf80', '#a8743a', '#5a3410'], ['#fff7c0', '#ffd84a', '#f0a93a', '#a8641c'], ['#d8fbff', '#6ad8ff', '#a86aff', '#4a2a9a'], ['#fff1a0', '#ff9a2c', '#e0341c', '#7a1408']];

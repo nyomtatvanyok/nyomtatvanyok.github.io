@@ -254,7 +254,8 @@ m5_balropi|n|ketto|t|ÁTSÜLT HARAG|.72
 m5_szirup|l|akna|e|ÚJ RECEPTÚRA|.74
 m5_gollan|t|zigzag|k|A DRÁGASZÁG NYOMÁBAN|.78
 m5_nazg|r|klon|t|A HÁROM ÁRNY VÁGTÁJA|.84
-f5_souron|n|gyuru|t|EGY KARIKA MIND FÖLÖTT|1`);
+f5_souron|n|gyuru|t|EGY KARIKA MIND FÖLÖTT|1
+f5_kemura|a|sav|t|ÖNTISZTÍTÓ PROGRAM|1`);
 /* ================= KÉT CSÍK, ÚJ FÁZISOK ================= */
 const ELSO = { mouse: 0 }, lov = ph => { for (const p of ph) for (const q of p.pat) if (q.arg) for (const v of q.arg) if (typeof v === 'string' && !EN[v] && !/[ .!?ÁÉÍÓÖŐÚÜŰ]/.test(v) && v !== 'slow' && v !== 'dark' && v !== 'nosp' && v !== 'wind0' && v !== 'puff' && !/^(villam|parf|fust|malomko|sodro|fank|zsemle)$/.test(v)) return v; return 'puff'; };
 const KOZ = /^(dash|slam|foam|hide|csapas|roham|tele)$/;

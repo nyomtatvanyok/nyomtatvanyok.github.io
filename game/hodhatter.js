@@ -102,5 +102,5 @@ const csempe = (k, tip, v) => { const id = k + tip + v; if (LAP[id]) return LAP[
     px(x, y, f); }
   return LAP[id] = c; };
 TH.e13souron = TH.h5vegzet;
-G.Hodhatter = { csempe, M };
+M.kovacs = M.vegzet; M.kavehaz = M.meggye; G.Hodhatter = { csempe, M };
 })(window);

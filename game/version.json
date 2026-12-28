@@ -1,16 +1,16 @@
 {
- "v": "19.0.0",
- "cim": "MINDEN ÜZLET MEGMUTATJA MAGÁT",
- "szoveg": "Új hátterek, új ellenfelek és új főnökök a látványtervek alapján.",
+ "v": "19.1.0",
+ "cim": "AZ ÜZEM IS ÚJRA KÉSZ",
+ "szoveg": "Új Lipóti Üzem, új 1792, új főnökök, és két új terület Középkovászban.",
  "uj": [
-  "34 ÜZLET SAJÁT HÁTTÉRREL",
-  "ÚJRARAJZOLT ELLENFELEK ÉS FŐNÖKÖK",
-  "IGAZI TUTAJOK ÉS BÁRKÁK",
-  "ÚJ TÖLTŐKÉPERNYŐ, RÖVID PÁLYAFELIRAT"
+  "ÚJ LIPÓTI ÜZEM ÉS LISZTKIRÁLY",
+  "ÚJRARAJZOLT KAMPÁNYFŐNÖKÖK",
+  "ÚJ BÁRÓ, ÚJ JÁRÓKELŐK",
+  "ÚJ ELLENFÉL: A KEMENCEURA"
  ],
  "reszl": [
-  "A menüben a tényleges következő pálya látszik.",
-  "Gyengébb telefonon kapcsold ki a részletes hátteret a beállításokban.",
+  "Középkovász hat helyett nyolc területből áll, a végén a Győzelmi kávéházzal.",
+  "Hat bolti pálya hátterét kijavítottuk.",
   "A régi győzelmek, karakterek és ereklyék megmaradtak."
  ]
 }
