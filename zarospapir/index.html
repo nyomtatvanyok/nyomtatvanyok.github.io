@@ -773,11 +773,30 @@ textarea:focus-visible { outline: 3px solid var(--gomb); outline-offset: 2px; }
 #belepes.nyilik .lakat-test { animation: lakatTest .6s ease-out; transform-origin: 12px 22px; }
 @keyframes lakatKengyel { 0% { transform: translateY(0) rotate(0); } 35% { transform: translateY(-3.5px) rotate(0); } 100% { transform: translateY(-3.5px) rotate(-38deg); } }
 @keyframes lakatTest { 0%, 30% { transform: scale(1); } 55% { transform: scale(1.12); } 100% { transform: scale(1); } }
-#belepo-ablak.nyilik .belepo-fej .kor { background: #2e7d32 !important; transition: background .25s; }
-#belepo-ablak.nyilik #belepo-cim { color: #2e7d32; }
-#belepo-ablak.nyilik .lakat-kengyel { animation: lakatKengyel .9s cubic-bezier(.3,1.3,.5,1) forwards; transform-origin: 16px 11px; }
-#belepo-ablak.nyilik .lakat-test { animation: lakatTest .6s ease-out; transform-origin: 12px 21px; }
-@media (prefers-reduced-motion: reduce) { #belepo-ablak.nyilik .lakat-kengyel { animation-duration: .01s; } #belepo-ablak.nyilik .lakat-test { animation: none; } }
+/* sikeres belépés: a belépő ablakot egy nagy, rajzolt lakat tölti ki: a kulcslyuk elfordul, a lakat megrázkódik, felugrik, és a kengyele kipattan (kb. 2 mp), utána jön a betöltés */
+.lakat-siker { position: absolute; inset: 0; z-index: 10; display: grid; place-content: center; justify-items: center; gap: 6px; padding: 24px; text-align: center;
+  background: radial-gradient(circle at 50% 40%, #fff8e6 0, #fff 65%); border-radius: 12px; animation: lsBe .2s ease-out both; }
+.lakat-siker svg { width: 170px; height: 190px; overflow: visible; }
+.lakat-siker .ls-egesz { transform-box: view-box; transform-origin: 60px 128px; animation: lsUgras 1.5s cubic-bezier(.3,.7,.4,1) .15s both; }
+.lakat-siker .ls-test { transform-box: view-box; transform-origin: 60px 128px; animation: lsRazas .5s ease-in-out .3s; }
+.lakat-siker .ls-lyuk { transform-box: fill-box; transform-origin: 50% 35%; animation: lsLyuk .6s ease-in-out .25s; }
+.lakat-siker .ls-kengyel { transform-box: view-box; transform-origin: 84px 66px; animation: lsKengyel .8s cubic-bezier(.34,1.7,.5,1) .78s forwards; }
+.lakat-siker .ls-arnyek { transform-box: view-box; transform-origin: 60px 134px; animation: lsArnyek 1.5s cubic-bezier(.3,.7,.4,1) .15s both; }
+.lakat-siker .ls-szikra { opacity: 0; animation: lsSzikra .55s ease-out .9s forwards; }
+.lakat-siker b { font: 800 26px var(--cim); color: #2e7d32; opacity: 0; animation: lsSzoveg .4s ease-out 1.05s forwards; }
+.lakat-siker small { font-size: 17px; color: var(--kakao); opacity: 0; animation: lsSzoveg .4s ease-out 1.2s forwards; }
+@keyframes lsBe { from { opacity: 0; } }
+@keyframes lsUgras { 0% { transform: translateY(-40px) scale(.6); opacity: 0; } 18% { transform: translateY(0) scale(1.06, .9); opacity: 1; } 28% { transform: translateY(0) scale(.97, 1.03); }
+  36% { transform: none; } 50% { transform: none; } 58% { transform: translateY(0) scale(1.06, .92); } 68% { transform: translateY(-16px) scale(.96, 1.05); } 80% { transform: translateY(0) scale(1.04, .95); } 90%, 100% { transform: none; } }
+@keyframes lsRazas { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-5deg); } 50% { transform: rotate(4deg); } 75% { transform: rotate(-2deg); } }
+@keyframes lsLyuk { 0%, 100% { transform: rotate(0); } 45%, 60% { transform: rotate(90deg); } }
+@keyframes lsKengyel { 0% { transform: translateY(0) rotate(0); } 35% { transform: translateY(-15px) rotate(0); } 100% { transform: translateY(-15px) rotate(32deg); } }
+@keyframes lsArnyek { 0% { transform: scale(.3); opacity: 0; } 18% { transform: scale(1.1); opacity: 1; } 36%, 58% { transform: scale(1); } 68% { transform: scale(.75); opacity: .6; } 80% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); } }
+@keyframes lsSzikra { 0% { opacity: 0; stroke-dashoffset: 10; } 40% { opacity: 1; } 100% { opacity: 0; stroke-dashoffset: -10; } }
+@keyframes lsSzoveg { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .lakat-siker, .lakat-siker * { animation-duration: .01s !important; animation-delay: 0s !important; } }
+#belepo-gomb.ellenoriz { pointer-events: none; opacity: .85; }
+#belepo-gomb.ellenoriz::before { content: ''; display: inline-block; width: 18px; height: 18px; margin-right: 10px; vertical-align: -3px; border: 3px solid rgba(255,255,255,.4); border-top-color: #fff; border-radius: 50%; animation: porog .8s linear infinite; }
 @media (prefers-reduced-motion: reduce) { #belepes.nyilik .lakat-kengyel { animation-duration: .01s; } #belepes.nyilik .lakat-test { animation: none; } }
 #szerk-ki.megy .kilep-nyil { animation: kilepNyil .48s ease-in forwards; }
 #kilep-fent.megy .kor { animation: kilepKor .42s cubic-bezier(.45,0,.4,1) forwards; position: relative; z-index: 1; }   /* a kör az ikonnal balról jobbra végigcsúszik a gombon */
@@ -10588,6 +10607,7 @@ function szerkesztoBe(nev, admin) {
 function szerkesztoKi() {
   document.documentElement.classList.remove('sugo-szerk');
   szerkSzerep = ''; vezetoBoltok = []; try { vnZar(); vkZar(); qrnZar(); vfKi(); } catch (e) {}
+  qrnHelyek = Array(8).fill(null);   /* kilépéskor a QR-nyomtatás lapja is kiürül */
   szerkMod = false; $('szerk-sav').hidden = true; lablecBelepve(false); infoFrissit();
   szerkZarasTiltas(false);
   elsoMutatva = ''; elsoLepes(true);   // kilépés után, ha zárni akar, jön a „Kezdd ezzel”
@@ -10615,13 +10635,24 @@ function lakatNyit() {   /* sikeres belépés: a Vezetői belépés gomb lakatja
   const lassu = !matchMedia('(prefers-reduced-motion: reduce)').matches;
   return varj(lassu ? 300 : 0).then(() => { g.classList.add('nyilik'); b.textContent = 'Sikeres belépés'; return varj(lassu ? 1300 : 400); }).then(() => { g.classList.remove('nyilik'); b.textContent = regi; });
 }
-function lakatNyitAblak() {   /* sikeres belépés: a belépő ablak fejlécében kinyílik a lakat (kb. 1 mp), a cím „Sikeres belépés” lesz */
-  const a = $('belepo-ablak'), c = $('belepo-cim');
+function lakatNyitAblak(nev) {   /* sikeres belépés: a belépő ablakot egy nagy, kinyíló lakat tölti ki, utána jön a betöltés */
+  const a = $('belepo-ablak'), k = $('belepo-urlap');
   if (!a || a.hidden) return Promise.resolve();
   try { billRejt(); } catch (e) {} if (document.activeElement) document.activeElement.blur();   /* a billentyűzet ne takarja */
-  const regi = c.textContent, lassu = !matchMedia('(prefers-reduced-motion: reduce)').matches;
-  a.classList.add('nyilik'); c.textContent = 'Sikeres belépés';
-  return varj(lassu ? 1200 : 400).then(() => { a.classList.remove('nyilik'); c.textContent = regi; });
+  const d = document.createElement('div'); d.className = 'lakat-siker'; d.setAttribute('role', 'status');
+  d.innerHTML = '<svg viewBox="0 0 120 140" aria-hidden="true">'
+    + '<ellipse class="ls-arnyek" cx="60" cy="134" rx="36" ry="5" fill="#4a2810" fill-opacity=".14"/>'
+    + '<g class="ls-egesz">'
+    + '<g class="ls-kengyel" fill="none" stroke-linecap="round"><path d="M36 70V44a24 24 0 0 1 48 0v26" stroke="#2b2b2b" stroke-width="17"/><path d="M36 70V44a24 24 0 0 1 48 0v26" stroke="#d5dbe0" stroke-width="9"/><path d="M41 52v-8a19 19 0 0 1 12-17.5" stroke="#fff" stroke-width="3"/></g>'
+    + '<g class="ls-szikra" fill="none" stroke="#f2b705" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="10 20"><path d="M100 22l9-8"/><path d="M106 40l12-2"/><path d="M92 8l2-11"/></g>'
+    + '<g class="ls-test" stroke="#2b2b2b" stroke-width="4" stroke-linejoin="round"><rect x="18" y="64" width="72" height="64" rx="13" fill="#e2a22a"/><rect x="28" y="64" width="72" height="64" rx="13" fill="#f6c51e"/>'
+    + '<path d="M86 72h4a4 4 0 0 1 4 4v3" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><path d="M23 96v18" stroke="#f3c561" stroke-width="3.5" stroke-linecap="round"/>'
+    + '<path class="ls-lyuk" d="M64 84a7.5 7.5 0 0 0-4.2 13.7L57.5 110h13l-2.3-12.3A7.5 7.5 0 0 0 64 84z" fill="#2b2b2b" stroke="none"/></g>'
+    + '</g></svg><b>Sikeres belépés</b><small></small>';
+  d.querySelector('small').textContent = nev ? `Üdvözlünk, ${nev}!` : 'Egy pillanat, és indul a vezetői felület.';
+  k.appendChild(d);
+  const lassu = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  return varj(lassu ? 2300 : 500).then(() => { d.remove(); });
 }
 function lablecBelepve(be) { $('lablec').hidden = false; $('belepes').hidden = be; $('kilep-fent').hidden = !be; }   /* belépve: a Vezetői belépés helyén a Kijelentkezés */
 document.addEventListener('click', e => {   /* a menü Kijelentkezés csempéje (webes felület): előbb a nyíl kicsúszik, utána a kijelentkezés */
@@ -12595,14 +12626,15 @@ $('belepo-urlap').addEventListener('submit', async e => {
   const email = $('belepo-email').value.trim(), jelszo = $('belepo-jelszo').value;
   if (!email) { belepoHiba('Írd be az e-mail-címedet.'); $('belepo-email').focus(); return; }
   if (!jelszo) { belepoHiba('Írd be a jelszavadat.'); $('belepo-jelszo').focus(); return; }
-  betoltoMutat('Belépés'); merfold(90);
+  const bg = $('belepo-gomb'), bgSz = bg.textContent;   /* a jelszó ellenőrzése alatt csak a gomb forog: a teljes betöltő csak a lakat után jön */
+  bg.classList.add('ellenoriz'); bg.textContent = 'Ellenőrzöm'; bg.disabled = true;
   try {
     const d = await gasHivas('belepes', { email, jelszo });
-    await betoltoKesz();
     gasToken = d.token; tarol('zarospapir:token', d.token); tarol('zarospapir:email', email);
-    await lakatNyitAblak(); belepoZar(); belepettBe(Object.assign({ email }, d));   /* előbb kinyílik a lakat, utána jön a betöltés */
+    bg.classList.remove('ellenoriz'); bg.textContent = bgSz; bg.disabled = false;
+    await lakatNyitAblak(d.nev); belepoZar(); belepettBe(Object.assign({ email }, d));   /* előbb kinyílik a lakat, utána jön a betöltés */
   } catch (err) {
-    await betoltoKesz();
+    bg.classList.remove('ellenoriz'); bg.textContent = bgSz; bg.disabled = false;
     belepoHiba(err.message); $('belepo-jelszo').select();
   }
 });
@@ -12702,7 +12734,7 @@ function cimletNyit(k) {
   $('cimlet-kesz').textContent = valtoGomb ? (boltValto(allapot.bolt).kasszak.length > 1 ? 'Tovább: mit tegyek vissza a kasszákba?' : 'Tovább: mit tegyek vissza a kasszába?') : 'Kész, beírom';
   $('cimlet-nullaz').hidden = valtoGomb; $('cimlet-kesz').classList.toggle('kozep', valtoGomb);
   if (k === 'teljesKp' && euroE()) $('cimlet-kesz').textContent = 'Tovább: az euró kassza';   /* euró kasszás bolt: a forint után rögtön az euró leszámolása */
-  if (k === 'teljesEur' && euroLanc) { $('cimlet-kesz').textContent = boltValto(allapot.bolt).beallitva ? (boltValto(allapot.bolt).kasszak.length > 1 ? 'Tovább: mit tegyek vissza a kasszákba?' : 'Tovább: mit tegyek vissza a kasszába?') : 'Kész, beírom'; }
+  if (k === 'teljesEur' && euroLanc) { $('cimlet-nullaz').hidden = true; $('cimlet-kesz').classList.add('kozep'); $('cimlet-kesz').textContent = boltValto(allapot.bolt).beallitva ? (boltValto(allapot.bolt).kasszak.length > 1 ? 'Tovább: mit tegyek vissza a kasszákba?' : 'Tovább: mit tegyek vissza a kasszába?') : 'Kész, beírom'; }
   cimletKotelezo = valtoGomb; $('cimlet-x').hidden = true;   // az ablakot nem lehet bezárni: csak a lenti gombbal lehet továbblépni
   cimletKassza = k === 'teljesKp' && valtoGomb ? kasszankentSor() : null; $('cimlet-elozo').hidden = true; $('cimlet-lepes').hidden = true;
   $('cimlet-segit').hidden = false;
