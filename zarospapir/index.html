@@ -5928,7 +5928,7 @@ for (const [csoport, lista] of Object.entries(MEZOK)) {
     hely.appendChild(wrap);
     if (k === 'szendvicsOra' || k === 'cashlink' || k === 'kezikassza' || EUR_MEZOK.has(k)) wrap.hidden = true;   // csak szendvicsüzemes / CASHLINK-es boltban látszik
     if (k === 'boritek') { inp.readOnly = true; inp.tabIndex = -1; inp.classList.add('auto'); }
-    if (['fizetoDb', 'szamlaDb', 'munchDb', 'megszDb', 'navVevo', 'vevoDe', 'vevoDu', 'teljesKp'].includes(k)) { const f = document.createElement('p'); f.className = 'hiany-uzenet'; f.id = 'figy-' + k; f.hidden = true; f.setAttribute('role', 'alert'); wrap.appendChild(f); }
+    if (['fizetoDb', 'szamlaDb', 'munchDb', 'megszDb', 'utalasDb', 'navVevo', 'vevoDe', 'vevoDu', 'teljesKp'].includes(k)) { const f = document.createElement('p'); f.className = 'hiany-uzenet'; f.id = 'figy-' + k; f.hidden = true; f.setAttribute('role', 'alert'); wrap.appendChild(f); }
     if (SZOKATLAN_MEZOK.includes(k)) { const f = document.createElement('p'); f.className = 'figy-narancs'; f.id = 'narancs-' + k; f.hidden = true; f.setAttribute('role', 'status'); wrap.appendChild(f); }
     if (k === 'valtoKp') { const f = document.createElement('p'); f.className = 'hiany-uzenet'; f.id = 'figy-valto'; f.hidden = true; f.setAttribute('role', 'alert'); wrap.appendChild(f); }
     if (CIMLETES.has(k)) {
@@ -6393,7 +6393,8 @@ function fizetoDbHiba() {   // ha a fizető / dolgozói kártyán van összeg, a
 }
 // Ha az összeg mezőben van szám, a hozzá tartozó nyugtaszám nem lehet 0 – és fordítva: 0 Ft mellett a nyugtaszám is csak 0 lehet
 const DB_PAROK = [['szamla', 'szamlaDb', 'Az „Általunk kiállított számla”', 'a számla nyugtaszáma'], ['munch', 'munchDb', 'A „MUNCH”', 'a MUNCH nyugtaszáma'],
-  ['megszOssz', 'megszDb', 'A „Nyugta megszakítások összege”', 'a nyugta megszakítások száma', 'megszakítás']];
+  ['megszOssz', 'megszDb', 'A „Nyugta megszakítások összege”', 'a nyugta megszakítások száma', 'megszakítás'],
+  ['utalas', 'utalasDb', 'A „Ft”', 'a Ft-tal fizető vevők száma', 'vevőszám']];   /* euró kasszás bolt: a Ft-os vevők száma sem lehet több a Ft összegnél */
 function darabHiba([ok, dk, mezo, mi, fonev]) {
   const o = szamOlvas(allapot.ertek[ok]), db = szamOlvas(allapot.ertek[dk]);
   if (o == null || isNaN(o) || db == null || isNaN(db)) return '';
