@@ -84,6 +84,11 @@
   @media (max-height: 520px) { .szoveg .hataly { font-size: 14px; margin: 0 auto; } }
   .szoveg > h2 { margin: 18px 0 6px; padding-top: 18px; border-top: 1px solid #c9a877; }
   .szoveg li { padding: 7px 0; } .szoveg li + li { border-top: 1px solid var(--morzsa); }
+  .szoveg p { overflow-wrap: break-word; } .szoveg .tel { white-space: nowrap; }
+  .szoveg .adat, .test p { line-height: 1.55; }
+  .test { border: 1px solid var(--morzsa); border-radius: 12px; padding: 12px 14px; margin: 10px 0; }
+  .test h3 { margin: 0 0 4px; font: 700 18px/1.25 var(--szoveg); color: var(--barna); } .szoveg .test p { margin: 0; font-size: 17px; }
+  .szoveg .zaro { margin-top: 18px; padding-top: 16px; border-top: 1px solid #c9a877; }
   .fontos { background: var(--krem); border: 1px solid var(--morzsa); border-radius: 12px; padding: 14px 16px 8px; margin-top: 18px; }
   .fontos h2 { margin-top: 0; }
 </style>
@@ -100,37 +105,95 @@
 <div class="fontos">
 <h2>A legfontosabb tudnivalók</h2>
 <ul>
-<li>A kávékupon <b>kizárólag a boltlistán felsorolt üzletekben</b> érvényes.</li>
-<li>Az akció <b>nem terjed ki a Lipóti Pékség hálózat összes üzletére</b>.</li>
+<li>Minden megvásárolt kávé után 1 pecsét jár.</li>
+<li>10, Lipóti-bélyegzővel elhelyezett pecsét után 1 ajándékkávé választható.</li>
+<li>A kávékupon kizárólag a boltlistán felsorolt üzletekben érvényes; nem terjed ki a teljes Lipóti Pékség-hálózatra.</li>
 <li>A boltlista a kuponon lévő QR-kóddal nyitható meg.</li>
 </ul>
 </div>
 <h2>1. A Szervező</h2>
-<p>Az akció szervezője a Lipóti Pékség Kft. (székhely: 9233 Lipót, Fő út 58.; cégjegyzékszám: 08 09 009922; adószám: 12730498-2-08; kapcsolat: <a href="mailto:jacso.jozsef@lipotipekseg.hu">jacso.jozsef@lipotipekseg.hu</a>), a továbbiakban: Szervező.</p>
+<p>Az akció szervezője a Lipóti Pékség Termelő és Kereskedelmi Korlátolt Felelősségű Társaság (a továbbiakban: Szervező).</p>
+<p class="adat"><b>Rövidített cégnév:</b> Lipóti Pékség Kft.<br>
+<b>Székhely és levelezési cím:</b> 9233 Lipót, Fő út 58.<br>
+<b>Cégjegyzékszám:</b> 08-09-009922<br>
+<b>Adószám:</b> 12730498-2-08<br>
+<b>Nyilvántartó bíróság:</b> Győri Törvényszék Cégbírósága<br>
+<b>E-mail:</b> <a href="mailto:jacso.jozsef@lipotipekseg.hu">jacso.jozsef@lipotipekseg.hu</a><br>
+<b>Honlap:</b> <a target="_blank" rel="noopener" href="https://lipotipekseg.hu/">lipotipekseg.hu</a></p>
 <h2>2. Részt vevő üzletek</h2>
 <ul>
-<li>A kupon csak azokban az üzletekben használható fel, amelyek a boltlistán szerepelnek. A boltlista a kuponon lévő QR-kód beolvasásával vagy a <a href="/kaves_kupon_boltok/">boltlista oldalán</a> érhető el. A kupon a listán szereplő bármelyik üzletben felhasználható.</li>
-<li>A listán nem szereplő üzletek akkor sem vesznek részt az akcióban, ha Lipóti Pékség néven működnek vagy a Lipóti Pékség termékeit árusítják. Ezek az üzletek a kupont nem fogadják el.</li>
-<li>A részt vevő üzletek köre változhat. Mindig a boltlista-oldalon látható, aktuális lista az irányadó, ezért kérjük, vásárlás előtt ellenőrizze.</li>
+<li>A pecsétgyűjtés és az ajándékkávé beváltása a <a href="/kaves_kupon_boltok/">boltlistán</a> szereplő bármelyik üzletben lehetséges. A boltlista a kuponon található QR-kóddal is elérhető.</li>
+<li>A listán nem szereplő üzletek nem vesznek részt az akcióban, akkor sem, ha Lipóti Pékség néven működnek vagy Lipóti-termékeket árusítanak.</li>
+<li>A részt vevő üzletek köre változhat. Az aktuális boltlista a fenti hivatkozáson érhető el. A változásra a 4. pontban foglaltak irányadók.</li>
 </ul>
-<h2>3. A kupon felhasználása</h2>
+<h2>3. A pecsétgyűjtés és az ajándékkávé beváltása</h2>
 <ul>
-<li>A kuponnal járó kedvezményt vagy ajándékot és annak feltételeit maga a kupon tartalmazza.</li>
-<li>A kupont a vásárláskor, fizetés előtt kell átadni vagy bemutatni a részt vevő üzletben.</li>
-<li>A kupon készpénzre nem váltható.</li>
-<li>Az üzlet a hamisított, másolt vagy olvashatatlanul sérült kupont nem fogadja el.</li>
+<li>A részt vevő üzletekben minden megvásárolt kávéital után egy pecsét jár, a kávé fajtájától függetlenül. Ha a vásárló egyszerre több kávét vásárol, minden megvásárolt kávé után külön pecsétet kap.</li>
+<li>A pecsétgyűjtéshez a kávékupon eredeti példányát a fizetés előtt kell bemutatni az üzlet munkatársának.</li>
+<li>Az ajándékkávé akkor váltható be, amikor a kártyán 10 érvényes, Lipóti-bélyegzővel elhelyezett pecsét szerepel.</li>
+<li>Az ajándékkávé az adott részt vevő üzlet kínálatában szereplő bármely kávéital lehet, beleértve a növényi itallal vagy laktózmentes tejjel készített változatokat is. Az ajándékkávé térítésmentes.</li>
+<li>A teljesen megtelt eredeti kártyát az ajándékkávé átvételekor az üzlet bevonja; az ismételten nem használható fel.</li>
+<li>Különböző kártyákon összegyűjtött pecsétek nem vonhatók össze. Az ajándékkávé más kedvezménnyel nem vonható össze.</li>
+<li>A kupon és a pecsétek készpénzre nem válthatók.</li>
+<li>Hamisított, másolt vagy az érvényes pecsétek megállapítását lehetetlenné tevő, olvashatatlanul sérült kártya nem váltható be.</li>
 </ul>
 <h2>4. Az akció időtartama és módosítása</h2>
-<p>Az akció visszavonásig tart, kivéve, ha a kuponon más érvényességi idő szerepel. A Szervező az akciót és ezt a szabályzatot a jövőre nézve módosíthatja vagy az akciót lezárhatja; erről ezen az oldalon ad tájékoztatást. A módosítás a vásárló által már megszerzett ajándékra vagy kedvezményre vonatkozó jogot nem érinti.</p>
+<p>A kávékupon és az akció visszavonásig érvényes. A Szervező az akció feltételeit és a szabályzatot a jövőre nézve módosíthatja, illetve az akciót lezárhatja. Erről ezen az oldalon előzetesen tájékoztatást ad.</p>
+<p>Az akció módosítása vagy megszüntetése nem érinti a módosítás vagy megszüntetés előtt szabályosan megszerzett pecsétek és ajándékok érvényességét. Az akció lezárása esetén a Szervező előzetesen tájékoztatja a vásárlókat a még rendelkezésre álló beváltási lehetőségekről és határidőkről.</p>
 <h2>5. Adatkezelés</h2>
-<p>A kupon felhasználásához nem kell személyes adatot megadni. Ez a weboldal sütiket nem helyez el, és nem kér be adatot.</p>
-<p>Az oldal megnyitásakor a tárhelyszolgáltató (GitHub, Inc., USA) technikai adatokat, például IP-címet kezel az oldal megjelenítése és biztonsága érdekében. Az adatkezelés jogalapja a Szervező jogos érdeke a weboldal biztonságos működtetéséhez (GDPR 6. cikk (1) bekezdés f) pont). A Szervező ezekhez az adatokhoz nem fér hozzá. Az adatok az Egyesült Államokba is továbbítódhatnak; erről és a megőrzési időről a <a target="_blank" rel="noopener" href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub adatvédelmi nyilatkozata</a> ad tájékoztatást.</p>
-<p>A „Térkép” gomb a Google Térképet nyitja meg, ott a Google saját adatkezelési feltételei érvényesek.</p>
-<p>Ha e-mailben ír nekünk, az adatait csak a megkeresése megválaszolásához kezeljük, és utána a jogszabályban előírt ideig őrizzük meg.</p>
-<p>Az érintett kérheti adatai hozzáférését, helyesbítését, törlését vagy az adatkezelés korlátozását, és tiltakozhat az adatkezelés ellen. Panasszal a Nemzeti Adatvédelmi és Információszabadság Hatósághoz (<a target="_blank" rel="noopener" href="https://www.naih.hu">www.naih.hu</a>) vagy bírósághoz fordulhat.</p>
-<h2>6. Panasz, jogérvényesítés</h2>
-<p>Kérdésével vagy panaszával forduljon az üzlet munkatársaihoz, vagy írjon a <a href="mailto:jacso.jozsef@lipotipekseg.hu">jacso.jozsef@lipotipekseg.hu</a> címre. Ha a vitát nem sikerül rendezni, a fogyasztó a lakóhelye szerint illetékes békéltető testülethez, a fogyasztóvédelmi hatósághoz vagy bírósághoz fordulhat. Ez a szabályzat a fogyasztó jogszabályban biztosított jogait nem korlátozza.</p>
-<p>A szabályzatban nem szabályozott kérdésekben a magyar jog az irányadó.</p>
+<p><b>Adatkezelő:</b> a Lipóti Pékség Kft., amelynek adatai és kapcsolattartási elérhetősége az 1. pontban szerepelnek.</p>
+<p><b>A kávékupon használata:</b> a pecsétgyűjtéshez és a beváltáshoz nem szükséges regisztráció vagy személyes adatok megadása. A boltlista és a szabályzat oldalai nem alkalmaznak saját sütiket, analitikai vagy marketing célú nyomkövetést, és nem tartalmaznak adatbekérő űrlapot.</p>
+<p><b>A weboldal technikai működése:</b> a weboldalt a GitHub Pages szolgáltatás biztosítja. A GitHub az oldal látogatásakor biztonsági célból naplózza a látogató IP-címét és a szolgáltatás működéséhez szükséges technikai adatokat. A Szervező e naplóadatokhoz nem fér hozzá. A weboldal biztonságos működtetéséhez fűződő jogos érdek a GDPR 6. cikk (1) bekezdés f) pontján alapul. A GitHub saját adatkezelési céljaira vonatkozóan a szolgáltató adatvédelmi tájékoztatója irányadó.</p>
+<p>Az adatok az Egyesült Államokban is kezelhetők. A GitHub adatvédelmi tájékoztatója szerint a szolgáltató részt vesz az EU–USA adatvédelmi keretrendszerben (Data Privacy Framework); a megfelelőségi határozatról <a target="_blank" rel="noopener" href="https://eur-lex.europa.eu/legal-content/HU/ALL/?uri=CELEX%3A32023D1795">itt</a>, a GitHub adatkezeléséről, megőrzési szempontjairól és adattovábbítási garanciáiról a <a target="_blank" rel="noopener" href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub adatvédelmi nyilatkozatában</a> olvashat.</p>
+<p><b>Térkép:</b> a „Térkép” hivatkozás külön megnyitja a Google Térkép alkalmazását vagy weboldalát, amelyre a <a target="_blank" rel="noopener" href="https://policies.google.com/privacy?hl=hu">Google saját adatkezelési tájékoztatója</a> vonatkozik.</p>
+<p><b>Általános megkeresések:</b> az e-mailben vagy egyéb módon megadott név, elérhetőség, a megkeresés tartalma és az önként megadott kapcsolódó adatok kezelésének célja a kérdések megválaszolása. A kezelés jogalapja a hozzájárulás (GDPR 6. cikk (1) bekezdés a) pont), a Szervező részletes tájékoztatója szerint az ügy elintézését követően legfeljebb 12 hónapig, illetve a hozzájárulás korábbi visszavonásáig.</p>
+<p><b>Fogyasztói panaszok:</b> a panaszos neve, elérhetősége, a panasz tárgya, az ügy kivizsgálásához szükséges információk és bizonyítékok, valamint a panaszra adott válasz kezelése a fogyasztóvédelmi jogszabályokban előírt kötelezettségek teljesítése céljából történik. Jogalapja a GDPR 6. cikk (1) bekezdés c) pontja; a panaszt, az esetleges jegyzőkönyvet és az érdemi válasz másolatát a fogyasztóvédelemről szóló 1997. évi CLV. törvény 17/A. § (7) bekezdése szerint három évig kell megőrizni.</p>
+<p><b>Az adatok címzettjei:</b> az ügyben illetékes munkatársak, az ügy elintézéséhez szükséges szerződéses adatfeldolgozók, szükség esetén az érintett üzlet üzemeltetője, valamint a jogszabály alapján eljáró hatóság vagy békéltető testület, kizárólag a feladat ellátásához szükséges mértékben. Az általános kérdésekhez az adatszolgáltatás önkéntes, a válaszadás vagy panasz kivizsgálása azonban az ahhoz nélkülözhetetlen adatok hiányában korlátozott lehet. A Szervező nem végez automatizált döntéshozatalt vagy profilalkotást a kávékupon-akció keretében.</p>
+<p>Az érintett a GDPR-ban meghatározott feltételekkel kérheti adataihoz való hozzáférését, helyesbítését, törlését, kezelésük korlátozását és adathordozhatóságát, tiltakozhat a jogos érdeken alapuló adatkezelés ellen, illetve bármikor visszavonhatja a hozzájárulását. A visszavonás a korábbi adatkezelés jogszerűségét nem érinti. Kérelme az 1. pontban megadott elérhetőségen nyújtható be.</p>
+<p>Adatvédelmi panasz esetén az érintett a Nemzeti Adatvédelmi és Információszabadság Hatósághoz (1055 Budapest, Falk Miksa utca 9–11.; levelezési cím: 1363 Budapest, Pf. 9.; <a target="_blank" rel="noopener" href="https://naih.hu/ugyfelszolgalat-kapcsolat">naih.hu</a>) vagy bírósághoz fordulhat.</p>
+<p><b>További tájékoztatás:</b> <a target="_blank" rel="noopener" href="https://lipotipekseg.hu/adatkezelesi-tajekoztato">A Lipóti Pékség Kft. részletes adatkezelési tájékoztatója</a>.</p>
+<h2>6. Panaszkezelés és jogérvényesítés</h2>
+<p>Az akcióval kapcsolatos kérdéseket vagy panaszokat személyesen a részt vevő üzlet munkatársainál, e-mailben a <a href="mailto:jacso.jozsef@lipotipekseg.hu">jacso.jozsef@lipotipekseg.hu</a> címen, postai úton a Lipóti Pékség Kft., 9233 Lipót, Fő út 58. címen, illetve a Lipóti ügyfélszolgálatán, a <a class="tel" href="tel:+36204053172">+36 20 405 3172</a> telefonszámon lehet jelezni.</p>
+<p>A szóbeli panaszt a vállalkozás azonnal megvizsgálja, és szükség szerint orvosolja. Ha a panaszos a panasz kezelésével nem ért egyet, vagy a panasz azonnali kivizsgálása nem lehetséges, a vállalkozás jegyzőkönyvet vesz fel, amelyből a fogyasztó a törvény szerint másolatot kap. Az írásbeli panaszra a vállalkozás a beérkezéstől számított 30 napon belül érdemi, igazolható módon írásbeli választ ad. Az elutasítást indokolja.</p>
+<p>Ha a panasz rendezése nem vezet eredményre, a fogyasztó a panasz jellegétől függően az illetékes fogyasztóvédelmi hatósághoz, békéltető testülethez vagy bírósághoz fordulhat. A panasz elutasításakor a vállalkozás írásban közli az illetékes hatóság, illetve békéltető testület nevét, elérhetőségeit és az általános alávetési nyilatkozatára vonatkozó tájékoztatást. A békéltető testületi eljárás megindítása előtt a fogyasztónak közvetlenül meg kell kísérelnie a vitás kérdés rendezését az érintett vállalkozással. Az eljárásra főszabály szerint a fogyasztó lakóhelye, tartózkodási helye vagy – ahol releváns – székhelye szerinti testület illetékes, de a fogyasztó más békéltető testület eljárását is kérheti.</p>
+<p><b>Fogyasztóvédelmi tájékoztatás:</b> <a target="_blank" rel="noopener" href="https://nkfh.gov.hu/bekelteto-testuletek">Nemzeti Kereskedelmi és Fogyasztóvédelmi Hatóság</a>; a <a target="_blank" rel="noopener" href="https://kormanyhivatalok.hu/elerhetosegek">kormányhivatalok elérhetőségei</a>.</p>
+<h2>7. A békéltető testületek elérhetőségei</h2>
+<div class="test"><h3>Baranya Vármegyei Békéltető Testület</h3><p><b>Illetékesség:</b> Baranya, Somogy, Tolna<br>
+<b>Székhely és postacím:</b> 7625 Pécs, Majorossy Imre u. 36.<br>
+<b>Telefon:</b> <a class="tel" href="tel:+3672507154">+36 72 507 154</a><br>
+<a target="_blank" rel="noopener" href="https://baranyabekeltetes.hu/kapcsolat/">baranyabekeltetes.hu</a></p></div>
+<div class="test"><h3>Borsod-Abaúj-Zemplén Vármegyei Békéltető Testület</h3><p><b>Illetékesség:</b> Borsod-Abaúj-Zemplén, Heves, Nógrád<br>
+<b>Székhely:</b> 3525 Miskolc, Szentpáli u. 1.<br>
+<b>Postacím:</b> 3501 Miskolc, Pf. 376.<br>
+<b>Telefon:</b> <a class="tel" href="tel:+3646501091">+36 46 501 091</a>; <a class="tel" href="tel:+3646501871">+36 46 501 871</a><br>
+<a target="_blank" rel="noopener" href="https://bekeltetes.borsodmegye.hu/index.php/kapcsolat">bekeltetes.borsodmegye.hu</a></p></div>
+<div class="test"><h3>Budapesti Békéltető Testület</h3><p><b>Illetékesség:</b> Budapest<br>
+<b>Székhely:</b> 1016 Budapest, Krisztina krt. 99., I. em. 111.<br>
+<b>Postacím:</b> 1253 Budapest, Pf. 10.<br>
+<b>Telefon:</b> <a class="tel" href="tel:+3614882131">+36 1 488 2131</a><br>
+<a target="_blank" rel="noopener" href="https://bekeltet.bkik.hu/elerhetosegek">bekeltet.bkik.hu</a></p></div>
+<div class="test"><h3>Csongrád-Csanád Vármegyei Békéltető Testület</h3><p><b>Illetékesség:</b> Csongrád-Csanád, Bács-Kiskun, Békés<br>
+<b>Székhely és postacím:</b> 6721 Szeged, Párizsi krt. 8–12.<br>
+<b>Telefon:</b> <a class="tel" href="tel:+3662549392">+36 62 549 392</a><br>
+<a target="_blank" rel="noopener" href="https://www.bekeltetes-csongrad.hu/kapcsolat/">bekeltetes-csongrad.hu</a></p></div>
+<div class="test"><h3>Fejér Vármegyei Békéltető Testület</h3><p><b>Illetékesség:</b> Fejér, Komárom-Esztergom, Veszprém<br>
+<b>Székhely:</b> 8000 Székesfehérvár, Hosszúsétatér 4–6.<br>
+<b>Postacím:</b> 8050 Székesfehérvár, Pf. 357.<br>
+<b>Telefon:</b> <a class="tel" href="tel:+3622510310">+36 22 510 310</a><br>
+<a target="_blank" rel="noopener" href="https://www.bekeltetesfejer.hu/kapcsolat/">bekeltetesfejer.hu</a></p></div>
+<div class="test"><h3>Győr-Moson-Sopron Vármegyei Békéltető Testület</h3><p><b>Illetékesség:</b> Győr-Moson-Sopron, Vas, Zala<br>
+<b>Székhely és postacím:</b> 9022 Győr, Szent István út 10/A.<br>
+<b>Telefon:</b> <a class="tel" href="tel:+3696520200">+36 96 520 200</a>; <a class="tel" href="tel:+3696520217">+36 96 520 217</a><br>
+<a target="_blank" rel="noopener" href="https://bekeltetesgyor.hu/hu/elerhetosegek/">bekeltetesgyor.hu</a></p></div>
+<div class="test"><h3>Hajdú-Bihar Vármegyei Békéltető Testület</h3><p><b>Illetékesség:</b> Hajdú-Bihar, Jász-Nagykun-Szolnok, Szabolcs-Szatmár-Bereg<br>
+<b>Székhely és postacím:</b> 4025 Debrecen, Vörösmarty u. 13–15.<br>
+<b>Telefon:</b> <a class="tel" href="tel:+3652500743">+36 52 500 743</a>; <a class="tel" href="tel:+3652500745">+36 52 500 745</a><br>
+<a target="_blank" rel="noopener" href="https://www.hbmbekeltetes.hu/kapcsolat/1/kapcsolat">hbmbekeltetes.hu</a></p></div>
+<div class="test"><h3>Pest Vármegyei Békéltető Testület</h3><p><b>Illetékesség:</b> Pest vármegye<br>
+<b>Székhely és postacím:</b> 1055 Budapest, Balassi Bálint u. 25., IV/2.<br>
+<b>Telefon:</b> <a class="tel" href="tel:+3617927881">+36 1 792 7881</a><br>
+<a target="_blank" rel="noopener" href="https://panaszrendezes.hu/elerhetosegek/">panaszrendezes.hu</a></p></div>
+<p class="zaro">A szabályzat a fogyasztó jogszabályban biztosított jogait nem korlátozza. A szabályzatban nem szabályozott kérdésekben a magyar jog az irányadó.</p>
 </div>
 </main>
 </body>
