@@ -295,7 +295,7 @@ const N={
 uj(){
  const l=S.kerelmek.filter(k=>k.enyem||sajat.some(x=>x.id===k.id)).sort((a,b)=>b.id-a.id);
  return `${uz()}<h2 class="lepes"><span class="szam">1</span>Válaszd ki az első és az utolsó napot</h2>
- <div class="valaszt" aria-live="polite">${kezd&&!veg?`<span><b>Első nap: ${szepEv(kezd)}</b> Most kattints az utolsó napra.</span><button class="gomb" id="egynap">Csak ez az egy nap</button><button class="gomb v" id="torol">Mégse</button>`:'<span>Kattints a naptárban az első napra. Utána kiválaszthatod, ki megy szabadságra.</span>'}</div>
+ <div class="valaszt" aria-live="polite">${kezd&&!veg?`<span><b>Első nap: ${szepEv(kezd)}</b> Most kattints az utolsó napra.</span><button class="gomb" id="egynap">Csak ez az egy nap</button><button class="gomb v" id="torol">Mégse</button>`:'<span>Kattints a naptárban az első napra. Utána válaszd ki a neved.</span>'}</div>
  ${naptar()}
  ${l.length?`<section class="lap also"><h2>Erről az eszközről beadott kérelmek</h2><p>Amíg nem döntöttek róla, a kérelmet visszavonhatod.</p>${l.map(k=>`<div class="sor"><div class="fo"><b>${esc(ember(k.e).nev)}</b>: ${idoszak(k)}<small>${napok(k)} munkanap, beküldve: ${mikor(k.mikor)}${k.ok?'<br>Indok: '+esc(k.ok):''}</small></div><span class="al ${CIM[k.al][0]}">${CIM[k.al][1]}</span>${k.al==='var'?`<button class="gomb v" data-vissza="${k.id}">Visszavonás</button>`:''}</div>`).join('')}</section>`:''}
  <section class="lap also"><h2>Szabályok</h2><ul>${szabalyok().map(s=>`<li>${esc(s)}</li>`).join('')}</ul></section>`},
@@ -350,7 +350,7 @@ function kerAblak(){
  if(p){const x=vizsgal(p.id,a,b),evek=[...new Set([a.slice(0,4),b.slice(0,4)])];
   r=evek.map(e=>{const k=keretE(p,e),o=ossz(p.id,'ok',e),v=ossz(p.id,'var',e);return k===null?'':`<div class="keret"><span><b>${k-o-v}</b>nap maradt (${e})</span><span><b>${o}</b>jóváhagyva</span><span><b>${v}</b>elbírálásra vár</span></div>`}).join('')+jelz(x)+(x.h.length?'':'<button class="gomb nagy" id="kuld">Kérelem beküldése</button>')}
  const nyitva=$('dlg').open;
- $('dlg').innerHTML=`<button class="bezar" data-zar aria-label="Bezárás">×</button><p class="idosz" id="dlgc"><b>${idoszak({a,b})}</b> ${napok({a,b})} munkanap</p><label class="lepes" for="kiv"><span class="szam">2</span>Ki megy szabadságra?</label>${l.length?`<select id="kiv" class="nagyvalaszto"><option value="">– Válaszd ki a nevet –</option>${l.map(x=>`<option value="${x.id}"${p===x?' selected':''}>${esc(x.nev)}${x.uzl.length?' ('+esc(x.uzl.map(u=>u.replace('Győr, ','')).join(', '))+')':''}</option>`).join('')}</select>`:'<div class="uz f">Még nincs felvéve üzletvezető. Szólj a főadminnak.</div>'}<h2 class="lepes${p?'':' letiltva'}"><span class="szam">3</span>Ellenőrizd, és küldd be</h2>${r}${DH}`;
+ $('dlg').innerHTML=`<button class="bezar" data-zar aria-label="Bezárás">×</button><p class="idosz" id="dlgc"><b>${idoszak({a,b})}</b> ${napok({a,b})} munkanap</p><label class="lepes" for="kiv"><span class="szam">2</span>Válaszd ki a neved</label>${l.length?`<select id="kiv" class="nagyvalaszto"><option value="">– Névlista –</option>${l.map(x=>`<option value="${x.id}"${p===x?' selected':''}>${esc(x.nev)}${x.uzl.length?' ('+esc(x.uzl.map(u=>u.replace('Győr, ','')).join(', '))+')':''}</option>`).join('')}</select>`:'<div class="uz f">Még nincs felvéve üzletvezető. Szólj a főadminnak.</div>'}<h2 class="lepes${p?'':' letiltva'}"><span class="szam">3</span>Ellenőrizd, és küldd be</h2>${r}${DH}`;
  if(!nyitva)$('dlg').showModal();if($('kiv'))$('kiv').focus();
 }
 async function beadas(g){
