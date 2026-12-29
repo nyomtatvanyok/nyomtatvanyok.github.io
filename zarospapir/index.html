@@ -6578,15 +6578,24 @@ function hatarTisztit(h) {
 function boltHatar() { try { return allapot.bolt ? boltBeall(allapot.bolt).hatar : hatarTisztit(); } catch (e) { return hatarTisztit(); } }
 let elozoAllas = null;   // az előző zárás kávégép / fagyigép óraállása (a szerverről)
 function isoDatum(d) { const m = /^(\d{4})\.(\d{2})\.(\d{2})/.exec(String(d || '')); return m ? `${m[1]}-${m[2]}-${m[3]}` : ''; }
+let elozoAllasIg = null;   // a folyamatban lévő lekérés (a zárás elkészítése megvárja)
 function elozoAllasKer() {
   const bolt = allapot.bolt, iso = isoDatum(allapot.datum);
-  if (!bolt || !iso || typeof gasHivas !== 'function') return;
-  if (elozoAllas && elozoAllas.bolt === bolt && elozoAllas.ma === iso) return;
+  if (!bolt || !iso || typeof gasHivas !== 'function') return null;
+  if (elozoAllas && elozoAllas.bolt === bolt && elozoAllas.ma === iso && !elozoAllas.hiba) return elozoAllasIg;   /* sikertelen lekérés után újra kérjük */
   elozoAllas = { bolt, ma: iso, betolt: true };
-  gasHivas('elozoAllas', { bolt, iso }).then(r => {
+  return elozoAllasIg = gasHivas('elozoAllas', { bolt, iso }).then(r => {
     if (allapot.bolt !== bolt || isoDatum(allapot.datum) !== iso) return;
     elozoAllas = Object.assign({ bolt, ma: iso }, r || {}); frissit();
-  }).catch(() => { if (elozoAllas && elozoAllas.bolt === bolt) elozoAllas = { bolt, ma: iso }; });
+  }).catch(() => { if (elozoAllas && elozoAllas.bolt === bolt && elozoAllas.ma === iso) elozoAllas = { bolt, ma: iso, hiba: true }; });
+}
+async function elozoAllasVar() {   /* a papír rajzolása előtt: ha az előző óraállás még nem jött meg (vagy a lekérés elakadt), most megvárjuk (legfeljebb 10 mp), hogy a kávé fogyás pipa és a kávégép ellenőrzés ne maradjon le */
+  try {
+    const iso = isoDatum(allapot.datum), e = elozoAllas;
+    if (e && e.bolt === allapot.bolt && e.ma === iso && !e.betolt && !e.hiba) return;
+    const p = e && e.betolt && e.bolt === allapot.bolt && e.ma === iso ? elozoAllasIg : elozoAllasKer();
+    if (p) await Promise.race([p, varj(10000)]);
+  } catch (x) {}
 }
 // Lehetetlen esetek (piros, tiltás)
 const SZENDVICS_CIM = { munkaora: 'Pult munkaóra (próbanapossal együtt)', probaora: 'Próbanapos munkaóra összesen (pult + szendvicsüzem)' };   // csak a felületen; a papír fix
@@ -8077,6 +8086,7 @@ async function zarasKeszites() {
     const MINTA = 'Aa0123456789 Ft őűŐŰáé', BETUK = ['700 40px Kalam', '400 40px Kalam', '700 40px Carlito', '400 40px Carlito'];
     await Promise.race([Promise.all(BETUK.map(b => document.fonts.load(b, MINTA))), varj(8000)]); await Promise.race([document.fonts.ready, varj(2000)]);
   } catch (e) {}
+  await elozoAllasVar();
   merfold(70); await varj(120);
   const nagy = document.createElement('canvas'); nagy.width = 2480; nagy.height = 3508; // A4, 300 dpi
   rajzol(nagy);
