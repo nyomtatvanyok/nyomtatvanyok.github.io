@@ -159,6 +159,15 @@ option:checked{background:var(--morzsa);font-weight:700}option::checkmark{order:
 option[value="+"]{color:var(--gomb);font-weight:700;border-top:2px solid var(--morzsa);border-radius:0 0 9px 9px;background:#fff}
 .nagyvalaszto option{font-size:20px;padding:12px 14px}
 }
+.szabablak{display:flex;flex-direction:column;gap:14px}.szabablak>h2{margin:0;padding-right:50px;font-size:24px}
+.gorgo{max-height:min(54vh,470px);overflow-y:auto;overscroll-behavior:contain;margin:0 -6px;padding:2px 10px 2px 6px;border-block:2px solid var(--morzsa);scrollbar-color:var(--barna) var(--krem)}
+.gorgo:focus-visible{outline:3px solid #c17f24;outline-offset:2px;border-radius:4px}
+.gorgo ol{list-style:none;margin:0;padding:0}.gorgo li{display:grid;grid-template-columns:46px 1fr;gap:14px;align-items:start;padding:14px 0;border-bottom:1px solid var(--morzsa)}
+.gorgo .ikon{display:grid;place-items:center;width:46px;height:46px;border-radius:12px;background:var(--krem);color:var(--barna)}.gorgo svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.gorgo li b{display:block;font-size:19px;line-height:1.25;color:var(--barna)}.gorgo li p{margin:3px 0 0;line-height:1.4}
+.gorgo li div:only-child,.gorgo li b:only-child{align-self:center}
+.holvan{margin:14px 0;padding:12px 14px;background:var(--okh);border-radius:10px}.holvan .link{padding:0;font-weight:700}
+.labl{min-height:64px;display:grid;align-items:center}.labl p{margin:0;text-align:center;font-weight:700;color:var(--halk)}.labl .gomb{margin:0;font-size:19px}
 
 </style>
 </head>
@@ -292,7 +301,7 @@ function levelTest(lev) {
 
 const API="https://script.google.com/macros/s/AKfycbwDV67fw_8zfo2asQhy6d9Zrjwq72E1EQZK8RRO4tlnGzJ0bC9dsrwxo5F6He39ByOY/exec",TK='szabadsag-gyor-kulcs';
 const $=i=>document.getElementById(i);
-let token=null,en=0,ful='',ho='',kezd=null,veg=null,uzenet='',hiba='',elut=null,igen=null,ki='',sajat=[],visszaKod=null,dsz=null,dlev=null,tev='',frissult=0,dolgozik=false,sos='',sosSz='';
+let token=null,en=0,ful='',ho='',kezd=null,veg=null,uzenet='',hiba='',elut=null,igen=null,ki='',sajat=[],visszaKod=null,dsz=null,dlev=null,tev='',frissult=0,dolgozik=false,sos='',sosSz='',elfogadta=false,kapuban=false;
 try{token=localStorage.getItem(TK)}catch(e){}
 const SK='szabadsag-gyor-sajat';
 try{sajat=JSON.parse(localStorage.getItem(SK))||[]}catch(e){}
@@ -307,7 +316,7 @@ async function api(action,payload){
  return r.data;
 }
 function allit(d){S={ma:d.ma,emberek:d.emberek,kerelmek:d.kerelmek,tiltasok:d.tiltasok,sz:d.sz,lev:d.lev,lista:d.lista,tablaUrl:d.tablaUrl};en=d.en;frissult=Date.now();if(!ho)ho=S.ma.slice(0,7);if(!tev)tev=S.ma.slice(0,4)}
-async function kileptet(sz){tarol(null);S=null;en=null;ful='';dsz=dlev=kezd=veg=elut=null;uzenet='';if($('dlg').open)$('dlg').close();await indul();if(sz)belepo(sz)}
+async function kileptet(sz){elfogadta=true;tarol(null);S=null;en=null;ful='';dsz=dlev=kezd=veg=elut=null;uzenet='';if($('dlg').open)$('dlg').close();await indul();if(sz)belepo(sz)}
 /* egy művelet: elküldi, és a szerver friss állapotát rajzolja ki */
 async function muv(gomb,action,payload,siker,utana){
  if(dolgozik)return;dolgozik=true;const f=gomb&&gomb.textContent;if(gomb){gomb.disabled=true;gomb.textContent='Kis türelmet…'}
@@ -347,8 +356,7 @@ uj(){
  return `${uz()}<h2 class="lepes"><span class="szam">1</span>Válaszd ki az első és az utolsó napot</h2>
  <div class="valaszt" aria-live="polite">${kezd&&!veg?`<span><b>Első nap: ${szepEv(kezd)}</b> Most kattints az utolsó napra.</span><button class="gomb" id="egynap">Csak ez az egy nap</button><button class="gomb v" id="torol">Mégse</button>`:'<span>Kattints a naptárban az első napra. Utána válaszd ki a neved.</span>'}</div>
  ${naptar()}
- ${l.length?`<section class="lap also"><h2>Erről az eszközről beadott kérelmek</h2><p>Amíg nem döntöttek róla, a kérelmet visszavonhatod.</p>${l.map(k=>`<div class="sor"><div class="fo">${SOS(k)}<b>${esc(ember(k.e).nev)}</b>: ${idoszak(k)}<small>${napok(k)} munkanap, beküldve: ${mikor(k.mikor)}${k.ok?'<br>Indok: '+esc(k.ok):''}</small></div><span class="al ${CIM[k.al][0]}">${CIM[k.al][1]}</span>${k.al==='var'?`<button class="gomb v" data-vissza="${k.id}">Visszavonás</button>`:''}</div>`).join('')}</section>`:''}
- <section class="lap also"><h2>Szabályok</h2><ul>${szabalyok().map(s=>`<li>${esc(s)}</li>`).join('')}</ul></section>`},
+ ${l.length?`<section class="lap also"><h2>Erről az eszközről beadott kérelmek</h2><p>Amíg nem döntöttek róla, a kérelmet visszavonhatod.</p>${l.map(k=>`<div class="sor"><div class="fo">${SOS(k)}<b>${esc(ember(k.e).nev)}</b>: ${idoszak(k)}<small>${napok(k)} munkanap, beküldve: ${mikor(k.mikor)}${k.ok?'<br>Indok: '+esc(k.ok):''}</small></div><span class="al ${CIM[k.al][0]}">${CIM[k.al][1]}</span>${k.al==='var'?`<button class="gomb v" data-vissza="${k.id}">Visszavonás</button>`:''}</div>`).join('')}</section>`:''}`},
 dont(){const l=S.kerelmek.filter(k=>k.al==='var').sort((a,b)=>a.id-b.id),r=S.kerelmek.filter(k=>k.al!=='var').sort((a,b)=>a.a<b.a?1:-1);
  const indok=(k,s)=>`<form data-elut="${k.id}" style="margin:0"><label>${s}<input required name="ok" maxlength="200"></label><button class="gomb p">${k.al==='ok'?'Visszavonás':'Elutasítás'}</button><button type="button" class="gomb v" data-megse>Mégse</button></form>`;
  return '<h2>Elbírálásra vár</h2>'+uz()+(l.length?'<p>Beküldési sorrendben. A legfelső kérelemnek van elsőbbsége.</p>':'')+(l.map((k,i)=>{const x=vizsgal(k.e,k.a,k.b,k.id),p=ember(k.e);
@@ -366,7 +374,8 @@ tilt(){const adm=ember(en).jog==='admin';if(adm)dsz=dsz||JSON.parse(JSON.stringi
  const kapcs=(k,s)=>`<div class="szab"><label class="pipa"><input type="checkbox" data-sz="${k}Be"${dsz[k+'Be']?' checked':''}> ${s}</label></div>`,szam=(k,c)=>`<input type="number" min="1" max="99" value="${dsz[k]}" data-szn="${k}" aria-label="${c}">`;
  const napokR=()=>`<section><div class="felso"><h2>Tiltott napok</h2><select id="tev" aria-label="Év">${[e,+e+1].map(x=>`<option${x==tev?' selected':''}>${x}</option>`).join('')}</select></div><p>Ezekre a napokra nem kérhető szabadság.</p><div class="ketgomb"><button class="gomb" data-tilt="ter">Területi vezető szabadsága</button><button class="gomb v" data-tilt="uj">Más tiltott nap</button></div>${l.map(t=>`<div class="sor" style="padding:9px 0"><div class="fo"><b>${idoszak(t)}</b>${t.nap!==''?`, csak ${NAPN[t.nap]}`:''}<small>${esc(t.ok)}</small></div><span class="al ${t.mod==='teljes'?'h':'f'}">${t.mod==='teljes'?'Tilos':'Külön engedéllyel'}</span>${t.enyem?`<button class="gomb v" data-tilt="${t.id}">Szerkesztés</button><button class="gomb v" data-felold="${t.id}">Feloldás</button>`:''}</div>`).join('')||'<p>Erre az évre nincs tiltott nap.</p>'}</section>`;
  if(!adm)return uz()+napokR();
- return `${uz()}<div class="reszek"><section><h2>Szabályok</h2><p>A bepipált szabályokat a program minden kérelemnél ellenőrzi.</p>`+
+ return `${uz()}<div class="reszek"><section><div class="felso"><h2>Szabályok</h2><button class="gomb v" id="szabgomb">Így látják a dolgozók</button></div><p>A bepipált szabályokat a program minden kérelemnél ellenőrzi.</p>`
++
  kapcs('max',`Egyszerre legfeljebb ${szam('max','Hány fő')} fő lehet szabadságon`)+kapcs('bolt',`Ugyanabból az üzletből egyszerre legfeljebb ${szam('bolt','Hány fő üzletenként')} fő`)+kapcs('sor','Aki előbb adja be a kérelmét, annak van elsőbbsége')+kapcs('keret','Csak az éves keret erejéig lehet kérelmet beadni')+kapcs('elore',`Legalább ${szam('elore','Hány nappal')} nappal előre kell beadni`)+kapcs('sos','Sürgős esetben (SOS) határidőn túl is beadható, kötelező indoklással')+kapcs('egyben',`Egyben legfeljebb ${szam('egyben','Hány munkanap')} munkanap kérhető`)+
  `<h2 style="margin-top:26px">Saját szabály</h2><p>Ezeket a dolgozók elolvassák a kérelem mellett. A program nem tudja ellenőrizni őket.</p>${dsz.sajat.map((s,i)=>`<div class="szab"><span style="flex:1 1 260px">${esc(s)}</span><button class="gomb v" data-sajattor="${i}">Törlés</button></div>`).join('')}<form id="sajatf" style="margin:10px 0 18px"><label style="flex:1 1 300px">Új szabály<input required name="s" maxlength="200"></label><button class="gomb v">Hozzáadás</button></form><button class="gomb" id="szment">Szabályok mentése</button> <span id="szallapot" class="ki">${JSON.stringify(dsz)===JSON.stringify(S.sz)?'':'Nem mentett módosítás'}</span></section>${napokR()}</div>`},
 lev(){dlev=dlev||JSON.parse(JSON.stringify(S.lev));const L=dlev,p=(k,s)=>`<label class="pipa"><input type="checkbox" data-lev="${k}"${L[k]?' checked':''}> ${s}</label>`;
@@ -384,6 +393,26 @@ function level(){const L=dlev;return `<div class="c">Tárgy: <b style="color:var
 const LOGO=(getComputedStyle(document.querySelector('.logo')).backgroundImage.match(/url\("?([^")]+)/)||[])[1]||'';
 const levJel=()=>{$('levallapot').textContent=JSON.stringify(dlev)===JSON.stringify(S.lev)?'':'Nem mentett módosítás';$('level').innerHTML=level()};
 const szJel=()=>{$('szallapot').textContent=JSON.stringify(dsz)===JSON.stringify(S.sz)?'':'Nem mentett módosítás'};
+/* --- szabályok: betöltéskor kötelező elolvasni (nincs X, a gomb a lista aljánál jelenik meg), később a felső gombbal nyílik --- */
+const IK={ora:'<rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M8 3v4M16 3v4M3 10h18M12 13.5v3l2 1"/>',pipa:'<circle cx="12" cy="12" r="9"/><path d="m8 12.2 2.8 2.8L16 9.6"/>',bolt:'<path d="M4 10v10h16V10M3 10l2-6h14l2 6a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0ZM10 20v-5h4v5"/>',fok:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.6c2.200.9 3.500 2.900 3.500 5.400"/>',sor:'<path d="M10 6h11M10 12h11M10 18h11M4 4.500l1.500-1V9M3.500 14.500c.4-1.300 2.700-1.300 2.700.2 0 1.200-2.700 2-2.700 3.300h2.900"/>',tilos:'<circle cx="12" cy="12" r="9"/><path d="m5.800 5.800 12.400 12.400"/>',keret:'<path d="M12 3a9 9 0 1 0 9 9h-9Z"/><path d="M16 3.800A9 9 0 0 1 20.200 8H16Z"/>',iv:'<path d="M12 20H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9l4 4v3M8 9h6M8 13h4M15 19.500l5.500-5.500 1.800 1.800-5.500 5.500H15Z"/>',egyeb:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.800v.1"/>'};
+function szabLista(){const z=S.sz,het1=z.elore%7===0?z.elore/7+' héttel':z.elore+' nappal';return [
+ z.eloreBe&&['ora',`Jelezd legalább ${het1} előre`,`A kérelmet a szabadság első napja előtt legalább ${z.elore} nappal add be.${z.sosBe?' Sürgős esetben (SOS) később is beadható, de ilyenkor meg kell indokolnod.':''}`],
+ ['pipa','Csak jóváhagyás után mehetsz el','A szabadság akkor érvényes, ha a területi vezető jóváhagyta. A döntésről e-mailt kapsz.'],
+ z.boltBe&&['bolt',`Egy üzletből egyszerre csak ${z.bolt} üzletvezető`,`Ugyanabból az üzletből egyszerre legfeljebb ${z.bolt} üzletvezető lehet szabadságon.`],
+ z.maxBe&&['fok',`Összesen legfeljebb ${z.max} fő egyszerre`,`A győri üzletekből ugyanazon a napon legfeljebb ${z.max} üzletvezető lehet szabadságon.`],
+ z.sorBe&&['sor','A beadás sorrendje dönt','Ha többen kéritek ugyanazt a napot, a korábban beadott kérelemnek van elsőbbsége.'],
+ ['tilos','Tiltott napokra nem kérhető szabadság','Ilyenek az ünnepnapok és a területi vezető szabadságának napjai. A naptárban csíkozás jelöli őket.'],
+ z.keretBe&&['keret','Csak az éves kereted erejéig','A név kiválasztása után látod, hány szabadnapod maradt.'],
+ z.egybenBe&&['keret',`Egyben legfeljebb ${z.egyben} munkanap`,`Egy kérelemben legfeljebb ${z.egyben} munkanap szerepelhet.`],
+ ['iv','Vezesd fel a jelenléti ívbe is','A jóváhagyott szabadságot a jelenléti ívbe továbbra is fel kell vezetned.'],
+ ...z.sajat.map(s=>['egyeb',s,''])].filter(Boolean)}
+function szabAblak(kotelezo){
+ kapuban=!!kotelezo;
+ $('dlg').innerHTML=`<div class="szabablak">${kotelezo?'':'<button class="bezar" data-zar aria-label="Bezárás">×</button>'}<h2 id="dlgc">A szabadságolás szabályai</h2><div class="gorgo" id="gorgo" tabindex="0" role="region" aria-label="Szabályok"><ol>${szabLista().map(([i,c,t])=>`<li><span class="ikon"><svg viewBox="0 0 24 24" aria-hidden="true">${IK[i]}</svg></span><div><b>${esc(c)}</b>${t?`<p>${esc(t)}</p>`:''}</div></li>`).join('')}</ol><p class="holvan">A jóváhagyott szabadságokat <button class="link" id="terhez">itt találod</button> (fent, a „Csapatnaptár” fülön).</p></div>${kotelezo?'<div class="labl"><p id="gorgess">Görgess a szabályok végéig <span aria-hidden="true">↓</span></p><button class="gomb nagy" id="elfogad" hidden>A fenti szabályokat elolvastam, tudomásul vettem</button></div>':''}</div>`;
+ if(!$('dlg').open)$('dlg').showModal();
+ const g=$('gorgo');g.scrollTop=0;g.focus({preventScroll:true});
+ if(kotelezo){const nez=()=>{if($('elfogad')&&g.isConnected&&g.scrollTop+g.clientHeight>=g.scrollHeight-6){$('elfogad').hidden=false;$('gorgess').hidden=true}};g.addEventListener('scroll',nez);nez()}
+}
 /* --- ablakok --- */
 function ablak(h){$('dlg').innerHTML=h;$('dlg').showModal()}
 const DH='<div class="uz h" id="dhiba" role="alert" hidden></div>';
@@ -448,11 +477,15 @@ function rajz(){
  if(!f.some(x=>x[0]===ful))ful=f[0][0];
  $('belep').hidden=!!p;$('kilep').hidden=!p;$('ki').textContent=p?p.nev:'';
  $('nav').innerHTML=f.map(([k,n])=>`<button data-ful="${k}"${ful===k?' aria-current="page"':''}>${n}${k==='dont'&&v?`<span class="sz">${v}</span>`:''}</button>`).join('');
+ if(!p||p.jog==='jov')$('nav').insertAdjacentHTML('beforeend','<button id="szabgomb">Szabályok</button>');
  $('m').innerHTML=N[ful]();$('el').textContent=hiba||uzenet;
 }
 document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||b.disabled)return;const d=b.dataset,q=k=>k in d;
  if(b.id==='elf')return kero();if(b.id==='vissza'||b.id==='belep')return belepo();
  if(!S)return;
+ if(b.id==='szabgomb')return szabAblak();
+ if(b.id==='elfogad'){kapuban=false;elfogadta=true;return $('dlg').close()}
+ if(b.id==='terhez'){dsz=dlev=null;kezd=veg=null;ful='terv';rajz();if(kapuban){b.closest('p').innerHTML='A jóváhagyott szabadságokat a „Csapatnaptár” fülön találod. <b>A szabályok elfogadása után megnyílik.</b>';$('gorgo').dispatchEvent(new Event('scroll'));return}return $('dlg').close()}
  if(b.id==='kuld'){if(vizsgal(+ki,kezd,veg||kezd).sos){sos='kerdes';return kerAblak()}return beadas(b)}
  if(q('sos')){if(d.sos==='nem')return $('dlg').close();const t=$('dlg').querySelector('textarea');if(t)sosSz=t.value;sos=d.sos==='igen'?'indok':'kerdes';return kerAblak()}
  if(q('ujment'))return ujListaba(b);
@@ -518,7 +551,8 @@ document.addEventListener('change',ev=>{const e=ev.target,d=e.dataset;
  else if(d.szn){dsz[d.szn]=Math.max(1,Math.min(99,Math.round(+e.value)||1));e.value=dsz[d.szn];szJel()}});
 /* friss adat, ha régen nézte; félbehagyott munkát nem ír felül */
 document.addEventListener('keydown',ev=>{const d=ev.target.dataset;if(ev.key==='Enter'&&d&&d.ujnev){ev.preventDefault();document.querySelector(`[data-ujment=${d.ujnev}]`).click()}});
-$('dlg').addEventListener('close',()=>{sos=sosSz='';if(S
+$('dlg').addEventListener('cancel',ev=>{if(kapuban)ev.preventDefault()});
+$('dlg').addEventListener('close',()=>{if(kapuban)return $('dlg').showModal();sos=sosSz='';if(S
 &&kezd&&veg&&!dolgozik){kezd=veg=null;rajz()}});
 async function frissit(kor){if(!S||dolgozik||Date.now()-frissult<kor)return;try{const d=await friss();if(!S||dolgozik)return;allit(d);if(!$('dlg').open&&!elut&&!dsz&&!dlev&&!kezd)rajz()}catch(e){if(e.kod==='AUTH')kileptet(e.message)}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)frissit(60000)});
@@ -526,6 +560,8 @@ async function indul(){const m=location.hash.match(/^#jelszo=([0-9a-f]{64})$/),v
  if(m||v)history.replaceState(null,'',location.pathname);
  $('nav').innerHTML='';$('belep').hidden=$('kilep').hidden=true;$('m').innerHTML='<div class="tolt" role="status"><i></i>Betöltés…</div>';
  try{allit(await friss());if(sajat.length&&!token){sajat=sajat.filter(x=>S.kerelmek.some(k=>k.id===x.id));sajatMent()}rajz();
+  if(en!=null)elfogadta=true;
+  if(!m&&!v&&!elfogadta)szabAblak(true);
   if(m)ujJelszo(m[1]);else if(v)visszaKer(+v[1],v[2],S.kerelmek.find(k=>k.id===+v[1]))}
  catch(e){if(e.kod==='AUTH')return kileptet(e.message);$('m').innerHTML=`<div class="uz h">${esc(e.message)}</div><button class="gomb" onclick="indul()">Újra</button>`}}
 
