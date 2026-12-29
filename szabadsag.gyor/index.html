@@ -331,7 +331,7 @@ function levelTest(lev) {
 }
 /* ===== KÖZÖS MAG VÉGE ===== */
 
-const LAP='6e6c138bc162';
+const LAP='fafedbc7f26d';
 const API="https://script.google.com/macros/s/AKfycbwDV67fw_8zfo2asQhy6d9Zrjwq72E1EQZK8RRO4tlnGzJ0bC9dsrwxo5F6He39ByOY/exec",TK='szabadsag-gyor-kulcs';
 const $=i=>document.getElementById(i);
 let token=null,en=0,ful='',ho='',kezd=null,veg=null,uzenet='',hiba='',elut=null,igen=null,ki='',sajat=[],visszaKod=null,dsz=null,dlev=null,tev='',frissult=0,dolgozik=false,sos='',sosSz='',elfogadta=false,kapuban=false,neved=null,oda=false,varoD=[],alap='',valt=0;
@@ -473,8 +473,8 @@ function szabLista(){const z=S.sz,het1=z.elore%7===0?z.elore/7+' héttel':z.elor
  z.eloreBe&&['ora',`Jelezd legalább ${het1} előre`,`A kérelmet a szabadság első napja előtt legalább ${z.elore} nappal add be.`],
  ['pipa','Csak jóváhagyás után mehetsz el','A szabadság akkor érvényes, ha a területi vezető jóváhagyta. Az „Új kérelem” fül alján válaszd ki a neved, és látod, jóváhagyták vagy elutasították.'],
  z.sorBe&&['sor','Az igénylés sorrendje számít','A szabadság engedélyezése nem szimpátia alapján történik. Aki előbb rögzíti a szabadságigényét, annak van elsőbbsége.'],
- z.boltBe&&['bolt',`Egy üzletből egyszerre csak ${z.bolt} üzletvezető`,`Ugyanabból az üzletből egyszerre legfeljebb ${z.bolt} üzletvezető lehet szabadságon.`],
- z.maxBe&&['fok',`Egy időben legfeljebb ${z.max} üzletvezető`,`Az üzletekből összesen legfeljebb ${z.max} üzletvezető lehet egyszerre szabadságon.`],
+ z.boltBe&&['bolt',`Egy üzletből egyszerre csak ${z.bolt} fő`,`Az üzletvezető és az üzletvezető-helyettes egy kategória: ugyanabból az üzletből egyszerre legfeljebb ${z.bolt} fő lehet szabadságon.`],
+ z.maxBe&&['fok',`Egy időben legfeljebb ${z.max} fő`,`Az üzletekből összesen legfeljebb ${z.max} üzletvezető vagy üzletvezető-helyettes lehet egyszerre szabadságon.`],
  ['tilos','Tiltott napokon szabadság nem vehető ki','Ilyenek pl. az ünnepnapok. A naptárban csíkozás jelöli őket.'],
  z.keretBe&&['keret','Csak az éves kereted használható fel','Az éves keretednél több szabadságot nem kérhetsz. A neved kiválasztása után látod, hány napod maradt.'],
  z.aranyBe&&['arany','Oszd el arányosan az évben','Előre csak az időarányosan rendelkezésre álló szabadságot írd be.'],
