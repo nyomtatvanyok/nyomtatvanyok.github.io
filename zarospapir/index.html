@@ -2067,12 +2067,12 @@ html.bill-nyitva .telepito-golyo, html.gorgetve .telepito-golyo, body:has(#nev-p
   .info { font-size: 12.5px; padding: 3px 7px; gap: 2px; }
   .mezo-fej { gap: 6px; }
   .mezo-fej > span { font-size: 15.5px; }
-  .cimlet-ablak { padding: 0 0 var(--billentyu-h, 0px); place-items: end stretch; }
+  .cimlet-ablak { padding: 0 8px calc(8px + var(--billentyu-h, 0px)); place-items: end stretch; }   /* telefonon is körben keretes, lebegő ablak */
   html.bill-nyitva .cimlet-fej p, html.bill-nyitva .cimlet-lab .parban { display: none; }   /* nyitott billentyűzetnél a címletek kapják a helyet; a „Tovább” gomb a billentyűzet bezárása után jön vissza */
   html.bill-nyitva .cimlet-fej { padding-top: 10px; padding-bottom: 6px; }
   html.bill-nyitva .cimlet-fej h3 { font-size: clamp(17px, calc((100vw - 112px) * .085), 20px); }
   html.bill-nyitva .cimlet-lab { padding-top: 8px; padding-bottom: 8px; }
-  .cimlet-kartya { width: 100%; max-height: calc(94dvh - var(--billentyu-h, 0px)); border-radius: 16px 16px 0 0; border-bottom: 0; }
+  .cimlet-kartya { width: 100%; max-height: calc(94dvh - var(--billentyu-h, 0px)); border-radius: 16px; }
   .vezerlo { justify-content: space-between; }
   .vezerlo input { flex: 1; width: auto; }
   .pm { width: 60px; height: 56px; }
@@ -2080,8 +2080,8 @@ html.bill-nyitva .telepito-golyo, html.gorgetve .telepito-golyo, body:has(#nev-p
   .cimlet-sor .vezerlo input { flex: none; width: 52px; }
   .cimlet-sor .pm { width: 40px; height: 38px; }
   @media (max-width: 370px) { .cimlet-sor { gap: 6px; padding: 4px 6px; grid-template-columns: minmax(0,1fr) auto 70px; } .cimlet-sor .c { font-size: 16px; } .cimlet-sor .c small { font-size: 12px; } .cimlet-sor .r { font-size: 14px; } .cimlet-sor .pm { width: 36px; } .cimlet-sor .vezerlo input { width: 46px; } }
-  .sugo-ablak { padding: 0; place-items: end stretch; }
-  .sugo-kartya { width: 100%; max-height: 92dvh; border-radius: 16px 16px 0 0; border-bottom: 0; padding-bottom: calc(24px + var(--also-sav)); }
+  .sugo-ablak { padding: 0 8px calc(8px + var(--also-sav)); place-items: end stretch; }
+  .sugo-kartya { width: 100%; max-height: calc(92dvh - var(--also-sav)); border-radius: 16px; }
   .elonezet-gombok, .elonezet-gombok .gomb-fo { width: 100%; }
   .lap-hely { padding: 10px; }
   .kereso-gomb { font-size: 22px; }
@@ -2093,11 +2093,11 @@ html.bill-nyitva .telepito-golyo, html.gorgetve .telepito-golyo, body:has(#nev-p
   .attabla th { font-size: 11px; }
   .attabla td { padding: 4px; }
   .kuka::after, .ceruza::after, .megse-kek::after { display: none; }
-  .atkerdes { place-items: end stretch; padding: 0; }
-  .alairas-ablak { padding: 0; place-items: end stretch; }
-  .alairas-kartya { border-radius: 16px 16px 0 0; border-bottom: 0; }
+  .atkerdes { place-items: end stretch; padding: 0 8px calc(8px + var(--also-sav)); }
+  .alairas-ablak { padding: 0 8px calc(8px + var(--also-sav)); place-items: end stretch; }
+  .alairas-kartya { border-radius: 16px; }
   .alairas-vaszon canvas { aspect-ratio: 3 / 2; }
-  .atkerdes-kartya { width: 100%; border-radius: 16px 16px 0 0; padding-bottom: calc(22px + var(--also-sav)); }
+  .atkerdes-kartya { width: 100%; border-radius: 16px; max-height: calc(100dvh - 16px - var(--also-sav)); }
   .atkerdes.valto-ablak, .atkerdes.kozep-kerdes { place-items: center; padding: 10px; }   /* a váltópénz ablak és az eltérés-kérdés középen legyen */
   .atkerdes.kozep-kerdes .atkerdes-kartya { border-radius: 16px; padding: 18px 14px 20px; }
   .atkerdes.kozep-kerdes .atkerdes-kartya ul { padding-left: 20px; }
@@ -10017,7 +10017,12 @@ function qrnZar() { $('qrn-valaszto').hidden = true; $('qrn-ablak').hidden = tru
 $('qrn-x').addEventListener('click', qrnZar);
 $('qrn-ablak').addEventListener('keydown', e => { if (e.key === 'Escape' && $('qrn-valaszto').hidden) { e.preventDefault(); qrnZar(); } });
 function qrnUrit() { qrnHelyek = Array(8).fill(null); qrnRajz(); }
-$('qrn-urit').addEventListener('click', qrnUrit);
+$('qrn-urit').addEventListener('click', () => {   // törlés előtt mindig megerősítő kérdés
+  const db = qrnHelyek.filter(Boolean).length;
+  kerdez('Biztosan kiüríted a lapot?', 'Ennyi QR-kód kerül le a lapról:', db + ' db',
+    ['Ha az „Igen, kiürítem” gombra kattintasz, a lap mind a 8 helye üres lesz.', 'A boltok QR-kódjai megmaradnak, később újra a lapra teheted őket.',
+     'Ha nem akarod kiüríteni, kattints a „Mégse, megtartom” gombra.'], 'Igen, kiürítem', qrnUrit);
+});
 async function qrnPdf() {   // a lapon szereplő boltok képei egyszer, a helyek ezekre hivatkoznak
   const boltok = [...new Set(qrnHelyek.filter(Boolean))], kepek = [];
   betoltoMutat('A PDF készül'); let n = 0;
