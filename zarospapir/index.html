@@ -2240,7 +2240,7 @@ window.ceruzaLap = function (keret) {
     </div></div>
     <div class="menu-blokk"><p class="menu-csoport">Beállítások</p><div class="gombsor">
         <button type="button" class="gomb-2 menu-kartya" id="szerk-kezeles" hidden><span class="menu-ikon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="menu-szoveg"><b>Felhasználók</b><small>Vezetők, pozíciók, jogosultságok</small></span><svg class="menu-nyil" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-        <button type="button" class="gomb-2 menu-kartya" id="szerk-riport" hidden><span class="menu-ikon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.27 21a2 2 0 0 0 3.46 0M3.26 15.33A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.67C19.41 13.96 18 12.5 18 8A6 6 0 0 0 6 8c0 4.5-1.41 5.96-2.74 7.33" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="menu-szoveg"><b>Értesítések</b><small>Napi riport e-mailben</small></span><svg class="menu-nyil" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button type="button" class="gomb-2 menu-kartya" id="szerk-riport" hidden><span class="menu-ikon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.27 21a2 2 0 0 0 3.46 0M3.26 15.33A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.67C19.41 13.96 18 12.5 18 8A6 6 0 0 0 6 8c0 4.5-1.41 5.96-2.74 7.33" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="menu-szoveg"><b>Napi jelentés</b><small>Napi riport e-mailben</small></span><svg class="menu-nyil" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         <button type="button" class="gomb-2 menu-kartya" id="szerk-jelszo" hidden><span class="menu-ikon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.59 18.59A2 2 0 0 0 2 20v2a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.17a2 2 0 0 0 1.42-.59l.81-.81a6.5 6.5 0 1 0-4.24-4.24zM16.5 7.5h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="menu-szoveg"><b>Jelszócsere</b><small>Saját jelszó módosítása</small></span><svg class="menu-nyil" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     </div></div>
       <button type="button" class="gomb-2 menu-kartya menu-ki" id="szerk-ki" hidden><span class="menu-ikon"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path class="kilep-nyil" d="M16 17l5-5-5-5M21 12H9"/></g></svg></span><span class="menu-szoveg"><b>Kijelentkezés</b></span></button>
@@ -2740,7 +2740,7 @@ window.ceruzaLap = function (keret) {
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
     </button>
     <div class="zt-teteje">
-      <div class="belepo-fej"><h3 id="riport-cim">Értesítések</h3></div>
+      <div class="belepo-fej"><h3 id="riport-cim">Napi jelentés</h3></div>
       <div id="riport-lista-fej" style="display:grid;gap:10px">
         <p class="tipp">Minden zárás után <b>azonnal</b> e-mail megy a bolt címzettjeinek: a zárós papír képe és minden adata. Ők a bolt saját táblázatát is látják (mindig az utolsó 6 zárást). Más bolt adatát nem látják.</p>
         <p class="riport-info" id="riport-info"></p>
@@ -10831,7 +10831,7 @@ $('riport-x').addEventListener('click', riportZar);
 $('riport-ablak').addEventListener('mousedown', e => { if (e.target === $('riport-ablak')) riportZar(); });
 $('riport-ablak').addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); if (!$('riport-urlap').hidden) riportLista(); else riportZar(); } });
 function riportLista() {
-  $('riport-urlap').hidden = true; $('riport-lista-nezet').hidden = false; $('riport-cim').textContent = 'Értesítések';
+  $('riport-urlap').hidden = true; $('riport-lista-nezet').hidden = false; $('riport-cim').textContent = 'Napi jelentés';
   const d = riportBe, ul = $('riport-lista'); ul.textContent = '';
   $('riport-info').innerHTML = '';
   if (d.kuldo) { $('riport-info').append('A levelek innen mennek: '); const b = document.createElement('b'); b.textContent = d.kuldo; $('riport-info').append(b, '. '); }
