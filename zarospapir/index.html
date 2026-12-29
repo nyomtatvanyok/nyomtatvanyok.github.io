@@ -1104,8 +1104,15 @@ html.bill-nyitva .kezelo-kartya.ku-mod .ku-gorgo { overflow: visible; }
 .qrn-hely:hover .qrn-plusz, .qrn-hely:focus-visible .qrn-plusz { background: var(--gomb-hover); }
 .qrn-hely.tele:hover, .qrn-hely.tele:focus-visible { outline: 3px solid var(--gomb); outline-offset: -3px; }
 .qrn-db { text-align: center; margin: 0; }
-.qrn-valaszto { position: fixed; inset: 0; z-index: 2; display: flex; padding: 16px; background: rgba(74,40,16,.35); }
-.qrn-v-kartya { margin: auto; width: min(420px, 100%); max-height: calc(100dvh - 32px); display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 12px; background: var(--feher); border: 4px solid var(--barna); border-radius: 18px; padding: 18px; }
+.qrn-valaszto { position: fixed; inset: 0; z-index: 7; display: flex; padding: 16px 16px calc(16px + var(--billentyu-h, 0px)); background: rgba(74,40,16,.35); }   /* a fix fejléc fölött; nyitott billentyűzetnél a lista fölötte marad */
+.qrn-v-kartya { margin: auto; width: min(420px, 100%); max-height: calc(100dvh - 32px - var(--billentyu-h, 0px)); display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; gap: 12px; background: var(--feher); border: 4px solid var(--barna); border-radius: 18px; padding: 18px; }
+.qrn-v-fej { position: relative; display: grid; gap: 12px; }
+.qrn-v-fej h4 { padding-right: 52px; min-height: 40px; display: flex; align-items: center; }
+.qrn-v-fej .bezar-x { top: -6px; right: -6px; }
+.qrn-v-kereso input { width: 100%; min-height: 46px; padding: 4px 10px 4px 38px; font-size: 17px; border: 2px solid var(--morzsa); border-radius: 12px; background: #fff; -webkit-appearance: none; appearance: none; }
+.qrn-v-kereso input:focus { border-color: var(--barna); outline: none; }
+.qrn-v-nincs { margin: 0; text-align: center; }
+.qrn-v-lista button[hidden] { display: none; }
 .qrn-v-kartya h4 { margin: 0; font-size: 19px; }
 .qrn-v-lista { display: grid; gap: 8px; overflow-y: auto; overscroll-behavior: contain; }
 .qrn-v-lista button { text-align: left; min-height: 48px; }
@@ -3098,9 +3105,12 @@ window.ceruzaLap = function (keret) {
     <div class="parban"><button type="button" class="gomb-2" id="qrn-pdf">PDF letöltése</button><button type="button" class="gomb-2" id="qrn-urit">Lap ürítése</button></div>
     <div class="qrn-valaszto" id="qrn-valaszto" hidden role="dialog" aria-modal="true" aria-labelledby="qrn-v-cim">
       <div class="qrn-v-kartya">
-        <h4 id="qrn-v-cim">Melyik bolt QR-kódja kerüljön ide?</h4>
+        <div class="qrn-v-fej"><h4 id="qrn-v-cim">Melyik bolt QR-kódja kerüljön ide?</h4>
+          <button type="button" class="bezar-x" id="qrn-v-megse" aria-label="Bezárás"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+          <label class="ku-bolt-kereso qrn-v-kereso"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20"/></g></svg><input type="search" id="qrn-v-kereso" placeholder="Bolt keresése" autocomplete="off" enterkeyhint="search" aria-label="Bolt keresése"></label></div>
         <div class="qrn-v-lista" id="qrn-v-lista"></div>
-        <div class="parban"><button type="button" class="gomb-2" id="qrn-v-ures">Hely ürítése</button><button type="button" class="gomb-2" id="qrn-v-megse">Mégse</button></div>
+        <p class="tipp qrn-v-nincs" id="qrn-v-nincs" hidden>Nincs ilyen nevű bolt.</p>
+        <button type="button" class="gomb-2" id="qrn-v-ures">Hely ürítése</button>
       </div>
     </div>
   </div>
@@ -9972,7 +9982,8 @@ let qrnHelyek = Array(8).fill(null);   /* az oldal újratöltésekor üres lappa
 try { localStorage.removeItem('zarospapir:qr-lap'); } catch (e) {}
 const qrnKepek = new Map();   // bolt → kész kártya képe (PNG adat-URL)
 let qrnMost = -1, qrnElozo = null;
-function qrnBoltok() { return BOLTOK.filter(b => KESZ.has(b) && !TOROLT.has(b)).sort((a, b) => a.localeCompare(b, 'hu')); }
+function qrnBoltok() { return BOLTOK.filter(b => KESZ.has(b) && !TOROLT.has(b) && (szerkAdmin || vezetoBoltok.includes(b))).sort(   // csak a belépett felhasználóhoz rendelt boltok (az admin mindet látja)
+  (a, b) => a.localeCompare(b, 'hu')); }
 function qrnRajz() {
   const lap = $('qrn-lap'); lap.textContent = '';
   qrnHelyek.forEach((b, i) => {
@@ -9993,9 +10004,17 @@ function qrnValaszt(i) {
     g.addEventListener('click', () => { qrnHelyek[qrnMost] = b; qrnVZar(); qrnRajz(); });
     l.appendChild(g);
   });
-  $('qrn-v-ures').hidden = !most;
-  $('qrn-valaszto').hidden = false; (l.querySelector('.most') || l.firstChild || $('qrn-v-megse')).focus();
+  $('qrn-v-ures').hidden = !most; $('qrn-v-kereso').value = ''; qrnVSzur();
+  $('qrn-valaszto').hidden = false; l.scrollTop = 0;
+  if (matchMedia('(pointer: fine)').matches) $('qrn-v-kereso').focus(); else (l.querySelector('.most') || l.firstChild || $('qrn-v-megse')).focus();   // telefonon ne ugorjon fel a billentyűzet
 }
+function qrnVSzur() {   // keresés a bolt nevében (ékezet és kis/nagybetű nélkül)
+  const q = ekezetNelkul($('qrn-v-kereso').value.trim()); let db = 0;
+  [...$('qrn-v-lista').children].forEach(g => { const ok = !q || ekezetNelkul(g.textContent).includes(q); g.hidden = !ok; if (ok) db++; });
+  $('qrn-v-nincs').hidden = db > 0;
+}
+$('qrn-v-kereso').addEventListener('input', qrnVSzur);
+$('qrn-v-kereso').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); const g = [...$('qrn-v-lista').children].find(x => !x.hidden); if (g) g.click(); } });
 function qrnVZar() { $('qrn-valaszto').hidden = true; const g = $('qrn-lap').children[qrnMost]; if (g) g.focus(); }
 $('qrn-v-megse').addEventListener('click', qrnVZar);
 $('qrn-v-ures').addEventListener('click', () => { qrnHelyek[qrnMost] = null; qrnVZar(); qrnRajz(); });
