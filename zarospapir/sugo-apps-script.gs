@@ -51,7 +51,7 @@ function tabla() { return SpreadsheetApp.getActive() || SpreadsheetApp.openById(
 /* ===================== Belépési pont ===================== */
 
 function doGet() {
-  return valasz({ ok: true, data: { nev: 'Lipóti – Zárós papír súgók', verzio: '2026.12.28. – utolsó belépés', ido: new Date().toISOString() } });
+  return valasz({ ok: true, data: { nev: 'Lipóti – Zárós papír súgók', verzio: '2026.12.29. – napi jelentés: Euró (R_keeper) oszlop; utolsó 3 zárás: ki zárt', ido: new Date().toISOString() } });
 }
 
 function doPost(e) {
@@ -1232,7 +1232,7 @@ function xlsxFajlok(lapNev, cim, fejlec, sorok, ossz, tipusok) {
     }
     return xfIdx[kulcs];
   };
-  var fmt = function (i) { var t = tipusok[i - 1]; return t === 'ft' ? 164 : t === 'ora' ? 2 : 0; };
+  var fmt = function (i) { var t = tipusok[i - 1]; return t === 'ft' ? 164 : t === 'eur' ? 165 : t === 'ora' ? 2 : 0; };
   var n = fejlec.length, utolso = 3 + sorok.length;   // a táblázat a 3. sortól (fejléc) az Összesen soráig tart
   var kk = function () { return 'LRTB'; };   // minden cella körül vékony szegély, vastag keret nincs
   var cella = function (r, i, v, s) {
@@ -1253,7 +1253,7 @@ function xlsxFajlok(lapNev, cim, fejlec, sorok, ossz, tipusok) {
   // oszlopszélesség a leghosszabb tartalomhoz (a számok a kiírt formájukban: ezres tagolással, „ Ft”-tal)
   var hossz = function (v, i) {
     if (typeof v !== 'number') return String(v == null ? '' : v).length;
-    var t = tipusok[i - 1]; return t === 'ft' ? Math.round(v).toLocaleString('hu-HU').length + 3 : t === 'ora' ? v.toFixed(2).length : String(v).length;
+    var t = tipusok[i - 1]; return t === 'ft' ? Math.round(v).toLocaleString('hu-HU').length + 3 : t === 'eur' ? v.toFixed(2).length + 4 : t === 'ora' ? v.toFixed(2).length : String(v).length;
   };
   var szel = fejlec.map(function (f, i) {
     var m = f.length;
@@ -1264,7 +1264,7 @@ function xlsxFajlok(lapNev, cim, fejlec, sorok, ossz, tipusok) {
     + '<sheetViews><sheetView workbookViewId="0"><pane ySplit="3" topLeftCell="A4" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>'
     + '<cols>' + szel + '</cols><sheetData>' + x.join('') + '</sheetData></worksheet>';
   var stilus = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
-    + '<numFmts count="1"><numFmt numFmtId="164" formatCode="#,##0&quot; Ft&quot;"/></numFmts>'
+    + '<numFmts count="2"><numFmt numFmtId="164" formatCode="#,##0&quot; Ft&quot;"/><numFmt numFmtId="165" formatCode="#,##0.00&quot; €&quot;"/></numFmts>'
     + '<fonts count="4"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="14"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts>'
     + '<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF823D02"/><bgColor indexed="64"/></patternFill></fill></fills>'
     + '<borders count="' + keretek.length + '">' + keretek.join('') + '</borders>'
@@ -1321,6 +1321,10 @@ function szendvicsBolt(bolt) {   // a bolt beállításában be van-e kapcsolva 
   var slug = String(bolt || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   try { var j = JSON.parse((sugokOlvas()['b-' + slug] || {}).szoveg || '{}'); if (typeof j.szendvics === 'boolean') return j.szendvics; } catch (e) {}
   return bolt === 'Bp, Római tér';   // alapból (amíg nincs elmentett beállítás) a Római téren van szendvicsüzem
+}
+function euroBolt(bolt) {   // a bolt beállításában be van-e kapcsolva az euró kassza
+  var slug = String(bolt || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  try { var j = JSON.parse((sugokOlvas()['b-' + slug] || {}).szoveg || '{}'); return j.euro === true; } catch (e) { return false; }
 }
 function aktivBoltok() {
   var sz = (sugokOlvas()['aktiv-boltok'] || {}).szoveg || '{}', j;
@@ -1385,7 +1389,7 @@ function hajnaliJelentes(csakNeki, isoKert) {
       if (d !== iso || Number(s[4]) !== 1) return;
       var a = {}; try { a = JSON.parse(String(s[gep])); } catch (e) {}
       var nav = s[6] === '' ? null : Number(s[6]);
-      zarasok[String(s[2])] = { nav: nav, ora: a.csoportok ? ertek(a, 'munkaora') : null, szendvics: a.csoportok ? ertek(a, 'szendvicsOra') : null };
+      zarasok[String(s[2])] = { nav: nav, ora: a.csoportok ? ertek(a, 'munkaora') : null, szendvics: a.csoportok ? ertek(a, 'szendvicsOra') : null, euro: a.csoportok ? ertek(a, 'euro') : null };
     });
   }
   var db = Object.keys(zarasok).length; if (!db) return 0;
@@ -1394,17 +1398,22 @@ function hajnaliJelentes(csakNeki, isoKert) {
   // szendvicsüzemes bolt: a bolt beállítása szerint, vagy ha a zárásban külön meg van adva a szendvicsüzem munkaórája
   var szendvicsek = boltok.filter(function (b) { return szendvicsBolt(b) || (zarasok[b] && zarasok[b].szendvics != null); });
   var vanSzendvics = szendvicsek.length > 0;
-  var fejlec = ['Bolt', 'NAV (Ft)', vanSzendvics ? 'Pult óra' : 'Munkaóra'].concat(vanSzendvics ? ['Szendvics óra'] : []);
+  // euró kasszás bolt: a bolt beállítása szerint, vagy ha a zárásban meg van adva az „Euró (R_keeper)” – az oszlop a végére kerül
+  var eurosok = boltok.filter(function (b) { return euroBolt(b) || (zarasok[b] && zarasok[b].euro != null); });
+  var vanEuro = eurosok.length > 0;
+  var fejlec = ['Bolt', 'NAV (Ft)', vanSzendvics ? 'Pult óra' : 'Munkaóra'].concat(vanSzendvics ? ['Szendvics óra'] : []).concat(vanEuro ? ['Euró (R_keeper)'] : []);
   var sorok = boltok.map(function (b) {
     var x = zarasok[b], sz = szendvicsek.indexOf(b) >= 0;
-    if (!x) return [b, elso && (!elso[b] || elso[b] > iso) ? 'még nem használja' : nyitvaE(b, iso, ny) ? 'nincs zárás' : 'zárva', ''].concat(vanSzendvics ? [''] : []);
-    return [b, x.nav == null ? '' : x.nav, x.ora == null ? '' : x.ora].concat(vanSzendvics ? [sz ? (x.szendvics == null ? 'nincs megadva' : x.szendvics) : 'nincs'] : []);
+    var eu = eurosok.indexOf(b) >= 0;
+    if (!x) return [b, elso && (!elso[b] || elso[b] > iso) ? 'még nem használja' : nyitvaE(b, iso, ny) ? 'nincs zárás' : 'zárva', ''].concat(vanSzendvics ? [''] : []).concat(vanEuro ? [''] : []);
+    return [b, x.nav == null ? '' : x.nav, x.ora == null ? '' : x.ora].concat(vanSzendvics ? [sz ? (x.szendvics == null ? 'nincs megadva' : x.szendvics) : 'nincs'] : [])
+      .concat(vanEuro ? [eu ? (x.euro == null ? 'nincs megadva' : x.euro) : 'nincs'] : []);
   });
   var szum = function (i) { return sorok.reduce(function (t, r) { return t + (typeof r[i] === 'number' ? r[i] : 0); }, 0); };
-  var ossz = ['Összesen', szum(1), szum(2)].concat(vanSzendvics ? [szum(3)] : []);
+  var ossz = ['Összesen', szum(1), szum(2)].concat(vanSzendvics ? [szum(3)] : []).concat(vanEuro ? [szum(fejlec.length - 1)] : []);
   // Excel (xlsx) fájl közvetlenül, saját kóddal: nem kell hozzá ideiglenes táblázat, sem külön engedély
   lepes = 'Excel készítése';
-  var xlsx = xlsxKeszit('Jelentés', 'Napi jelentés – ' + datum + ' (' + napNev + ')', fejlec, sorok, ossz, ['ft'].concat(fejlec.slice(2).map(function () { return 'ora'; })))
+  var xlsx = xlsxKeszit('Jelentés', 'Napi jelentés – ' + datum + ' (' + napNev + ')', fejlec, sorok, ossz, ['ft'].concat(fejlec.slice(2).map(function (f) { return f === 'Euró (R_keeper)' ? 'eur' : 'ora'; })))
     .setName('Napi_jelentes_' + iso + '.xlsx');
   var html = '<div style="font-family:Arial,sans-serif;font-size:14px">Szia!<br><br>Csatolva a ' + datum + ' (' + napNev + ') napi jelentés: ' + db + ' bolt zárt'
     + (boltok.length > db ? ', ' + (boltok.length - db) + ' boltból nem jött zárás' : '') + '.<br>NAV forgalom összesen: <b>' + Math.round(ossz[1]).toLocaleString('hu-HU') + ' Ft</b>.'
@@ -1504,6 +1513,10 @@ function zarasMegvan(p) {
   return { megvan: false };
 }
 
+function zarasKitolto(f) {   // a zárás képének leírásából: „… · Kitöltötte: <név> · …” (az „Az utolsó 3 zárás” listában látszik)
+  var kt = /Kitöltötte: ([^·]+)/.exec(String(f.getDescription() || ''));
+  return kt ? kt[1].trim() : '';
+}
 function tegnapiZaras(p) {
   var bolt = String(p.bolt || '').trim();
   if (BOLTOK.indexOf(bolt) < 0) dob('Ismeretlen üzlet.', 'BAD');
@@ -1514,7 +1527,7 @@ function tegnapiZaras(p) {
   if (nap >= 0 && nap <= 3) {   // „Az utolsó 3 zárás” lenyíló lista: pontosan a kért nap (0 = ma, 1 = tegnap … 3 = 3 napja)
     var dk = new Date(Date.now() - nap * 24 * 3600 * 1000), lk = napiZarasFajlok(bolt, dk), dks = Utilities.formatDate(dk, 'Europe/Budapest', 'yyyy.MM.dd.');
     if (!lk.length) return { nincs: true, datum: dks, napja: nap };
-    return { datum: dks, napja: nap, nev: lk[0].getName(), png: Utilities.base64Encode(lk[0].getBlob().getBytes()) };
+    return { datum: dks, napja: nap, nev: lk[0].getName(), kitolto: zarasKitolto(lk[0]), png: Utilities.base64Encode(lk[0].getBlob().getBytes()) };
   }
   for (var n = 1; n <= 7; n++) {
     var d = new Date(Date.now() - n * 24 * 3600 * 1000), l = napiZarasFajlok(bolt, d);
@@ -1597,8 +1610,8 @@ function zarasLista(t, p) {
     var it = m.getFiles();
     while (it.hasNext()) {
       var f = it.next(); if (f.isTrashed() || f.getMimeType() !== 'image/png') continue;
-      var le = String(f.getDescription() || ''), kt = /Kitöltötte: ([^·]+)/.exec(le), dt = /^(\d{2})(\d{2})(\d{2})\._/.exec(f.getName());
-      ki.push({ id: f.getId(), nev: f.getName(), bolt: bolt, kitolto: kt ? kt[1].trim() : '', datum: dt ? '20' + dt[1] + '.' + dt[2] + '.' + dt[3] + '.' : '',
+      var dt = /^(\d{2})(\d{2})(\d{2})\._/.exec(f.getName());
+      ki.push({ id: f.getId(), nev: f.getName(), bolt: bolt, kitolto: zarasKitolto(f), datum: dt ? '20' + dt[1] + '.' + dt[2] + '.' + dt[3] + '.' : '',
         feltoltve: f.getDateCreated().getTime(), url: f.getUrl() });
     }
   }
