@@ -571,6 +571,8 @@ body:has(#valto-ablak:not([hidden])) #atkerdes { z-index: 97; }   /* a váltó a
 .vk-blokk { display: grid; gap: 10px; }
 /* Ünnepi díszek (hóesés, égősor stb., class="disz"): a kész kép nézetén (képernyőfotó) soha nem látszanak */
 body:has(#kep-keret) #hoeses, body:has(#kep-keret) .disz { display: none !important; }
+/* minden felületen, ahol a teljes zárós papír képe látszik (kész oldal, nagyítás, zárás részletei, Drive-előnézet, tegnapi zárás, magyarázat-kép nagyítva): díszek nélkül */
+body:has(#kesz-oldal:not([hidden]), #vk-ablak:not([hidden]), #zr-ablak:not([hidden]), #vf-reszlet:not([hidden]), #kep-nagy:not([hidden]), #zn-ablak:not([hidden]), #tz-ablak:not([hidden])) .disz { display: none !important; }
 /* címletezés, figyelmeztetés és gépelés (saját billentyűzet) közben a díszek (konfetti, hóesés) nem zavarnak */
 body:has(#cimlet-ablak:not([hidden]), #kv-ablak:not([hidden]), #valto-ablak:not([hidden]), #elso-ablak:not([hidden]), #billentyuzet:not([hidden]), #tz-ablak:not([hidden]), #zn-ablak:not([hidden])) .disz, html.bill-nyitva .disz { display: none !important; }
 .vk-blokk[hidden], .vk-javit[hidden], .vk-megj[hidden], .vk-info[hidden] { display: none !important; }
