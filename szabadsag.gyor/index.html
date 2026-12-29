@@ -334,8 +334,11 @@ const sajatMent=()=>{sajat=sajat.slice(-60);try{localStorage.setItem(SK,JSON.str
 const friss=()=>api(token?'allapot':'nyilvanos',{sajat});
 const tarol=t=>{token=t;try{t?localStorage.setItem(TK,t):localStorage.removeItem(TK)}catch(e){}};
 async function api(action,payload){
- let r;
- try{r=await(await fetch(API,{method:'POST',body:JSON.stringify({action,payload,key:token||''})})).json()}
+ let r;const kezdet=Date.now();
+ try{for(;;){r=await(await fetch(API,{method:'POST',body:JSON.stringify({action,payload,key:token||''})})).json();
+  if(r.ok||r.code!=='BUSY'||Date.now()-kezdet>120000)break;   /* foglalt: a szerver még semmit nem csinált, ezért biztonságos újraküldeni */
+  document.querySelectorAll('button:disabled').forEach(g=>{if(g.textContent==='Kis türelmet…')g.textContent='Sokan küldik egyszerre, várj…'});
+  await new Promise(v=>setTimeout(v,500+Math.random()*2500))}}
  catch(e){throw Object.assign(new Error('Nem sikerült elérni a szervert. Ellenőrizd az internetet, és próbáld újra.'),{kod:'HALO'})}
  if(!r.ok)throw Object.assign(new Error(r.error),{kod:r.code});
  return r.data;
