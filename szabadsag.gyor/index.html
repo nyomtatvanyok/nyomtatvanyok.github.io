@@ -342,7 +342,7 @@ function levelTest(lev, nev) {
 }
 /* ===== KÖZÖS MAG VÉGE ===== */
 
-const LAP='92d1c00f4728';
+const LAP='33404b011a52';
 const API="https://script.google.com/macros/s/AKfycbwDV67fw_8zfo2asQhy6d9Zrjwq72E1EQZK8RRO4tlnGzJ0bC9dsrwxo5F6He39ByOY/exec",TK='szabadsag-gyor-kulcs';
 const $=i=>document.getElementById(i);
 let token=null,en=0,ful='',ho='',kezd=null,veg=null,uzenet='',hiba='',elut=null,igen=null,ki='',sajat=[],visszaKod=null,dsz=null,dlev=null,tev='',frissult=0,dolgozik=false,sos='',sosSz='',elfogadta=false,kapuban=false,neved=null,oda=false,varoD=[],alap='',valt=0;
@@ -371,7 +371,9 @@ async function api(action,payload){
  if(!r.ok)throw Object.assign(new Error(r.error),{kod:r.code});
  return r.data;
 }
-function allit(d){alap=JSON.stringify(d);S={ma:d.ma,emberek:d.emberek,kerelmek:d.kerelmek,tiltasok:d.tiltasok,sz:d.sz,lev:d.lev,lista:d.lista,tablaUrl:d.tablaUrl};varoD.forEach(dAlkalmaz);en=d.en;frissult=Date.now();if(!ho)ho=S.ma.slice(0,7);if(!tev)tev=S.ma.slice(0,4)}
+/* sorrend minden listában: főadmin, jóváhagyók, alattuk a többiek; csoporton belül ABC szerint */
+const RANG={admin:0,jov:1,uv:2},abc=(a,b)=>RANG[a.jog]-RANG[b.jog]||a.nev.localeCompare(b.nev,'hu');
+function allit(d){alap=JSON.stringify(d);S={ma:d.ma,emberek:d.emberek.slice().sort(abc),kerelmek:d.kerelmek,tiltasok:d.tiltasok,sz:d.sz,lev:d.lev,lista:d.lista,tablaUrl:d.tablaUrl};varoD.forEach(dAlkalmaz);en=d.en;frissult=Date.now();if(!ho)ho=S.ma.slice(0,7);if(!tev)tev=S.ma.slice(0,4)}
 async function kileptet(sz){varoD=[];elfogadta=true;tarol(null);S=null;en=null;ful='';dsz=dlev=kezd=veg=elut=null;uzenet='';if($('dlg').open)$('dlg').close();await indul();if(sz)belepo(sz)}
 /* egy művelet: elküldi, és a szerver friss állapotát rajzolja ki */
 async function muv(gomb,action,payload,siker,utana){
