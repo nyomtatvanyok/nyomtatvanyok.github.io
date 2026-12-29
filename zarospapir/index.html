@@ -5658,7 +5658,7 @@ const LAYOUT_EUR = (() => {
 })();
 const OSSZEVONT_EUR = [['D1', 1, 2], ['E1', 1, 2], ['A16', 2, 1], ['A32', 2, 1], ['D22', 2, 1], ['D23', 2, 1]];
 const EUR_CELLA = { euro: 'B12', utalas: 'B13', borravaloEur: 'E20', boritekEur: 'E36' };
-const FT_CELLA = { utalas: 'B12', elteres: 'B13', megszOssz: 'B14', megszDb: 'E14' };   /* „Ft” mezős (nem euró kasszás) bolt: a NAV-os rész alá „Utalás (Ft)”, az Eltérés és a megszakítások egy sorral lejjebb (az üres sor helyére) */
+const FT_CELLA = { utalas: 'B12', elteres: 'B13', megszDb: 'E13', megszOssz: 'E14' };   /* „Ft” mezős (nem euró kasszás) bolt: a NAV-os rész alá „Utalás (Ft)” és az Eltérés; jobb oldalon a Fizető kártya alatt a két megszakítás sor (mint az euró papíron), utána szünet a Kosárérték és a Törlési indokok előtt */
 function ftPapirE() { return !entE() && !euroE() && ftE(); }
 function eurCella(c) {   // a normál papír cellája → az euró kasszás papír cellája ('' = nincs rajta)
   if (!c) return '';
@@ -6911,10 +6911,11 @@ function rajzol(canvas) {
     : r === 33 ? jobbCserel(sor, ['Forint CASHLINK', 1, 'LRTB', 'l'], ['', 0, 'LRTB', 'l'])
     : r === 34 ? jobbCserel(sor, ['Kézi kassza forgalom', 1, 'LRTB', 'l'], ['', 0, 'LRTB', 'l']) : sor)
     : CASHL ? LAYOUT.map((sor, r) => r === 34 ? [sor[0], [sor[1][0], sor[1][1], sor[1][2], ['Forint CASHLINK', 1, 'LRTB', 'l'], ['', 0, 'LRTB', 'l']]] : sor) : LAYOUT;
-  if (!ENT && !EUR && ftPapirE()) LAY = LAY.map((sor, r) =>   /* „Ft” mezős bolt: 12. sor „Utalás (Ft)” | Fizető kártya, 13. sor Eltérés, 14. sor (az üres sor helyén) a megszakítások */
+  const FTP = !ENT && !EUR && ftPapirE();
+  if (FTP) LAY = LAY.map((sor, r) =>   /* „Ft” mezős bolt: bal oldalon Utalás (Ft), Eltérés; jobb oldalon Fizető kártya, megszakítások száma, összege */
       r === 11 ? [33.75, [['Utalás (Ft)', 0, 'LRTB', 'l'], ['', 0, 'LRTB', 'l'], ['', 0, '', 'l'], [LAYOUT[11][1][3][0], 0, 'LRTB', 'l'], ['', 0, 'LRTB', 'l']]]
-    : r === 12 ? [33.75, [[LAYOUT[11][1][0][0], 1, 'LRTB', 'l'], ['', 0, 'LRTB', 'l'], ['', 0, '', 'l'], ['', 0, '', 'l'], ['', 0, '', 'l']]]
-    : r === 13 ? [33.75, LAYOUT[12][1]] : sor);
+    : r === 12 ? [33.75, [[LAYOUT[11][1][0][0], 1, 'LRTB', 'l'], ['', 0, 'LRTB', 'l'], ['', 0, '', 'l'], [LAYOUT[12][1][3][0], 0, 'LRTB', 'l'], ['', 0, 'LRTB', 'l']]]
+    : r === 13 ? [33.75, [['', 0, '', 'l'], ['', 0, '', 'l'], ['', 0, '', 'l'], [LAYOUT[12][1][0][0], 0, 'LRTB', 'l'], ['', 0, 'LRTB', 'l']]] : sor);
   const sorPx = LAY.map(r => r[0] * 4 / 3);
   // Szendvicsüzemes bolt (mint a nyomtatott papíron): jobb oldalon a munkaóra két teljes sor (szendvicsüzem, értékesítés),
   // ezért a jobb oldal eggyel lejjebb csúszik. A bal oldal sorai a jobb oldal soraihoz igazodnak (a Maradék sora normál magas,
@@ -6933,6 +6934,8 @@ function rajzol(canvas) {
   if (CASH_KOZ) { sorR[34] += CASH_KOZ; for (let r = 29; r <= 33; r++) sorL[r] += CASH_KOZ / 5; }
   const EUR_KOZ = EUR ? 10 * 4 / 3 : 0;   /* euró papír: szünet a „Kiadás összesen” és a forint boríték között (a bal oldalon a Termék eladások körüli sorok nyelik el) */
   if (EUR_KOZ) { sorR[34] += EUR_KOZ; for (let r = 30; r <= 34; r++) sorL[r] += EUR_KOZ / 5; }
+  const FT_KOZ = FTP ? 17.25 * 4 / 3 : 0;   // ugyanakkora, mint a sima papír üres sora   /* „Ft” mezős papír: szünet a megszakítások és a Kosárérték / Törlési indokok között (ne folyjon össze) */
+  if (FT_KOZ) { sorR[14] += FT_KOZ; sorL[14] += FT_KOZ; }
   const lapW = oszlopPx.reduce((a, b) => a + b, 0), tablaH = sorR.reduce((a, b) => a + b, 0);
   // Egyforma nagyítás vízszintesen és függőlegesen (mint a „Laphoz igazítás” nyomtatásnál), keskeny margóval.
   const margo = 0.3 / 8.27 * W;
@@ -6978,7 +6981,7 @@ function rajzol(canvas) {
   const ys = [y0 + FELSO * s]; sorR.forEach(h => ys.push(ys[ys.length - 1] + h * sy));   // jobb oldal (és a lap alja)
   const ysL = [y0 + FELSO * s]; sorL.forEach(h => ysL.push(ysL[ysL.length - 1] + h * sy));   // bal oldal
   const Y = (c) => c < 3 ? ysL : ys;
-  const cellaFent = (r, c) => Y(c)[r] + (CASHL && r === 34 && c >= 3 ? CASH_KOZ * sy : 0) + (EUR && r === 34 && c >= 3 ? EUR_KOZ * sy : 0);   // a cella teteje (CASHLINK: a szünet alatt)
+  const cellaFent = (r, c) => Y(c)[r] + (CASHL && r === 34 && c >= 3 ? CASH_KOZ * sy : 0) + (EUR && r === 34 && c >= 3 ? EUR_KOZ * sy : 0) + (FT_KOZ && r === 14 ? FT_KOZ * sy : 0);   // a cella teteje (CASHLINK: a szünet alatt)
   const alapBetu = 16 * s;              // 12 pt-os betű = 16 px a táblázatban
   const pad = 4 * s;
 
