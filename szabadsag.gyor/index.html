@@ -170,6 +170,8 @@ option[value="+"]{color:var(--gomb);font-weight:700;border-top:2px solid var(--m
 .labl{min-height:64px;display:grid;align-items:center}.labl p{margin:0;text-align:center;font-weight:700;color:var(--halk)}.labl .gomb{margin:0;font-size:19px}
 .piros{margin:0;padding:12px 14px;background:#fdf1f0;border:2px solid #a32020;border-radius:10px;color:#a32020;font-weight:700;font-size:19px;line-height:1.3}
 #allapotom label{display:block;margin:4px 0 6px}#allapotom select{width:100%;margin-bottom:6px}
+.n.mult,.n.mult:hover{background:#f0efed;border-color:#e4e2de;color:#a3a09a;cursor:not-allowed;opacity:1;box-shadow:none;transform:none}.n.mult .m{opacity:.6}
+.jel i.jma{background:var(--barna)}.jel i.jmult{background:#f0efed;border-color:#dcdad5}
 
 </style>
 </head>
@@ -348,10 +350,10 @@ function naptar(){
  return hofej()+'<div class="nap7">'+['H','K','Sze','Cs','P','Szo','V'].map(x=>`<span class="f">${x}</span>`).join('')+'<span></span>'.repeat(u)+l.map(d=>{
   const o=ezen(d,'ok'),v=ezen(d,'var'),mn=munkanap(d),t=tilt(d,'teljes')||(mn&&tilt(d)),k=kezd&&d>=kezd&&d<=(veg||kezd);
   const c=k?'k':t&&t.mod==='teljes'?'t':!mn?'hv':S.sz.maxBe&&o.length>=S.sz.max?'teli':t?'e':'';
-  const cim=szepEv(d)+(t?(t.mod==='teljes'?', tiltott: ':', külön engedéllyel: ')+t.ok:'')+(mn&&o.length?', szabadságon: '+o.map(x=>ember(x.e).nev).join(', '):'')+(mn&&v.length?', elbírálásra vár: '+v.map(x=>ember(x.e).nev).join(', '):'');
+  const cim=szepEv(d)+(d===S.ma?', ma':d<S.ma?', már elmúlt':'')+(t?(t.mod==='teljes'?', tiltott: ':', külön engedéllyel: ')+t.ok:'')+(mn&&o.length?', szabadságon: '+o.map(x=>ember(x.e).nev).join(', '):'')+(mn&&v.length?', elbírálásra vár: '+v.map(x=>ember(x.e).nev).join(', '):'');
   const m=(x,y)=>`<span class="m ${y}">${esc(rov(ember(x.e).nev))}</span>`;
-  return `<button class="n ${c}${d<S.ma?' mult':''}" data-nap="${d}" title="${esc(cim)}" aria-label="${esc(cim)}" aria-pressed="${!!k}"><span${d===S.ma?' class="ma"':''}>${+d.slice(8)}</span><span class="mg">${mn?o.map(x=>m(x,'')).join('')+v.map(x=>m(x,'v')).join(''):''}</span></button>`}).join('')+'</div>'+
- `<div class="jel"><span><i style="background:var(--okh)"></i>jóváhagyva</span><span><i style="background:var(--varh)"></i>elbírálásra vár</span>${S.sz.maxBe?`<span><i style="background:var(--hibah)"></i>betelt (${S.sz.max} fő)</span>`:''}${jelT}</div>`;
+  return `<button class="n ${c}${d<S.ma?' mult':''}"${d<S.ma?' disabled':''} data-nap="${d}" title="${esc(cim)}" aria-label="${esc(cim)}" aria-pressed="${!!k}"><span${d===S.ma?' class="ma"':''}>${+d.slice(8)}</span><span class="mg">${mn?o.map(x=>m(x,'')).join('')+v.map(x=>m(x,'v')).join(''):''}</span></button>`}).join('')+'</div>'+
+ `<div class="jel"><span><i class="jma"></i>mai nap</span><span><i class="jmult"></i>elmúlt nap</span><span><i style="background:var(--okh)"></i>jóváhagyva</span><span><i style="background:var(--varh)"></i>elbírálásra vár</span>${S.sz.maxBe?`<span><i style="background:var(--hibah)"></i>betelt (${S.sz.max} fő)</span>`:''}${jelT}</div>`;
 }
 const keretSzov=p=>{const e=S.ma.slice(0,4);return [e,+e+1].filter(x=>keretE(p,x)!==null).map(x=>`${x}: ${ossz(p.id,'ok',x)} nap kivéve, ${keretE(p,x)-ossz(p.id,'ok',x)} kivehető`).join('<br>')||'Nincs megadva a keret'};
 /* név szerint, bármelyik eszközön; visszavonni csak a beadó eszközről lehet */
