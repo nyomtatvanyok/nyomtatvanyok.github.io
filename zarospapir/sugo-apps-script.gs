@@ -51,7 +51,7 @@ function tabla() { return SpreadsheetApp.getActive() || SpreadsheetApp.openById(
 /* ===================== Belépési pont ===================== */
 
 function doGet() {
-  return valasz({ ok: true, data: { nev: 'Lipóti – Zárós papír súgók', verzio: '2026.12.29. – napi jelentés: Euró (R_keeper) oszlop; utolsó 3 zárás: ki zárt', ido: new Date().toISOString() } });
+  return valasz({ ok: true, data: { nev: 'Lipóti – Zárós papír súgók', verzio: '2026.12.29. – napi jelentés: Euró oszlop', ido: new Date().toISOString() } });
 }
 
 function doPost(e) {
@@ -1401,7 +1401,7 @@ function hajnaliJelentes(csakNeki, isoKert) {
   // euró kasszás bolt: a bolt beállítása szerint, vagy ha a zárásban meg van adva az „Euró (R_keeper)” – az oszlop a végére kerül
   var eurosok = boltok.filter(function (b) { return euroBolt(b) || (zarasok[b] && zarasok[b].euro != null); });
   var vanEuro = eurosok.length > 0;
-  var fejlec = ['Bolt', 'NAV (Ft)', vanSzendvics ? 'Pult óra' : 'Munkaóra'].concat(vanSzendvics ? ['Szendvics óra'] : []).concat(vanEuro ? ['Euró (R_keeper)'] : []);
+  var fejlec = ['Bolt', 'NAV (Ft)', vanSzendvics ? 'Pult óra' : 'Munkaóra'].concat(vanSzendvics ? ['Szendvics óra'] : []).concat(vanEuro ? ['Euró'] : []);
   var sorok = boltok.map(function (b) {
     var x = zarasok[b], sz = szendvicsek.indexOf(b) >= 0;
     var eu = eurosok.indexOf(b) >= 0;
@@ -1413,7 +1413,7 @@ function hajnaliJelentes(csakNeki, isoKert) {
   var ossz = ['Összesen', szum(1), szum(2)].concat(vanSzendvics ? [szum(3)] : []).concat(vanEuro ? [szum(fejlec.length - 1)] : []);
   // Excel (xlsx) fájl közvetlenül, saját kóddal: nem kell hozzá ideiglenes táblázat, sem külön engedély
   lepes = 'Excel készítése';
-  var xlsx = xlsxKeszit('Jelentés', 'Napi jelentés – ' + datum + ' (' + napNev + ')', fejlec, sorok, ossz, ['ft'].concat(fejlec.slice(2).map(function (f) { return f === 'Euró (R_keeper)' ? 'eur' : 'ora'; })))
+  var xlsx = xlsxKeszit('Jelentés', 'Napi jelentés – ' + datum + ' (' + napNev + ')', fejlec, sorok, ossz, ['ft'].concat(fejlec.slice(2).map(function (f) { return f === 'Euró' ? 'eur' : 'ora'; })))
     .setName('Napi_jelentes_' + iso + '.xlsx');
   var html = '<div style="font-family:Arial,sans-serif;font-size:14px">Szia!<br><br>Csatolva a ' + datum + ' (' + napNev + ') napi jelentés: ' + db + ' bolt zárt'
     + (boltok.length > db ? ', ' + (boltok.length - db) + ' boltból nem jött zárás' : '') + '.<br>NAV forgalom összesen: <b>' + Math.round(ossz[1]).toLocaleString('hu-HU') + ' Ft</b>.'
