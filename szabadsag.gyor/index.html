@@ -331,9 +331,10 @@ function levelTest(lev) {
 }
 /* ===== KÖZÖS MAG VÉGE ===== */
 
+const LAP='6e6c138bc162';
 const API="https://script.google.com/macros/s/AKfycbwDV67fw_8zfo2asQhy6d9Zrjwq72E1EQZK8RRO4tlnGzJ0bC9dsrwxo5F6He39ByOY/exec",TK='szabadsag-gyor-kulcs';
 const $=i=>document.getElementById(i);
-let token=null,en=0,ful='',ho='',kezd=null,veg=null,uzenet='',hiba='',elut=null,igen=null,ki='',sajat=[],visszaKod=null,dsz=null,dlev=null,tev='',frissult=0,dolgozik=false,sos='',sosSz='',elfogadta=false,kapuban=false,neved=null,oda=false,varoD=[];
+let token=null,en=0,ful='',ho='',kezd=null,veg=null,uzenet='',hiba='',elut=null,igen=null,ki='',sajat=[],visszaKod=null,dsz=null,dlev=null,tev='',frissult=0,dolgozik=false,sos='',sosSz='',elfogadta=false,kapuban=false,neved=null,oda=false,varoD=[],alap='',valt=0;
 try{token=localStorage.getItem(TK)}catch(e){}
 const SK='szabadsag-gyor-sajat';
 try{sajat=JSON.parse(localStorage.getItem(SK))||[]}catch(e){}
@@ -344,7 +345,7 @@ const friss=()=>api(token?'allapot':'nyilvanos',{sajat});
 const tarol=t=>{token=t;try{t?localStorage.setItem(TK,t):localStorage.removeItem(TK)}catch(e){}};
 async function api(action,payload){
  let r;const kezdet=Date.now();
- try{for(;;){r=await(await fetch(API,{method:'POST',body:JSON.stringify({action,payload,key:token||''})})).json();
+ try{for(;;){r=await(await fetch(API,{method:'POST',keepalive:true,body:JSON.stringify({action,payload,key:token||''})})).json();
   if(r.ok||r.code!=='BUSY'||Date.now()-kezdet>120000)break;   /* foglalt: a szerver még semmit nem csinált, ezért biztonságos újraküldeni */
   document.querySelectorAll('button:disabled').forEach(g=>{if(g.textContent==='Kis türelmet…')g.textContent='Sokan küldik egyszerre, várj…'});
   await new Promise(v=>setTimeout(v,500+Math.random()*2500))}}
@@ -352,36 +353,50 @@ async function api(action,payload){
  if(!r.ok)throw Object.assign(new Error(r.error),{kod:r.code});
  return r.data;
 }
-function allit(d){S={ma:d.ma,emberek:d.emberek,kerelmek:d.kerelmek,tiltasok:d.tiltasok,sz:d.sz,lev:d.lev,lista:d.lista,tablaUrl:d.tablaUrl};varoD.forEach(dAlkalmaz);en=d.en;frissult=Date.now();if(!ho)ho=S.ma.slice(0,7);if(!tev)tev=S.ma.slice(0,4)}
+function allit(d){alap=JSON.stringify(d);S={ma:d.ma,emberek:d.emberek,kerelmek:d.kerelmek,tiltasok:d.tiltasok,sz:d.sz,lev:d.lev,lista:d.lista,tablaUrl:d.tablaUrl};varoD.forEach(dAlkalmaz);en=d.en;frissult=Date.now();if(!ho)ho=S.ma.slice(0,7);if(!tev)tev=S.ma.slice(0,4)}
 async function kileptet(sz){varoD=[];elfogadta=true;tarol(null);S=null;en=null;ful='';dsz=dlev=kezd=veg=elut=null;uzenet='';if($('dlg').open)$('dlg').close();await indul();if(sz)belepo(sz)}
 /* egy művelet: elküldi, és a szerver friss állapotát rajzolja ki */
 async function muv(gomb,action,payload,siker,utana){
  if(dolgozik)return;dolgozik=true;const f=gomb&&gomb.textContent;if(gomb){gomb.disabled=true;gomb.textContent='Kis türelmet…'}
- uzenet=hiba='';const dh=$('dhiba');if(dh)dh.hidden=true;
- try{const d=await api(action,payload);allit(d);uzenet=d.figy||siker||'';if(utana)utana();if($('dlg').open)$('dlg').close();rajz()}
+ uzenet=hiba='';const dh=$('dhiba');if(dh)dh.hidden=true;valt++;
+ try{while(varoD.length)await varj(100);const d=await api(action,payload);allit(d);uzenet=d.figy||siker||'';if(utana)utana();if($('dlg').open)$('dlg').close();rajz()}
  catch(e){
   if(e.kod==='AUTH')return kileptet(e.message);
   if($('dlg').open&&$('dhiba')){$('dhiba').textContent=e.message;$('dhiba').hidden=false}
   else{hiba=e.message;if(['SZABALY','BAD'].includes(e.kod))try{allit(await friss())}catch(x){}rajz()}
  }finally{dolgozik=false;if(gomb&&gomb.isConnected){gomb.disabled=false;gomb.textContent=f}}
 }
-/* elbírálás: a képernyőn azonnal megtörténik, a mentés a háttérben, sorban megy. Ha a szerver nem fogadja el, visszaáll, és hibaüzenet jelzi */
-function dAlkalmaz(p){const k=S.kerelmek.find(k=>k.id===p.id);if(k){k.al=p.jo?'ok':'nem';k.ok=p.jo?'':p.ok;k.ki=ember(en)?ember(en).nev:''}}
-const dMentes=()=>{const e=$('dment');if(e){e.hidden=!varoD.length;e.textContent='Mentés folyamatban…'+(varoD.length>1?' ('+varoD.length+')':'')}};
-async function dontes(p){
- if(varoD.some(x=>x.id===p.id))return;
- varoD.push(p);dAlkalmaz(p);uzenet=hiba='';rajz();dMentes();if(varoD.length>1)return;
+/* elbírálás, archiválás, törlés, visszavonás: a képernyőn azonnal megtörténik, a mentés a háttérben, sorban megy.
+   Ha a szerver nem fogadja el, a legutóbbi szerverállapot áll vissza, és hibaüzenet jelzi */
+const varj=ms=>new Promise(r=>setTimeout(r,ms)),FK='szabadsag-gyor-mentes';
+const HATAS={
+ dont:p=>{const k=S.kerelmek.find(k=>k.id===p.id);if(k){k.al=p.jo?'ok':'nem';k.ok=p.jo?'':p.ok;k.ki=ember(en)?ember(en).nev:''}},
+ archival:p=>{const d=ember(p.id);if(!d)return;d.arch=p.be;if(p.be)S.kerelmek.forEach(k=>{if(k.e===p.id&&k.al==='var'){k.al='nem';k.ok='A dolgozót archiválták.';k.ki=ember(en)?ember(en).nev:''}})},
+ lista:p=>{S.lista[p.mi]=S.lista[p.mi].filter(n=>n!==p.regi)},
+ tiltasTorol:p=>{S.tiltasok=S.tiltasok.filter(t=>t.id!==p.id)},
+ visszavon:p=>{S.kerelmek=S.kerelmek.filter(k=>k.id!==p.id)}};
+function dAlkalmaz(m){HATAS[m.action](m.p)}
+const dMentes=()=>{const e=$('dment');if(e){e.hidden=!varoD.length;e.textContent='Mentés folyamatban…'+(varoD.length>1?' ('+varoD.length+')':'')}
+ try{varoD.length?sessionStorage.setItem(FK,Date.now()):sessionStorage.removeItem(FK)}catch(e){}};
+/* újrarajzolás úgy, hogy a félig beírt elutasítási indok megmaradjon */
+function rajzTartva(){const f=document.querySelector('[data-elut] input'),v=f&&f.value,fk=f&&document.activeElement===f;rajz();const u=document.querySelector('[data-elut] input');if(u&&f){u.value=v;if(fk)u.focus({preventScroll:true})}}
+async function hatter(action,p,nev,siker,utana){
+ const kulcs=action+JSON.stringify([p.id,p.mi,p.regi]),elozo=varoD.filter(x=>x.kulcs===kulcs).pop();
+ if(elozo&&(action!=='archival'||elozo.p.be===p.be))return;
+ const m0={action,p,nev,siker,utana,kulcs};valt++;varoD.push(m0);dAlkalmaz(m0);uzenet=hiba='';if($('dlg').open)$('dlg').close();rajz();dMentes();if(varoD.length>1)return;
  while(varoD.length){const m=varoD[0];let d=null,h=null;
-  try{d=await api('dont',{id:m.id,jo:m.jo,ok:m.ok})}catch(e){h=e}
+  while(dolgozik)await varj(100);
+  try{d=await api(m.action,m.p)}catch(e){h=e}
   if(!S||!varoD.length)return;if(h&&h.kod==='AUTH')return kileptet(h.message);
-  varoD.shift();
-  if(h){const k=S.kerelmek.find(k=>k.id===m.id),n=k?ember(k.e).nev+', '+idoszak(k):'Kérelem';if(k&&m.volt)Object.assign(k,m.volt);hiba+=(hiba?' ':'')+'Nem sikerült menteni ('+n+'): '+h.message;try{d=await friss()}catch(e){}if(!S)return}
-  if(d)allit(d);
-  if(h||!varoD.length){if(!h&&!hiba)uzenet='Elmentve. A dolgozó ezen a felületen látja a döntést.';const f=document.querySelector('[data-elut] input'),v=f&&f.value,fk=f&&document.activeElement===f;if(!$('dlg').open&&ful==='dont'){rajz();const u=document.querySelector('[data-elut] input');if(u&&f){u.value=v;if(fk)u.focus({preventScroll:true})}}}
+  varoD.shift();valt++;
+  if(h){hiba+=(hiba?' ':'')+'Nem sikerült menteni ('+m.nev+'): '+h.message;try{d=await friss()}catch(e){}if(!S)return;allit(d||JSON.parse(alap))}
+  else{allit(d);if(m.utana)m.utana()}
+  if(h||!varoD.length){if(!h&&!hiba)uzenet=m.siker;const ir=document.activeElement&&document.activeElement.matches('#m input,#m select,#m textarea')&&!document.activeElement.closest('[data-elut]');
+   if(!$('dlg').open&&!dsz&&!dlev&&(h||!kezd&&!ir))rajzTartva()}
   dMentes()}
 }
 addEventListener('beforeunload',e=>{if(varoD.length)e.preventDefault()});
-const dKer=(id,jo,ok)=>{const k=S.kerelmek.find(k=>k.id===id);if(k)return dontes({id,jo,ok:ok||'',volt:{al:k.al,ok:k.ok,ki:k.ki}})};
+const dKer=(id,jo,ok)=>{const k=S.kerelmek.find(k=>k.id===id);if(k)return hatter('dont',{id,jo,ok:ok||''},ember(k.e).nev+', '+idoszak(k),'Elmentve. A dolgozó ezen a felületen látja a döntést.')};
 const nap10=()=>tart(ho+'-01',plusz(plusz(ho+'-28',4).slice(0,7)+'-01',-1));
 const hoLep=n=>{const x=new Date(ho+'-01T00:00Z');x.setUTCMonth(x.getUTCMonth()+n);const u=x.toISOString().slice(0,7),e=+S.ma.slice(0,4);if(u>=e+'-01'&&u<=e+1+'-12')ho=u};
 const mikor=m=>m?szepEv(m.slice(0,10))+' '+m.slice(11):'–';
@@ -523,7 +538,7 @@ async function beadas(g,sosOk){
  catch(e){if(e.kod==='AUTH'){dolgozik=false;return kileptet(e.message)}if(e.kod==='SZABALY'||(e.kod==='SOS'&&!sosOk))try{allit(await friss());sos=e.kod==='SOS'?'kerdes':'';kerAblak();if(sos)return}catch(x){}$('dhiba').textContent=e.message;$('dhiba').hidden=false}
  finally{dolgozik=false;if(g.isConnected){g.disabled=false;g.textContent=felirat}}
 }
-const visszaKer=(id,titok,k)=>biztos('Biztosan visszavonod?',k?`<p><b>${esc(ember(k.e).nev)}</b>: ${idoszak(k)}, ${napok(k)} munkanap. Ha később újra beadod, a sor végére kerül.</p>`:'<p>A levélben szereplő szabadságkérelmet vonod vissza.</p>','Visszavonás',g=>muv(g,'visszavon',{id,titok,sajat},'A kérelmet visszavontad.',()=>{sajat=sajat.filter(x=>x.id!==id);sajatMent()}));
+const visszaKer=(id,titok,k)=>biztos('Biztosan visszavonod?',k?`<p><b>${esc(ember(k.e).nev)}</b>: ${idoszak(k)}, ${napok(k)} munkanap. Ha később újra beadod, a sor végére kerül.</p>`:'<p>A levélben szereplő szabadságkérelmet vonod vissza.</p>','Visszavonás',()=>hatter('visszavon',{id,titok,sajat},k?idoszak(k):'visszavonás','A kérelmet visszavontad.',()=>{sajat=sajat.filter(x=>x.id!==id);sajatMent()}));
 /* --- belépés --- */
 const kapu=h=>{const n=$('dlg').open;$('dlg').innerHTML=`<button class="bezar" data-zar aria-label="Bezárás">×</button><div class="kapu">${h.replace('<h1>','<h2 id="dlgc">').replace('</h1>','</h2>')}</div>`;if(!n)$('dlg').showModal()};
 function belepo(sz,jo){kapu(`<h1>Vezetői belépés</h1>${sz?`<div class="uz ${jo?'j':'f'}">${esc(sz)}</div>`:''}<form id="bel" class="oszlop"><label>E-mail-cím<input required type="email" name="mail" autocomplete="username" placeholder="Ide írd be az e-mail-címedet"></label><label>Jelszó<input required type="password" name="jelszo" autocomplete="current-password" placeholder="Ide írd be a jelszavadat"></label><div class="uz h" id="bhiba" role="alert" hidden></div><button class="gomb">Belépés</button></form><button class="link" id="elf">Elfelejtettem a jelszavam</button>`);$('dlg').querySelector('input').focus()}
@@ -556,16 +571,16 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
  if(q('meghivo'))return muv(b,'meghivo',{id:+d.meghivo},'A meghívó elment.');
  if(q('megse')){elut=null;return rajz()}
  if(b.closest('form'))return;
- if(b.id==='kilep'){api('kilepes',{}).catch(()=>{});return kileptet()}
+ if(b.id==='kilep')return(async()=>{while(varoD.length)await varj(100);api('kilepes',{}).catch(()=>{});return kileptet()})();
  if(q('szerk'))return embAblak(d.szerk==='uj'?null:ember(+d.szerk));
  if(q('tilt'))return tiltAblak(S.tiltasok.find(t=>t.id==d.tilt),d.tilt==='ter');
  if(q('lista'))return listaAblak(d.lista,d.i==='uj'?'':S.lista[d.lista][+d.i]);
- if(q('listator')){const n=S.lista[d.listator][+d.i];return biztos(`Biztosan törlöd: ${n}?`,'<p>Senkinél nincs beállítva, bármikor újra felveheted.</p>','Törlés',g=>muv(g,'lista',{mi:d.listator,regi:n},n+' törölve.'))}
+ if(q('listator')){const n=S.lista[d.listator][+d.i];return biztos(`Biztosan törlöd: ${n}?`,'<p>Senkinél nincs beállítva, bármikor újra felveheted.</p>','Törlés',()=>hatter('lista',{mi:d.listator,regi:n},n,n+' törölve.'))}
  if(q('arch')){const p=ember(+d.arch),n=S.kerelmek.filter(k=>k.e===p.id&&k.al==='var').length;
-  return biztos(`Biztosan archiválod: ${p.nev}?`,`<p>Nem tud többé belépni, és kikerül a naptárból. A korábbi szabadságai megmaradnak, és bármikor visszaállíthatod.</p>${n?`<div class="uz f">${n} elbírálásra váró kérelme van. Ezek elutasítva lezárulnak.</div>`:''}`,'Archiválás',g=>muv(g,'archival',{id:p.id,be:true},p.nev+' archiválva.'))}
+  return biztos(`Biztosan archiválod: ${p.nev}?`,`<p>Nem tud többé belépni, és kikerül a naptárból. A korábbi szabadságai megmaradnak, és bármikor visszaállíthatod.</p>${n?`<div class="uz f">${n} elbírálásra váró kérelme van. Ezek elutasítva lezárulnak.</div>`:''}`,'Archiválás',()=>hatter('archival',{id:p.id,be:true},p.nev,p.nev+' archiválva.'))}
  if(q('vissza')){const k=S.kerelmek.find(k=>k.id==d.vissza),x=sajat.find(x=>x.id===k.id);return visszaKer(k.id,x&&x.titok,k)}
- if(q('felold')){const t=S.tiltasok.find(t=>t.id==d.felold);return biztos('Biztosan feloldod a tiltást?',`<p>${idoszak(t)}: ${esc(t.ok)}</p>`,'Feloldás',g=>muv(g,'tiltasTorol',{id:t.id},'A tiltás feloldva.'))}
- if(q('visszaall')){const p=ember(+d.visszaall);return muv(b,'archival',{id:p.id,be:false},p.nev+' visszaállítva.')}
+ if(q('felold')){const t=S.tiltasok.find(t=>t.id==d.felold);return biztos('Biztosan feloldod a tiltást?',`<p>${idoszak(t)}: ${esc(t.ok)}</p>`,'Feloldás',()=>hatter('tiltasTorol',{id:t.id},idoszak(t),'A tiltás feloldva.'))}
+ if(q('visszaall')){const p=ember(+d.visszaall);return hatter('archival',{id:p.id,be:false},p.nev,p.nev+' visszaállítva.')}
 
  if(q('jo'))return dKer(+d.jo,true);
  if(b.id==='szment')return muv(b,'szabaly',{sz:dsz},'A szabályok elmentve.',()=>{dsz=null});
@@ -615,8 +630,13 @@ document.addEventListener('keydown',ev=>{const d=ev.target.dataset;if(ev.key==='
 $('dlg').addEventListener('cancel',ev=>{if(kapuban)ev.preventDefault()});
 $('dlg').addEventListener('close',()=>{if(kapuban)return $('dlg').showModal();if(oda){oda=false;setTimeout(()=>{if($('allapotom')){$('allapotom').scrollIntoView({block:'center'});$('neved').focus({preventScroll:true})}})}sos=sosSz='';if(S
 &&kezd&&veg&&!dolgozik){kezd=veg=null;rajz()}});
-async function frissit(kor){if(!S||dolgozik||varoD.length||Date.now()-frissult<kor)return;try{const d=await friss();if(!S||dolgozik)return;allit(d);if(!$('dlg').open&&!elut&&!dsz&&!dlev&&!kezd)rajz()}catch(e){if(e.kod==='AUTH')kileptet(e.message)}}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)frissit(60000)});
+async function frissit(kor){if(!S||dolgozik||varoD.length||Date.now()-frissult<kor)return;const g=valt;try{const d=await friss();if(!S||dolgozik||g!==valt)return;allit(d);if(!$('dlg').open&&!elut&&!dsz&&!dlev&&!kezd)rajz()}catch(e){if(e.kod==='AUTH')kileptet(e.message)}}
+/* ha közben új változat került fel az oldalból, magától arra vált (félbehagyott munkánál nem) */
+async function ujOldal(){if(location.hash||!/^[0-9a-f]{12}$/.test(LAP))return;
+ try{const r=await fetch(location.pathname,{cache:'no-cache'}),m=r.ok&&(await r.text()).match(/LAP='([0-9a-f]{12})'/);if(!m||m[1]===LAP||sessionStorage.getItem('lap')===m[1])return;
+  if(kezd||elut||dsz||dlev||dolgozik||varoD.length||($('dlg').open&&!kapuban))return;sessionStorage.setItem('lap',m[1]);location.reload()}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){frissit(5000);ujOldal()}});
+addEventListener('pageshow',e=>{if(e.persisted){frissit(0);ujOldal()}});
 async function indul(){const m=location.hash.match(/^#jelszo=([0-9a-f]{64})$/),v=location.hash.match(/^#vissza=(\d+)\.([0-9a-f]{32})$/);
  if(m||v)history.replaceState(null,'',location.pathname);
  $('nav').innerHTML='';$('belep').hidden=$('kilep').hidden=true;$('m').innerHTML='<div class="tolt" role="status"><i></i>Betöltés…</div>';
@@ -626,6 +646,9 @@ async function indul(){const m=location.hash.match(/^#jelszo=([0-9a-f]{64})$/),v
   if(m)ujJelszo(m[1]);else if(v)visszaKer(+v[1],v[2],S.kerelmek.find(k=>k.id===+v[1]))}
  catch(e){if(e.kod==='AUTH')return kileptet(e.message);$('m').innerHTML=`<div class="uz h">${esc(e.message)}</div><button class="gomb" onclick="indul()">Újra</button>`}}
 
+ujOldal();
+/* ha mentés közben töltötték újra, a mentés még úton lehet: pár másodperc múlva még egyszer lekérjük */
+try{const t=+sessionStorage.getItem(FK);sessionStorage.removeItem(FK);if(Date.now()-t<60000)[3000,9000].forEach(x=>setTimeout(()=>frissit(0),x))}catch(e){}
 indul();
 </script>
 </body>
