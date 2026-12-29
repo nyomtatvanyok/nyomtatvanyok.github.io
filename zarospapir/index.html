@@ -2057,6 +2057,7 @@ html.bill-nyitva .telepito-golyo, html.gorgetve .telepito-golyo, body:has(#nev-p
 
 /* --- alkalmazásban: a kép az alkalmazáson belül nyílik meg --- */
 .kep-keret { position: fixed; inset: 0; z-index: 990; background: #fff; display: flex; flex-direction: column; }
+.kep-keret.kesz { background: #c62828; padding-top: var(--felso-sav, 0px); padding-bottom: var(--also-sav, 0px); }   /* a telefon felső / alsó sávja is piros, mint a figyelmeztetés */
 .kep-keret iframe { width: 100%; flex: 1 1 auto; min-height: 0; border: 0; display: block; }
 /* a kép megjelenése után: felül rövid útmutató (képernyőfotó VAGY „Kattints ide” a megosztáshoz) */
 .kk-fej { display: none; }
@@ -8215,14 +8216,9 @@ function kepKeretNyit() {
   const f = document.createElement('iframe'); f.src = 'kep.html?v=' + VALTOZAT; f.title = 'Zárós papír';
   const zar = () => { d.remove(); document.body.style.overflow = ''; const kk = $('kesz-kep'); if (kk.dataset.kesobb) { delete kk.dataset.kesobb; kk.src = keszDataUrl; } };
   // nincs „Bezárás” gomb: ne lehessen véletlenül megszakítani a folyamatot (a „Kattints ide” visz tovább)
-  const fej = document.createElement('div'); fej.className = 'kk-fej'; fej.setAttribute('role', 'note');
-  // nincs megosztás gomb (a Messenger a képoldal linkjét küldte el a kép helyett): csak a mentés leírása
-  fej.innerHTML = '<div class="kk-mod"><span class="kk-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.3-2h6.4l1.3 2h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><circle cx="12" cy="12.8" r="3.4" fill="none" stroke="currentColor" stroke-width="1.9"/></svg></span><span>' + (IOS
-    ? 'Készíts <b>képernyőképet</b>, és <b>vágd körbe a fekete keret mentén</b>'
-    : 'Készíts <b>képernyőképet</b>, és <b>vágd körbe a fekete keret mentén</b>') + '</span></div>';
   // nincs gomb: Androidon a telefon Vissza gombja zárja be; ha a dolgozó átmegy a Messengerbe és visszajön, a képnézet magától bezárul (a kész oldal marad)
   kepKeretZar = zar;
-  d.append(fej, f); document.body.appendChild(d); document.body.style.overflow = 'hidden';
+  d.append(f); document.body.appendChild(d);   /* a mentés leírása a kép felett és alatt, a képoldalon (piros sáv): itt nincs külön fejléc */ document.body.style.overflow = 'hidden';
   return f.contentWindow;
 }
 // a kép átadása az új lapnak (kep.html): az tölti le, és mutatja egyedül, képernyőre igazítva
