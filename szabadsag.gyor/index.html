@@ -324,6 +324,8 @@ function levelReszek() {
   return { varo: S.kerelmek.filter(function (k) { return k.al === 'var'; }).sort(function (a, b) { return a.id - b.id; }),
     ma: munkanap(ma) ? ok.filter(function (k) { return k.a <= ma && ma <= k.b; }) : [], ketHet: ok.filter(function (k) { return k.a <= vege && k.b >= ma; }).sort(function (a, b) { return a.a < b.a ? -1 : 1; }), szul: szul };
 }
+/* a tárgyban a „mai” helyére az aznapi dátum kerül: „12.29 napi” */
+function targySor(x) { return String(x || '').replace(/(^|\s)mai(?=\s|$)/i, function (m, e) { return e + S.ma.slice(5, 7) + '.' + S.ma.slice(8, 10) + ' napi'; }); }
 /* a név szerinti köszöntés után nem kell még egy „Jó reggelt!” */
 function koszNelkul(x) { return String(x || '').replace(/^\s*jó reggelt\s*[!.,]*\s*/i, ''); }
 /* nev: a címzett neve, vele kezdődik a levél */
@@ -338,7 +340,7 @@ function levelTest(lev, nev) {
 }
 /* ===== KÖZÖS MAG VÉGE ===== */
 
-const LAP='b0ae68637cf7';
+const LAP='8576fadaef5c';
 const API="https://script.google.com/macros/s/AKfycbwDV67fw_8zfo2asQhy6d9Zrjwq72E1EQZK8RRO4tlnGzJ0bC9dsrwxo5F6He39ByOY/exec",TK='szabadsag-gyor-kulcs';
 const $=i=>document.getElementById(i);
 let token=null,en=0,ful='',ho='',kezd=null,veg=null,uzenet='',hiba='',elut=null,igen=null,ki='',sajat=[],visszaKod=null,dsz=null,dlev=null,tev='',frissult=0,dolgozik=false,sos='',sosSz='',elfogadta=false,kapuban=false,neved=null,oda=false,varoD=[],alap='',valt=0;
@@ -470,7 +472,7 @@ lev(){dlev=dlev||JSON.parse(JSON.stringify(S.lev));const L=dlev,p=(k,s)=>`<label
  <section class="lap"><h2>Próbalevél</h2><p>Csak erre a címre megy ki, a mostani beállításokkal.</p><form id="proba" style="margin:0"><label style="flex:1 1 220px">E-mail-cím<input type="email" required name="cim" value="${esc(ember(en).mail)}"></label><button class="gomb v">Próbalevél küldése</button></form><div id="pu" aria-live="polite"></div></section></div>
  <div><h2>Így fog kinézni</h2><div class="level" id="level">${level()}</div></div></div>`}
 };
-function level(){const L=dlev;return `<div class="c">Tárgy: <b style="color:var(--kakao)">${esc(L.targy)}</b><br>Címzett: ${L.kik.map(ember).filter(p=>p&&!p.arch&&p.jog!=='uv').map(p=>esc(p.nev)).join(', ')||'nincs kiválasztva'}</div><div class="t2">${levelTest(L,ember(en)&&ember(en).nev).replace('cid:logo',LOGO)}</div>`}
+function level(){const L=dlev;return `<div class="c">Tárgy: <b style="color:var(--kakao)">${esc(targySor(L.targy))}</b><br>Címzett: ${L.kik.map(ember).filter(p=>p&&!p.arch&&p.jog!=='uv').map(p=>esc(p.nev)).join(', ')||'nincs kiválasztva'}</div><div class="t2">${levelTest(L,ember(en)&&ember(en).nev).replace('cid:logo',LOGO)}</div>`}
 const LOGO=(getComputedStyle(document.querySelector('.logo')).backgroundImage.match(/url\("?([^")]+)/)||[])[1]||'';
 const levJel=()=>{$('levallapot').textContent=JSON.stringify(dlev)===JSON.stringify(S.lev)?'':'Nem mentett módosítás';$('level').innerHTML=level()};
 const szJel=()=>{$('szallapot').textContent=JSON.stringify(dsz)===JSON.stringify(S.sz)?'':'Nem mentett módosítás'};
