@@ -1367,20 +1367,14 @@ body.zt-nem-admin #zt-lista .kuka, body.zt-nem-admin #zn-torol, body.zt-vezeto #
 .tegnapi-gomb .tz-nyil { width: 20px; height: 20px; margin-left: auto; transition: transform .15s; }
 .tegnapi-gomb[aria-expanded="true"] .tz-nyil { transform: rotate(180deg); }
 .tegnapi-gomb span { flex: 1; text-align: center; }
-.tz-lista { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
+.tz-lista { margin-top: 8px; }   /* ugyanaz a lista, mint a „Beérkezett zárások”-nál (kezelo-lista zt-lista) */
 .tz-lista[hidden] { display: none; }
-.tz-lista .tz-tipp { margin: 0 2px; color: var(--masodlagos); font-size: 15px; font-weight: 600; }
-.tz-lista button { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 8px 10px 8px 8px; border: 2px solid var(--morzsa); border-radius: 14px; background: #fff; color: var(--kakao); font: 700 18px var(--szoveg); text-align: left; cursor: pointer; box-shadow: 0 2px 0 var(--morzsa); }
-.tz-lista button:hover, .tz-lista button:focus-visible { border-color: var(--barna); background: #fffaf1; outline: none; }
-.tz-lista button:active { transform: translateY(1px); box-shadow: none; }
-.tz-lista .tz-ik { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 10px; background: var(--krem); color: var(--barna); }
-.tz-lista .tz-ik svg { width: 24px; height: 24px; }
-.tz-lista .tz-nap { display: grid; gap: 1px; min-width: 0; }
-.tz-lista .tz-nap b { font-variant-numeric: tabular-nums; font-size: 18px; }
-.tz-lista .tz-nap small { font-weight: 600; color: var(--masodlagos); font-size: 15px; }
-.tz-lista .tz-megnez { display: inline-flex; align-items: center; gap: 4px; padding: 8px 10px 8px 14px; border-radius: 999px; background: var(--barna); color: #fff; font-size: 15px; font-weight: 700; white-space: nowrap; }
-.tz-lista .tz-megnez svg { width: 16px; height: 16px; }
-@media (max-width: 340px) { .tz-lista .tz-ik { display: none; } .tz-lista button { grid-template-columns: minmax(0, 1fr) auto; padding-left: 12px; } .tz-lista .tz-megnez { padding: 8px 8px 8px 12px; } }
+.zt-megnez:disabled { opacity: .45; cursor: default; }
+.tz-lista { background: var(--feher); }
+.tz-lista > li { flex-wrap: nowrap; }   /* telefonon is egy sorban: balra a dátum és ki zárt, jobbra a „Megnézem” */
+.tz-lista .ki { flex: 1 1 0; }
+.tz-lista .zt-megnez { flex: none; }
+@media (max-width: 480px) { .tz-lista > li { padding: 10px 10px 10px 12px; gap: 8px; } .tz-lista .ki b { font-size: 17px; } .tz-lista .ki span { font-size: 15px; } .tz-lista .zt-megnez { padding: 8px 12px; min-height: 44px; font-size: 15px; } .tz-lista .ki b .pirula-kicsi { font-size: 12px; padding: 1px 7px; margin-left: 4px; } }
 .tz-utasitas { display: flex; align-items: flex-start; gap: 8px; margin: 0; padding: 7px 10px; border-radius: 10px; background: #fff7e0; border: 2px solid #f0d58a; color: var(--kakao); font-size: 14px; line-height: 1.3; }
 .tz-utasitas svg { flex: none; width: 18px; height: 18px; margin-top: 1px; color: var(--barna); }
 .tz-keret { display: flex; overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
@@ -2303,7 +2297,7 @@ window.ceruzaLap = function (keret) {
     <p class="uzenet" id="zarolt-jel" hidden></p>
     <div class="tz-lenyilo" id="tegnapi-gomb" hidden>
       <button type="button" class="gomb-2 tegnapi-gomb" id="tz-lista-gomb" aria-expanded="false" aria-controls="tz-lista"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Az utolsó 3 zárás megtekintése</span><svg class="tz-nyil" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-      <ul class="tz-lista" id="tz-lista" role="menu" hidden></ul>
+      <ul class="kezelo-lista zt-lista tz-lista" id="tz-lista" hidden></ul>
     </div>
   </section>
 
@@ -11047,21 +11041,21 @@ function tzMaKer() {   // csak olvasás: van-e már mai zárás a felhőben (a l
   }).catch(() => {});
 }
 function tzElsoNap() { return tzMaVan() ? 0 : 1; }
-function tzListaRajz() {
+function tzListaRajz() {   /* ugyanolyan sorok, mint a „Beérkezett zárások”-ban */
   const ul = $('tz-lista'); ul.textContent = '';
-  const tipp = document.createElement('li'); tipp.setAttribute('role', 'none'); tipp.className = 'tz-tipp'; tipp.textContent = 'Koppints egy napra, és megnyílik az aznapi zárós papír.'; ul.appendChild(tipp);
-  const n0 = tzElsoNap();
+  const n0 = tzElsoNap(), bolt = allapot.bolt;
   for (let n = n0; n < n0 + TZ_NAPOK; n++) {
-    const d = tzNapDatum(n), li = document.createElement('li'), g = document.createElement('button');
-    li.setAttribute('role', 'none'); g.type = 'button'; g.setAttribute('role', 'menuitem');
-    const nap = NAPOK[d.getDay()];
-    g.innerHTML = '<span class="tz-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>'
-      + '<span class="tz-nap"><b></b><small></small></span><span class="tz-megnez">Megnézem<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
-    g.querySelector('b').textContent = tzDatumSzoveg(d);
-    g.querySelector('small').textContent = nap.charAt(0).toUpperCase() + nap.slice(1) + (n === 0 ? ' (ma)' : n === 1 ? ' (tegnap)' : '');
-    g.setAttribute('aria-label', `${tzDatumSzoveg(d)} ${nap} zárásának megnézése`);
-    g.addEventListener('click', () => { tzListaZar(); tzNyit(n); });
-    li.appendChild(g); ul.appendChild(li);
+    const d = tzNapDatum(n), datum = `${d.getFullYear()}.${tzDatumSzoveg(d)}`;
+    const { li, b, e, a } = zarasSorElem({ datum, kitolto: null }, n - n0, () => { tzListaZar(); tzNyit(n); });
+    if (n <= 1) { const p = document.createElement('span'); p.className = 'pirula-kicsi'; p.textContent = n === 0 ? 'ma' : 'tegnap'; b.appendChild(p); }
+    a.setAttribute('aria-label', `${datum} ${NAPOK[d.getDay()]} zárásának megnézése`);
+    ul.appendChild(li);
+    if (bolt && gasMod) tzLeker(bolt, n).then(r => {   /* a háttérben töltődő papírból: ki zárt, vagy nem volt zárás */
+      if (!li.isConnected) return;
+      if (r && (r.nincs || !r.png)) { e.textContent = 'Ezen a napon nem volt zárás'; a.disabled = true; }
+      else if (r && r.kitolto) e.textContent = `Kitöltötte: ${r.kitolto}`;
+      else e.textContent = 'Kész zárás';   /* régebbi szerver: a név még nem jön */
+    }).catch(() => {});
   }
 }
 // Előtöltés: a lista lenyitásakor mindhárom nap zárós papírja egyszerre, a háttérben elindul, így rányomásra azonnal látszik.
@@ -11374,21 +11368,28 @@ $('zt-frissit').addEventListener('click', async () => {   // a zárások listáj
   } catch (er) { if (er.code !== 'AUTH') { $('zt-ok').className = 'uzenet hiba'; $('zt-ok').textContent = 'Nem sikerült frissíteni: ' + er.message; $('zt-ok').hidden = false; } }
   finally { g.classList.remove('forog'); }
 });
+/* Egy zárás sora (közös: „Beérkezett zárások” és „Az utolsó 3 zárás”): fent a dátum és a nap, alatta ki zárt, jobbra „Megnézem” */
+function zarasSorElem(z, i, megnez) {
+  const li = document.createElement('li'); if (i % 2) li.className = 'zt-csik';
+  const ki = document.createElement('div'); ki.className = 'ki';
+  const b = document.createElement('b'); b.textContent = ztDatumNap(z);
+  const e = document.createElement('span'); e.textContent = z.kitolto == null ? 'Betöltés' : `Kitöltötte: ${z.kitolto || '–'}`;
+  ki.append(b, e);
+  const a = document.createElement(z.url ? 'a' : 'button'); a.className = 'gomb-2 zt-megnez'; a.textContent = 'Megnézem';
+  if (z.url) { a.href = z.url; a.target = '_blank'; a.rel = 'noopener'; } else a.type = 'button';
+  a.addEventListener('click', ev => { if (z.url && (ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.button === 1)) return; ev.preventDefault(); megnez(); });
+  li.append(ki, a);
+  return { li, b, e, a };
+}
 function ztSor(ul, z, i) {
   {
-    const li = document.createElement('li'); if (i % 2) li.className = 'zt-csik';
-    const ki = document.createElement('div'); ki.className = 'ki';
-    const b = document.createElement('b'); b.textContent = ztDatumNap(z);   // a bolt neve a blokk fejlécében van
+    const { li, b } = zarasSorElem(z, i, () => ztReszlet(z));   // itt, az oldalon belül nyílik meg: kép + minden adat; a bolt neve a blokk fejlécében van
     const v = /_(\d+)\. változat/.exec(z.nev); if (v) { const p = document.createElement('span'); p.className = 'pirula-kicsi'; p.textContent = v[1] + '. változat'; b.appendChild(p); }
     if (/teszt/i.test(z.kitolto)) { const p = document.createElement('span'); p.className = 'pirula-kicsi zt-teszt'; p.textContent = 'Teszt?'; b.appendChild(p); }
-    const e = document.createElement('span'); e.textContent = `Kitöltötte: ${z.kitolto || '–'}`;
-    ki.append(b, e);
-    const a = document.createElement('a'); a.className = 'gomb-2 zt-megnez'; a.href = z.url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Megnézem';
-    a.addEventListener('click', e => { if (e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1) return; e.preventDefault(); ztReszlet(z); });   // itt, az oldalon belül nyílik meg: kép + minden adat
     const k = document.createElement('button'); k.type = 'button'; k.className = 'kuka'; k.dataset.tipp = 'Törlés'; k.innerHTML = KUKA;
     k.setAttribute('aria-label', `${z.bolt}, ${z.datum} zárás törlése`);
     k.addEventListener('click', () => ztTorolKerdez(z));
-    li.append(ki, a, k); ul.appendChild(li);
+    li.append(k); ul.appendChild(li);
   }
 }
 let ztNytMod = false;
