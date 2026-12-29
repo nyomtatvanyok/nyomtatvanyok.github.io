@@ -5718,7 +5718,9 @@ const KODBOL_INDITVA16 = ['Sopron, Buszpályaudvar', 'Sopron, Ágfalvi út', 'So
 const KODBOL_INDITVA17 = ['Móvár, Magyar utca'];
 // 2026.12.28.: Szhely, Király – a Bp, Bécsi út mintájára (1 kassza, 1 tartalék terminál, 1 kávégép, 40 000 Ft váltó) + „Ft” mező – külön jelölővel („ellenorzott18”)
 const KODBOL_INDITVA18 = ['Szhely, Király'];
-const KODBOL_LISTAK = [KODBOL_INDITVA, KODBOL_INDITVA2, KODBOL_INDITVA3, KODBOL_INDITVA4, KODBOL_INDITVA5, KODBOL_INDITVA6, KODBOL_INDITVA7, KODBOL_INDITVA8, KODBOL_INDITVA9, KODBOL_INDITVA10, KODBOL_INDITVA11, KODBOL_INDITVA12, KODBOL_INDITVA13, KODBOL_INDITVA14, KODBOL_INDITVA15, KODBOL_INDITVA16, KODBOL_INDITVA17, KODBOL_INDITVA18];
+// 2026.12.29.: Móvár, Kossuth utca – a Móvár, Magyar utca mintájára (2 kassza: jobb és bal oldali, 2 × 50 000 Ft váltó, 1 tartalék terminál, 1 kávégép, euró kassza 300 € váltóval, Ft) + szendvicsüzem (a bolt 12.28-i papírja szerint) – külön jelölővel („ellenorzott19”)
+const KODBOL_INDITVA19 = ['Móvár, Kossuth utca'];
+const KODBOL_LISTAK = [KODBOL_INDITVA, KODBOL_INDITVA2, KODBOL_INDITVA3, KODBOL_INDITVA4, KODBOL_INDITVA5, KODBOL_INDITVA6, KODBOL_INDITVA7, KODBOL_INDITVA8, KODBOL_INDITVA9, KODBOL_INDITVA10, KODBOL_INDITVA11, KODBOL_INDITVA12, KODBOL_INDITVA13, KODBOL_INDITVA14, KODBOL_INDITVA15, KODBOL_INDITVA16, KODBOL_INDITVA17, KODBOL_INDITVA18, KODBOL_INDITVA19];
 // a mentésben „ell”: hány listáról döntött már a szerkesztő (régen minden listához egy teljes bolt-lista tartozott: „ellenorzott”, „ellenorzott2”…)
 const ellNev = i => i ? 'ellenorzott' + (i + 1) : 'ellenorzott';
 const KESZ = new Set(['Bp, Békásmegyeri Piac', ...KODBOL_INDITVA, ...KODBOL_INDITVA2, ...KODBOL_INDITVA3, ...KODBOL_INDITVA4, ...KODBOL_INDITVA5, ...KODBOL_INDITVA6, ...KODBOL_INDITVA7, ...KODBOL_INDITVA8, ...KODBOL_LISTAK.flat()]);   // alapértelmezés; a szerkesztő a „Boltok és QR-kódok” ablakban állítja (a szerveren tárolva)
@@ -6888,7 +6890,8 @@ function rajzol(canvas) {
   const AL_R = ENT ? 17 : EUR ? 38 : 37, NEV_C = ENT ? 'E17' : EUR ? 'E38' : 'E37', KICSI_R = ENT ? 27 : EUR ? 39 : 38, ONLINE_C = ENT ? 'D28' : EUR ? 'D40' : 'D39';   // aláírás sora, név cellája, a lap alsó (kis betűs) sora
   const OSV = ENT ? OSSZEVONT_ENT : EUR ? OSSZEVONT_EUR : OSSZEVONT;
   const NAPI_C = EUR ? 'D23' : 'D21';   // a „Napi kiadás” felirat cellája
-  const SZENDV = !ENT && !EUR && szendvicsE();   // szendvicsüzemes boltnál a munkaóra cellája két félre oszlik (szendvicsüzem, értékesítés)
+  const SZENDV = !ENT && szendvicsE();   // szendvicsüzemes boltnál a munkaóra cellája két félre oszlik (szendvicsüzem, értékesítés); az euró kasszás papíron egy sorral lejjebb van
+  const SZR = EUR ? 16 : 15, SZ_D = EUR ? 'D17' : 'D16', SZ_E = EUR ? 'E17' : 'E16';
   const CASHL = !ENT && !EUR && cashlinkE();   // CASHLINK-es bolt: a „Kiadás összesen” alatti üres sorban „Forint CASHLINK” (mint a bolt nyomtatott papírján)
   const KEZI = CASHL && kezikasszaE();   // + „Kézi kassza forgalom”: a Kiadás összesen feljebb, alatta egy üres sor, majd CASHLINK és Kézi kassza
   const jobbCserel = (sor, a, b) => [sor[0], [sor[1][0], sor[1][1], sor[1][2], a, b]];
@@ -6908,10 +6911,11 @@ function rajzol(canvas) {
   // a Selejt - lejárt az Értékesítés mellé kerül), a különbséget a „Termék eladások” előtti üres sor nyeli el.
   const sorR = sorPx.slice(), sorL = sorPx.slice();
   if (SZENDV) {
-    sorR[15] = sorPx[15] * 2;
-    for (let r = 16; r <= 28; r++) sorL[r] = sorPx[r - 1];
-    let kul = 0; for (let r = 15; r <= 29; r++) kul += sorR[r] - (r === 29 ? 0 : sorL[r]);
-    sorL[29] = kul;
+    const d = SZR - 15;   // euró kasszás papír: minden sor eggyel lejjebb
+    sorR[SZR] = sorPx[SZR] * 2;
+    for (let r = 16 + d; r <= 28 + d; r++) sorL[r] = sorPx[r - 1];
+    let kul = 0; for (let r = SZR; r <= 29 + d; r++) kul += sorR[r] - (r === 29 + d ? 0 : sorL[r]);
+    sorL[29 + d] = kul;
   }
   // CASHLINK-es bolt: a „Kiadás összesen” és a „Forint CASHLINK” között szünet (ne folyjon össze). A jobb oldalon a CASHLINK sora
   // ennyivel magasabb (a cella a sor alján van), a bal oldalon a különbséget a „Termék eladások” körüli sorok nyelik el.
@@ -6973,7 +6977,7 @@ function rajzol(canvas) {
   const kiem = kiemeltCellak(szamol());   // határérték-figyelés: kitöltés a felirat és a szám cellája mögé
   for (const [cn, sz] of Object.entries(kiem)) {
     const c = 'ABCDE'.indexOf(cn[0]), r = +cn.slice(1) - 1;
-    const yy = Y(c), yf = SZENDV && r === 15 && c >= 3 ? (yy[r] + yy[r + 1]) / 2 : cellaFent(r, c);   // szendvicsüzemes boltnál a munkaóra kiemelése csak az alsó (értékesítés) sorban
+    const yy = Y(c), yf = SZENDV && r === SZR && c >= 3 ? (yy[r] + yy[r + 1]) / 2 : cellaFent(r, c);   // szendvicsüzemes boltnál a munkaóra kiemelése csak az alsó (értékesítés) sorban
     ctx.fillStyle = KIEMELES_SZINTEK[sz].hatter; ctx.fillRect(xs[c], yf, xs[c + 1] - xs[c], yy[r + 1] - yf);
   }
 
@@ -6995,7 +6999,7 @@ function rajzol(canvas) {
     if (b.includes('T')) vonal(x1, y1, x2, y1);
     if (b.includes('B')) vonal(x1, y2, x2, y2);
   }));
-  if (SZENDV) vonal(xs[3], (ys[15] + ys[16]) / 2, xs[5], (ys[15] + ys[16]) / 2);   // a szendvicsüzem és az értékesítés munkaórája külön sorban
+  if (SZENDV) vonal(xs[3], (ys[SZR] + ys[SZR + 1]) / 2, xs[5], (ys[SZR] + ys[SZR + 1]) / 2);   // a szendvicsüzem és az értékesítés munkaórája külön sorban
 
   // aláírás az E38 cellába
   if (allapot.alairas && allapot.alairasVonal && allapot.alairasVonal.v.length) {
@@ -7058,10 +7062,10 @@ function rajzol(canvas) {
     if (takart.has(nev)) return;
     const [cs, rs] = osszevonas[nev] || [1, 1];
     const x1 = xs[c], x2 = xs[c + cs], y1 = fel ? fel.y1 : cellaFent(r, c), y2 = fel ? fel.y2 : Y(c)[r + rs];
-    if (!fel && SZENDV && (nev === 'D16' || nev === 'E16')) {   // szendvicsüzemes bolt: felül a szendvicsüzem, alatta az értékesítés munkaórája
+    if (!fel && SZENDV && (nev === SZ_D || nev === SZ_E)) {   // szendvicsüzemes bolt: felül a szendvicsüzem, alatta az értékesítés munkaórája
       const yk = (y1 + y2) / 2;
-      cellaSzoveg(nev === 'D16' ? ['Szendvicsüzem munkaóra (Próbanapossal együtt)', 0, '', 'l'] : ['', 0, '', ''], r, c,
-        { nev: nev + 'sz', y1, y2: yk, ertek: nev === 'E16' ? papirIr(szamOlvas(allapot.ertek.szendvicsOra), 'ora') : '' });
+      cellaSzoveg(nev === SZ_D ? ['Szendvicsüzem munkaóra (Próbanapossal együtt)', 0, '', 'l'] : ['', 0, '', ''], r, c,
+        { nev: nev + 'sz', y1, y2: yk, ertek: nev === SZ_E ? papirIr(szamOlvas(allapot.ertek.szendvicsOra), 'ora') : '' });
       cellaSzoveg(cell, r, c, { nev, y1: yk, y2 });
       return;
     }
@@ -8601,7 +8605,7 @@ function sugoKulcsa(k, bolt) { return 's-' + boltSlug(bolt || allapot.bolt) + '-
 // Új bolt mintaboltja: amíg a szerkesztő a saját magyarázatát/képletét/beállítását el nem menti, a mintaboltét használja.
 const BOLT_MAX = 20;   // ennyinél több kassza / terminál / gép a gyakorlatban nincs (csak a felület védelme)
 const BOLT_MINTA = { 'Bp, Római tér': 'Bp, Békásmegyeri Piac', 'Bp, Csillag Center': 'Bp, Békásmegyeri Piac', 'Bp, Rózsakert': 'Bp, Békásmegyeri Piac', 'Bp, Gazdagrét': 'Bp, Békásmegyeri Piac',
-  'Dunakeszi, Auchan': 'Bp, Bécsi út', 'Dunakeszi, Fő út': 'Bp, Bécsi út', 'Bp, Kőris utca': 'Bp, Bécsi út', 'Tahitótfalu': 'Bp, Bécsi út', 'Balatonfüred': 'Bp, Békásmegyeri Piac', 'Bp, Nyugati tér': 'Szentendre', 'Bp, Thököly út': 'Szentendre', 'Győr, Bercsényi Liget': 'Bp, Csillag Center', 'Győr, Vásárcsarnok': 'Bp, Bécsi út', 'Szhely, Tesco': 'Bp, Bécsi út', 'Sopron, Buszpályaudvar': 'Bp, Bécsi út', 'Sopron, Ágfalvi út': 'Bp, Bécsi út', 'Sopron, Tesco': 'Bp, Bécsi út', 'Móvár, Magyar utca': 'Bp, Bécsi út', 'Szhely, Király': 'Bp, Bécsi út', 'Győr, Pláza': 'Győr, Vásárcsarnok', 'Bp, Újpest központ': 'Szentendre' };   /* Újpest: ugyanaz az alap, mint a Thököly úté (a Thököly út a Szentendre beállításaira épül) */
+  'Dunakeszi, Auchan': 'Bp, Bécsi út', 'Dunakeszi, Fő út': 'Bp, Bécsi út', 'Bp, Kőris utca': 'Bp, Bécsi út', 'Tahitótfalu': 'Bp, Bécsi út', 'Balatonfüred': 'Bp, Békásmegyeri Piac', 'Bp, Nyugati tér': 'Szentendre', 'Bp, Thököly út': 'Szentendre', 'Győr, Bercsényi Liget': 'Bp, Csillag Center', 'Győr, Vásárcsarnok': 'Bp, Bécsi út', 'Szhely, Tesco': 'Bp, Bécsi út', 'Sopron, Buszpályaudvar': 'Bp, Bécsi út', 'Sopron, Ágfalvi út': 'Bp, Bécsi út', 'Sopron, Tesco': 'Bp, Bécsi út', 'Móvár, Magyar utca': 'Bp, Bécsi út', 'Móvár, Kossuth utca': 'Móvár, Magyar utca', 'Szhely, Király': 'Bp, Bécsi út', 'Győr, Pláza': 'Győr, Vásárcsarnok', 'Bp, Újpest központ': 'Szentendre' };   /* Újpest: ugyanaz az alap, mint a Thököly úté (a Thököly út a Szentendre beállításaira épül) */
 function sugoAdat(k, bolt) { const b = bolt || allapot.bolt; return sugok[sugoKulcsa(k, b)] || (b === SUGO_REGI_BOLT ? sugok[k] : undefined) || (BOLT_MINTA[b] ? sugoAdat(k, BOLT_MINTA[b]) : undefined); }
 function sugoMentesKulcs(k) { const sk = sugoKulcsa(k); return sugok[sk] ? sk : (allapot.bolt === SUGO_REGI_BOLT && sugok[k] ? k : sk); }
 const vanTartalom = k => { const a = sugoAdat(k); return !!(a && (!szovegUres(a.szoveg) || a.kepId)); };
@@ -8990,13 +8994,14 @@ const BOLT_INDULO = { 'Bp, Római tér': { navKassza: 2, tartalek: 1, navTipus: 
   'Sopron, Ágfalvi út': { navKassza: 1, tartalek: 1, kavegep: 1, kavegepNevek: [], dolgozok: ['Bóka Norbert', 'Kiss Nikolett', 'Köcsky Tamara', 'Lacza Zsuzsanna Margit', 'Majsa Róbert Dominik', 'Németh Evelin', 'Ringhofer Viktória', 'Szabó Marcell', 'Sántha Dorina'], mod: 'atvetel', sablon: 'Bp, Bécsi út', valto: [50000] },
   'Sopron, Tesco': { navKassza: 1, tartalek: 1, kavegep: 1, kavegepNevek: [], dolgozok: ['Bóka Norbert', 'Baltavári Alexandra', 'Kóczán Andrea', 'Köcsky Tamara', 'Lacza Zsuzsanna Margit', 'Pintér Dzsenifer Virág', 'Reiszweber Györgyné', 'Sántha Dorina'], mod: 'atvetel', sablon: 'Bp, Bécsi út', valto: [50000] },
   'Móvár, Magyar utca': { navKassza: 2, tartalek: 1, kavegep: 1, kavegepNevek: [], kasszaNevek: ['Jobb oldali kassza', 'Bal oldali kassza'], dolgozok: ['Horváth Istvánné', 'Kettinger Zsoltné', 'Németh Mercédesz', 'Szitás Ramóna', 'Veres Laura Marianna'], mod: 'atvetel', sablon: 'Bp, Bécsi út', valto: [50000, 50000], euro: true, euroValto: 300 },
+  'Móvár, Kossuth utca': { navKassza: 2, tartalek: 1, kavegep: 1, kavegepNevek: [], kasszaNevek: ['Jobb oldali kassza', 'Bal oldali kassza'], dolgozok: ['Bánfalvi Liza Noémi', 'Dülk-Fülöp Vivien Mária', 'Kiss Eszter', 'Kiss Janka Napsugár', 'Letenyei Laura Éva', 'Molnár Csenge Rebeka', 'Molnár Krisztián Noel', 'Pellerné Pölöskei Erzsébet', 'Szabó Ramóna', 'Szalayné Löwin Mónika', 'Tóth Emília Laura', 'Veres Laura Marianna'], mod: 'atvetel', sablon: 'Bp, Bécsi út', valto: [50000, 50000], euro: true, euroValto: 300, szendvics: true },
   'Szhely, Király': { navKassza: 1, tartalek: 1, kavegep: 1, kavegepNevek: [], kasszaNevek: [], dolgozok: ['Molnár Izabella', 'Piklné Balikó Katalin', 'Udvardi Mónika'], mod: 'atvetel', sablon: 'Bp, Bécsi út', valto: [40000], ft: true },
   'Győr, Vásárcsarnok': { navKassza: 1, tartalek: 1, kavegep: 1, kavegepNevek: [], dolgozok: ['Csöndes Norbertné', 'Sipos Dorina Anna'], mod: 'atvetel', sablon: 'Bp, Bécsi út', valto: [50000] },
   'Győr, Pláza': { navKassza: 2, tartalek: 1, navTipus: 'kulon', kavegep: 1, kavegepNevek: [], kasszaNevek: [], dolgozok: ['Tóth Andrea', 'Toma-Vég-Dóra Márta', 'Szabó Kornélia Etelka', 'Puruczkai Klaudia', 'Limpek Rita', 'Kovács Cintia', 'Kalmár Anikó', 'Ivánkovics Tamara', 'Hegedűs Nikolett'], mod: 'atvetel', sablon: 'Bp, Bécsi út', valto: [30000, 30000] },
   'Tatabánya': { navKassza: 1, tartalek: 0, mod: 'onallo', sablon: '', valto: [100000], kasszaNevek: [], szendvics: false, cashlink: false, tipus: 'enterprise',
     dolgozok: ['Csánó Zsoltné', 'Csizsek Nóra', 'Farkas-Járomi Zsuzsanna', 'Hegedüs Bernadett', 'Kovács Veronika', 'Merhaut-Hanzli Krisztina', 'Nagy Noémi', 'Simon Franciska'] } };
 // ha a bolt beállítását még üres dolgozó-listával mentették el, ezek a nevek jelennek meg (amíg a szerkesztő el nem menti a névsort)
-const DOLGOZO_POTLAS = { 'Győr, Bercsényi Liget': BOLT_INDULO['Győr, Bercsényi Liget'].dolgozok, 'Győr, Vásárcsarnok': BOLT_INDULO['Győr, Vásárcsarnok'].dolgozok, 'Győr, Pláza': BOLT_INDULO['Győr, Pláza'].dolgozok, 'Bp, Újpest központ': BOLT_INDULO['Bp, Újpest központ'].dolgozok, 'Szhely, Tesco': BOLT_INDULO['Szhely, Tesco'].dolgozok, 'Sopron, Buszpályaudvar': BOLT_INDULO['Sopron, Buszpályaudvar'].dolgozok, 'Sopron, Ágfalvi út': BOLT_INDULO['Sopron, Ágfalvi út'].dolgozok, 'Sopron, Tesco': BOLT_INDULO['Sopron, Tesco'].dolgozok, 'Móvár, Magyar utca': BOLT_INDULO['Móvár, Magyar utca'].dolgozok, 'Szhely, Király': BOLT_INDULO['Szhely, Király'].dolgozok };
+const DOLGOZO_POTLAS = { 'Győr, Bercsényi Liget': BOLT_INDULO['Győr, Bercsényi Liget'].dolgozok, 'Győr, Vásárcsarnok': BOLT_INDULO['Győr, Vásárcsarnok'].dolgozok, 'Győr, Pláza': BOLT_INDULO['Győr, Pláza'].dolgozok, 'Bp, Újpest központ': BOLT_INDULO['Bp, Újpest központ'].dolgozok, 'Szhely, Tesco': BOLT_INDULO['Szhely, Tesco'].dolgozok, 'Sopron, Buszpályaudvar': BOLT_INDULO['Sopron, Buszpályaudvar'].dolgozok, 'Sopron, Ágfalvi út': BOLT_INDULO['Sopron, Ágfalvi út'].dolgozok, 'Sopron, Tesco': BOLT_INDULO['Sopron, Tesco'].dolgozok, 'Móvár, Magyar utca': BOLT_INDULO['Móvár, Magyar utca'], 'Móvár, Kossuth utca': BOLT_INDULO['Móvár, Kossuth utca'].dolgozok, 'Szhely, Király': BOLT_INDULO['Szhely, Király'].dolgozok };
 function boltBeall(bolt) {
   const ki = { navKassza: 1, tartalek: 0, kavegep: 1, fagyigep: 1 };
   let dolgozok = [];
