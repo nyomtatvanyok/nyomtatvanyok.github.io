@@ -9922,7 +9922,7 @@ function qrLapKeszit(b) {
   if (qrLap && qrLap.b === b) return qrLap.kesz;
   if (qrLap) { try { qrLap.ifr.remove(); } catch (e) {} }
   const ifr = document.createElement('iframe'); ifr.setAttribute('aria-hidden', 'true'); ifr.tabIndex = -1;
-  ifr.style.cssText = 'position:fixed;left:-10000px;top:0;width:1123px;height:794px;border:0;visibility:hidden';   // A/4 fekvő méretű, a képernyőn kívül
+  ifr.style.cssText = 'position:fixed;left:-10000px;top:0;width:794px;height:1123px;border:0;visibility:hidden';   // A/4 álló méretű (2 × 4 fekvő A/7-es kártya, mint a PDF-ben), a képernyőn kívül
   const lap = { b, ifr };
   lap.kesz = (async () => {
     const png = await qrKartya(b);
@@ -9930,12 +9930,12 @@ function qrLapKeszit(b) {
     const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(i, 0, 0);
     const src = c.toDataURL('image/jpeg', 0.92);   // JPEG: jóval kisebb, gyorsabb a nyomtatási előnézet
     const html = `<!doctype html><html lang="hu"><head><meta charset="utf-8"><title>${b.replace(/[<>&]/g, '')} – QR-kód</title><style>
-      @page { size: A4 landscape; margin: 0; }
+      @page { size: A4 portrait; margin: 0; }
       * { box-sizing: border-box; } html, body { margin: 0; padding: 0; background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-      .lap { width: 297mm; height: 210mm; display: grid; grid-template-columns: repeat(4, 74.25mm); grid-template-rows: repeat(2, 105mm); overflow: hidden; }
-      .k { width: 74.25mm; height: 105mm; border-right: 0.2mm dashed #999; border-bottom: 0.2mm dashed #999; }
-      .k:nth-child(4n) { border-right: 0; } .k:nth-child(n+5) { border-bottom: 0; }
-      .k img { display: block; width: 100%; height: 100%; }
+      .lap { width: 210mm; height: 297mm; display: grid; grid-template-columns: repeat(2, 105mm); grid-template-rows: repeat(4, 74.25mm); overflow: hidden; }
+      .k { width: 105mm; height: 74.25mm; border-right: 0.2mm dashed #999; border-bottom: 0.2mm dashed #999; }
+      .k:nth-child(2n) { border-right: 0; } .k:nth-child(n+7) { border-bottom: 0; }
+      .k img { display: block; width: 100%; height: 100%; object-fit: contain; }
     </style></head><body><div class="lap">${`<div class="k"><img src="${src}" alt=""></div>`.repeat(2)}${'<div class="k"></div>'.repeat(6)}</div></body></html>`;
     document.body.appendChild(ifr);
     const d = ifr.contentDocument; d.open(); d.write(html); d.close();
@@ -10049,16 +10049,16 @@ $('qrn-nyomtat').addEventListener('click', async () => {
     }
     const cellak = qrnHelyek.map(b => b ? `<div class="k"><img src="${jpg.get(b)}" alt=""></div>` : '<div class="k"></div>').join('');
     const html = `<!doctype html><html lang="hu"><head><meta charset="utf-8"><title>QR-kódok</title><style>
-      @page { size: A4 landscape; margin: 0; }
+      @page { size: A4 portrait; margin: 0; }
       * { box-sizing: border-box; } html, body { margin: 0; padding: 0; background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-      .lap { width: 297mm; height: 210mm; display: grid; grid-template-columns: repeat(4, 74.25mm); grid-template-rows: repeat(2, 105mm); overflow: hidden; }
-      .k { width: 74.25mm; height: 105mm; border-right: 0.2mm dashed #999; border-bottom: 0.2mm dashed #999; }
-      .k:nth-child(4n) { border-right: 0; } .k:nth-child(n+5) { border-bottom: 0; }
-      .k img { display: block; width: 100%; height: 100%; }
+      .lap { width: 210mm; height: 297mm; display: grid; grid-template-columns: repeat(2, 105mm); grid-template-rows: repeat(4, 74.25mm); overflow: hidden; }
+      .k { width: 105mm; height: 74.25mm; border-right: 0.2mm dashed #999; border-bottom: 0.2mm dashed #999; }
+      .k:nth-child(2n) { border-right: 0; } .k:nth-child(n+7) { border-bottom: 0; }
+      .k img { display: block; width: 100%; height: 100%; object-fit: contain; }
     </style></head><body><div class="lap">${cellak}</div></body></html>`;
     const regi = $('qrn-iframe'); if (regi) regi.remove();
     const ifr = document.createElement('iframe'); ifr.id = 'qrn-iframe'; ifr.setAttribute('aria-hidden', 'true'); ifr.tabIndex = -1;
-    ifr.style.cssText = 'position:fixed;left:-10000px;top:0;width:1123px;height:794px;border:0;visibility:hidden';
+    ifr.style.cssText = 'position:fixed;left:-10000px;top:0;width:794px;height:1123px;border:0;visibility:hidden';
     document.body.appendChild(ifr);
     const d = ifr.contentDocument; d.open(); d.write(html); d.close();
     await Promise.all([...d.images].map(im => (im.decode ? im.decode().catch(() => {}) : 0)));
