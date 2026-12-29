@@ -5678,8 +5678,9 @@ const LAYOUT_EUR = (() => {
   ki.push(L[13]);
   const J = [jobb(14), jobb(15), jobb(16), keret('Borravaló (Ft)'), keret('Borravaló (€)'), jobb(18), jobb(19), jobb(20), jobb(21)];
   for (let i = 0; i < 9; i++) J.push(keret(''));
-  J.push(jobb(33), keret('Ennyi pénzt raktam a borítékba (borravalóval együtt!) (Ft):', 1), keret('Ennyi eurót raktam a borítékba (borravalóval együtt!) (€):', 1),
-    keret('Euró a borítékban forintban (a beállított árfolyammal)'), jobb(36), jobb(37), jobb(38));
+  J.push(jobb(33), [['', 0, '', 'l'], ['', 0, '', 'l']],   /* a Kiadás összesen alatt üres sor; az euró boríték forintban nem kerül a papírra */
+    keret('Ennyi pénzt raktam a borítékba (borravalóval együtt!) (Ft):', 1), keret('Ennyi eurót raktam a borítékba (borravalóval együtt!) (€):', 1),
+    jobb(36), jobb(37), jobb(38));
   for (let r = 14; r <= 38; r++) {
     const n = r + 1, h = [20, 34, 35].includes(n) ? 33.75 : L[r][0];   // a 2 soros feliratok (egy eladóra jutó, borítékok) magasabb sorban
     ki.push(sor(h, bal(r), J[r - 14]));
@@ -5687,7 +5688,7 @@ const LAYOUT_EUR = (() => {
   return ki;
 })();
 const OSSZEVONT_EUR = [['D1', 1, 2], ['E1', 1, 2], ['A16', 2, 1], ['A32', 2, 1], ['D22', 2, 1], ['D23', 2, 1]];
-const EUR_CELLA = { euro: 'B12', utalas: 'B13', borravaloEur: 'E20', boritekEur: 'E36' };
+const EUR_CELLA = { euro: 'B12', utalas: 'B13', borravaloEur: 'E20', boritekEur: 'E37' };
 const FT_CELLA = { utalas: 'B12', elteres: 'B13', megszDb: 'E13', megszOssz: 'E14' };   /* „Ft” mezős (nem euró kasszás) bolt: a NAV-os rész alá „Utalás (Ft)” és az Eltérés; jobb oldalon a Fizető kártya alatt a két megszakítás sor (mint az euró papíron), utána szünet a Kosárérték és a Törlési indokok előtt */
 function ftPapirE() { return !entE() && !euroE() && ftE(); }
 function eurCella(c) {   // a normál papír cellája → az euró kasszás papír cellája ('' = nincs rajta)
@@ -5698,7 +5699,7 @@ function eurCella(c) {   // a normál papír cellája → az euró kasszás pap�
   if (r <= 18) return o + (r + 1);
   if (r <= 21) return o + (r + 2);
   if (r <= 33) return '';   // a napi kiadás sorai: külön
-  return { 34: o + '34', 36: o + '35', 37: o + '38', 38: o + '39', 39: o + '40' }[r] || '';
+  return { 34: o + '34', 36: o + '36', 37: o + '38', 38: o + '39', 39: o + '40' }[r] || '';
 }
 const ENT_NINCS = new Set(['f5', 'f18', 'f27', 'f0', 'hibas', 'szamlaDb', 'munchDb', 'navOssz', 'navVevo', 'navTeljes', 'elteres', 'megszDb', 'megszOssz',
   'fizeto', 'fizetoDb', 'cashlink', 'szendvicsOra', 't1', 't2', 't3', 't4', 't5', 't6', 't7', 't8', 't9', 't10', 't11', 't12', 't13', 't14']);
@@ -6901,9 +6902,8 @@ function kitoltottCellak() {
     out['D' + (K0 + i)] = (r.nev || '').trim();
     out['E' + (K0 + i)] = (n == null || isNaN(n)) ? '' : papirIr(n, 'ft');
   });
-  if (EUR) {   // euró kasszás papír: Kiadás összesen (E34), forint boríték (E35), euró boríték (E36), annak forint értéke (E37), név, aláírás, dátum
+  if (EUR) {   // euró kasszás papír: Kiadás összesen (E34), üres sor (E35), forint boríték (E36), euró boríték (E37), név, aláírás, dátum
     out.E34 = papirIr(e.kiadasOssz == null ? 0 : e.kiadasOssz, 'ft');
-    out.E37 = e.boritekEurFt == null ? '' : papirIr(e.boritekEurFt, 'ft');
     out.E40 = d ? d.szoveg : '';
     return out;
   }
