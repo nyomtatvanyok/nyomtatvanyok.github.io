@@ -3099,20 +3099,20 @@ window.ceruzaLap = function (keret) {
     <p class="uzenet" id="kesz-archiv" hidden></p>
     <div class="kesz-gombok">
       <button type="button" class="gomb-fo" id="kesz-megoszt" hidden><span><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4 18-7z"/></svg>Küldés a forgalmas csoportba (Messenger)</span></button>
-      <button type="button" class="kartya-gomb kg-fo" id="kesz-letolt"><span class="kg-ikon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 19h16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="kg-szoveg"><b id="kesz-letolt-felirat">Letöltés az eszközre</b><small id="kesz-letolt-al">A kép a Letöltések mappába kerül</small></span></button>
-      <button type="button" class="kartya-gomb" id="kesz-uj-lap"><span class="kg-ikon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5M15.5 9.5h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="kg-szoveg"><b>Kép megnyitása új lapon</b><small>Ott képernyőképet készíthetsz róla</small></span></button>
+      <button type="button" class="kartya-gomb kg-fo" id="kesz-letolt" hidden><span class="kg-ikon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 19h16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="kg-szoveg"><b id="kesz-letolt-felirat">Letöltés az eszközre</b><small id="kesz-letolt-al">A kép a Letöltések mappába kerül</small></span></button>
+      <button type="button" class="kartya-gomb kg-fo" id="kesz-uj-lap"><span class="kg-ikon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5M15.5 9.5h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="kg-szoveg"><b>Kép megnyitása új lapon</b><small>Ott képernyőképet készíthetsz róla</small></span></button>
     </div>
     <p class="uzenet ok" id="kesz-uzenet" hidden></p>
     <ol class="tipp" id="kesz-lepesek-telefon" hidden>
-      <li>A kép <b>már letöltődött</b> a telefonra (<b>galéria</b> / <b>Letöltések</b>)<span class="kesz-lap-nyitva">, és <b>külön lapon is megnyílt</b></span>.</li>
-      <li>Nyisd meg a <b>Messengert</b>, a <b>forgalmas csoportban</b> nyomd meg a <b>kép</b> gombot, és válaszd ki a letöltött képet.</li>
-      <li>Ha nem találod: kattints a <b>„<svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5M15.5 9.5h.01"/></svg>Kép megnyitása új lapon”</b> gombra, készíts <b>képernyőképet</b>, és <b>vágd körbe a fekete keret mentén</b>.</li>
+      <li>Kattints a <b>„<svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5M15.5 9.5h.01"/></svg>Kép megnyitása új lapon”</b> gombra.</li>
+      <li>Készíts <b>képernyőképet</b>, és <b>vágd körbe a fekete keret mentén</b>.</li>
+      <li>Nyisd meg a <b>Messengert</b>, a <b>forgalmas csoportban</b> nyomd meg a <b>kép</b> gombot, és válaszd ki a képernyőképet.</li>
     </ol>
 
     <ol class="tipp" id="kesz-lepesek-gep" hidden>
-      <li>A kép <b>már letöltődött</b> a <b>Letöltések</b> mappába<span class="kesz-lap-nyitva">, és <b>külön lapon is megnyílt</b></span>.</li>
-      <li>Nyisd meg a Messengert, és a forgalmas csoportba húzd be (vagy csatold) a letöltött képet.</li>
-      <li>Vagy: az új lapon <b>jobb klikk a képen → „Kép másolása”</b>, majd a Messengerben Ctrl + V.</li>
+      <li>Kattints a <b>„<svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5M15.5 9.5h.01"/></svg>Kép megnyitása új lapon”</b> gombra.</li>
+      <li>Készíts <b>képernyőképet</b>, és <b>vágd körbe a fekete keret mentén</b>.</li>
+      <li>Nyisd meg a <b>Messengert</b>, és a forgalmas csoportba tedd be a képernyőképet.</li>
     </ol>
     <img id="kesz-kep" class="kesz-kep" alt="" aria-label="Az elkészült zárós papír" style="visibility:hidden" onload="this.style.visibility=''" onerror="this.style.visibility='hidden'">
     <button type="button" class="gomb-2" id="kesz-vissza">← Vissza, új zárás</button>
@@ -8201,7 +8201,7 @@ async function zarasKeszites() {
   // Rendes eset: a dolgozó már az új lapon van (letöltve + kép). Ide csak akkor kell a kész oldal, ha az új lap nem nyílt meg, vagy az archiválás nem sikerült.
   const iosE = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
   if (lapOk && keszArchivOk && !iosE) {   // iPhone-on biztonsági tartalékként a régi lapon is ott marad a kép a mentéshez
-    uzenet('✓ A zárás elkészült: a kép letöltődött, és új lapon megnyílt. Az űrlap kiürült, kezdheted a következő zárást.' + (keszArchivSorban ? ' Nincs internet: kapcsold be a mobilnetet vagy a wifit, és ne lépj ki, amíg fel nem töltődik.' : ''), true);
+    uzenet('✓ A zárás elkészült, és új lapon megnyílt: ott készíts róla képernyőképet. Az űrlap kiürült, kezdheted a következő zárást.' + (keszArchivSorban ? ' Nincs internet: kapcsold be a mobilnetet vagy a wifit, és ne lépj ki, amíg fel nem töltődik.' : ''), true);
     window.scrollTo({ top: 0 });
   } else {
     uzenet(javVolt ? '✓ A javított zárás elkészült.' : '✓ A zárás elkészült. Az űrlap kiürült, kezdheted a következő zárást.', true);
@@ -8505,7 +8505,6 @@ function keszOldalMutat() {
   $('kimeno-allapot').hidden = true;
   $('kesz-uzenet').hidden = true;
   $('kesz-uj-lap').hidden = !!letoltoCap;
-  if (keszAutoLetoltve) keszUzenet('✓ A kép letöltődött: ' + keszFajlNev, true);
   const lapNyitva = !!(kepLap && !kepLap.closed && !document.getElementById('kep-keret'));   // a beágyazott képnézet nem külön lap
   document.querySelectorAll('.kesz-lap-nyitva').forEach(x => { x.hidden = !lapNyitva; });
   const telefon = telefonE();
@@ -8518,7 +8517,7 @@ function keszOldalMutat() {
   archivAllapot();
   $('kesz-oldal').hidden = false; $('kesz-oldal').scrollTop = 0;
   document.body.style.overflow = 'hidden';
-  $('kesz-letolt').focus();
+  ($('kesz-uj-lap').hidden ? $('kesz-vissza') : $('kesz-uj-lap')).focus();
 }
 function megosztasLehet() {
   try { return !!(navigator.canShare && navigator.canShare({ files: [new File([keszBlob], keszFajlNev, { type: 'image/png' })] })); } catch (e) { return false; }
