@@ -51,7 +51,7 @@ function tabla() { return SpreadsheetApp.getActive() || SpreadsheetApp.openById(
 /* ===================== Belépési pont ===================== */
 
 function doGet() {
-  return valasz({ ok: true, data: { nev: 'Lipóti – Zárós papír súgók', verzio: '2026.12.29. – napi jelentés: Euró oszlop', ido: new Date().toISOString() } });
+  return valasz({ ok: true, data: { nev: 'Lipóti – Zárós papír súgók', verzio: '2026.12.30. – előző zárások részletes javítása (javított zárás e-mail nélkül, kitöltött űrlap mentése)', ido: new Date().toISOString() } });
 }
 
 function doPost(e) {
@@ -590,8 +590,11 @@ function zarasArchiv(p) {
   try { fajl = mappa.createFile(Utilities.newBlob(bajtok, 'image/png', nev)); }
   catch (e) { if (azon) cache.remove(azon); throw e; }   // nem sikerült: a telefon később újra küldheti
   var kitolto = String(p.nev || '').trim().slice(0, 100);
+  // „Előző zárások részletes javítása”: belépett felhasználó javította (a saját üzletét). Ilyenkor a riport felülíródik, de e-mail nem megy ki.
+  var javito = '';
+  if (p.javito) { try { var jt = belepettKell(String(p.javito)); if (jt.boltok.indexOf(bolt) >= 0) javito = String(jt.nev || jt.email || '').slice(0, 100); } catch (e) {} }
   try {
-    fajl.setDescription('Zárós papír · ' + bolt + ' · ' + datumSzoveg + (kitolto ? ' · Kitöltötte: ' + kitolto : '') +
+    fajl.setDescription('Zárós papír · ' + bolt + ' · ' + datumSzoveg + (kitolto ? ' · Kitöltötte: ' + kitolto : '') + (javito ? ' · Javította: ' + javito : '') +
       ' · Feltöltve: ' + Utilities.formatDate(new Date(), 'Europe/Budapest', 'yyyy.MM.dd. HH:mm') + (azon ? ' · Azon: ' + p.azon : ''));
   } catch (e) {}
   var ered = { nev: nev, url: fajl.getUrl() };
@@ -601,9 +604,9 @@ function zarasArchiv(p) {
   // Ha itt valami hibázik, a kép akkor is el van mentve (a dolgozónak nem jelez hibát).
   if (p.adat && typeof p.adat === 'object') {
     var sorban = false;
-    try { sorban = riportSorba({ bolt: bolt, ev: ev, ho: ho, nap: nap, adat: p.adat, kitolto: kitolto, fajl: fajl.getId() }); } catch (e) { console.error(e && e.stack || e); }
+    try { sorban = riportSorba({ bolt: bolt, ev: ev, ho: ho, nap: nap, adat: p.adat, kitolto: kitolto, fajl: fajl.getId(), csendes: javito ? 1 : 0 }); } catch (e) { console.error(e && e.stack || e); }
     if (!sorban) {
-      try { riportFeldolgoz(bolt, ev, ho, nap, p.adat, kitolto, Utilities.newBlob(bajtok, 'image/png', nev), fajl); }
+      try { riportFeldolgoz(bolt, ev, ho, nap, p.adat, kitolto, Utilities.newBlob(bajtok, 'image/png', nev), fajl, !!javito); }
       catch (e) { console.error(e && e.stack || e); naplo(bolt, datumSzoveg, 'Hiba a riportban: ' + (e && e.message || e)); }
     }
   }
@@ -656,7 +659,7 @@ function riportSorFeldolgoz() {
         var dsz = x.ev + '.' + (x.ho < 10 ? '0' : '') + x.ho + '.' + (x.nap < 10 ? '0' : '') + x.nap + '.';
         try {
           var fajl = DriveApp.getFileById(x.fajl);
-          riportFeldolgoz(x.bolt, x.ev, x.ho, x.nap, x.adat, x.kitolto, fajl.getBlob().setName(fajl.getName()), fajl);
+          riportFeldolgoz(x.bolt, x.ev, x.ho, x.nap, x.adat, x.kitolto, fajl.getBlob().setName(fajl.getName()), fajl, !!x.csendes);
         } catch (e) { console.error(e && e.stack || e); naplo(x.bolt, dsz, 'Hiba a riportban: ' + (e && e.message || e)); }
       }
       kesz++;
@@ -918,8 +921,26 @@ function adatTisztit(x) {
     valto: lista(x.valto, 20).map(function (v) { return { nev: szov(v && v.nev, 60), ossz: szam(v && v.ossz), db: cimlet(v && v.db) }; }),
     boritek: { ossz: szam(x.boritek && x.boritek.ossz), db: cimlet(x.boritek && x.boritek.db) },
     teljesKp: cimlet(x.teljesKp),
-    ido: /^\d{2}:\d{2}$/.test(String(x.ido || '')) ? String(x.ido) : ''
+    ido: /^\d{2}:\d{2}$/.test(String(x.ido || '')) ? String(x.ido) : '',
+    urlap: urlapTisztit(x.urlap)   // a dolgozó által kitöltött űrlap (az „Előző zárások részletes javítása” ebből tölti vissza)
   };
+}
+/** A kitöltött űrlap: csak egyszerű adatok (szöveg, szám, igen/nem), korlátozott méretben; ha túl nagy, nem tároljuk. */
+function urlapTisztit(u) {
+  var tisztit = function (v, mely) {
+    if (v == null) return null;
+    if (typeof v === 'number') return isFinite(v) ? v : null;
+    if (typeof v === 'boolean') return v;
+    if (typeof v === 'string') return v.replace(/[\u0000-\u001f]/g, ' ').slice(0, 300);
+    if (mely > 4 || typeof v !== 'object') return null;
+    if (Array.isArray(v)) return v.slice(0, 100).map(function (x) { return tisztit(x, mely + 1); });
+    var o = {}; Object.keys(v).slice(0, 300).forEach(function (k) { if (/^[\w.-]{1,40}$/.test(k)) o[k] = tisztit(v[k], mely + 1); });
+    return o;
+  };
+  if (!u || typeof u !== 'object' || Array.isArray(u)) return null;
+  var ki = tisztit(u, 0);
+  try { if (JSON.stringify(ki).length > 20000) return null; } catch (e) { return null; }
+  return ki;
 }
 function ertek(a, k) {
   if (k === '_kiadas') { var ki = a.kiadas.filter(function (r) { return r.osszeg != null; }); return ki.length ? ki.reduce(function (s, r) { return s + r.osszeg; }, 0) : 0; }
@@ -930,7 +951,7 @@ function ertek(a, k) {
 function cimletOssz(db) { return Object.keys(db || {}).reduce(function (s, c) { return s + c * db[c]; }, 0); }
 
 /* ---------- feldolgozás ---------- */
-function riportFeldolgoz(bolt, ev, ho, nap, nyers, kitolto, kepBlob, kepFajl) {
+function riportFeldolgoz(bolt, ev, ho, nap, nyers, kitolto, kepBlob, kepFajl, csendes) {   // csendes: javított zárás, e-mail nélkül
   var a = adatTisztit(nyers);
   var iso = ev + '-' + (ho < 10 ? '0' : '') + ho + '-' + (nap < 10 ? '0' : '') + nap;
   var datum = iso.replace(/-/g, '.') + '.';
@@ -943,7 +964,7 @@ function riportFeldolgoz(bolt, ev, ho, nap, nyers, kitolto, kepBlob, kepFajl) {
     bt = boltTabla(bolt);
     boltTablaIr(bt, iso, valtozat, a, kitolto, kepFajl.getId());
   } finally { zar.releaseLock(); }
-  levelKuld(bolt, datum, valtozat, a, kitolto, kepBlob, kepFajl.getUrl(), bt.getUrl(), arch.getUrl(), null);
+  if (!csendes) levelKuld(bolt, datum, valtozat, a, kitolto, kepBlob, kepFajl.getUrl(), bt.getUrl(), arch.getUrl(), null);
 }
 
 function archivIr(ss, bolt, iso, a, kitolto, kepFajl) {
