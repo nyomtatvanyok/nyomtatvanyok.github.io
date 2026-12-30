@@ -153,8 +153,8 @@ select,select::picker(select){appearance:base-select}
 select{display:flex;align-items:center;justify-content:space-between;gap:12px;font-family:inherit}
 select::picker-icon{content:"";width:9px;height:9px;margin:-5px 4px 0 0;border:solid var(--barna);border-width:0 2.5px 2.5px 0;transform:rotate(45deg);transition:transform .15s}
 select:open{border-color:var(--gomb)}select:open::picker-icon{transform:translateY(5px) rotate(225deg)}
-select::picker(select){border:2px solid var(--gomb);border-radius:14px;background:#fff;padding:6px;margin-top:6px;box-shadow:0 12px 30px rgba(74,40,16,.22);max-height:min(46vh,380px);font-family:inherit}
-option{padding:10px 12px;border-radius:9px;color:var(--kakao);font-size:17px;min-height:44px;gap:10px}
+select::picker(select){border:2px solid var(--gomb);border-radius:14px;background:#fff;padding:6px;margin-top:6px;box-shadow:0 12px 30px rgba(74,40,16,.22);max-height:min(46vh,380px);max-width:calc(100vw - 16px);box-sizing:border-box;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;font-family:inherit}
+option{white-space:normal;overflow-wrap:anywhere;padding:10px 12px;border-radius:9px;color:var(--kakao);font-size:17px;min-height:44px;gap:10px}
 option:nth-child(even){background:#f8f3ea}option:hover,option:focus-visible{background:var(--krem);outline:0}
 option:checked{background:var(--morzsa);font-weight:700}option::checkmark{order:1;margin-left:auto;color:var(--barna)}
 option[value="+"]{color:var(--gomb);font-weight:700;border-top:2px solid var(--morzsa);border-radius:0 0 9px 9px;background:#fff}
@@ -419,7 +419,7 @@ function levelTest(lev, nev) {
 }
 /* ===== KÖZÖS MAG VÉGE ===== */
 
-const LAP='c0d6bdd68f58';
+const LAP='70268113210a';
 const API="https://script.google.com/macros/s/AKfycbwDV67fw_8zfo2asQhy6d9Zrjwq72E1EQZK8RRO4tlnGzJ0bC9dsrwxo5F6He39ByOY/exec",TK='szabadsag-gyor-kulcs';
 const $=i=>document.getElementById(i);
 /* Messenger és más beépített böngészők. Régi iPhone-on nincs ablak-támogatás (dialog): pótoljuk */
@@ -427,10 +427,6 @@ if(typeof $('dlg').showModal!=='function'){const w=$('dlg'),h=document.documentE
  if(!('open' in w))Object.defineProperty(w,'open',{get(){return this.hasAttribute('open')}});
  w.showModal=()=>{w.setAttribute('open','');h.classList.add('ablakos')};
  w.close=()=>{if(!w.hasAttribute('open'))return;w.removeAttribute('open');h.classList.remove('ablakos');setTimeout(()=>w.dispatchEvent(new Event('close')))}}
-/* nyitott ablaknál ujjal se lehessen a hátteret húzni (iPhone) */
-document.addEventListener('touchmove',e=>{const w=$('dlg');if(!w.open||e.touches.length>1||!e.cancelable)return;
- for(let x=e.target;x&&x.nodeType===1&&w.contains(x);x=x.parentElement)if(x.scrollHeight>x.clientHeight+1&&/auto|scroll/.test(getComputedStyle(x).overflowY))return;
- if(!/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))e.preventDefault()},{passive:false});
 let token=null,en=0,ful='',ho='',kezd=null,veg=null,uzenet='',hiba='',elut=null,igen=null,ki='',sajat=[],visszaKod=null,dsz=null,dlev=null,tev='',frissult=0,dolgozik=false,sos='',sosSz='',elfogadta=false,kapuban=false,neved=null,oda=false,varoD=[],alap='',valt=0;
 try{token=localStorage.getItem(TK)}catch(e){}
 const SK='szabadsag-gyor-sajat';
