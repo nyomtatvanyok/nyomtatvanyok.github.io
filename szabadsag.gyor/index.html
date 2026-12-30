@@ -284,13 +284,13 @@ function vizsgal(e, a, b, id) {
   if (bo) { var bk = ember(boltban(bo, 'ok', p)[0].e); h.push(szepEv(bo) + ': ugyanabból az üzletből (' + bk.uzl.filter(function (u) { return p.uzl.indexOf(u) >= 0; }).join('; ') + ') már szabadságon van ' + bk.nev + '.'); }
   if (sz.keretBe) for (var ev = +a.slice(0, 4); ev <= +b.slice(0, 4); ev++) {
     var kell = napok({ a: a, b: b }, ev), k = keretE(p, ev); if (!kell) continue;
-    if (k === null) { h.push(id ? 'Még nincs rögzítve a dolgozó ' + ev + '. évi szabadságkerete. Rögzítsd a Dolgozók fülön, utána jóváhagyhatod.' : 'Még nincs rögzítve a ' + ev + '. évi szabadságkereted. Kérjük, jelezd a területi vezetődnek, hogy rögzítse.'); continue; }
+    if (k === null) { h.push(id ? 'Még nincs rögzítve a dolgozó ' + ev + '. évi szabadságkerete. Rögzítsd a Dolgozók fülön, utána jóváhagyhatod.' : 'Még nincs rögzítve a ' + ev + '. évi szabadságkereted. Szólj a területi vezetődnek, hogy rögzítse.'); continue; }
     var marad = k - ossz(e, 'ok', ev, id) - ossz(e, 'var', ev, id);
     if (kell > marad) h.push('Nem fér bele a ' + ev + '. évi keretbe: ' + marad + ' nap maradt, ez ' + kell + ' nap.');
   }
   if (sz.aranyBe && !h.length) for (var ae = +a.slice(0, 4); ae <= +b.slice(0, 4); ae++) {
     var ar = aranyos(e, a, b, id, ae);
-    if (ar && ar.lesz > ar.jut) f.push('Arányos felhasználás: ' + ar.meddig + ' végéig a ' + ae + '. évi ' + ar.keret + ' napos keretből arányosan ' + ar.jut + ' nap jut, ezzel a kérelemmel együtt ' + ar.lesz + ' nap lenne.' + (id ? '' : ' A kérelem így is beadható, de kérjük, oszd el a szabadságodat egyenletesen az évben.'));
+    if (ar && ar.lesz > ar.jut) f.push('Arányos felhasználás: ' + ar.meddig + ' végéig a ' + ae + '. évi ' + ar.keret + ' napos keretből arányosan ' + ar.jut + ' nap jut, ezzel a kérelemmel együtt ' + ar.lesz + ' nap lenne.' + (id ? '' : ' A kérelem így is beadható, de oszd el a szabadságodat egyenletesen az évben.'));
   }
   var hv = hetvege(a) || hetvege(b); if (!n && !hv) h.push('Ebben az időszakban nincs munkanap.');
   if (!id && a < S.ma) h.push('Múltbeli napra nem adható be kérelem.');
@@ -378,7 +378,7 @@ function levelTest(lev, nev) {
 }
 /* ===== KÖZÖS MAG VÉGE ===== */
 
-const LAP='f80655ed1411';
+const LAP='1fa4dd933547';
 const API="https://script.google.com/macros/s/AKfycbwDV67fw_8zfo2asQhy6d9Zrjwq72E1EQZK8RRO4tlnGzJ0bC9dsrwxo5F6He39ByOY/exec",TK='szabadsag-gyor-kulcs';
 const $=i=>document.getElementById(i);
 let token=null,en=0,ful='',ho='',kezd=null,veg=null,uzenet='',hiba='',elut=null,igen=null,ki='',sajat=[],visszaKod=null,dsz=null,dlev=null,tev='',frissult=0,dolgozik=false,sos='',sosSz='',elfogadta=false,kapuban=false,neved=null,oda=false,varoD=[],alap='',valt=0;
