@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#7a3a0e">
+<title>Kávékártya – bemutató | Lipóti Pékség</title>
+<link rel="stylesheet" href="/kaves_kupon_betuk/betuk.css">
+<style>
+  :root { --barna: #7a3a0e; --kakao: #4a2810; --morzsa: #e7d3b0; --liszt: #fbf6ec; --krem: #f6ead2; --gomb: #8a4513; --halk: #7d5e43; --zold: #1f6b3a; --zoldh: #e8f3ec;
+    --cim: 'Montserrat', 'Arial Black', 'Segoe UI', sans-serif; --szoveg: 'Carlito', 'Segoe UI', Arial, sans-serif; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; background: linear-gradient(var(--krem), var(--liszt) 380px); color: var(--kakao); font: 18px/1.4 var(--szoveg); }
+  header { background: var(--barna); color: #fff; padding: 11px 16px; text-align: center; font: 800 17px/1.3 var(--cim); }
+  header span { font: 700 15px var(--szoveg); background: #fff; color: var(--barna); border-radius: 8px; padding: 2px 8px; margin-left: 8px; white-space: nowrap; }
+  main { width: min(860px, 100% - 24px); margin: 22px auto 40px; }
+  h1 { margin: 0; font: 800 28px/1.2 var(--cim); color: var(--barna); text-align: center; text-wrap: balance; }
+  .be { margin: 8px auto 18px; max-width: 32em; text-align: center; color: var(--halk); text-wrap: balance; }
+  button { font: 700 19px/1.2 var(--szoveg); min-height: 52px; padding: 8px 18px; border: 0; border-radius: 12px; background: var(--gomb); color: #fff; cursor: pointer; }
+  button:hover { background: var(--barna); }
+  button:focus-visible { outline: 3px solid var(--kakao); outline-offset: 2px; }
+  button.vil { background: #fff; color: var(--barna); border: 1px solid var(--barna); }
+  button.vil:hover { background: var(--krem); }
+  button.ajandek { background: var(--zold); }
+  button.ajandek:hover { background: #17522c; }
+  [hidden] { display: none !important; }
+
+  .valto { display: none; }
+  .ketto { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: stretch; }
+  .oldal { display: flex; flex-direction: column; min-width: 0; }
+  .oldal h2 { margin: 0 0 8px; text-align: center; font: 800 17px/1.2 var(--cim); color: var(--barna); }
+  .keszulek { flex: 1; display: flex; flex-direction: column; min-height: 610px; background: #fff; border: 4px solid var(--barna); border-radius: 26px; overflow: hidden; box-shadow: 0 18px 50px rgba(74, 40, 16, .18); }
+  .kozep { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 14px; padding: 22px 20px; text-align: center; }
+  .kozep p { margin: 0; text-wrap: balance; }
+  .nagy { font: 800 23px/1.25 var(--cim); color: var(--barna); }
+  .halk { color: var(--halk); font-size: 16px; }
+
+  .kfej { padding: 16px 16px 12px; text-align: center; }
+  .kfej img, .indulo img { width: 132px; height: auto; }
+  .indulo img { width: 180px; margin: 0 auto; }
+  .pecsetek { background: var(--barna); padding: 16px 14px; }
+  .racs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px 8px; list-style: none; margin: 0; padding: 0; }
+  .racs li { aspect-ratio: 1; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .6); display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 18px; }
+  .racs li.van { background: var(--krem); border-color: var(--krem); color: var(--barna); }
+  .racs li svg { width: 62%; }
+  .jutalom { margin-top: 12px; padding: 9px 10px; border: 2px dashed rgba(255, 255, 255, .6); border-radius: 12px; color: #fff; text-align: center; font-weight: 700; }
+  .jutalom.kesz { background: var(--krem); border: 2px solid var(--krem); color: var(--barna); }
+  .allas { padding: 14px 16px 4px; text-align: center; }
+  .allas p { margin: 0; }
+  .qr { width: 158px; margin: 8px auto 0; }
+  .qr svg { display: block; width: 100%; height: auto; }
+  .kod { text-align: center; font-size: 16px; color: var(--halk); margin: 2px 0 14px; }
+
+  .pfej { background: var(--krem); padding: 12px 16px; text-align: center; font-weight: 700; color: var(--barna); }
+  .darab { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .darab button { min-height: 68px; padding: 0; font: 800 25px var(--cim); }
+  .siker { background: var(--zoldh); color: var(--zold); border-radius: 14px; padding: 18px 14px; font: 800 21px/1.25 var(--cim); }
+
+  .alul { text-align: center; margin: 18px 0 0; }
+  .lepesek { list-style: none; counter-reset: l; margin: 34px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+  .lepesek li { counter-increment: l; border-top: 4px solid var(--barna); padding-top: 12px; }
+  .lepesek b { display: block; font: 800 18px/1.25 var(--cim); color: var(--barna); margin-bottom: 4px; }
+  .lepesek b::before { content: counter(l) '. '; }
+  .meg { margin: 30px auto 0; max-width: 36em; text-align: center; color: var(--halk); font-size: 16px; text-wrap: balance; }
+
+  @media (max-width: 719px) {
+    main { margin-top: 16px; }
+    h1 { font-size: 23px; }
+    .be { margin: 6px auto 12px; font-size: 17px; }
+    .valto { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 12px; padding: 5px; background: var(--morzsa); border-radius: 14px; }
+    .valto button { min-height: 46px; padding: 4px; background: transparent; color: var(--kakao); font-size: 18px; }
+    .valto button[aria-pressed=true] { background: #fff; color: var(--barna); }
+    .ketto { display: block; }
+    .oldal h2 { display: none; }
+    .oldal:not(.lathato) { display: none; }
+    .lepesek { grid-template-columns: 1fr; gap: 16px; }
+  }
+  @media (min-width: 720px) { .atvalt { display: none; } }
+  @media (prefers-reduced-motion: no-preference) {
+    .racs li.uj { animation: pecset .35s ease-out backwards; }
+    @keyframes pecset { from { transform: scale(1.7); opacity: 0; } }
+  }
+</style>
+</head>
+<body>
+<header>Kávékártya<span>Bemutató, még nem él</span></header>
+<main>
+  <h1>10 kávé után a 11. ajándék</h1>
+  <p class="be">Próbálja ki: a pultnál olvassa be a kártyát, majd koppintson arra, hány kávét fizetett a vevő.</p>
+
+  <div class="valto" role="group" aria-label="Nézet">
+    <button type="button" data-nezet="vevo" aria-pressed="true">Vevő telefonja</button>
+    <button type="button" data-nezet="pult" aria-pressed="false">Pult</button>
+  </div>
+
+  <div class="ketto">
+    <section class="oldal lathato" id="vevo" aria-label="Vevő telefonja">
+      <h2>Vevő telefonja</h2>
+      <div class="keszulek">
+        <div class="kozep indulo" id="vIndulo">
+          <img src="logo.svg" alt="Lipóti Pékség">
+          <p class="nagy">10 kávé után a 11. ajándék</p>
+          <p>Nem kell alkalmazás és regisztráció.</p>
+          <button type="button" id="kerem">Kérem a kártyámat</button>
+        </div>
+        <div id="vKartya">
+          <div class="kfej"><img src="logo.svg" alt="Lipóti Pékség"></div>
+          <div class="pecsetek">
+            <ol class="racs" id="racs"></ol>
+            <div class="jutalom" id="jutalom"></div>
+          </div>
+          <div class="allas" aria-live="polite">
+            <p class="nagy" id="allas"></p>
+            <p class="halk" id="allas2"></p>
+          </div>
+          <div class="qr" id="qr"></div>
+          <p class="kod" id="kod"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="oldal" id="pult" aria-label="Pult">
+      <h2>Pult</h2>
+      <div class="keszulek">
+        <div class="pfej">Eladói nézet</div>
+        <div class="kozep" id="pult1">
+          <p class="nagy">Következő vevő</p>
+          <p class="halk" id="p1szoveg"></p>
+          <button type="button" id="olvas">Kártya beolvasása</button>
+        </div>
+        <div class="kozep" id="pult2" hidden>
+          <p class="halk" id="pKod"></p>
+          <p class="nagy" id="pAllas"></p>
+          <button type="button" class="ajandek" id="kiad">Ajándék kávé átadva</button>
+          <p id="pKerdes"></p>
+          <div class="darab" id="darab"></div>
+          <button type="button" class="vil" id="megse">Mégse</button>
+        </div>
+        <div class="kozep" id="pult3" hidden>
+          <p class="siker" id="pSiker" role="status"></p>
+          <p id="pUtan"></p>
+          <button type="button" id="kovetkezo">Következő vevő</button>
+          <button type="button" class="vil atvalt" id="megnez">Megnézem a vevő kártyáját</button>
+          <button type="button" class="vil" id="vissza">Visszavonás</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <p class="alul"><button type="button" class="vil" id="elolrol">Bemutató elölről</button></p>
+
+  <ol class="lepesek">
+    <li><b>Kártyát kér</b>A vevő beolvassa a pulton lévő QR-kódot, és azonnal megnyílik a kártyája.</li>
+    <li><b>Pecsétet gyűjt</b>Fizetés előtt megmutatja a kártyáját. Minden megvásárolt kávé egy pecsét.</li>
+    <li><b>Ajándékot kap</b>10 pecsét után az eladónál megjelenik az ajándék gomb, a kártya pedig újraindul.</li>
+  </ol>
+  <p class="meg">Ez az oldal csak bemutató: az itt gyűjtött pecsétek az üzletekben nem válthatók be.</p>
+</main>
+<script src="qr.js"></script>
+<script>
+(function () {
+  var KELL = 10;            // ennyi megvásárolt kávé után jár egy ajándék
+  var KEZDO = 8;            // a bemutató ennyi pecséttel indul
+  var CSESZE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 11h1.5a2.5 2.5 0 0 1 0 5H17M8 3v3M13 3v3"/></svg>';
+  var $ = function (id) { return document.getElementById(id); };
+  var kartya, elozo, volt = 0;
+
+  function ujKod() {
+    var b = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', t = crypto.getRandomValues(new Uint8Array(8)), k = '';
+    for (var i = 0; i < 8; i++) k += (i === 4 ? '-' : '') + b[t[i] % b.length];
+    return k;
+  }
+  function qrRajz(szoveg) {
+    var q = qrcode(0, 'M'); q.addData(szoveg); q.make();
+    var n = q.getModuleCount(), d = '';
+    for (var y = 0; y < n; y++) for (var x = 0; x < n; x++) if (q.isDark(y, x)) d += 'M' + (x + 2) + ' ' + (y + 2) + 'h1v1h-1z';
+    return '<svg viewBox="0 0 ' + (n + 4) + ' ' + (n + 4) + '" role="img" aria-label="A kártya QR-kódja" shape-rendering="crispEdges"><path fill="#fff" d="M0 0h99v99H0z"/><path fill="#4a2810" d="' + d + '"/></svg>';
+  }
+  function ajandekok() { return Math.floor(kartya.db / KELL); }
+
+  function vevoRajz() {
+    $('vIndulo').hidden = !!kartya; $('vKartya').hidden = !kartya;
+    $('olvas').disabled = false;
+    $('p1szoveg').textContent = kartya ? 'Kérje el a kártyáját fizetés előtt.' : 'A vevőnek még nincs kártyája.';
+    $('olvas').hidden = !kartya;
+    if (!kartya) return;
+    var a = ajandekok(), latszik = a ? KELL : kartya.db, maradek = kartya.db - a * KELL, h = '';
+    for (var i = 1; i <= KELL; i++) {
+      var van = i <= latszik, uj = van && i > volt;
+      h += '<li class="' + (van ? 'van' : '') + (uj ? ' uj' : '') + '"' + (uj ? ' style="animation-delay:' + (i - volt - 1) * 0.12 + 's"' : '') + '>' + (van ? CSESZE : i) + '</li>';
+    }
+    volt = latszik;
+    $('racs').innerHTML = h;
+    $('racs').setAttribute('aria-label', latszik + ' pecsét a ' + KELL + '-ből');
+    $('jutalom').className = 'jutalom' + (a ? ' kesz' : '');
+    $('jutalom').textContent = a > 1 ? a + ' ajándék kávé jár' : a ? 'Ajándék kávé jár' : 'A ' + (KELL + 1) + '. kávé ajándék';
+    $('allas').textContent = a ? 'Kérje az ajándék kávéját!' : 'Még ' + (KELL - kartya.db) + ' kávé az ajándékig';
+    $('allas2').textContent = a && maradek ? 'A következő kártyán már ' + maradek + ' pecsét van.' : 'Mutassa meg a pultnál, fizetés előtt.';
+    if ($('kod').textContent !== kartya.kod) { $('qr').innerHTML = qrRajz('BEMUTATO-' + kartya.kod); $('kod').textContent = kartya.kod; }
+  }
+  function pult(n) { for (var i = 1; i <= 3; i++) $('pult' + i).hidden = i !== n; }
+  function beolvasva() {
+    var a = ajandekok();
+    $('pKod').textContent = 'Kártya: ' + kartya.kod;
+    $('pAllas').textContent = a ? 'Ajándék kávé jár!' : kartya.db + ' pecsét a ' + KELL + '-ből';
+    $('kiad').hidden = !a;
+    $('pKerdes').textContent = a ? 'Fizetett kávé is van? Hány?' : 'Hány kávét fizet?';
+    pult(2);
+  }
+  function kesz(szoveg) {
+    var a = ajandekok();
+    $('pSiker').textContent = szoveg;
+    $('pUtan').textContent = a ? 'Ajándék kávé jár a vevőnek.' : 'A kártyán most ' + kartya.db + ' pecsét van.';
+    pult(3); vevoRajz();
+  }
+  function nezet(n) {
+    ['vevo', 'pult'].forEach(function (id) {
+      $(id).classList.toggle('lathato', id === n);
+      document.querySelector('[data-nezet=' + id + ']').setAttribute('aria-pressed', id === n);
+    });
+  }
+
+  for (var i = 1; i <= 4; i++) (function (n) {
+    var g = document.createElement('button');
+    g.type = 'button'; g.textContent = n; g.setAttribute('aria-label', n + ' kávé');
+    g.onclick = function () { elozo = kartya.db; kartya.db += n; kesz(n + ' pecsét a kártyán'); };
+    $('darab').appendChild(g);
+  })(i);
+  document.querySelectorAll('[data-nezet]').forEach(function (g) { g.onclick = function () { nezet(g.dataset.nezet); }; });
+  $('kerem').onclick = function () { kartya = { kod: ujKod(), db: 0 }; volt = 0; vevoRajz(); };
+  $('olvas').onclick = beolvasva;
+  $('megse').onclick = $('kovetkezo').onclick = function () { pult(1); };
+  $('megnez').onclick = function () { nezet('vevo'); };
+  $('kiad').onclick = function () { elozo = kartya.db; kartya.db -= KELL; volt = 0; kesz('Ajándék kávé kiadva'); };
+  $('vissza').onclick = function () { kartya.db = elozo; vevoRajz(); beolvasva(); };
+  $('elolrol').onclick = function () { kartya = null; volt = 0; pult(1); nezet('vevo'); vevoRajz(); };
+
+  kartya = { kod: ujKod(), db: KEZDO }; volt = KEZDO; vevoRajz();
+})();
+</script>
+</body>
+</html>
