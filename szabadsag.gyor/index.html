@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
+<meta name="color-scheme" content="only light">
 <meta name="referrer" content="no-referrer">
 <title>Szabadságtervező – Győr</title>
 <link rel="stylesheet" href="/kaves_kupon_betuk/betuk.css">
@@ -240,9 +241,14 @@ html{scrollbar-gutter:stable}html:has(dialog[open]){overflow:hidden;background:#
 @media(max-width:699px){.terv td:has(.szj){padding:0}.terv td .szj{width:22px;height:22px}.terv td .szj svg{width:15px;height:15px}}
 /* szabályablak: a cím és a gomb mindig látszik, csak a szabályok görögnek; a magasság a ténylegesen látható képernyőhöz igazodik */
 dialog:has(.szabablak){--p:22px;padding:var(--p);max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px)}
-.szabablak{max-height:calc(100vh - 32px - 2*var(--p));max-height:calc(100dvh - 32px - 2*var(--p))}.szabablak>*{flex:none}.szabablak>.gorgo{flex:0 1 auto;min-height:120px;max-height:470px}
+.szabablak{max-height:calc(100vh - 32px - 2*var(--p,22px));max-height:calc(100dvh - 32px - 2*var(--p,22px))}.szabablak>*{flex:none}.szabablak>.gorgo{flex:0 1 auto;min-height:120px;max-height:470px}
 @media(max-width:699px){dialog:has(.szabablak){--p:14px}.szabablak{gap:10px}.szabablak>h2{font-size:21px;line-height:1.2}.szabablak>.piros{font-size:17px;padding:8px 12px}.szabablak>.gorgo{max-height:none}
 .szabablak .labl{min-height:56px}.szabablak .labl .gomb{font-size:16px;line-height:1.2;padding:7px 12px;min-height:52px;text-wrap:balance}}
+/* beépített böngészők: a sötét mód ne színezze át, az iPhone ne nagyítsa a betűket */
+html{color-scheme:only light;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+dialog:not([open]){display:none}dialog.potolt[open]{display:block;position:fixed;top:0;right:0;bottom:0;left:0;margin:auto;height:fit-content;max-height:calc(100vh - 24px);overflow:auto;background:#fff;z-index:50;box-shadow:0 0 0 200vmax rgba(74,40,16,.5)}html.ablakos,html.ablakos body{overflow:hidden}
+/* nagyra állított telefonbetűnél is férjen ki minden */
+@media(max-width:699px){.lapoz{flex-wrap:wrap}.valaszt{grid-template-columns:repeat(6,minmax(0,1fr))}.valaszt>*{min-width:0}.katt b{overflow-wrap:anywhere;hyphens:auto}}
 
 </style>
 </head>
@@ -413,9 +419,18 @@ function levelTest(lev, nev) {
 }
 /* ===== KÖZÖS MAG VÉGE ===== */
 
-const LAP='3a381c496622';
+const LAP='c0d6bdd68f58';
 const API="https://script.google.com/macros/s/AKfycbwDV67fw_8zfo2asQhy6d9Zrjwq72E1EQZK8RRO4tlnGzJ0bC9dsrwxo5F6He39ByOY/exec",TK='szabadsag-gyor-kulcs';
 const $=i=>document.getElementById(i);
+/* Messenger és más beépített böngészők. Régi iPhone-on nincs ablak-támogatás (dialog): pótoljuk */
+if(typeof $('dlg').showModal!=='function'){const w=$('dlg'),h=document.documentElement;w.classList.add('potolt');
+ if(!('open' in w))Object.defineProperty(w,'open',{get(){return this.hasAttribute('open')}});
+ w.showModal=()=>{w.setAttribute('open','');h.classList.add('ablakos')};
+ w.close=()=>{if(!w.hasAttribute('open'))return;w.removeAttribute('open');h.classList.remove('ablakos');setTimeout(()=>w.dispatchEvent(new Event('close')))}}
+/* nyitott ablaknál ujjal se lehessen a hátteret húzni (iPhone) */
+document.addEventListener('touchmove',e=>{const w=$('dlg');if(!w.open||e.touches.length>1||!e.cancelable)return;
+ for(let x=e.target;x&&x.nodeType===1&&w.contains(x);x=x.parentElement)if(x.scrollHeight>x.clientHeight+1&&/auto|scroll/.test(getComputedStyle(x).overflowY))return;
+ if(!/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))e.preventDefault()},{passive:false});
 let token=null,en=0,ful='',ho='',kezd=null,veg=null,uzenet='',hiba='',elut=null,igen=null,ki='',sajat=[],visszaKod=null,dsz=null,dlev=null,tev='',frissult=0,dolgozik=false,sos='',sosSz='',elfogadta=false,kapuban=false,neved=null,oda=false,varoD=[],alap='',valt=0;
 try{token=localStorage.getItem(TK)}catch(e){}
 const SK='szabadsag-gyor-sajat';
@@ -428,7 +443,7 @@ const tarol=t=>{token=t;try{t?localStorage.setItem(TK,t):localStorage.removeItem
 /* a Google néha fél percig sem válaszol: a csak olvasó kéréseknél 5 és 12 mp után újat is indítunk, és az első jó válasz számít */
 const OLVASO=['nyilvanos','allapot','belepes'];
 function keres(action,payload){
- const egy=()=>fetch(API,{method:'POST',keepalive:true,body:JSON.stringify({action,payload,key:token||''})}).then(r=>r.json());
+ const egy=()=>fetch(API,{method:'POST',keepalive:!OLVASO.includes(action),body:JSON.stringify({action,payload,key:token||''})}).then(r=>r.json());
  if(!OLVASO.includes(action))return egy();
  return new Promise((jo,rossz)=>{let fut=0,kesz=false;const o=[],ind=()=>{if(kesz)return;fut++;egy().then(r=>{kesz=true;o.forEach(clearTimeout);jo(r)},e=>{if(!--fut&&!kesz){kesz=true;o.forEach(clearTimeout);rossz(e)}})};
   o.push(setTimeout(ind,5000),setTimeout(ind,12000));ind()})}
