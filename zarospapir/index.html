@@ -8208,7 +8208,7 @@ $('letoltes').addEventListener('click', async () => {
   kepLap = null;
   if (!letoltoCap) {
     try {
-      kepLap = (ONALLO || IOS) ? kepKeretNyit() : window.open('kep.html?v=' + VALTOZAT, '_blank');   // külön oldal: töltő + a kép (alkalmazásban az alkalmazáson belül)
+      kepLap = (ONALLO || IOS || BEAGYAZOTT) ? kepKeretNyit() : window.open('kep.html?v=' + VALTOZAT, '_blank');   // külön oldal: töltő + a kép (alkalmazásban az alkalmazáson belül)
     } catch (e) { kepLap = null; }
   }
   mentoIr();   // mentőmásolat: ha a kép készítése közben bármi történik (lefagy, bezárják, újratöltik), az adatok visszaállíthatók
@@ -8352,7 +8352,7 @@ async function kepLapAtad() {
   return false;
 }
 async function kepLapNyit() {   // a kész oldal gombjáról (kattintásra mindig engedi a böngésző)
-  try { kepLap = (ONALLO || IOS) ? kepKeretNyit() : window.open('kep.html?v=' + VALTOZAT, '_blank'); } catch (e) { kepLap = null; }
+  try { kepLap = (ONALLO || IOS || BEAGYAZOTT) ? kepKeretNyit() : window.open('kep.html?v=' + VALTOZAT, '_blank'); } catch (e) { kepLap = null; }
   const ok = await kepLapAtad(); if (ok) kepLapJelez();   // az újranyitott képoldal rögtön a mostani állapotot mutassa (ne „Mentés…”-t, ha már kész)
   if (!ok) { const a = document.createElement('a'); a.href = keszObjUrl(); a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); }
 }
@@ -14289,6 +14289,8 @@ if (ONALLO) { document.documentElement.classList.add('onallo'); $('felso-jobb').
 const WEBES = /^https?:/.test(location.protocol) && !claudeFelulet;
 if (WEBES && 'serviceWorker' in navigator) { window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); }); }
 const IOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+// Messengerből, Facebookból, Instagramból (vagy más alkalmazás beépített böngészőjéből) megnyitva: az új lap leállítaná a zárós papír oldalát, és a zárás nem töltődne fel. Ilyenkor a kép ugyanezen a lapon nyílik meg.
+const BEAGYAZOTT = /FBAN|FBAV|FB_IAB|FBIOS|Orca-Android|MessengerForiOS|MessengerLite|Instagram|; wv\)/i.test(navigator.userAgent);
 let telepitoEsemeny = null;
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); telepitoEsemeny = e; });
 window.addEventListener('appinstalled', () => { tarol('zarospapir:telepito', 'telepitve'); $('telepito').hidden = true; $('telepito-golyo').hidden = true; });
