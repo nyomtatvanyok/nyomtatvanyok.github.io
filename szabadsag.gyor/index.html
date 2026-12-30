@@ -360,6 +360,11 @@ function kerSor(k) { var p = ember(k.e); return [(k.sos ? SOSC : '') + '<b>' + e
 function cimke(t, h, c) { return '<tr><td height="3" style="height:3px;font-size:2px;line-height:3px;padding:0">&nbsp;</td></tr><tr><td bgcolor="' + h + '" style="' + BT + 'background:' + h + ';color:' + c + ';border-radius:3px;padding:2px 3px;font-size:13px;line-height:1.15;word-break:break-word">' + t + '</td></tr>'; }
 /* a levél naptára ugyanazokkal a színekkel, mint a felületen; a két héten kívüli nap: üres hely, keret nélkül */
 var TILTC = '#d3222a', HETVC = '#dcdbd5', OKC = '#3f8a37', VARC = '#ffc62e';
+/* születésnap jele: ugyanaz a rózsaszín torta jelvény, mint a Csapatnaptárban (képként, mert az Outlook mást nem rajzol ki) */
+var SZULH = '#fbd3e4', SZULC = '#b0125a';
+function torta(n) { return '<img src="cid:torta" width="' + n + '" height="' + n + '" alt="🎂" style="border:0;width:' + n + 'px;height:' + n + 'px;vertical-align:middle">'; }
+/* jelvény és szöveg egy vonalban: két cella, mert az Outlook a kép mellé lejjebb tenné a szöveget */
+function tortas(n, x, st) { return '<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="width:auto;border-collapse:collapse"><tr><td valign="middle" style="padding:0 ' + (n > 20 ? 8 : 4) + 'px 0 0;font-size:2px;line-height:1">' + torta(n) + '</td><td valign="middle" style="' + BT + st + 'padding:0"><b>' + x + '</b></td></tr></table>'; }
 function ketHet(lev) {
   var ma = S.ma, vegd = plusz(ma, 13), l = tart(plusz(ma, -((het(ma) + 6) % 7)), plusz(vegd, (7 - het(vegd)) % 7)), s = '', K = 'width:14.28%;border:1px solid #d9c4a0;';
   for (var i = 0; i < l.length; i += 7) s += '<tr>' + l.slice(i, i + 7).map(function (d) {
@@ -368,11 +373,11 @@ function ketHet(lev) {
     var fej = (mai ? 'Ma, ' : '') + (mai || +d.slice(8) === 1 ? HO[+d.slice(5, 7) - 1].slice(0, 3) + '. ' : '') + (+d.slice(8)) + '.';
     return '<td width="14%" height="68" valign="top" bgcolor="' + hs + '" style="' + K + 'height:68px;vertical-align:top;padding:3px;background:' + hs + '">' + tab('<tr><td' + (mai ? ' bgcolor="#7a3a0e"' : '') + ' style="' + BT + 'font-size:14px;line-height:1.2;padding:1px 3px;' + (mai ? 'background:#7a3a0e;color:#ffffff;border-radius:3px;font-weight:bold' : u || t ? 'color:#ffffff;font-weight:bold' : hv ? 'color:#5c5c57' : '') + '">' + fej + '</td></tr>' + (u ? cimke('<b>ünnep</b>' + (/^ünnep$/i.test(u.ok) ? '' : '<br>' + esc(u.ok)), TILTC, '#ffffff') : t ? cimke('<b>tiltott</b><br>' + esc(t.ok), TILTC, '#ffffff') : '') +
       (mn ? ezen(d, 'ok').map(function (k) { return cimke(esc(rovNev(ember(k.e).nev)), OKC, '#ffffff'); }).join('') + ezen(d, 'var').map(function (k) { return cimke(esc(rovNev(ember(k.e).nev)) + ' ?', VARC, '#5e3d00'); }).join('') : '') +
-      (lev.szul ? akt().filter(function (p) { return szulNap(p, d); }).map(function (p) { return cimke('🎂 ' + esc(rovNev(p.nev)), '#f3dfe8', '#6b1f45'); }).join('') : ''), 'table-layout:fixed;') + '</td>';
+      (lev.szul ? akt().filter(function (p) { return szulNap(p, d); }).map(function (p) { return cimke(tortas(18, esc(rovNev(p.nev)), 'font-size:13px;line-height:1.15;color:' + SZULC + ';'), SZULH, SZULC); }).join('') : ''), 'table-layout:fixed;') + '</td>';
   }).join('') + '</tr>';
   var jel = function (h, x) { return '<span style="background:' + h + ';border:1px solid #e7d3b0">&nbsp;&nbsp;&nbsp;</span>&nbsp;' + x + ' &nbsp; '; };
   return tab('<tr>' + ['H', 'K', 'Sze', 'Cs', 'P', 'Szo', 'V'].map(function (x) { return '<td width="14%" align="center" style="' + BT + 'width:14.28%;text-align:center;font-size:14px;padding:2px;color:#765638">' + x + '</td>'; }).join('') + '</tr>' + s, 'table-layout:fixed;') +
-    '<p style="' + BT + 'font-size:14px;line-height:1.5;color:#765638;margin:8px 0 0">' + jel(OKC, 'jóváhagyva') + jel(VARC, 'elbírálásra&nbsp;vár') + jel(TILTC, 'ünnep,&nbsp;tiltott&nbsp;nap') + jel(HETVC, 'hétvége') + (lev.szul ? jel('#f3dfe8', 'születésnap') : '') + '</p>';
+    '<p style="' + BT + 'font-size:14px;line-height:1.5;color:#765638;margin:8px 0 0">' + jel(OKC, 'jóváhagyva') + jel(VARC, 'elbírálásra&nbsp;vár') + jel(TILTC, 'ünnep,&nbsp;tiltott&nbsp;nap') + jel(HETVC, 'hétvége') + (lev.szul ? torta(15) + '&nbsp;születésnap' : '') + '</p>';
 }
 function levelReszek() {
   var ma = S.ma, vege = plusz(ma, 13), ok = S.kerelmek.filter(function (k) { return k.al === 'ok' && !ember(k.e).arch; }), szul = [];
@@ -398,12 +403,12 @@ function levelTest(lev, nev) {
   return levelKeret((nev ? '<p style="' + BT + 'font-size:19px;font-weight:bold;line-height:1.45;margin:0 0 8px">Kedves ' + esc(nev) + '!</p>' : '') + (szo ? '<p style="' + BT + 'font-size:17px;line-height:1.45;margin:0 0 20px">' + esc(szo).replace(/\n/g, '<br>') + '</p>' : '') +
     (lev.varo ? resz('Jóváhagyásra vár: ' + r.varo.length, li(r.varo, 'Nincs elbírálásra váró kérelem.')) : '') +
     (lev.ma ? resz('Ma szabadságon van', li(r.ma, 'Ma senki nincs szabadságon.')) : '') +
-    (lev.szul && r.szul.length ? resz('Születésnapok', sorok(r.szul.map(function (x) { return ['🎂 <b>' + esc(x.p.nev) + '</b>', x.d === S.ma ? '<b>ma</b>' : '<b>' + szep(x.d) + '</b> (' + NAPN[het(x.d)] + ')']; }))) : '') +
+    (lev.szul && r.szul.length ? resz('Születésnapok', sorok(r.szul.map(function (x) { return [tortas(24, esc(x.p.nev), 'font-size:16px;line-height:1.35;'), x.d === S.ma ? '<b>ma</b>' : '<b>' + szep(x.d) + '</b> (' + NAPN[het(x.d)] + ')']; }))) : '') +
     (lev.naptar ? resz('A következő 2 hét', ketHet(lev)) + resz('Szabadságok a következő 2 hétben', li(r.ketHet, 'Nincs jóváhagyott szabadság.')) : ''), OLDAL, 'Kérelmek megnyitása');
 }
 /* ===== KÖZÖS MAG VÉGE ===== */
 
-const LAP='e4c0e2526d29';
+const LAP='709499161e90';
 const API="https://script.google.com/macros/s/AKfycbwDV67fw_8zfo2asQhy6d9Zrjwq72E1EQZK8RRO4tlnGzJ0bC9dsrwxo5F6He39ByOY/exec",TK='szabadsag-gyor-kulcs';
 const $=i=>document.getElementById(i);
 let token=null,en=0,ful='',ho='',kezd=null,veg=null,uzenet='',hiba='',elut=null,igen=null,ki='',sajat=[],visszaKod=null,dsz=null,dlev=null,tev='',frissult=0,dolgozik=false,sos='',sosSz='',elfogadta=false,kapuban=false,neved=null,oda=false,varoD=[],alap='',valt=0;
@@ -556,7 +561,7 @@ lev(){dlev=dlev||JSON.parse(JSON.stringify(S.lev));const L=dlev,p=(k,s)=>`<label
  <section class="lap"><h2>Próbalevél</h2><p>Csak erre a címre megy ki, a mostani beállításokkal.</p><form id="proba" style="margin:0"><label style="flex:1 1 220px">E-mail-cím<input type="email" required name="cim" value="${esc(ember(en).mail)}"></label><button class="gomb v">Próbalevél küldése</button></form><div id="pu" aria-live="polite"></div></section></div>
  <div><h2>Így fog kinézni</h2><div class="level" id="level">${level()}</div></div></div>`}
 };
-function level(){const L=dlev,c=levCimek(L),nv=l=>l.map(p=>esc(p.nev)).join(', ');return `<div class="c">Tárgy: <b style="color:var(--kakao)">${esc(targySor(L.targy))}</b><br>Címzett: ${nv(c.to)||'nincs kiválasztva'}${c.cc.length?'<br>Másolat: '+nv(c.cc):''}</div><div class="t2">${levelTest(L,megszolit(L)).replace('cid:logo',LOGO)}</div>`}
+function level(){const L=dlev,c=levCimek(L),nv=l=>l.map(p=>esc(p.nev)).join(', ');return `<div class="c">Tárgy: <b style="color:var(--kakao)">${esc(targySor(L.targy))}</b><br>Címzett: ${nv(c.to)||'nincs kiválasztva'}${c.cc.length?'<br>Másolat: '+nv(c.cc):''}</div><div class="t2">${levelTest(L,megszolit(L)).replace('cid:logo',LOGO).replace(/cid:torta/g,'data:image/svg+xml,'+encodeURIComponent(TORTA.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ').replace(/<path/,'<circle cx="12" cy="12" r="12" fill="#d6196f"/><g fill="#fff" transform="translate(4 4) scale(.667)"><path').replace('</svg>','</g></svg>')))}</div>`}
 const LOGO=(getComputedStyle(document.querySelector('.logo')).backgroundImage.match(/url\("?([^")]+)/)||[])[1]||'';
 const levJel=()=>{$('levallapot').textContent=JSON.stringify(dlev)===JSON.stringify(S.lev)?'':'Nem mentett módosítás';$('level').innerHTML=level()};
 const szJel=()=>{$('szallapot').textContent=JSON.stringify(dsz)===JSON.stringify(S.sz)?'':'Nem mentett módosítás'};
