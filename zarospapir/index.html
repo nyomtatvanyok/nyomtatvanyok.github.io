@@ -10265,7 +10265,7 @@ const KAT_ALAP = {
   'g-zaro': 'Tedd a borítékba a kiírt összeget, válaszd ki a neved, és írd alá.',
   'g-zaro-tata': 'Írd be, <b>mennyi pénz került a borítékba</b>, és a <b>borravalót</b>. Utána válaszd ki a neved, és írd alá.',
   'g-ora': 'Írd be a mai munkaórákat.',
-  'zaras': 'Ha mindent kitöltöttél, nyomd meg a gombot. Ha valami hiányzik, a gép szól.'
+  'zaras': 'Ha mindent kitöltöttél, nyomd meg a gombot.'
 };
 const KAT_CIM = { 'g-rk-ent': 'Kártyás és Enterprise POS adatok (csak az Enterprise POS-os boltban)', 'g-zaro-tata': 'Boríték és borravaló (csak Tatabánya: ott nincs pénzszámolás)' };
 function katMentett() { try { const t = sugok[KAT_KULCS]; const j = t && t.szoveg ? JSON.parse(t.szoveg) : {}; return j && typeof j === 'object' ? j : {}; } catch (e) { return {}; } }
