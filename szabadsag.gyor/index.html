@@ -225,14 +225,11 @@ body>main:has(.terv){max-width:none;margin-inline:-.5vw}
 .dnapok button:hover{border-color:var(--barna)}.dnapok .hv{background:#dcdbd5;color:#5c5c57}.dnapok .u{background:#d3222a;border-color:#a3161d;color:#fff}.dnapok .k{background:var(--barna);border-color:var(--barna);color:#fff;font-weight:700}.dnapok button:disabled{opacity:.4;cursor:default}
 .ujd{display:inline-flex;align-items:center;gap:8px}.ujd b{font-size:24px;line-height:1}.ujd svg{width:22px;height:22px;fill:currentColor;stroke:none}
 .hofej{flex-direction:column;justify-content:center;gap:10px;margin:4px 0 16px}.hofej h2{text-align:center}
-.lapoz{display:flex;justify-content:center;gap:12px}
-.lapoz button{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:4px 20px;border:2px solid var(--barna);border-radius:999px;background:#fff;box-shadow:0 2px 8px rgba(122,58,14,.16);color:var(--barna);font:inherit;font-size:17px;font-weight:700;white-space:nowrap;cursor:pointer;transition:background .15s}
-.lapoz em{font-style:normal}.lapoz button:first-child{padding-left:5px}.lapoz button:last-child{padding-right:5px}
-.nyil{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--barna);transition:transform .15s}.nyil svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2.800;stroke-linecap:round;stroke-linejoin:round}
-.lapoz button:hover:not(:disabled){background:var(--krem)}.lapoz button:first-child:hover:not(:disabled) .nyil{transform:translateX(-3px)}.lapoz button:last-child:hover:not(:disabled) .nyil{transform:translateX(3px)}
-.lapoz button:disabled{opacity:.38;cursor:default;box-shadow:none}.lapoz button:focus-visible{outline:3px solid #c98a4b;outline-offset:1px}
-@media(max-width:699px){.lapoz{gap:6px}.lapoz em{display:none}.lapoz button{font-size:16px;min-height:44px;padding:4px 10px;gap:6px}.nyil{width:32px;height:32px}}
-@media(prefers-reduced-motion:reduce){.nyil,.lapoz button{transition:none}}
+.lapoz{display:flex;justify-content:center;gap:10px}
+.lapoz button{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:10px 18px;border:2px solid #e7d3b0;border-radius:12px;background:#fff;color:#4a2810;font:inherit;font-size:18px;font-weight:700;white-space:nowrap;cursor:pointer;transition:border-color .15s}
+.lapoz em{font-style:normal}.lapoz svg{width:26px;height:26px;flex:none;color:#8a4513}.lapoz button:first-child{padding-left:12px}.lapoz button:last-child{padding-right:12px}
+.lapoz button:hover:not(:disabled){border-color:#8a4513}.lapoz button:disabled{opacity:.4;cursor:default}.lapoz button:focus-visible{outline:3px solid #8a4513;outline-offset:2px}
+@media(max-width:699px){.lapoz{gap:6px}.lapoz em{display:none}.lapoz button{font-size:16px;min-height:48px;padding:6px 10px;gap:5px}.lapoz button:first-child{padding-left:6px}.lapoz button:last-child{padding-right:6px}.lapoz svg{width:22px;height:22px}}
 
 </style>
 </head>
@@ -398,7 +395,7 @@ function levelTest(lev, nev) {
 }
 /* ===== KÖZÖS MAG VÉGE ===== */
 
-const LAP='5bcbd41dd175';
+const LAP='55554f2ab59f';
 const API="https://script.google.com/macros/s/AKfycbwDV67fw_8zfo2asQhy6d9Zrjwq72E1EQZK8RRO4tlnGzJ0bC9dsrwxo5F6He39ByOY/exec",TK='szabadsag-gyor-kulcs';
 const $=i=>document.getElementById(i);
 let token=null,en=0,ful='',ho='',kezd=null,veg=null,uzenet='',hiba='',elut=null,igen=null,ki='',sajat=[],visszaKod=null,dsz=null,dlev=null,tev='',frissult=0,dolgozik=false,sos='',sosSz='',elfogadta=false,kapuban=false,neved=null,oda=false,varoD=[],alap='',valt=0;
@@ -483,9 +480,10 @@ const hoMas=n=>{const x=new Date(ho+'-01T00:00Z');x.setUTCMonth(x.getUTCMonth()+
 const hoLep=n=>{ho=hoMas(n)||ho};
 const mikor=m=>m?szepEv(m.slice(0,10))+' '+m.slice(11):'–';
 const FULEK={nyilt:[['uj','Új kérelem'],['terv','Csapatnaptár']],jov:[['dont','Kérelmek'],['terv','Csapatnaptár'],['uj','Új kérelem'],['emb','Dolgozók']],admin:[['dont','Kérelmek'],['uj','Új kérelem'],['terv','Csapatnaptár'],['emb','Dolgozók'],['tilt','Szabályok és tiltott napok'],['lev','Reggeli e-mail']]};
-/* hónaplapozó: a hónap neve mellett három gomb, mindig ugyanazon a helyen */
-const NYIL=b=>`<i class="nyil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${b?'M19 12H5.500M11.500 5.500L5 12l6.500 6.500':'M5 12h13.500M12.500 5.500L19 12l-6.500 6.500'}"/></svg></i>`;
-const hofej=()=>`<div class="hofej"><h2 aria-live="polite">${ho.slice(0,4)}. ${HO[+ho.slice(5)-1]}</h2><div class="lapoz"><button data-ho="-1"${hoMas(-1)?'':' disabled'}>${NYIL(1)}<span>Előző<em> hónap</em></span></button><button data-ho="ma"${ho===aktHo()?' disabled':''}><span>Aktuális<em> hónap</em></span></button><button data-ho="1"${hoMas(1)?'':' disabled'}><span>Következő<em> hónap</em></span>${NYIL(0)}</button></div></div>`;
+/* hónaplapozó: a zárós papír gombjai és ikonjai */
+const NYIL=b=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${b?'M15 5l-7 7 7 7':'M9 5l7 7-7 7'}" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const NAPT=`<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 10h17M8 3v4M16 3v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
+const hofej=()=>`<div class="hofej"><h2 aria-live="polite">${ho.slice(0,4)}. ${HO[+ho.slice(5)-1]}</h2><div class="lapoz"><button data-ho="-1"${hoMas(-1)?'':' disabled'}>${NYIL(1)}<span>Előző<em> hónap</em></span></button><button data-ho="ma"${ho===aktHo()?' disabled':''}>${NAPT}<span>Aktuális<em> hónap</em></span></button><button data-ho="1"${hoMas(1)?'':' disabled'}><span>Következő<em> hónap</em></span>${NYIL(0)}</button></div></div>`;
 const uz=()=>(uzenet?`<div class="uz j">${esc(uzenet)}</div>`:'')+(hiba?`<div class="uz h">${esc(hiba)}</div>`:'');
 const jelT='<span><i class="ju"></i>ünnep, tiltott nap</span><span><i class="jh"></i>hétvége</span>';
 const CIM={ok:['j','Jóváhagyva'],var:['f','Elbírálásra vár'],nem:['h','Elutasítva']};
