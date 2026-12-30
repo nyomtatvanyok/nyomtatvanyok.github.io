@@ -2176,6 +2176,41 @@ html.bill-nyitva .telepito-golyo, html.gorgetve .telepito-golyo, body:has(#nev-p
 .betolto-gyuru .betolto-szazalek { position: static; }
 @media (max-height: 600px) { .betolto-kartya .ceruza-keret { --cs: .56; } }
 
+/* Területek */
+.ter-al{margin:0 0 10px;color:#6b5a48;font-size:15.5px;line-height:1.45}
+.ter-uj{display:flex;gap:8px;margin-bottom:12px}.ter-uj input{flex:1;min-width:0}
+.ter-lista{display:grid;gap:12px}
+.ter-csop{border:2px solid #e8dccb;border-radius:16px;background:#fff;overflow:hidden}
+.ter-csop.nincs{border-style:dashed;background:#fbf6ec}
+.ter-fej{display:flex;align-items:center;gap:8px;padding:10px 12px;background:#f6eadb;border-bottom:1px solid #e8dccb}
+.ter-csop.nincs .ter-fej{background:transparent}
+.ter-fej b{flex:1;font-size:17px;color:#5a2d0c}.ter-fej small{color:#7a5a3a;font-weight:700;white-space:nowrap}
+.ter-fej input{flex:1;min-width:0;font:700 16px inherit;padding:6px 10px;min-height:38px}
+.ter-ikon{width:38px;height:38px;min-height:0;padding:0;border-radius:10px;border:1px solid #e0cdb5;background:#fff;color:#7a3b10;display:grid;place-items:center;cursor:pointer;flex:none}
+.ter-ikon svg{width:20px;height:20px}.ter-ikon.kuka{color:#c62828;border-color:#f3c1c1;background:#fff5f5}
+.ter-bolt{display:flex;align-items:center;gap:10px;padding:8px 12px;border-top:1px solid #f1e6d6}
+.ter-bolt:first-of-type{border-top:0}
+.ter-bolt span{flex:1;font-weight:600;font-size:15.5px}
+.ter-bolt span small{display:inline-block;margin-left:6px;font-size:12px;font-weight:700;color:#8a6a4a;background:#f3ece2;border-radius:999px;padding:1px 7px}
+.ter-bolt select{max-width:48%;min-height:38px;font-size:14.5px;padding:4px 8px}
+.ter-ures{padding:10px 12px;color:#8a6a4a;font-size:14.5px}
+.ter-gombok{display:flex;gap:10px;justify-content:flex-end;margin-top:14px;position:sticky;bottom:0;background:#fff;padding-top:10px}
+/* területek a bolt listákban */
+.kereso-lista li.kereso-terulet{cursor:default;background:none !important;padding:10px 14px 3px;font:800 12.5px var(--szoveg);letter-spacing:.06em;text-transform:uppercase;color:#8a5a2b}
+.ku-terulet{grid-column:1/-1;display:flex;align-items:center;gap:10px;width:100%;margin-top:6px;padding:6px 10px;border:0;border-radius:10px;background:#f6eadb;color:#5a2d0c;font:800 13.5px var(--szoveg);letter-spacing:.04em;text-transform:uppercase;text-align:left;cursor:pointer;min-height:40px}
+.ku-terulet:first-child{margin-top:0}
+.ku-terulet i{width:20px;height:20px;border:2px solid #9b7a55;border-radius:5px;background:#fff;flex:none;display:grid;place-items:center;font-style:normal;font-size:13px;line-height:1;color:#fff}
+.ku-terulet.mind i{background:#7a3b10;border-color:#7a3b10}.ku-terulet.mind i::before{content:'✓'}
+.ku-terulet.resz i{background:#fff}.ku-terulet.resz i::before{content:'';width:10px;height:3px;background:#7a3b10;border-radius:2px}
+.ku-terulet small{margin-left:auto;font-weight:700;text-transform:none;letter-spacing:0;color:#7a5a3a}
+.ku-terulet[hidden]{display:none}
+.bk-lista li.bk-terulet{padding:6px 12px 2px;font:800 12px var(--szoveg);letter-spacing:.06em;text-transform:uppercase;color:#8a5a2b;background:none;border:0}
+.qrn-terulet{grid-column:1/-1;margin:8px 2px 2px;font:800 12.5px var(--szoveg);letter-spacing:.06em;text-transform:uppercase;color:#8a5a2b}
+.qrn-terulet[hidden]{display:none}
+.vf-terulet{flex:none;align-self:center;font:800 11.5px var(--szoveg);letter-spacing:.06em;text-transform:uppercase;color:#8a5a2b;padding:0 2px 0 8px}
+.zt-hiany-lista li.zt-hiany-terulet{display:block;border:0;background:none;padding:8px 4px 0;font:800 12.5px var(--szoveg);letter-spacing:.06em;text-transform:uppercase;color:#8a5a2b}
+.jv-terulet{margin:6px 2px 0;font:800 12.5px var(--szoveg);letter-spacing:.06em;text-transform:uppercase;color:#8a5a2b}
+#riport-lista li.riport-terulet{display:block;padding:12px 4px 2px;border:0;background:none;font:800 12.5px var(--szoveg);letter-spacing:.06em;text-transform:uppercase;color:#8a5a2b}
 /* Előző zárások részletes javítása */
 .jv-al{margin:0 0 8px;color:#6b5a48;font-size:15.5px;line-height:1.45}
 .jv-cimke{display:block;font-weight:800;font-size:15px;color:#5a2d0c;margin:8px 0 6px}
@@ -2348,6 +2383,7 @@ window.ceruzaLap = function (keret) {
     </div></div>
     <div class="menu-blokk"><p class="menu-csoport">Üzletek és dolgozók</p><div class="gombsor">
         <button type="button" class="gomb-2 menu-kartya" id="szerk-bolt"><span class="menu-ikon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="menu-szoveg"><b>Üzletbeállítások</b><small>Kassza, váltópénz, dolgozók</small></span><svg class="menu-nyil" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button type="button" class="gomb-2 menu-kartya" id="szerk-teruletek"><span class="menu-ikon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3L3 6v15l6-3 6 3 6-3V3l-6 3-6-3zM9 3v15M15 6v15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="menu-szoveg"><b>Területek</b><small>Boltok területekbe sorolva</small></span><svg class="menu-nyil" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         <button type="button" class="gomb-2 menu-kartya" id="szerk-boltok"><span class="menu-ikon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9 4.5 4h15L21 9M3 9v1a3 3 0 0 0 6 0V9M9 9v1a3 3 0 0 0 6 0V9M15 9v1a3 3 0 0 0 6 0V9M5 12.5V21h14v-8.5M10 21v-5h4v5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="menu-szoveg"><b>Üzletlista</b><small>Aktív, hamarosan nyíló, rejtett</small></span><svg class="menu-nyil" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         <button type="button" class="gomb-2 menu-kartya" id="szerk-qrnyomt"><span class="menu-ikon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6M6 14h12v8H6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="menu-szoveg"><b>QR-kódok nyomtatása</b><small>8 kód egy A/4-es lapon</small></span><svg class="menu-nyil" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         <button type="button" class="gomb-2 menu-kartya" id="szerk-kategoria"><span class="menu-ikon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="menu-szoveg"><b>Kitöltési útmutató</b><small>Súgók a dolgozóknak</small></span><svg class="menu-nyil" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -2835,6 +2871,19 @@ window.ceruzaLap = function (keret) {
 <div class="belepo-ablak" id="zr-ablak" hidden role="dialog" aria-modal="true" aria-labelledby="vf-r-bolt">
   <div class="belepo-kartya kezelo-kartya zr-kartya" id="zr-kartya">
     <button type="button" class="bezar-x" id="zr-x" aria-label="Ablak bezárása"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+  </div>
+</div>
+<div class="belepo-ablak" id="ter-ablak" hidden role="dialog" aria-modal="true" aria-labelledby="ter-cim">
+  <div class="belepo-kartya kezelo-kartya ter-kartya">
+    <button type="button" class="bezar-x" id="ter-x" aria-label="Ablak bezárása">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+    </button>
+    <div class="belepo-fej"><h3 id="ter-cim">Területek</h3></div>
+    <p class="ter-al">Add meg, melyik bolt melyik területhez tartozik. A programban minden bolt lista területenként jelenik meg: a területek ABC-sorrendben, azon belül a boltok is.</p>
+    <div class="ter-uj"><input type="text" id="ter-uj-nev" maxlength="40" placeholder="Új terület neve" autocomplete="off" aria-label="Új terület neve"><button type="button" class="gomb-2" id="ter-uj-gomb">+ Új terület</button></div>
+    <p class="hiba" id="ter-hiba" hidden></p>
+    <div class="ter-lista" id="ter-lista"></div>
+    <div class="ter-gombok"><button type="button" class="gomb-2" id="ter-megse">Mégse</button><button type="button" class="gomb-fo" id="ter-ment">Mentés</button></div>
   </div>
 </div>
 <div class="belepo-ablak" id="jv-ablak" hidden role="dialog" aria-modal="true" aria-labelledby="jv-cim">
@@ -5767,6 +5816,20 @@ const BOLTOK = ['Oroszlány','Tatabánya','Bp, Bécsi út','Bp, Kőris utca','Du
   'Bp, Gazdagrét','Bp, Rózsakert','Szhely, Fő tér','Szhely, Király','Szhely, Szűrcsapó','Szhely, Tesco','Győr, Arany','Győr, Bercsényi Liget',
   'Győr, ETO Park','Győr, Pláza','Győr, Interspar','Győr, Rónay','Győr, Vásárcsarnok','Balatonfüred','Sopron, Ágfalvi út',
   'Sopron, Buszpályaudvar','Sopron, Tesco','Móvár, Magyar utca','Móvár, Kossuth utca'].sort((a, b) => a.localeCompare(b, 'hu'));
+/* Területek: a szerkesztő adja meg, melyik bolt melyik területhez tartozik. Minden bolt lista így rendez: terület ABC, azon belül bolt ABC. */
+const TERULET = new Map(), TERULET_NELKUL = 'Terület nélkül';
+function teruletFrissit() {
+  TERULET.clear();
+  try { const t = typeof sugok !== 'undefined' && sugok['bolt-teruletek']; const j = t && t.szoveg ? JSON.parse(t.szoveg) : null;
+    if (j && j.t && typeof j.t === 'object') Object.entries(j.t).forEach(([b, n]) => { if (BOLTOK.includes(b) && typeof n === 'string' && n.trim()) TERULET.set(b, n.trim()); }); } catch (e) {}
+}
+function boltTerulet(b) { return TERULET.get(b) || TERULET_NELKUL; }
+function vanTerulet() { return TERULET.size > 0; }
+function teruletCsoportok(lista) {   /* [[terület, [bolt…]]…]: a területek ABC-ben (a „Terület nélkül” a végén), azon belül a boltok ABC-ben */
+  const m = new Map(); lista.forEach(b => { const t = boltTerulet(b); if (!m.has(t)) m.set(t, []); m.get(t).push(b); });
+  return [...m.entries()].sort(([a], [b]) => (a === TERULET_NELKUL) - (b === TERULET_NELKUL) || a.localeCompare(b, 'hu')).map(([t, l]) => [t, l.sort((x, y) => x.localeCompare(y, 'hu'))]);
+}
+function teruletSorrend(lista) { return teruletCsoportok(lista).flatMap(([, l]) => l); }
 // Kódból elindított boltok: aktívak lesznek, amíg a szerkesztő a „Boltok és QR-kódok” ablakban egyszer el nem menti a saját döntését róluk.
 const KODBOL_INDITVA = ['Budakalász'];
 // Később indított boltok (2026.12.): a mentett listában már szerepelnek, ezért külön jelölővel indulnak („ellenorzott2”).
@@ -7458,7 +7521,7 @@ let aktivIndex = -1, latszo = [];
 function listaRajz() {
   const q = ekezetNelkul(kInput.value.trim());
   const illik = b => !REJTETT.has(b) && !TOROLT.has(b) && (!q || ekezetNelkul(b).includes(q));
-  const fent = BOLTOK.filter(b => KESZ.has(b) && illik(b)), lent = BOLTOK.filter(b => !KESZ.has(b) && illik(b));   // aktívak fent, „Hamarosan” lent, mindkettő ABC-ben
+  const fent = teruletSorrend(BOLTOK.filter(b => KESZ.has(b) && illik(b))), lent = teruletSorrend(BOLTOK.filter(b => !KESZ.has(b) && illik(b)));   // aktívak fent, „Hamarosan” lent; területenként, azon belül ABC-ben
   latszo = fent.concat(lent);
   lista.textContent = '';
   if (!latszo.length) { const li = document.createElement('li'); li.className = 'kereso-nincs'; li.textContent = 'Nincs ilyen üzlet'; li.setAttribute('aria-disabled', 'true'); lista.appendChild(li); aktivIndex = -1; return; }
@@ -7470,6 +7533,7 @@ function listaRajz() {
   }
   latszo.forEach((b, i) => {
     if (i === fent.length && fent.length) { const v = document.createElement('li'); v.className = 'kereso-elvalaszto'; v.setAttribute('role', 'presentation'); v.textContent = 'Hamarosan'; lista.appendChild(v); }
+    if (vanTerulet() && i < fent.length && (i === 0 || boltTerulet(fent[i - 1]) !== boltTerulet(b))) { const v = document.createElement('li'); v.className = 'kereso-terulet'; v.setAttribute('role', 'presentation'); v.textContent = boltTerulet(b); lista.appendChild(v); }
     const li = document.createElement('li');
     li.setAttribute('role', 'option'); li.id = 'opt-' + i; li.className = 'jeles';
     const sz = document.createElement('span'); sz.textContent = b; li.appendChild(sz);
@@ -8735,6 +8799,7 @@ function aktivMento(sz) {   // levágott JSON: a teljes tömböket kimentjük be
   return j;
 }
 function aktivFrissit() {   // az aktív boltok listája a szerverről (a szerkesztő állítja)
+  teruletFrissit();
   const t = sugok['aktiv-boltok'];
   if (!t || !t.szoveg) return;
   try {
@@ -9793,12 +9858,12 @@ const BK_CSOPORTOK = [['aktiv', 'Aktív üzletek'], ['hamarosan', 'Hamarosan'], 
 function bkRajz(kiemelt) {   // minden bolt: Aktív / Hamarosan / Rejtve – csoportonként, ABC-sorrendben, elválasztva
   const ul = $('bk-lista'), gorgetes = ul.scrollTop; ul.textContent = '';
   BK_CSOPORTOK.forEach(([csop, cim]) => {
-    const tagok = BOLTOK.filter(b => bkUj.get(b) === csop).sort((a, b) => a.localeCompare(b, 'hu'));
+    const tagok = teruletSorrend(BOLTOK.filter(b => bkUj.get(b) === csop));
     if (!tagok.length) return;
     const h = document.createElement('li'); h.className = 'bk-csoport bk-csoport-' + csop; h.setAttribute('role', 'presentation');
     h.innerHTML = '<span></span><span class="bk-db"></span>'; h.firstChild.textContent = cim; h.lastChild.textContent = tagok.length + ' üzlet';
     ul.appendChild(h);
-    tagok.forEach((b, i) => bkSor(ul, b, i, kiemelt));
+    tagok.forEach((b, i) => { if (vanTerulet() && (i === 0 || boltTerulet(tagok[i - 1]) !== boltTerulet(b))) { const t = document.createElement('li'); t.className = 'bk-terulet'; t.setAttribute('role', 'presentation'); t.textContent = boltTerulet(b); ul.appendChild(t); } bkSor(ul, b, i, kiemelt); });
   });
   ul.scrollTop = gorgetes;
   const ki = kiemelt && ul.querySelector('li.bk-kiemelt');
@@ -10079,8 +10144,7 @@ let qrnHelyek = Array(8).fill(null);   /* az oldal újratöltésekor üres lappa
 try { localStorage.removeItem('zarospapir:qr-lap'); } catch (e) {}
 const qrnKepek = new Map();   // bolt → kész kártya képe (PNG adat-URL)
 let qrnMost = -1, qrnElozo = null;
-function qrnBoltok() { return BOLTOK.filter(b => KESZ.has(b) && !TOROLT.has(b) && (szerkAdmin || vezetoBoltok.includes(b))).sort(   // csak a belépett felhasználóhoz rendelt boltok (az admin mindet látja)
-  (a, b) => a.localeCompare(b, 'hu')); }
+function qrnBoltok() { return teruletSorrend(BOLTOK.filter(b => KESZ.has(b) && !TOROLT.has(b) && (szerkAdmin || vezetoBoltok.includes(b)))); }   // csak a belépett felhasználóhoz rendelt boltok (az admin mindet látja), területenként
 function qrnRajz() {
   const lap = $('qrn-lap'); lap.textContent = '';
   qrnHelyek.forEach((b, i) => {
@@ -10096,7 +10160,8 @@ function qrnRajz() {
 }
 function qrnValaszt(i) {
   qrnMost = i; const most = qrnHelyek[i], l = $('qrn-v-lista'); l.textContent = '';
-  qrnBoltok().forEach(b => {
+  qrnBoltok().forEach((b, i, o) => {
+    if (vanTerulet() && (i === 0 || boltTerulet(o[i - 1]) !== boltTerulet(b))) l.appendChild(Object.assign(document.createElement('p'), { className: 'qrn-terulet', textContent: boltTerulet(b) }));
     const g = document.createElement('button'); g.type = 'button'; g.className = 'gomb-2' + (b === most ? ' most' : ''); g.textContent = b;
     g.addEventListener('click', () => { qrnHelyek[qrnMost] = b; qrnVZar(); qrnRajz(); });
     l.appendChild(g);
@@ -10107,7 +10172,8 @@ function qrnValaszt(i) {
 }
 function qrnVSzur() {   // keresés a bolt nevében (ékezet és kis/nagybetű nélkül)
   const q = ekezetNelkul($('qrn-v-kereso').value.trim()); let db = 0;
-  [...$('qrn-v-lista').children].forEach(g => { const ok = !q || ekezetNelkul(g.textContent).includes(q); g.hidden = !ok; if (ok) db++; });
+  [...$('qrn-v-lista').children].filter(g => g.tagName === 'BUTTON').forEach(g => { const ok = !q || ekezetNelkul(g.textContent).includes(q); g.hidden = !ok; if (ok) db++; });
+  terFejFrissit($('qrn-v-lista'), '.qrn-terulet');
   $('qrn-v-nincs').hidden = db > 0;
 }
 $('qrn-v-kereso').addEventListener('input', qrnVSzur);
@@ -10337,8 +10403,9 @@ $('boltok-urlap').addEventListener('submit', async e => {
 let boltUjAlap = '';
 // Legördülő listák boltjai a szokásos csoportokban: Aktív boltok / Hamarosan / Rejtve, csoportonként ABC-sorrendben
 function boltCsoportokba(sel, lista) {
-  [['Aktív üzletek', b => KESZ.has(b)], ['Hamarosan', b => !KESZ.has(b) && !REJTETT.has(b)], ['Rejtve', b => !KESZ.has(b) && REJTETT.has(b)]].forEach(([cim, f]) => {
-    const tagok = lista.filter(f).sort((a, b) => a.localeCompare(b, 'hu')); if (!tagok.length) return;
+  const aktiv = vanTerulet() ? teruletCsoportok(lista.filter(b => KESZ.has(b))).map(([t, l]) => [t, b => l.includes(b)]) : [['Aktív üzletek', b => KESZ.has(b)]];
+  aktiv.concat([['Hamarosan', b => !KESZ.has(b) && !REJTETT.has(b)], ['Rejtve', b => !KESZ.has(b) && REJTETT.has(b)]]).forEach(([cim, f]) => {
+    const tagok = teruletSorrend(lista.filter(f)); if (!tagok.length) return;
     const g = document.createElement('optgroup'); g.label = `${cim} (${tagok.length})`;
     tagok.forEach(b => { const o = document.createElement('option'); o.value = b; o.textContent = b; g.appendChild(o); });
     sel.appendChild(g);
@@ -10366,7 +10433,7 @@ $('bolt-ablak-valaszto').addEventListener('change', () => {
 });
 
 /* --- Beállítások átvétele másik boltból (sablon): magyarázatok + képek, kasszák, gépek, pénztárgép típusa, képletek; dolgozók nélkül --- */
-function sugoMezoKulcsok() { return Object.keys(sugoCimek).filter(k => !/^(s-|k-|b-)/.test(k) && k !== 'aktiv-boltok'); }
+function sugoMezoKulcsok() { return Object.keys(sugoCimek).filter(k => !/^(s-|k-|b-)/.test(k) && k !== 'aktiv-boltok' && k !== 'bolt-teruletek'); }
 function boltnakVanBeallitasa(b) {
   return !!sugok[boltBeallKulcs(b)] || sugoMezoKulcsok().some(k => sugoAdat(k, b)) || Object.keys(sugok).some(k => k.startsWith('k-' + boltSlug(b) + '-'));
 }
@@ -10898,7 +10965,7 @@ function belepettBe(d) {   // a szerver válasza alapján: a vezető csak nézhe
   if (szerkSzerep === 'vezető') vezetoBe(d.nev || d.email); else szerkesztoBe(d.nev || d.email, d.admin);
 }
 function savGombok(vezeto) {
-  ['szerk-bolt', 'szerk-boltok', 'szerk-kategoria', 'szerk-sugok'].forEach(i => { $(i).hidden = vezeto; });
+  ['szerk-bolt', 'szerk-boltok', 'szerk-teruletek', 'szerk-kategoria', 'szerk-sugok'].forEach(i => { $(i).hidden = vezeto; });
   $('szerk-sav-leiras').hidden = vezeto;
   document.querySelector('#szerk-sav .monogram').textContent = vezeto ? 'V' : 'SZ';
   document.querySelector('#szerk-sav .szerep').textContent = vezeto ? 'Vezető' : 'Szerkesztő';
@@ -11031,8 +11098,9 @@ function riportLista() {
   $('riport-info').innerHTML = '';
   if (d.kuldo) { $('riport-info').append('A levelek innen mennek: '); const b = document.createElement('b'); b.textContent = d.kuldo; $('riport-info').append(b, '. '); }
   if (d.kvota != null) $('riport-info').append(`Ma még ${d.kvota} címzettnek tud levelet küldeni.`);
-  const boltok = [MINDEN_BOLT].concat([HAJNALI, HIANYZO], BOLTOK.filter(b => !TOROLT.has(b) && (aktivAdat.boltok.includes(b) || (d.boltok[b] || []).length)));
-  boltok.forEach(b => {
+  const boltok = [MINDEN_BOLT].concat([HAJNALI, HIANYZO], teruletSorrend(BOLTOK.filter(b => !TOROLT.has(b) && (aktivAdat.boltok.includes(b) || (d.boltok[b] || []).length))));
+  boltok.forEach((b, bi) => {
+    if (bi > 2 && vanTerulet() && (bi === 3 || boltTerulet(boltok[bi - 1]) !== boltTerulet(b))) { const t = document.createElement('li'); t.className = 'riport-terulet'; t.textContent = boltTerulet(b); ul.appendChild(t); }
     const cimek = b === MINDEN_BOLT ? d.minden : b === HAJNALI ? (d.hajnali || []) : b === HIANYZO ? (d.hianyzo || []) : (d.boltok[b] || []);
     const li = document.createElement('li'); if (b === MINDEN_BOLT || b === HAJNALI || b === HIANYZO) li.className = 'minden';
     const ki = document.createElement('div'); ki.className = 'ki';
@@ -11356,9 +11424,10 @@ function ztIdo(ms) { const d = new Date(ms); const k = n => String(n).padStart(2
 function ztSajat(b) { return szerkSzerep !== 'vezető' || vezetoBoltok.includes(b); }
 function ztCsoportok() {   // a zárások boltjai a szokásos csoportokban (új bolt automatikusan bekerül): [[csoport, [bolt…]]…]
   const boltok = [...new Set([...ztAdat.map(z => z.bolt), ...KESZ])].filter(ztSajat);   // az aktív boltok akkor is látszanak, ha még nincs zárásuk
-  return [['Aktív üzletek', b => KESZ.has(b)], ['Hamarosan', b => !KESZ.has(b) && BOLTOK.includes(b) && !REJTETT.has(b) && !TOROLT.has(b)],
-    ['Rejtve', b => !KESZ.has(b) && REJTETT.has(b) && !TOROLT.has(b)], ['Egyéb', b => !KESZ.has(b) && (!BOLTOK.includes(b) || TOROLT.has(b))]]
-    .map(([cim, f]) => [cim, boltok.filter(f).sort((a, b) => a.localeCompare(b, 'hu'))]).filter(([, l]) => l.length);
+  const aktiv = vanTerulet() ? teruletCsoportok(boltok.filter(b => KESZ.has(b))).map(([t, l]) => [t, b => l.includes(b)]) : [['Aktív üzletek', b => KESZ.has(b)]];
+  return aktiv.concat([['Hamarosan', b => !KESZ.has(b) && BOLTOK.includes(b) && !REJTETT.has(b) && !TOROLT.has(b)],
+    ['Rejtve', b => !KESZ.has(b) && REJTETT.has(b) && !TOROLT.has(b)], ['Egyéb', b => !KESZ.has(b) && (!BOLTOK.includes(b) || TOROLT.has(b))]])
+    .map(([cim, f]) => [cim, teruletSorrend(boltok.filter(f))]).filter(([, l]) => l.length);
 }
 function ztValaszto() {   // boltonként hány zárás van, csoportosítva (a választott bolt megmarad)
   const sel = $('zt-bolt'), regi = sel.value, db = b => ztAdat.filter(z => z.bolt === b).length;
@@ -11533,7 +11602,7 @@ function ztElsoNap(b) {   // a bolt első zárásának napja („2026.12.15.”)
 function ztHianyRajz() {
   if (!$('zt-hiany-nap').options.length) ztHianyNapok();
   const d = $('zt-hiany-nap').value, ma = d === ztNapDatum(0);
-  const aktiv = [...KESZ].filter(b => !REJTETT.has(b) && !TOROLT.has(b) && ztSajat(b)).sort((a, b) => a.localeCompare(b, 'hu'));
+  const aktiv = teruletSorrend([...KESZ].filter(b => !REJTETT.has(b) && !TOROLT.has(b) && ztSajat(b)));
   const nincs = aktiv.filter(b => !ztAdat.some(z => z.bolt === b && z.datum === d));
   // csak az első beküldött zárás utáni napokon hiányozhat zárás (aki még el sem kezdte, vagy később kezdte, annak nem hiányzik)
   const nemIndult = nincs.filter(b => { const e = ztElsoNap(b); return !e || e > d; }), indult = nincs.filter(b => !nemIndult.includes(b));
@@ -11545,7 +11614,8 @@ function ztHianyRajz() {
     n.textContent = `${cim} (${lista.length})`; sm.textContent = lista.join(' · '); li.append(n, sm); ul.appendChild(li); };
   const zarvaSor = () => { szurkeSor('Zárva tartott', zarva); szurkeSor('Ezen a napon még nem használta a rendszert', nemIndult); };
   if (!hiany.length) { const li = document.createElement('li'); li.className = 'ok'; li.textContent = '✓ Ezen a napon minden nyitva tartó üzlet elkészítette a zárást.'; ul.appendChild(li); zarvaSor(); return; }
-  hiany.forEach(b => {
+  hiany.forEach((b, i) => {
+    if (vanTerulet() && (i === 0 || boltTerulet(hiany[i - 1]) !== boltTerulet(b))) { const t = document.createElement('li'); t.className = 'zt-hiany-terulet'; t.textContent = boltTerulet(b); ul.appendChild(t); }
     const li = document.createElement('li'), n = document.createElement('b'), sm = document.createElement('small');
     n.textContent = b;
     const utolso = ztAdat.filter(z => z.bolt === b && z.datum < d).sort((x, y) => (y.datum > x.datum ? 1 : -1))[0];
@@ -11599,6 +11669,88 @@ $('szerk-nyitva').addEventListener('click', () => {   /* saját „Nyitvatartás
     else if (Date.now() - t0 > 20000) clearInterval(v);
   }, 150);
 });
+function terFejFrissit(doboz, fejSel) {
+  doboz.querySelectorAll(fejSel).forEach(f => {
+    const ib = [...doboz.querySelectorAll('input')].filter(i => i.dataset.ter === f.dataset.ter), lat = ib.filter(i => !i.closest('label').hidden), db = ib.filter(i => i.checked).length;
+    f.hidden = !lat.length; f.classList.toggle('mind', db > 0 && db === ib.length); f.classList.toggle('resz', db > 0 && db < ib.length);
+    const sm = f.querySelector('small'); if (sm) sm.textContent = `${db} / ${ib.length}`;
+  });
+  if (fejSel === '.qrn-terulet') { let fej = null, van = false; [...doboz.children].forEach(c => { if (c.matches(fejSel)) { if (fej) fej.hidden = !van; fej = c; van = false; } else if (!c.hidden) van = true; }); if (fej) fej.hidden = !van; }
+}
+/* --- Területek szerkesztése (szerkesztő, admin) --- */
+let terUj = new Map(), terNevek = [], terSzerk = '', terElozo = null;
+function terNyit() {
+  terElozo = document.activeElement; teruletFrissit();
+  terUj = new Map(BOLTOK.filter(b => !TOROLT.has(b)).map(b => [b, TERULET.get(b) || '']));
+  terNevek = [...new Set([...TERULET.values()])]; terSzerk = ''; $('ter-hiba').hidden = true; $('ter-uj-nev').value = '';
+  terRajz(); $('ter-ablak').hidden = false; $('ter-x').focus();
+}
+function terZar() { $('ter-ablak').hidden = true; if (terElozo && terElozo.isConnected) terElozo.focus(); }
+function terHiba(t) { $('ter-hiba').textContent = t; $('ter-hiba').hidden = !t; }
+const TER_CERUZA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4zM13.5 6.5l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const TER_PIPA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function terRajz() {
+  const d = $('ter-lista'); d.textContent = '';
+  const nevek = terNevek.slice().sort((a, b) => a.localeCompare(b, 'hu'));
+  nevek.concat(['']).forEach(nev => {
+    const boltok = [...terUj.entries()].filter(([, t]) => t === nev).map(([b]) => b).sort((a, b) => a.localeCompare(b, 'hu'));
+    if (!nev && !boltok.length && nevek.length) return;
+    const cs = document.createElement('section'); cs.className = 'ter-csop' + (nev ? '' : ' nincs');
+    const f = document.createElement('div'); f.className = 'ter-fej';
+    if (nev && terSzerk === nev) {
+      const inp = document.createElement('input'); inp.type = 'text'; inp.value = nev; inp.maxLength = 40; inp.setAttribute('aria-label', 'A terület új neve');
+      const ok = document.createElement('button'); ok.type = 'button'; ok.className = 'ter-ikon'; ok.innerHTML = TER_PIPA; ok.setAttribute('aria-label', 'Átnevezés kész');
+      const kesz = () => { const uj = inp.value.trim(); if (!uj) return terHiba('A terület neve nem lehet üres.'); if (uj !== nev && terNevek.some(n => n.toLowerCase() === uj.toLowerCase())) return terHiba('Ilyen nevű terület már van.');
+        terNevek = terNevek.map(n => n === nev ? uj : n); terUj.forEach((t, b) => { if (t === nev) terUj.set(b, uj); }); terSzerk = ''; terHiba(''); terRajz(); };
+      ok.addEventListener('click', kesz); inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); kesz(); } if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); terSzerk = ''; terRajz(); } });
+      f.append(inp, ok); setTimeout(() => inp.focus(), 0);
+    } else {
+      const b = document.createElement('b'); b.textContent = nev || TERULET_NELKUL; const sm = document.createElement('small'); sm.textContent = boltok.length + ' bolt'; f.append(b, sm);
+      if (nev) {
+        const at = document.createElement('button'); at.type = 'button'; at.className = 'ter-ikon'; at.innerHTML = TER_CERUZA; at.dataset.tipp = 'Átnevezés'; at.setAttribute('aria-label', nev + ' átnevezése');
+        at.addEventListener('click', () => { terSzerk = nev; terRajz(); });
+        const k = document.createElement('button'); k.type = 'button'; k.className = 'ter-ikon kuka'; k.innerHTML = KUKA; k.dataset.tipp = 'Törlés'; k.setAttribute('aria-label', nev + ' törlése');
+        k.addEventListener('click', () => kerdez('Biztosan törölni akarod ezt a területet?', 'Ezt a területet törlöd:', nev,
+          [boltok.length ? `A boltjai (${boltok.length} db) a „${TERULET_NELKUL}” csoportba kerülnek, a boltok nem törlődnek.` : 'Ebben a területben nincs bolt.', 'A törlés a „Mentés” gombbal lesz végleges.'],
+          'Igen, törlöm', () => { terNevek = terNevek.filter(n => n !== nev); terUj.forEach((t, b) => { if (t === nev) terUj.set(b, ''); }); terRajz(); }));
+        f.append(at, k);
+      }
+    }
+    cs.appendChild(f);
+    if (!boltok.length) cs.appendChild(Object.assign(document.createElement('p'), { className: 'ter-ures', textContent: 'Még nincs bolt ebben a területben. Lent, a boltok mellett választhatod ki.' }));
+    boltok.forEach(b => {
+      const r = document.createElement('div'); r.className = 'ter-bolt';
+      const n = document.createElement('span'); n.textContent = b;
+      if (!KESZ.has(b)) { const sm = document.createElement('small'); sm.textContent = REJTETT.has(b) ? 'rejtve' : 'hamarosan'; n.appendChild(sm); }
+      const sel = document.createElement('select'); sel.setAttribute('aria-label', b + ' területe');
+      sel.add(new Option('– ' + TERULET_NELKUL + ' –', '')); nevek.forEach(t => sel.add(new Option(t, t))); sel.value = nev;
+      sel.addEventListener('change', () => { terUj.set(b, sel.value); terRajz(); });
+      r.append(n, sel); cs.appendChild(r);
+    });
+    d.appendChild(cs);
+  });
+}
+$('ter-uj-gomb').addEventListener('click', () => {
+  const n = $('ter-uj-nev').value.trim();
+  if (!n) { terHiba('Írd be az új terület nevét.'); $('ter-uj-nev').focus(); return; }
+  if (n === TERULET_NELKUL || terNevek.some(x => x.toLowerCase() === n.toLowerCase())) { terHiba('Ilyen nevű terület már van.'); return; }
+  terNevek.push(n); $('ter-uj-nev').value = ''; terHiba(''); terRajz();
+});
+$('ter-uj-nev').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('ter-uj-gomb').click(); } });
+$('ter-x').addEventListener('click', terZar); $('ter-megse').addEventListener('click', terZar);
+$('ter-ablak').addEventListener('keydown', e => { if (e.key === 'Escape') terZar(); });
+$('szerk-teruletek').addEventListener('click', terNyit);
+$('ter-ment').addEventListener('click', async () => {
+  const t = {}; terUj.forEach((n, b) => { if (n) t[b] = n; });
+  const szoveg = JSON.stringify({ t });
+  const g = $('ter-ment'), sz = g.textContent; g.disabled = true; g.textContent = 'Mentés';
+  try {
+    if (gasMod) { await valtozatOr(); await gasHivas('mentes', { kulcs: 'bolt-teruletek', cim: 'Bolt területek', bolt: '', szoveg, kep: null, kepMarad: false, lathato: false }); }
+    sugok['bolt-teruletek'] = Object.assign({}, sugok['bolt-teruletek'] || {}, { szoveg }); tarol('zarospapir:sugok', sugok);
+    teruletFrissit(); terZar(); uzenet('✓ A területek elmentve.', true);
+  } catch (er) { terHiba((er && er.message) || 'Nem sikerült menteni. Próbáld újra.'); }
+  finally { g.disabled = false; g.textContent = sz; }
+});
 /* --- Előző zárások részletes javítása: az üzlet utolsó zárása a dolgozó által beírt összes adattal, újra elkészíthető --- */
 var javMod = null, javBetoltes = null;   /* javMod: épp javítás folyik (bolt, dátum, javító, a visszaállításhoz a belépés adatai) */
 let jvLista = [], jvValasztott = null, jvElozo = null, jvKeres = 0;
@@ -11622,7 +11774,7 @@ async function jvBetolt() {
     const utolso = {};
     (d && d.zarasok || []).forEach(z => { const u = utolso[z.bolt]; if (!u || z.iso > u.iso || (z.iso === u.iso && (z.v || 1) > (u.v || 1))) utolso[z.bolt] = z; });
     jvLista = boltok.map(b => ({ bolt: b, z: utolso[b] || null }));
-    jvLista.sort((x, y) => (!x.z) - (!y.z));   /* a zárás nélküli üzletek a lista végére */
+    const sor = teruletSorrend(boltok); jvLista.sort((x, y) => sor.indexOf(x.bolt) - sor.indexOf(y.bolt));   /* területenként, azon belül ABC-ben */
     if (jvLista.length === 1) jvValasztott = jvLista[0];
     jvRajz(!jvValasztott);
   } catch (e) {
@@ -11638,7 +11790,8 @@ function jvRajz(nyitott) {
   t.append(jvEl('span', 'jv-cimke', 'Üzlet'));
   if (nyitott) {
     const l = jvEl('div', 'jv-lista'); l.setAttribute('role', 'list');
-    jvLista.forEach(x => {
+    jvLista.forEach((x, i) => {
+      if (vanTerulet() && jvLista.length > 1 && (i === 0 || boltTerulet(jvLista[i - 1].bolt) !== boltTerulet(x.bolt))) l.append(jvEl('p', 'jv-terulet', boltTerulet(x.bolt)));
       const g = jvEl('button', 'jv-sor'); g.type = 'button'; g.disabled = !x.z;
       g.append(jvEl('b', '', x.bolt), jvEl('span', 'jv-nap', x.z ? jvNapSzoveg(x.z.iso) : 'nincs friss zárás'));
       g.addEventListener('click', () => { jvValasztott = x; jvRajz(false); const v = t.querySelector('.jv-megnyit'); if (v) v.focus(); });
@@ -12027,15 +12180,21 @@ $('ku-level-nyit').addEventListener('click', () => {
 });
 function kuBoltokRajz(jelolt) {
   const l = $('ku-boltok-lista'); l.textContent = '';
-  BOLTOK.filter(b => KESZ.has(b) || jelolt.includes(b)).sort((a, b) => a.localeCompare(b, 'hu')).forEach(b => {
-    const lb = document.createElement('label'), cb = document.createElement('input'); cb.type = 'checkbox'; cb.value = b; cb.checked = jelolt.includes(b);
-    const t = document.createElement('span'); t.textContent = b; lb.append(cb, t); l.appendChild(lb);
+  const cs = teruletCsoportok(BOLTOK.filter(b => KESZ.has(b) || jelolt.includes(b)));
+  cs.forEach(([ter, boltok]) => {
+    if (vanTerulet()) { const f = document.createElement('button'); f.type = 'button'; f.className = 'ku-terulet'; f.dataset.ter = ter; f.setAttribute('aria-label', ter + ': az egész terület kijelölése');
+      f.append(document.createElement('i'), ter, document.createElement('small')); f.addEventListener('click', () => { const ib = [...l.querySelectorAll('label:not([hidden]) input')].filter(i => i.dataset.ter === ter), be = !ib.every(i => i.checked); ib.forEach(i => { i.checked = be; }); kuBoltFelirat(); }); l.appendChild(f); }
+    boltok.forEach(b => {
+      const lb = document.createElement('label'), cb = document.createElement('input'); cb.type = 'checkbox'; cb.value = b; cb.checked = jelolt.includes(b); cb.dataset.ter = ter;
+      const t = document.createElement('span'); t.textContent = b; lb.append(cb, t); l.appendChild(lb);
+    });
   });
   $('ku-boltok').hidden = $('ku-szerep').value !== 'vezető';
   kuBoltFelirat(); kuBoltZar();
 }
 /* összecsukva: a kijelölt boltok felsorolva (kis címkékként) */
 function kuBoltFelirat() {
+  terFejFrissit($('ku-boltok-lista'), '.ku-terulet');
   const f = $('ku-bolt-felirat'), osszes = [...document.querySelectorAll('#ku-boltok-lista input')], jelolt = osszes.filter(i => i.checked).map(i => i.value);
   f.textContent = ''; $('ku-bolt-gomb').classList.toggle('ures', !jelolt.length);
   if (!jelolt.length) { f.textContent = 'Nincs kiválasztva bolt'; return; }
@@ -12052,6 +12211,7 @@ $('ku-bolt-gomb').addEventListener('click', () => {
 function kuBoltSzur() {   /* bolt keresése: kis- és nagybetű, ékezet nem számít */
   const q = ekezetNelkul($('ku-bolt-kereso').value.trim()); let van = 0;
   document.querySelectorAll('#ku-boltok-lista label').forEach(lb => { const ok = !q || ekezetNelkul(lb.textContent).includes(q); lb.hidden = !ok; if (ok) van++; });
+  terFejFrissit($('ku-boltok-lista'), '.ku-terulet');
   $('ku-bolt-nincs').hidden = van > 0;
 }
 $('ku-bolt-kereso').addEventListener('input', kuBoltSzur);
@@ -12193,9 +12353,10 @@ function vnHiba(t) { $('vn-hiba').textContent = t; $('vn-hiba').hidden = !t; }
 $('szerk-visszanez').addEventListener('click', () => {
   vnElozo = document.activeElement;
   const sel = $('vn-bolt'), regi = sel.value; sel.textContent = '';
-  const boltok = (vezetoBoltok.length ? vezetoBoltok : BOLTOK).slice().sort((a, b) => a.localeCompare(b, 'hu'));
+  const boltok = teruletSorrend((vezetoBoltok.length ? vezetoBoltok : BOLTOK).slice());
   if (boltok.length > 1) sel.add(new Option(szerkSzerep === 'vezető' ? 'Minden üzletem' : 'Minden üzlet', ''));
-  if (vezetoBoltok.length) boltok.forEach(b => sel.add(new Option(b, b))); else boltCsoportokba(sel, boltok.filter(b => !TOROLT.has(b)));   /* admin: Aktív üzletek / Hamarosan csoportokban */
+  if (vezetoBoltok.length && vanTerulet()) teruletCsoportok(boltok).forEach(([t, l]) => { const g = document.createElement('optgroup'); g.label = `${t} (${l.length})`; l.forEach(b => g.appendChild(new Option(b, b))); sel.appendChild(g); });
+  else if (vezetoBoltok.length) boltok.forEach(b => sel.add(new Option(b, b))); else boltCsoportokba(sel, boltok.filter(b => !TOROLT.has(b)));   /* admin: Aktív üzletek / Hamarosan csoportokban */
   if ([...sel.options].some(o => o.value === regi)) sel.value = regi; else if (boltok.length > 1 && allapot.bolt && boltok.includes(allapot.bolt)) sel.value = allapot.bolt;
   if (!$('vn-tol').value || !$('vn-ig').value) vnGyors('7');
   vnHiba(''); if (!vnAdat.length) { $('vn-osszeg').textContent = 'Válaszd ki az üzletet és az időszakot, majd nyomd meg a „Megjelenítés” gombot.'; $('vn-lista').textContent = ''; }
@@ -12324,7 +12485,7 @@ const vgKul = (a, b) => Math.round((vgD(b) - vgD(a)) / 864e5);
 const vgSor = (a, b) => { const k = []; for (let d = a; d <= b; d = vgPlusz(d, 1)) k.push(d); return k; };
 const vgRovid = iso => iso.slice(5).replace('-', '.') + '.';
 const vgMa = () => vnIso(new Date());
-function vgOsszesBolt() { const l = vezetoBoltok.length ? vezetoBoltok.slice() : BOLTOK.filter(b => !TOROLT.has(b)), aktiv = l.filter(b => KESZ.has(b)); return (aktiv.length ? aktiv : l).sort((a, b) => a.localeCompare(b, 'hu')); }   /* csak az aktív boltok (a „Hamarosan” és a rejtett nem) */
+function vgOsszesBolt() { const l = vezetoBoltok.length ? vezetoBoltok.slice() : BOLTOK.filter(b => !TOROLT.has(b)), aktiv = l.filter(b => KESZ.has(b)); return teruletSorrend(aktiv.length ? aktiv : l); }   /* csak az aktív boltok (a „Hamarosan” és a rejtett nem) */
 function vgSzin(b) { const o = vgOsszesBolt(), i = o.length <= 8 ? o.indexOf(b) : vg.boltok.indexOf(b); return i >= 0 && i < 8 ? VG_SZIN[i] : VG_BARNA; }   /* a bolt színe nem változik, ha másik boltot is kijelölsz */
 function vgMutato(k) { return VG_MUT.find(x => x[0] === k); }
 const vgTort = me => me === 'óra' || /%|\//.test(me || '');   /* arányoknál (%, / 100 vevő, / óra) kell tizedes */
@@ -12804,7 +12965,11 @@ function vgListaRajz() {
   if (vg.mod === 'reszletes') { const g = vgElem('button', 'vg-tobb-mut', vg.mindenMut ? 'Csak a leggyakoribbak ▴' : `Összes mutató (${VG_MUT.length}) ▾`); g.type = 'button'; g.dataset.tobb = '1'; ml.appendChild(g); }
   else ml.appendChild(vgElem('p', 'vg-megj', `A többi mutató (összesen ${VG_MUT.length}) a Részletes módban érhető el.`));
   const bl = $('vg-bolt-lista'); bl.textContent = '';
-  vgOsszesBolt().forEach(b => { const l = vgElem('label'), c = document.createElement('input'); c.type = 'checkbox'; c.value = b; c.checked = vg.boltok.includes(b); l.append(c, b); bl.appendChild(l); });
+  vgOsszesBolt().forEach((b, i, o) => {
+    if (vanTerulet() && (i === 0 || boltTerulet(o[i - 1]) !== boltTerulet(b))) { const ter = boltTerulet(b), f = vgElem('button', 'ku-terulet'); f.type = 'button'; f.dataset.ter = ter; f.append(document.createElement('i'), ter, document.createElement('small'));
+      f.addEventListener('click', () => { const ib = [...bl.querySelectorAll('input')].filter(x => x.dataset.ter === ter), be = !ib.every(x => x.checked); ib.forEach(x => { x.checked = be; }); bl.dispatchEvent(new Event('change', { bubbles: true })); terFejFrissit(bl, '.ku-terulet'); }); bl.appendChild(f); }
+    const l = vgElem('label'), c = document.createElement('input'); c.type = 'checkbox'; c.value = b; c.dataset.ter = boltTerulet(b); c.checked = vg.boltok.includes(b); l.append(c, b); bl.appendChild(l); });
+  terFejFrissit(bl, '.ku-terulet');
 }
 $('vg-mut-lista').addEventListener('change', e => {
   const k = e.target.value, be = e.target.checked;
@@ -12963,7 +13128,7 @@ function vfElt(v) { if (v == null) return '–'; const n = Math.round(v); return
 function vfEltNagy(v) { return v != null && Math.abs(v) >= 1000; }
 function vfEltol(iso, d) { const m = iso.split('-').map(Number); return vnIso(new Date(m[0], m[1] - 1, m[2] + d)); }
 function vfMa() { return vnIso(new Date()); }
-function vfBoltjaim() { return vezetoBoltok.slice().sort((a, b) => a.localeCompare(b, 'hu')); }
+function vfBoltjaim() { return teruletSorrend(vezetoBoltok.slice()); }
 function vfNapZarasai(iso, bolt) { return vfAdat.filter(z => z.iso === iso && (!bolt || z.bolt === bolt)).sort((a, b) => a.bolt.localeCompare(b.bolt, 'hu')); }
 function vfHianyzik(iso, bolt) {   // az aktív, aznap nyitva lévő üzletek, amelyek már zártak korábban, de erre a napra nincs zárásuk (a mai nap még nem számít)
   if (iso >= vfMa()) return [];
@@ -13002,8 +13167,9 @@ function vfRajz() {
   /* üzletek */
   const bw = $('vf-boltok'); bw.textContent = '';
   const boltok = vfBoltjaim();
-  [['', boltok.length > 1 ? 'Mind' : '']].concat(boltok.map(b => [b, b.replace(/^Bp, /, '')])).forEach(([b, t]) => {
+  [['', boltok.length > 1 ? 'Mind' : '']].concat(boltok.map(b => [b, b.replace(/^Bp, /, '')])).forEach(([b, t], bi, o) => {
     if (!t) return;
+    if (b && vanTerulet() && new Set(boltok.map(boltTerulet)).size > 1 && (bi <= 1 || boltTerulet(o[bi - 1][0]) !== boltTerulet(b))) bw.appendChild(Object.assign(document.createElement('span'), { className: 'vf-terulet', textContent: boltTerulet(b) }));
     const g = document.createElement('button'); g.type = 'button'; g.setAttribute('aria-pressed', String(vfBolt === b)); g.title = b || 'Minden üzletem';
     const i = document.createElement('i'), z = vfNapZarasai(vfNap, b), h = vfHianyzik(vfNap, b);
     i.className = h.length || z.some(x => vfEltNagy(vfErt(x.a, 'elteres'))) ? 'h' : z.length ? '' : 'n';
