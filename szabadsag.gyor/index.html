@@ -153,11 +153,13 @@ select,select::picker(select){appearance:base-select}
 select{display:flex;align-items:center;justify-content:space-between;gap:12px;font-family:inherit}
 select::picker-icon{content:"";width:9px;height:9px;margin:-5px 4px 0 0;border:solid var(--barna);border-width:0 2.5px 2.5px 0;transform:rotate(45deg);transition:transform .15s}
 select:open{border-color:var(--gomb)}select:open::picker-icon{transform:translateY(5px) rotate(225deg)}
-select::picker(select){border:2px solid var(--gomb);border-radius:14px;background:#fff;padding:6px;margin-top:6px;box-shadow:0 12px 30px rgba(74,40,16,.22);max-height:min(46vh,380px);max-width:calc(100vw - 16px);box-sizing:border-box;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;font-family:inherit}
+select::picker(select){border:2px solid var(--gomb);border-radius:14px;background:#fff;padding:6px;margin:6px 0;box-shadow:0 12px 30px rgba(74,40,16,.22);position-area:block-end span-all;justify-self:anchor-center;position-try-fallbacks:flip-block;position-try-order:normal;min-width:anchor-size(width);max-width:calc(100vw - 16px);max-height:min(380px,100% - 12px);box-sizing:border-box;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;font-family:inherit}
 option{white-space:normal;overflow-wrap:anywhere;padding:10px 12px;border-radius:9px;color:var(--kakao);font-size:17px;min-height:44px;gap:10px}
 option:nth-child(even){background:#f8f3ea}option:hover,option:focus-visible{background:var(--krem);outline:0}
 option:checked{background:var(--morzsa);font-weight:700}option::checkmark{order:1;margin-left:auto;color:var(--barna)}
 option[value="+"]{color:var(--gomb);font-weight:700;border-top:2px solid var(--morzsa);border-radius:0 0 9px 9px;background:#fff}
+.nagyvalaszto::picker(select){width:anchor-size(width)}
+.nagyvalaszto::picker(select),[name=szh]::picker(select),[name=szn]::picker(select){min-height:230px}
 .nagyvalaszto option{font-size:20px;padding:12px 14px}
 }
 .szabablak{display:flex;flex-direction:column;gap:14px}.szabablak>h2{margin:0;padding-right:50px;font-size:24px}
@@ -419,7 +421,7 @@ function levelTest(lev, nev) {
 }
 /* ===== KÖZÖS MAG VÉGE ===== */
 
-const LAP='70268113210a';
+const LAP='6ec4618cbc9f';
 const API="https://script.google.com/macros/s/AKfycbwDV67fw_8zfo2asQhy6d9Zrjwq72E1EQZK8RRO4tlnGzJ0bC9dsrwxo5F6He39ByOY/exec",TK='szabadsag-gyor-kulcs';
 const $=i=>document.getElementById(i);
 /* Messenger és más beépített böngészők. Régi iPhone-on nincs ablak-támogatás (dialog): pótoljuk */
