@@ -364,7 +364,7 @@ var TILTC = '#d3222a', HETVC = '#dcdbd5', OKC = '#3f8a37', VARC = '#ffc62e';
 var SZULH = '#fbd3e4', SZULC = '#b0125a';
 function torta(n) { return '<img src="cid:torta" width="' + n + '" height="' + n + '" alt="🎂" style="border:0;width:' + n + 'px;height:' + n + 'px;vertical-align:middle">'; }
 /* jelvény és szöveg egy vonalban: két cella, mert az Outlook a kép mellé lejjebb tenné a szöveget */
-function tortas(n, x, st) { return '<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="width:auto;border-collapse:collapse"><tr><td valign="middle" style="padding:0 ' + (n > 20 ? 8 : 4) + 'px 0 0;font-size:2px;line-height:1">' + torta(n) + '</td><td valign="middle" style="' + BT + st + 'padding:0"><b>' + x + '</b></td></tr></table>'; }
+function tortas(n, x, st, sima) { return '<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="width:auto;border-collapse:collapse"><tr><td valign="middle" style="padding:0 ' + (n > 20 ? 8 : 4) + 'px 0 0;font-size:2px;line-height:1">' + torta(n) + '</td><td valign="middle" style="' + BT + st + 'padding:0">' + (sima ? x : '<b>' + x + '</b>') + '</td></tr></table>'; }
 function ketHet(lev) {
   var ma = S.ma, vegd = plusz(ma, 13), l = tart(plusz(ma, -((het(ma) + 6) % 7)), plusz(vegd, (7 - het(vegd)) % 7)), s = '', K = 'width:14.28%;border:1px solid #d9c4a0;';
   for (var i = 0; i < l.length; i += 7) s += '<tr>' + l.slice(i, i + 7).map(function (d) {
@@ -377,7 +377,7 @@ function ketHet(lev) {
   }).join('') + '</tr>';
   var jel = function (h, x) { return '<span style="background:' + h + ';border:1px solid #e7d3b0">&nbsp;&nbsp;&nbsp;</span>&nbsp;' + x + ' &nbsp; '; };
   return tab('<tr>' + ['H', 'K', 'Sze', 'Cs', 'P', 'Szo', 'V'].map(function (x) { return '<td width="14%" align="center" style="' + BT + 'width:14.28%;text-align:center;font-size:14px;padding:2px;color:#765638">' + x + '</td>'; }).join('') + '</tr>' + s, 'table-layout:fixed;') +
-    '<p style="' + BT + 'font-size:14px;line-height:1.5;color:#765638;margin:8px 0 0">' + jel(OKC, 'jóváhagyva') + jel(VARC, 'elbírálásra&nbsp;vár') + jel(TILTC, 'ünnep,&nbsp;tiltott&nbsp;nap') + jel(HETVC, 'hétvége') + (lev.szul ? torta(15) + '&nbsp;születésnap' : '') + '</p>';
+    '<p style="' + BT + 'font-size:14px;line-height:1.5;color:#765638;margin:8px 0 0">' + jel(OKC, 'jóváhagyva') + jel(VARC, 'elbírálásra&nbsp;vár') + jel(TILTC, 'ünnep,&nbsp;tiltott&nbsp;nap') + jel(HETVC, 'hétvége') + '</p>' + (lev.szul ? tab('<tr><td style="padding:8px 0 0">' + tortas(22, 'születésnap', 'font-size:16px;line-height:1.3;color:#765638;', 1) + '</td></tr>') : '');
 }
 function levelReszek() {
   var ma = S.ma, vege = plusz(ma, 13), ok = S.kerelmek.filter(function (k) { return k.al === 'ok' && !ember(k.e).arch; }), szul = [];
@@ -408,7 +408,7 @@ function levelTest(lev, nev) {
 }
 /* ===== KÖZÖS MAG VÉGE ===== */
 
-const LAP='709499161e90';
+const LAP='399f2e7f3d3b';
 const API="https://script.google.com/macros/s/AKfycbwDV67fw_8zfo2asQhy6d9Zrjwq72E1EQZK8RRO4tlnGzJ0bC9dsrwxo5F6He39ByOY/exec",TK='szabadsag-gyor-kulcs';
 const $=i=>document.getElementById(i);
 let token=null,en=0,ful='',ho='',kezd=null,veg=null,uzenet='',hiba='',elut=null,igen=null,ki='',sajat=[],visszaKod=null,dsz=null,dlev=null,tev='',frissult=0,dolgozik=false,sos='',sosSz='',elfogadta=false,kapuban=false,neved=null,oda=false,varoD=[],alap='',valt=0;
