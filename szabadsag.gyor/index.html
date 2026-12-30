@@ -98,7 +98,7 @@ textarea{font:inherit;color:var(--kakao);border:1px solid #b99a78;border-radius:
 a{color:var(--barna)}
 .gomb:disabled{opacity:.65;cursor:default}
 .n.mult{opacity:.55}.ma{background:var(--barna);color:#fff;border-radius:5px;padding:0 6px}.n.k .ma{background:#fff;color:var(--barna)}
-.jt{background:repeating-linear-gradient(135deg,#f0e4d2 0 4px,#cdb592 4px 8px)}.je{background:repeating-linear-gradient(135deg,#fff 0 4px,#f3cf7c 4px 7px)}
+
 .kapu label,dialog label:not(.pipa){display:grid;gap:3px;font-size:15px;color:var(--halk)}.kapu label input,dialog label input:not([type=checkbox]),dialog label select{font-size:17px;color:var(--kakao)}
 /* a többi Lipóti-felület (Zárós papír, kávékupon) stílusa */
 :root{--gomb:#8a4513;--gomb-hover:#6f370f;color-scheme:only light}
@@ -189,37 +189,31 @@ form.elutf{margin:0;display:grid;grid-template-columns:minmax(0,1fr) auto auto;g
 
 .gomb.ceruza{color:#2c6e2c;border-color:#2c6e2c}
 
-body>main:has(.terv){max-width:none}
+body>main:has(.terv){max-width:none;margin-inline:-.5vw}
 .gor:has(.terv){border:2px solid var(--barna);border-radius:12px;background:#fff}
-.terv{min-width:1108px;border-collapse:separate;border-spacing:0;--v:#d8bd95}
+.terv{min-width:0;border-collapse:separate;border-spacing:0;--v:#d8bd95}
 .terv td,.terv th{border:0;border-right:1px solid var(--v);border-bottom:1px solid var(--v);height:46px;background:#fff;font-size:15px}
 .terv tr:last-child>*{border-bottom:0}.terv tr>*:last-child{border-right:0}
-.terv th:first-child{width:184px;font-size:17px;font-weight:700;padding:0 6px 0 12px;line-height:1.15;z-index:2}
+.terv .nf{width:var(--nap)}.terv th:first-child{width:var(--nev);font-size:17px;font-weight:700;padding:0 6px 0 12px;line-height:1.15;z-index:2}
 .terv tr:first-child>th{background:var(--krem);color:var(--barna);font-weight:700;height:58px;line-height:1.25;border-bottom:2px solid var(--barna)}
 .terv tr:first-child>th.nf{font-size:13px;font-weight:400;color:var(--halk)}.terv .nf b{display:block;width:26px;margin:0 auto 1px;border-radius:7px;font-size:18px;line-height:26px;color:var(--barna)}
 .terv tr:first-child>th.hv{background:#d3d2cb;color:#5c5c57}.terv .nf.hv b{color:#5c5c57}.terv tr:first-child>th.u{background:#c8191f;color:#fff}.terv .nf.u b{color:#fff}
 .terv .nf.mai b{background:var(--barna);color:#fff}
-.terv td.hv{background:#dcdbd5}.terv td.u{background:#d3222a}.terv td.t{background:var(--szalag)}
-.terv td.e{background:var(--engedely)}
+.terv td.hv{background:#dcdbd5}.terv td.u{background:#d3222a}
 .terv td.a{background:#3f8a37}.terv td.v{background:#ffc62e;color:#5e3d00;font-size:19px;font-weight:700}
 .terv .mai{box-shadow:inset 2px 0 var(--barna),inset -2px 0 var(--barna)}
-.terv .kr{width:60px;font-size:15px;border-right:2px solid var(--barna)}.terv .kr.m{width:68px;border-right:1px solid var(--v);font-size:16px;font-weight:700;padding:0;border-radius:0;color:var(--ok)}
-.terv tr:first-child>th.kr{white-space:nowrap;font-size:12px;line-height:1.25;color:var(--barna)}.terv td.kr.nincs{color:var(--halk);font-weight:400}.terv td.kr.tul{color:#a32020}
+.terv .kr{width:60px;font-size:15px;border-right:2px solid var(--barna)}.terv .kr.m{width:74px;border-right:1px solid var(--v);font-size:16px;font-weight:700;padding:0;border-radius:0;color:var(--ok)}
+.terv tr:first-child>th.kr{white-space:nowrap;font-size:12px;line-height:1.25;color:var(--barna)}.terv td.kr.nincs{color:var(--halk);font-weight:400;font-size:12px}.terv td.kr.tul{color:#a32020}
 .krm{margin:12px 0 4px}
-@media(min-width:700px){.terv .kr{position:sticky;left:252px;z-index:1}.terv .kr.m{left:184px}}
-@media(min-width:1500px){.terv th:first-child{width:220px;font-size:18px}.terv .kr{left:288px}.terv .kr.m{left:220px}.terv td{height:50px}}
-@media(max-width:699px){.terv th:first-child{width:140px;font-size:16px;padding-left:8px}.terv{min-width:1080px}}
-:root{--szalag:repeating-linear-gradient(135deg,#d3222a 0 8px,#fff 8px 16px);--engedely:repeating-linear-gradient(135deg,#dcebfa 0 7px,#5b9bd8 7px 10px)}
+@media(min-width:700px){.terv .kr{position:sticky;left:calc(var(--nev) + 74px);z-index:1}.terv .kr.m{left:var(--nev)}}
+@media(min-width:1500px){.terv th:first-child{font-size:18px}.terv td{height:50px}}
+@media(max-width:699px){.terv th:first-child{font-size:16px;padding-left:8px}}
 .terv .unn{display:inline-block;writing-mode:vertical-rl;transform:rotate(180deg);font-size:13px;font-weight:700;line-height:1;color:#fff;vertical-align:middle}
 .jel i{width:20px;height:20px;border-radius:5px;vertical-align:-4px;margin-right:6px}
-.jel i.jt{background:repeating-linear-gradient(135deg,#d3222a 0 4px,#fff 4px 8px);border-color:#d3222a}.jel i.je{background:repeating-linear-gradient(135deg,#dcebfa 0 4px,#5b9bd8 4px 6px);border-color:#5b9bd8}
 .jel i.ju{background:#d3222a;border-color:#a3161d}.jel i.jh{background:#dcdbd5;border-color:#b9b8b2}.jel i.jv{background:#ffc62e;border-color:#d99a00}
-.n:not(.mult).t{background:var(--szalag);border-color:#d3222a}.n:not(.mult).t>span:first-child{background:#fff;color:#a3161d;font-weight:700;border-radius:5px;padding:0 6px}
-.n:not(.mult).e{background:var(--engedely);border-color:#5b9bd8}.n:not(.mult).e>span:first-child{background:#fff;border-radius:5px;padding:0 6px}
-.n:not(.mult).e>span.ma:first-child,.n:not(.mult).t>span.ma:first-child{background:var(--barna);color:#fff}
 .n:not(.mult).hv{background:#dcdbd5;border-color:#c4c2ba;color:#5c5c57}.n:not(.mult).u{background:#d3222a;border-color:#a3161d;color:#fff}
 .n .unn{font-size:14px;font-weight:700;line-height:1.1}.n .m.v{background:#ffc62e;color:#5e3d00}
-@media(max-width:560px){.n .unn{font-size:11px}}
+@media(max-width:560px){.n .unn{font-size:11px}.n .hosszu{display:none}}
 
 </style>
 </head>
@@ -255,10 +249,13 @@ function rovNev(n) { var r = n.split(' '); return r[0] + (r[1] ? ' ' + r[1][0] +
 function szulNap(p, d) { return !!p.szul && (d.slice(5) === p.szul || (p.szul === '02-29' && d.slice(5) === '02-28' && plusz(d, 1).slice(5) === '03-01')); }
 function szulSzep(s) { return HO[+s.slice(0, 2) - 1] + ' ' + (+s.slice(3)) + '.'; }
 function tiltAll(d) { return S.tiltasok.filter(function (t) { return t.a <= d && d <= t.b && (t.nap === '' || +t.nap === het(d)); }); }
-function tilt(d, mod) { var l = tiltAll(d); return l.find(function (t) { return mod ? t.mod === mod : t.mod === 'teljes'; }) || (mod ? undefined : l[0]); }
+function tilt(d) { return tiltAll(d)[0]; }
 function unnep(d) { return tiltAll(d).find(function (t) { return t.unnep; }); }
-/* munkanap: hétfőtől péntekig, kivéve az ünnepeket. A többi tiltás nem változtat a napok számán. */
-function munkanap(d) { return het(d) % 6 !== 0 && !tiltAll(d).some(function (t) { return t.unnep; }); }
+/* áthelyezett munkanapok (ledolgozós szombatok), például '2028-01-08'. 2027-ben nincs ilyen. */
+var LEDOLGOZOS = [];
+function hetvege(d) { return het(d) % 6 === 0 && LEDOLGOZOS.indexOf(d) < 0; }
+/* munkanap: hétfőtől péntekig és a ledolgozós szombat, kivéve az ünnepeket. A többi tiltás nem változtat a napok számán. */
+function munkanap(d) { return !hetvege(d) && !tiltAll(d).some(function (t) { return t.unnep; }); }
 function napok(k, ev) { return tart(k.a, k.b).filter(function (d) { return munkanap(d) && (!ev || d.slice(0, 4) === String(ev)); }).length; }
 function ezen(d, al, kiv, elott) { return S.kerelmek.filter(function (k) { var p = ember(k.e); return k.al === al && k.a <= d && d <= k.b && k.e !== kiv && p && !p.arch && (!elott || k.id < elott); }); }
 function ossz(e, al, ev, kiv) { return S.kerelmek.filter(function (k) { return k.e === e && k.al === al && k.id !== kiv; }).reduce(function (s, k) { return s + napok(k, ev); }, 0); }
@@ -279,17 +276,15 @@ function boltban(d, al, p, elott) { return ezen(d, al, p.id, elott).filter(funct
 function nevek(l, db) { var n = l.slice().sort(function (x, y) { return x.id - y.id; }).slice(0, db).map(function (k) { return ember(k.e).nev; }); return n.length > 1 ? n.slice(0, -1).join(', ') + ' és ' + n[n.length - 1] : n[0]; }
 function vizsgal(e, a, b, id) {
   var sos = false, l = tart(a, b), h = [], f = [], p = ember(e), n = napok({ a: a, b: b }), sz = S.sz;
-  var t = l.find(function (d) { return tilt(d, 'teljes'); });
-  if (t) h.push('Tiltott nap van benne: ' + szepEv(t) + ' (' + tilt(t, 'teljes').ok + ').');
-  var g = l.find(function (d) { return munkanap(d) && tilt(d, 'engedely'); });
-  if (g) f.push(szepEv(g) + ' csak külön engedéllyel vehető ki (' + tilt(g, 'engedely').ok + ').');
+  var t = l.find(function (d) { return tilt(d); });
+  if (t) h.push('Tiltott nap van benne: ' + szepEv(t) + ' (' + tilt(t).ok + ').');
   var te = sz.maxBe && l.find(function (d) { return munkanap(d) && ezen(d, 'ok', e).length >= sz.max; });
   if (te) h.push(szepEv(te) + ' már betelt: ' + sz.max + ' fő van szabadságon.');
   var bo = sz.boltBe && l.find(function (d) { return munkanap(d) && boltban(d, 'ok', p).length >= sz.bolt; });
   if (bo) { var bk = ember(boltban(bo, 'ok', p)[0].e); h.push(szepEv(bo) + ': ugyanabból az üzletből (' + bk.uzl.filter(function (u) { return p.uzl.indexOf(u) >= 0; }).join('; ') + ') már szabadságon van ' + bk.nev + '.'); }
   if (sz.keretBe) for (var ev = +a.slice(0, 4); ev <= +b.slice(0, 4); ev++) {
     var kell = napok({ a: a, b: b }, ev), k = keretE(p, ev); if (!kell) continue;
-    if (k === null) { h.push('Nincs megadva a ' + ev + '. évi keret. A főadmin tudja beírni.'); continue; }
+    if (k === null) { h.push(id ? 'Még nincs rögzítve a dolgozó ' + ev + '. évi szabadságkerete. Rögzítsd a Dolgozók fülön, utána jóváhagyhatod.' : 'Még nincs rögzítve a ' + ev + '. évi szabadságkereted. Kérjük, jelezd a területi vezetődnek, hogy rögzítse.'); continue; }
     var marad = k - ossz(e, 'ok', ev, id) - ossz(e, 'var', ev, id);
     if (kell > marad) h.push('Nem fér bele a ' + ev + '. évi keretbe: ' + marad + ' nap maradt, ez ' + kell + ' nap.');
   }
@@ -297,9 +292,10 @@ function vizsgal(e, a, b, id) {
     var ar = aranyos(e, a, b, id, ae);
     if (ar && ar.lesz > ar.jut) f.push('Arányos felhasználás: ' + ar.meddig + ' végéig a ' + ae + '. évi ' + ar.keret + ' napos keretből arányosan ' + ar.jut + ' nap jut, ezzel a kérelemmel együtt ' + ar.lesz + ' nap lenne.' + (id ? '' : ' A kérelem így is beadható, de kérjük, oszd el a szabadságodat egyenletesen az évben.'));
   }
-  if (!n) h.push('Ebben az időszakban nincs munkanap.');
+  var hv = hetvege(a) || hetvege(b); if (!n && !hv) h.push('Ebben az időszakban nincs munkanap.');
   if (!id && a < S.ma) h.push('Múltbeli napra nem adható be kérelem.');
   else if (!id && sz.eloreBe && a < plusz(S.ma, sz.elore)) { if (sz.sosBe) sos = true; else h.push('Legalább ' + sz.elore + ' nappal előre kell beadni.'); }
+  if (hv) h.push('Hétvégére nem kell szabadságot kérni. A szabadság első és utolsó napja hétköznap legyen.');
   if (sz.egybenBe && n > sz.egyben) h.push('Egyben legfeljebb ' + sz.egyben + ' munkanap kérhető.');
   if (S.kerelmek.some(function (x) { return x.e === e && x.id !== id && x.al !== 'nem' && x.a <= b && a <= x.b; })) h.push('Erre az időszakra már van kérelem.');
   var v = sz.sorBe && sz.maxBe && l.find(function (d) { var o = ezen(d, 'ok', e).length; return munkanap(d) && o < sz.max && o + ezen(d, 'var', e, id).length >= sz.max; });
@@ -337,25 +333,21 @@ var SOSC = '<span style="background:#a32020;color:#ffffff;font-weight:bold;font-
 function halk(s) { return '<br><span style="font-size:14px;color:#765638">' + s + '</span>'; }
 function kerSor(k) { var p = ember(k.e); return [(k.sos ? SOSC : '') + '<b>' + esc(p.nev) + '</b>' + (p.uzl.length ? halk(esc(p.uzl.join('; '))) : '') + (k.sos && k.sosOk ? halk('Miért sürgős: ' + esc(k.sosOk)) : ''), '<b>' + idoszak(k) + '</b>' + halk(napok(k) + ' munkanap')]; }
 function cimke(t, h, c) { return '<tr><td height="3" style="height:3px;font-size:2px;line-height:3px;padding:0">&nbsp;</td></tr><tr><td bgcolor="' + h + '" style="' + BT + 'background:' + h + ';color:' + c + ';border-radius:3px;padding:2px 3px;font-size:13px;line-height:1.15;word-break:break-word">' + t + '</td></tr>'; }
-/* a levél naptára ugyanazokkal a színekkel, mint a felületen. A csíkos minta kép (cid:tilt, cid:eng), mert a klasszikus Outlook nem rajzol csíkos hátteret; a két héten kívüli nap: üres hely, keret nélkül */
-var UNNEPC = '#d3222a', HETVC = '#dcdbd5', OKC = '#3f8a37', VARC = '#ffc62e';
-var CSIK = { tilt: 'iVBORw0KGgoAAAANSUhEUgAAAKAAAAAUCAMAAAA9SsZ8AAAAG1BMVEX////64+T0yMrvrK/pkZXkdXreWV/ZPkXTIiqxeqbUAAAAV0lEQVR42u3OywkAIBDE0AERpv+Kxb9bgUHMNZcnx7Ji6fYX3GfBfREI9AUg0XcCkb4DyPRtINS3gFTfBGJ9A8j1dSDY14BkXwWifRbcZ8F9Ftz3//u/AFq6MgFduGTyAAAAAElFTkSuQmCC', eng: 'iVBORw0KGgoAAAANSUhEUgAAAKAAAAAUCAMAAAA9SsZ8AAAAG1BMVEXc6/rM4fa81/Ksze2cw+mLueV7r+Frpdxbm9gKq3zmAAAAPUlEQVR42u3OsQkAIBTE0IAIt//E4q/cwBSX8lUh0+ZpmQz5X5D/zaD57w6q/4L8L8j/gvyvVqvVarXaZzs3eCMBUqy62wAAAABJRU5ErkJggg==' };
-function szalag(m) { return '<tr><td height="3" style="height:3px;font-size:2px;line-height:3px;padding:0">&nbsp;</td></tr><tr><td height="10" style="height:10px;font-size:2px;line-height:10px;padding:0"><img src="cid:' + m + '" width="78" height="10" alt="" style="display:block;border:0;width:100%;height:10px"></td></tr>'; }
-function csikos(m, t, c, h) { return szalag(m) + cimke('<b>' + esc(t) + '</b>', h, c) + szalag(m); }
+/* a levél naptára ugyanazokkal a színekkel, mint a felületen; a két héten kívüli nap: üres hely, keret nélkül */
+var TILTC = '#d3222a', HETVC = '#dcdbd5', OKC = '#3f8a37', VARC = '#ffc62e';
 function ketHet(lev) {
   var ma = S.ma, vegd = plusz(ma, 13), l = tart(plusz(ma, -((het(ma) + 6) % 7)), plusz(vegd, (7 - het(vegd)) % 7)), s = '', K = 'width:14.28%;border:1px solid #d9c4a0;';
   for (var i = 0; i < l.length; i += 7) s += '<tr>' + l.slice(i, i + 7).map(function (d) {
-    var ki = d < ma || d > vegd, u = unnep(d), t = u ? null : tilt(d, 'teljes'), mn = munkanap(d), g = u || t || !mn ? null : tilt(d), hv = het(d) % 6 === 0, hs = u ? UNNEPC : t ? '#ffffff' : hv ? HETVC : g ? '#eef5fc' : '#ffffff', mai = d === ma;
+    var ki = d < ma || d > vegd, u = unnep(d), t = u ? null : tilt(d), mn = munkanap(d), hv = hetvege(d), hs = u || t ? TILTC : hv ? HETVC : '#ffffff', mai = d === ma;
     if (ki) return '<td width="14%" height="68" style="width:14.28%;height:68px;border:0;padding:3px;font-size:14px">&nbsp;</td>';
     var fej = (mai ? 'Ma, ' : '') + (mai || +d.slice(8) === 1 ? HO[+d.slice(5, 7) - 1].slice(0, 3) + '. ' : '') + (+d.slice(8)) + '.';
-    return '<td width="14%" height="68" valign="top" bgcolor="' + hs + '" style="' + K + 'height:68px;vertical-align:top;padding:3px;background:' + hs + '">' + tab('<tr><td' + (mai ? ' bgcolor="#7a3a0e"' : '') + ' style="' + BT + 'font-size:14px;line-height:1.2;padding:1px 3px;' + (mai ? 'background:#7a3a0e;color:#ffffff;border-radius:3px;font-weight:bold' : u ? 'color:#ffffff;font-weight:bold' : t ? 'color:#a3161d;font-weight:bold' : hv ? 'color:#5c5c57' : '') + '">' + fej + '</td></tr>' + (u ? cimke('<b>ünnep</b>' + (/^ünnep$/i.test(u.ok) ? '' : '<br>' + esc(u.ok)), UNNEPC, '#ffffff') : t ? csikos('tilt', t.ok, '#a3161d', '#ffffff') : g ? csikos('eng', g.ok, '#1f5c99', '#eef5fc') : '') +
+    return '<td width="14%" height="68" valign="top" bgcolor="' + hs + '" style="' + K + 'height:68px;vertical-align:top;padding:3px;background:' + hs + '">' + tab('<tr><td' + (mai ? ' bgcolor="#7a3a0e"' : '') + ' style="' + BT + 'font-size:14px;line-height:1.2;padding:1px 3px;' + (mai ? 'background:#7a3a0e;color:#ffffff;border-radius:3px;font-weight:bold' : u || t ? 'color:#ffffff;font-weight:bold' : hv ? 'color:#5c5c57' : '') + '">' + fej + '</td></tr>' + (u ? cimke('<b>ünnep</b>' + (/^ünnep$/i.test(u.ok) ? '' : '<br>' + esc(u.ok)), TILTC, '#ffffff') : t ? cimke('<b>tiltott</b><br>' + esc(t.ok), TILTC, '#ffffff') : '') +
       (mn ? ezen(d, 'ok').map(function (k) { return cimke(esc(rovNev(ember(k.e).nev)), OKC, '#ffffff'); }).join('') + ezen(d, 'var').map(function (k) { return cimke(esc(rovNev(ember(k.e).nev)) + ' ?', VARC, '#5e3d00'); }).join('') : '') +
       (lev.szul ? akt().filter(function (p) { return szulNap(p, d); }).map(function (p) { return cimke('🎂 ' + esc(rovNev(p.nev)), '#f3dfe8', '#6b1f45'); }).join('') : ''), 'table-layout:fixed;') + '</td>';
   }).join('') + '</tr>';
   var jel = function (h, x) { return '<span style="background:' + h + ';border:1px solid #e7d3b0">&nbsp;&nbsp;&nbsp;</span>&nbsp;' + x + ' &nbsp; '; };
-  var csj = function (c, h, x) { return '<span style="background:' + h + ';color:' + c + ';border:1px solid ' + c + ';font-weight:bold">///</span>&nbsp;' + x + ' &nbsp; '; };
   return tab('<tr>' + ['H', 'K', 'Sze', 'Cs', 'P', 'Szo', 'V'].map(function (x) { return '<td width="14%" align="center" style="' + BT + 'width:14.28%;text-align:center;font-size:14px;padding:2px;color:#765638">' + x + '</td>'; }).join('') + '</tr>' + s, 'table-layout:fixed;') +
-    '<p style="' + BT + 'font-size:14px;line-height:1.5;color:#765638;margin:8px 0 0">' + jel(OKC, 'jóváhagyva') + jel(VARC, 'elbírálásra&nbsp;vár') + csj('#d3222a', '#ffffff', 'tiltott&nbsp;nap') + csj('#2f78bd', '#dcebfa', 'csak&nbsp;külön&nbsp;engedéllyel') + jel(UNNEPC, 'ünnep') + jel(HETVC, 'hétvége') + (lev.szul ? jel('#f3dfe8', 'születésnap') : '') + '</p>';
+    '<p style="' + BT + 'font-size:14px;line-height:1.5;color:#765638;margin:8px 0 0">' + jel(OKC, 'jóváhagyva') + jel(VARC, 'elbírálásra&nbsp;vár') + jel(TILTC, 'ünnep,&nbsp;tiltott&nbsp;nap') + jel(HETVC, 'hétvége') + (lev.szul ? jel('#f3dfe8', 'születésnap') : '') + '</p>';
 }
 function levelReszek() {
   var ma = S.ma, vege = plusz(ma, 13), ok = S.kerelmek.filter(function (k) { return k.al === 'ok' && !ember(k.e).arch; }), szul = [];
@@ -386,7 +378,7 @@ function levelTest(lev, nev) {
 }
 /* ===== KÖZÖS MAG VÉGE ===== */
 
-const LAP='100d7ad90d92';
+const LAP='f80655ed1411';
 const API="https://script.google.com/macros/s/AKfycbwDV67fw_8zfo2asQhy6d9Zrjwq72E1EQZK8RRO4tlnGzJ0bC9dsrwxo5F6He39ByOY/exec",TK='szabadsag-gyor-kulcs';
 const $=i=>document.getElementById(i);
 let token=null,en=0,ful='',ho='',kezd=null,veg=null,uzenet='',hiba='',elut=null,igen=null,ki='',sajat=[],visszaKod=null,dsz=null,dlev=null,tev='',frissult=0,dolgozik=false,sos='',sosSz='',elfogadta=false,kapuban=false,neved=null,oda=false,varoD=[],alap='',valt=0;
@@ -418,8 +410,10 @@ async function api(action,payload){
 /* sorrend minden listában: főadmin, jóváhagyók, alattuk a többiek; csoporton belül ABC szerint */
 const RANG={admin:0,jov:1,uv:2},abc=(a,b)=>RANG[a.jog]-RANG[b.jog]||a.nev.localeCompare(b.nev,'hu');
 /* a naptár mindig az aktuális hónappal nyílik; csak a félbehagyott napkijelölés hónapja marad meg az Új kérelemnél */
-const maiHo=()=>{ho=(ful==='uj'&&kezd||S.ma).slice(0,7)};
-function allit(d){const ujNap=!S||S.ma!==d.ma;alap=JSON.stringify(d);S={ma:d.ma,emberek:d.emberek.slice().sort(abc),kerelmek:d.kerelmek,tiltasok:d.tiltasok,sz:d.sz,lev:d.lev,lista:d.lista,tablaUrl:d.tablaUrl};varoD.forEach(dAlkalmaz);en=d.en;frissult=Date.now();if(ujNap||!ho)maiHo();if(!tev)tev=S.ma.slice(0,4)}
+/* a felület 2027 januárjától indul, korábbra nem lehet lapozni */
+const KEZDET='2027-01',evek=()=>{const e=+S.ma.slice(0,4);return [e,e+1].filter(x=>x>=+KEZDET.slice(0,4))};
+const maiHo=()=>{ho=(ful==='uj'&&kezd||S.ma).slice(0,7);if(ho<KEZDET)ho=KEZDET};
+function allit(d){const ujNap=!S||S.ma!==d.ma;alap=JSON.stringify(d);S={ma:d.ma,emberek:d.emberek.slice().sort(abc),kerelmek:d.kerelmek,tiltasok:d.tiltasok,sz:d.sz,lev:d.lev,lista:d.lista,tablaUrl:d.tablaUrl};varoD.forEach(dAlkalmaz);en=d.en;frissult=Date.now();if(ujNap||!ho)maiHo();if(!tev)tev=String(evek()[0])}
 async function kileptet(sz){varoD=[];elfogadta=true;tarol(null);S=null;en=null;ful='';dsz=dlev=kezd=veg=elut=null;uzenet='';if($('dlg').open)$('dlg').close();await indul();if(sz)belepo(sz)}
 /* egy művelet: elküldi, és a szerver friss állapotát rajzolja ki */
 async function muv(gomb,action,payload,siker,utana){
@@ -464,12 +458,13 @@ async function hatter(action,p,nev,siker,utana){
 addEventListener('beforeunload',e=>{if(varoD.length)e.preventDefault()});
 const dKer=(id,jo,ok)=>{const k=S.kerelmek.find(k=>k.id===id);if(k)return hatter('dont',{id,jo,ok:ok||''},ember(k.e).nev+', '+idoszak(k),'Elmentve. A dolgozó ezen a felületen látja a döntést.')};
 const nap10=()=>tart(ho+'-01',plusz(plusz(ho+'-28',4).slice(0,7)+'-01',-1));
-const hoLep=n=>{const x=new Date(ho+'-01T00:00Z');x.setUTCMonth(x.getUTCMonth()+n);const u=x.toISOString().slice(0,7),e=+S.ma.slice(0,4);if(u>=e+'-01'&&u<=e+1+'-12')ho=u};
+const hoMas=n=>{const x=new Date(ho+'-01T00:00Z');x.setUTCMonth(x.getUTCMonth()+n);const u=x.toISOString().slice(0,7),e=evek();return u>=e[0]+'-01'&&u<=e[e.length-1]+'-12'?u:''};
+const hoLep=n=>{ho=hoMas(n)||ho};
 const mikor=m=>m?szepEv(m.slice(0,10))+' '+m.slice(11):'–';
 const FULEK={nyilt:[['uj','Új kérelem'],['terv','Csapatnaptár']],jov:[['dont','Kérelmek'],['terv','Csapatnaptár'],['uj','Új kérelem'],['emb','Dolgozók']],admin:[['dont','Kérelmek'],['uj','Új kérelem'],['terv','Csapatnaptár'],['emb','Dolgozók'],['tilt','Szabályok és tiltott napok'],['lev','Reggeli e-mail']]};
-const hofej=()=>`<div class="hofej"><button class="gomb v" data-ho="-1" aria-label="Előző hónap">‹</button><h2>${ho.slice(0,4)}. ${HO[+ho.slice(5)-1]}</h2><button class="gomb v" data-ho="1" aria-label="Következő hónap">›</button></div>`;
+const hofej=()=>`<div class="hofej"><button class="gomb v" data-ho="-1" aria-label="Előző hónap"${hoMas(-1)?'':' style="visibility:hidden"'}>‹</button><h2>${ho.slice(0,4)}. ${HO[+ho.slice(5)-1]}</h2><button class="gomb v" data-ho="1" aria-label="Következő hónap"${hoMas(1)?'':' style="visibility:hidden"'}>›</button></div>`;
 const uz=()=>(uzenet?`<div class="uz j">${esc(uzenet)}</div>`:'')+(hiba?`<div class="uz h">${esc(hiba)}</div>`:'');
-const jelT='<span><i class="jt"></i>tiltott nap</span><span><i class="je"></i>csak külön engedéllyel</span><span><i class="ju"></i>ünnep</span><span><i class="jh"></i>hétvége</span>';
+const jelT='<span><i class="ju"></i>ünnep, tiltott nap</span><span><i class="jh"></i>hétvége</span>';
 const CIM={ok:['j','Jóváhagyva'],var:['f','Elbírálásra vár'],nem:['h','Elutasítva']};
 const jelz=x=>x.h.map(s=>`<div class="uz h">${esc(s)}</div>`).join('')+x.f.map(s=>`<div class="uz f">${esc(s)}</div>`).join('')||'<div class="uz j">Minden szabálynak megfelel.</div>';
 const CERUZA='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.500L16.500 4a2.100 2.100 0 0 1 3 0l.5.5a2.100 2.100 0 0 1 0 3L8.500 19 4 20zM14.500 6l3.500 3.500"/></svg>';
@@ -479,14 +474,14 @@ const alcim=p=>esc([p.poz,...p.uzl].filter(Boolean).join(' · '));
 function naptar(){
  const l=nap10(),u=(het(l[0])+6)%7;
  return hofej()+'<div class="nap7">'+['H','K','Sze','Cs','P','Szo','V'].map(x=>`<span class="f">${x}</span>`).join('')+'<span></span>'.repeat(u)+l.map(d=>{
-  const o=ezen(d,'ok'),v=ezen(d,'var'),mn=munkanap(d),t=unnep(d)||tilt(d,'teljes')||(mn&&tilt(d)),k=kezd&&d>=kezd&&d<=(veg||kezd);
-  const c=k?'k':t&&t.unnep?'u':t&&t.mod==='teljes'?'t':!mn?'hv':S.sz.maxBe&&o.length>=S.sz.max?'teli':t?'e':'';
-  const cim=szepEv(d)+(d===S.ma?', ma':d<S.ma?', már elmúlt':'')+(t?(t.unnep?', ünnep: ':t.mod==='teljes'?', tiltott: ':', külön engedéllyel: ')+t.ok:'')+(mn&&o.length?', szabadságon: '+o.map(x=>ember(x.e).nev).join(', '):'')+(mn&&v.length?', elbírálásra vár: '+v.map(x=>ember(x.e).nev).join(', '):'');
+  const o=ezen(d,'ok'),v=ezen(d,'var'),mn=munkanap(d),t=unnep(d)||tilt(d),k=kezd&&d>=kezd&&d<=(veg||kezd);
+  const c=k?'k':t?'u':!mn?'hv':S.sz.maxBe&&o.length>=S.sz.max?'teli':'';
+  const cim=szepEv(d)+(d===S.ma?', ma':d<S.ma?', már elmúlt':'')+(t?(t.unnep?', ünnep: ':', tiltott: ')+t.ok:!mn?', hétvége':'')+(mn&&o.length?', szabadságon: '+o.map(x=>ember(x.e).nev).join(', '):'')+(mn&&v.length?', elbírálásra vár: '+v.map(x=>ember(x.e).nev).join(', '):'');
   const m=(x,y)=>`<span class="m ${y}">${esc(rov(ember(x.e).nev))}</span>`;
-  return `<button class="n ${c}${d<S.ma?' mult':''}"${d<S.ma||tilt(d,'teljes')?' disabled':''} data-nap="${d}" title="${esc(cim)}" aria-label="${esc(cim)}" aria-pressed="${!!k}"><span${d===S.ma?' class="ma"':''}>${+d.slice(8)}</span><span class="mg">${t&&t.unnep?'<span class="unn">ünnep</span>':''}${mn?o.map(x=>m(x,'')).join('')+v.map(x=>m(x,'v')).join(''):''}</span></button>`}).join('')+'</div>'+
- `<div class="jel"><span><i class="jma"></i>mai nap</span><span><i class="jmult"></i>elmúlt nap</span><span><i style="background:var(--okh)"></i>jóváhagyva</span><span><i class="jv"></i>elbírálásra vár</span>${S.sz.maxBe?`<span><i style="background:var(--hibah)"></i>betelt (${S.sz.max} fő)</span>`:''}${jelT}</div>`;
+  return `<button class="n ${c}${d<S.ma?' mult':''}"${d<S.ma||t||!mn?' disabled':''} data-nap="${d}" title="${esc(cim)}" aria-label="${esc(cim)}" aria-pressed="${!!k}"><span${d===S.ma?' class="ma"':''}>${+d.slice(8)}</span><span class="mg">${t?'<span class="unn">'+(t.unnep?'ünnep':'tiltott<span class="hosszu"> nap</span>')+'</span>':''}${mn?o.map(x=>m(x,'')).join('')+v.map(x=>m(x,'v')).join(''):''}</span></button>`}).join('')+'</div>'+
+ `<div class="jel"><span><i class="jma"></i>mai nap</span><span><i style="background:var(--okh)"></i>jóváhagyva</span><span><i class="jv"></i>elbírálásra vár</span>${S.sz.maxBe?`<span><i style="background:var(--hibah)"></i>betelt (${S.sz.max} fő)</span>`:''}${jelT}</div>`;
 }
-const keretSzov=p=>{const e=S.ma.slice(0,4);return [e,+e+1].filter(x=>keretE(p,x)!==null).map(x=>`${x}: ${ossz(p.id,'ok',x)} nap kivéve, ${keretE(p,x)-ossz(p.id,'ok',x)} kivehető`).join('<br>')||'Nincs megadva a keret'};
+const keretSzov=p=>{return evek().filter(x=>keretE(p,x)!==null).map(x=>`${x}: ${ossz(p.id,'ok',x)} nap kivéve, ${keretE(p,x)-ossz(p.id,'ok',x)} kivehető`).join('<br>')||'Nincs megadva a keret'};
 /* név szerint, bármelyik eszközön; visszavonni csak a beadó eszközről lehet */
 function allapotLista(){
  const em=uvk().slice().sort((a,b)=>a.nev.localeCompare(b.nev,'hu'));if(!em.length)return '';
@@ -504,8 +499,8 @@ dont(){const l=S.kerelmek.filter(k=>k.al==='var').sort((a,b)=>a.id-b.id),r=S.ker
  return '<h2>Elbírálásra vár</h2>'+uz()+(l.length?'<p>Beküldési sorrendben. A legfelső kérelemnek van elsőbbsége.</p>':'')+(l.map((k,i)=>{const x=vizsgal(k.e,k.a,k.b,k.id),p=ember(k.e);
   return `<div class="sor"><div class="fo"><b>${i+1}.</b> ${SOS(k)}<b>${esc(p.nev)}</b>: ${idoszak(k)}${SOSO(k)}<small>${alcim(p)}</small><small>${x.n} munkanap, beküldve: ${mikor(k.mikor)}</small><small>${keretSzov(p)}</small>${jelz(x)}</div>${elut===k.id?indok(k,'Az elutasítás indoka'):`${x.h.length?'':`<button class="gomb z" data-jo="${k.id}">Jóváhagyás</button>`}<button class="gomb p" data-nem="${k.id}">Elutasítás</button>`}</div>`}).join('')||'<div class="uz j">Nincs elbírálásra váró kérelem.</div>')+
  (r.length?'<h2 style="margin-top:30px">Elbírált kérelmek</h2>':'')+r.map(k=>`<div class="sor"><div class="fo">${SOS(k)}<b>${esc(ember(k.e).nev)}</b>: ${idoszak(k)}${SOSO(k)}<small>${napok(k)} munkanap${k.ki?', elbírálta: '+esc(k.ki):''}${k.ok?'. Indok: '+esc(k.ok):''}</small></div><span class="al ${CIM[k.al][0]}">${CIM[k.al][1]}</span>${k.al==='ok'&&k.b>=S.ma?(elut===k.id?indok(k,'Miért vonod vissza a jóváhagyást?'):`<button class="gomb v" data-nem="${k.id}">Jóváhagyás visszavonása</button>`):''}</div>`).join('')},
-terv(){const ev=ho<'2027'?'2027':ho.slice(0,4),l=nap10(),u=uvk(),sl=en!=null,sorok=sl?akt().filter(p=>p.jog==='uv'||l.some(d=>szulNap(p,d))):u;
- return hofej()+(sorok.length?`<div class="gor"><table class="terv"><tr><th scope="col">Dolgozó</th><th scope="col" class="kr m">Fennmaradó<br>nap</th><th scope="col" class="kr">${ev}. évi<br>keret</th>${l.map(d=>`<th scope="col" class="nf${unnep(d)?' u':het(d)%6?'':' hv'}${d===S.ma?' mai':''}"><b>${+d.slice(8)}</b>${NAP[het(d)]}</th>`).join('')}</tr>${sorok.map(p=>`<tr><th scope="row" title="${esc(p.uzl.join(', '))}">${esc(p.nev)}</th>${(k=>{const m=k===null?null:k-ossz(p.id,'ok',ev)-ossz(p.id,'var',ev);return `<td class="kr m${m===null?' nincs':m<0?' tul':''}">${m===null?'–':m}</td><td class="kr">${k===null?'–':k}</td>`})(keretE(p,ev))}${l.map(d=>{const k=S.kerelmek.find(k=>k.e===p.id&&k.al!=='nem'&&k.a<=d&&d<=k.b),t=unnep(d)||tilt(d,'teljes')||tilt(d),c=k&&munkanap(d)?(k.al==='ok'?'a':'v'):t&&t.unnep?'u':t&&t.mod==='teljes'?'t':!munkanap(d)?'hv':t?'e':'',s=sl&&szulNap(p,d);return `<td class="${c}${d===S.ma?' mai':''}" title="${esc([c==='a'?'Jóváhagyva':c==='v'?'Elbírálásra vár':t?t.ok:'',s?'Születésnap':''].filter(Boolean).join(', '))}">${s?'<span role="img" aria-label="Születésnap">🎂</span>':c==='u'?'<span class="unn">ünnep</span>':c==='v'?'?':''}</td>`}).join('')}</tr>`).join('')}</table></div><p class="krm">A fennmaradó napokból az elbírálásra váró kérelmek is le vannak vonva.</p><div class="jel"><span><i style="background:#3f8a37"></i>jóváhagyva</span><span><i class="jv"></i>elbírálásra vár</span>${jelT}${sl?'<span>🎂 születésnap</span>':''}</div>`:'<p>Még nincs dolgozó, akinek szabadsága lehetne.</p>')},
+terv(){const ev=ho.slice(0,4),l=nap10(),u=uvk(),sl=en!=null,sorok=sl?akt().filter(p=>p.jog==='uv'||l.some(d=>szulNap(p,d))):u;
+ return hofej()+(sorok.length?`<div class="gor"><table class="terv"><tr><th scope="col">Dolgozó</th><th scope="col" class="kr m">Fennmaradó<br>nap</th><th scope="col" class="kr">${ev}. évi<br>keret</th>${l.map(d=>`<th scope="col" class="nf${tilt(d)?' u':hetvege(d)?' hv':''}${d===S.ma?' mai':''}"><b>${+d.slice(8)}</b>${NAP[het(d)]}</th>`).join('')}</tr>${sorok.map(p=>`<tr><th scope="row" title="${esc(p.uzl.join(', '))}">${esc(p.nev)}</th>${(k=>{const m=k===null?null:k-ossz(p.id,'ok',ev)-ossz(p.id,'var',ev);return `<td class="kr m${m===null?' nincs':m<0?' tul':''}">${m===null?'hiányzik':m}</td><td class="kr${k===null?' nincs':''}">${k===null?'hiányzik':k}</td>`})(keretE(p,ev))}${l.map(d=>{const k=S.kerelmek.find(k=>k.e===p.id&&k.al!=='nem'&&k.a<=d&&d<=k.b),t=unnep(d)||tilt(d),c=k&&munkanap(d)?(k.al==='ok'?'a':'v'):t?'u':!munkanap(d)?'hv':'',s=sl&&szulNap(p,d);return `<td class="${c}${d===S.ma?' mai':''}" title="${esc([c==='a'?'Jóváhagyva':c==='v'?'Elbírálásra vár':t?t.ok:'',s?'Születésnap':''].filter(Boolean).join(', '))}">${s?'<span role="img" aria-label="Születésnap">🎂</span>':c==='u'?`<span class="unn">${t.unnep?'ünnep':'tiltott'}</span>`:c==='v'?'?':''}</td>`}).join('')}</tr>`).join('')}</table></div><p class="krm">A fennmaradó napokból az elbírálásra váró kérelmek is le vannak vonva.</p><div class="jel"><span><i style="background:#3f8a37"></i>jóváhagyva</span><span><i class="jv"></i>elbírálásra vár</span>${jelT}${sl?'<span>🎂 születésnap</span>':''}</div>`:'<p>Még nincs dolgozó, akinek szabadsága lehetne.</p>')},
 emb(){const adm=ember(en).jog==='admin',a=S.emberek.filter(p=>p.arch);
  const sor=p=>`<div class="sor"><div class="fo"><b>${esc(p.nev)}</b><small>${alcim(p)}</small>${p.mail?`<small>${esc(p.mail)}${p.belepett||p.jog==='uv'?'':' · még nem lépett be'}</small>`:''}${p.szul?`<small>Születésnap: ${szulSzep(p.szul)}</small>`:''}</div><span style="flex:0 1 270px">${JOG[p.jog]}${p.jog==='uv'?`<small>${keretSzov(p)}</small>`:p.jog==='jov'?[p.felvehet&&'Dolgozót is kezelhet',p.tilthat&&'Tiltott napot rögzíthet'].filter(Boolean).map(s=>`<small>${s}</small>`).join(''):''}</span>`;
  const kez=p=>adm||p.jog==='uv',hany=(mi,n)=>S.emberek.filter(p=>mi==='poz'?p.poz===n:p.uzl.includes(n)).length;
@@ -514,7 +509,7 @@ emb(){const adm=ember(en).jog==='admin',a=S.emberek.filter(p=>p.arch);
  (a.length?'<h2 style="margin-top:34px">Archivált dolgozók</h2><p>Nem tudnak belépni, de a korábbi szabadságaik megmaradnak.</p>'+a.map(p=>sor(p)+(kez(p)?`<button class="gomb v" data-visszaall="${p.id}">Visszaállítás</button>`:'')+'</div>').join(''):'')+(adm?`<div class="reszek" style="margin-top:38px">${lista('uzl','Üzletek','Új üzlet')}${lista('poz','Pozíciók','Új pozíció')}</div>`:'')+(S.tablaUrl?`<p style="margin-top:34px"><a href="${esc(S.tablaUrl)}" target="_blank" rel="noopener">Az adatok táblázata a Drive-on</a> (kézzel ne írd át)</p>`:'')},
 tilt(){const adm=ember(en).jog==='admin';if(adm)dsz=dsz||JSON.parse(JSON.stringify(S.sz));const e=S.ma.slice(0,4),l=S.tiltasok.filter(t=>t.a.slice(0,4)<=tev&&tev<=t.b.slice(0,4)).sort((a,b)=>a.a<b.a?-1:1);
  const kapcs=(k,s)=>`<div class="szab"><label class="pipa"><input type="checkbox" data-sz="${k}Be"${dsz[k+'Be']?' checked':''}> ${s}</label></div>`,szam=(k,c)=>`<input type="number" min="1" max="99" value="${dsz[k]}" data-szn="${k}" aria-label="${c}">`;
- const napokR=()=>`<section><div class="felso"><h2>Tiltott napok</h2><select id="tev" aria-label="Év">${[e,+e+1].map(x=>`<option${x==tev?' selected':''}>${x}</option>`).join('')}</select></div><p>Ezekre a napokra nem kérhető szabadság.</p><div class="ketgomb"><button class="gomb" data-tilt="ter">Területi vezető szabadsága</button><button class="gomb v" data-tilt="uj">Más tiltott nap</button></div>${l.map(t=>`<div class="sor" style="padding:9px 0"><div class="fo"><b>${idoszak(t)}</b>${t.nap!==''?`, csak ${NAPN[t.nap]}`:''}<small>${esc(t.ok)}</small></div><span class="al ${t.mod==='teljes'?'h':'f'}">${t.mod==='teljes'?'Tilos':'Külön engedéllyel'}</span>${t.enyem?`<button class="gomb v kuka ceruza" data-tilt="${t.id}" title="Szerkesztés" aria-label="Szerkesztés: ${esc(t.ok)}">${CERUZA}</button><button class="gomb v" data-felold="${t.id}">Feloldás</button>`:''}</div>`).join('')||'<p>Erre az évre nincs tiltott nap.</p>'}</section>`;
+ const napokR=()=>`<section><div class="felso"><h2>Tiltott napok</h2><select id="tev" aria-label="Év">${evek().map(x=>`<option${x==tev?' selected':''}>${x}</option>`).join('')}</select></div><p>Ezekre a napokra nem kérhető szabadság.</p><div class="ketgomb"><button class="gomb" data-tilt="ter">Területi vezető szabadsága</button><button class="gomb v" data-tilt="uj">Más tiltott nap</button></div>${l.map(t=>`<div class="sor" style="padding:9px 0"><div class="fo"><b>${idoszak(t)}</b>${t.nap!==''?`, csak ${NAPN[t.nap]}`:''}<small>${esc(t.ok)}</small></div><span class="al h">Tilos</span>${t.enyem?`<button class="gomb v kuka ceruza" data-tilt="${t.id}" title="Szerkesztés" aria-label="Szerkesztés: ${esc(t.ok)}">${CERUZA}</button><button class="gomb v" data-felold="${t.id}">Feloldás</button>`:''}</div>`).join('')||'<p>Erre az évre nincs tiltott nap.</p>'}</section>`;
  if(!adm)return uz()+napokR();
  return `${uz()}<div class="reszek"><section><div class="felso"><h2>Szabályok</h2><button class="gomb v" id="szabgomb">Így látják a dolgozók</button></div><p>A bepipált szabályokat a program minden kérelemnél ellenőrzi.</p>`
 +
@@ -530,7 +525,7 @@ lev(){dlev=dlev||JSON.parse(JSON.stringify(S.lev));const L=dlev,p=(k,s)=>`<label
  <section class="lap"><h2>Próbalevél</h2><p>Csak erre a címre megy ki, a mostani beállításokkal.</p><form id="proba" style="margin:0"><label style="flex:1 1 220px">E-mail-cím<input type="email" required name="cim" value="${esc(ember(en).mail)}"></label><button class="gomb v">Próbalevél küldése</button></form><div id="pu" aria-live="polite"></div></section></div>
  <div><h2>Így fog kinézni</h2><div class="level" id="level">${level()}</div></div></div>`}
 };
-function level(){const L=dlev,c=levCimek(L),nv=l=>l.map(p=>esc(p.nev)).join(', ');return `<div class="c">Tárgy: <b style="color:var(--kakao)">${esc(targySor(L.targy))}</b><br>Címzett: ${nv(c.to)||'nincs kiválasztva'}${c.cc.length?'<br>Másolat: '+nv(c.cc):''}</div><div class="t2">${levelTest(L,megszolit(L)).replace('cid:logo',LOGO).replace(/cid:(tilt|eng)/g,(_,m)=>'data:image/png;base64,'+CSIK[m])}</div>`}
+function level(){const L=dlev,c=levCimek(L),nv=l=>l.map(p=>esc(p.nev)).join(', ');return `<div class="c">Tárgy: <b style="color:var(--kakao)">${esc(targySor(L.targy))}</b><br>Címzett: ${nv(c.to)||'nincs kiválasztva'}${c.cc.length?'<br>Másolat: '+nv(c.cc):''}</div><div class="t2">${levelTest(L,megszolit(L)).replace('cid:logo',LOGO)}</div>`}
 const LOGO=(getComputedStyle(document.querySelector('.logo')).backgroundImage.match(/url\("?([^")]+)/)||[])[1]||'';
 const levJel=()=>{$('levallapot').textContent=JSON.stringify(dlev)===JSON.stringify(S.lev)?'':'Nem mentett módosítás';$('level').innerHTML=level()};
 const szJel=()=>{$('szallapot').textContent=JSON.stringify(dsz)===JSON.stringify(S.sz)?'':'Nem mentett módosítás'};
@@ -577,15 +572,15 @@ async function ujListaba(g){
 function listaAblak(mi,regi){const c=mi==='poz'?'pozíció':'üzlet';ablak(`<h2 id="dlgc">${regi?'Átnevezés: '+esc(regi):'Új '+c}</h2><form id="listaf" data-mi="${mi}" data-regi="${esc(regi||'')}"><label>${regi?'Új név':'Név'}<input required name="uj" maxlength="60" value="${esc(regi||(mi==='uzl'?'Győr, ':''))}"></label>${regi?'<small class="ki">A dolgozóknál is átíródik.</small>':''}${DH}<div class="gombok"><button type="button" class="gomb v" data-zar>Mégse</button><button class="gomb">${regi?'Mentés':'Hozzáadás'}</button></div></form>`)}
 /* e-mail-cím csak annak kell, aki belép */
 const mailC=j=>'E-mail-cím'+(j==='uv'?' (nem kötelező)':'');
-function embAblak(p){const adm=ember(en).jog==='admin',uj=!p,e=+S.ma.slice(0,4);p=p||{nev:'',mail:'',poz:'Üzletvezető',uzl:[],jog:'uv',keret:{}};const fo=p.jog==='admin';
+function embAblak(p){const adm=ember(en).jog==='admin',uj=!p;p=p||{nev:'',mail:'',poz:'Üzletvezető',uzl:[],jog:'uv',keret:{}};const fo=p.jog==='admin';
  ablak(`<h2 id="dlgc">${uj?'Új dolgozó':esc(p.nev)}</h2><form id="embf" data-id="${uj?'':p.id}"><div class="par"><label>Név<input required name="nev" maxlength="60" value="${esc(p.nev)}"></label><label><span id="mailc">${mailC(p.jog)}</span><input${p.jog==='uv'?'':' required'} type="email" name="mail" value="${esc(p.mail)}"></label><label>Pozíció<select name="poz"><option value="">– Nincs megadva –</option>${[...new Set([...S.lista.poz,p.poz].filter(Boolean))].map(x=>`<option${x===p.poz?' selected':''}>${esc(x)}</option>`).join('')}<option value="+">+ Új pozíció hozzáadása</option></select></label></div>${ujSor('poz','Új pozíció neve','')}
- ${fo?'':`<div class="par">${[e,e+1].map(x=>`<label>${x}. évi keret (nap)<input type="number" name="k${x}" min="0" max="99" value="${keretE(p,x)??''}"></label>`).join('')}</div>`}
+ ${fo?'':`<div class="par">${evek().map(x=>`<label>${x}. évi keret (nap)<input type="number" name="k${x}" min="0" max="99" value="${keretE(p,x)??''}"></label>`).join('')}</div>`}
  <fieldset><legend>Melyik üzlethez tartozik?</legend><div class="pipak" id="uzlk">${S.lista.uzl.map(u=>uzlPipa(u,p.uzl.includes(u))).join('')}</div><button type="button" class="link" data-ujnyit="uzl">+ Új üzlet hozzáadása</button>${ujSor('uzl','Új üzlet neve','Győr, ')}</fieldset>
  <fieldset><legend>Születésnap (nem kötelező)</legend><div style="display:flex;gap:8px;flex-wrap:wrap"><select name="szh" aria-label="Születésnap hónapja"><option value="">Nincs megadva</option>${HO.map((h,i)=>{const v=String(i+1).padStart(2,'0');return `<option value="${v}"${p.szul&&p.szul.slice(0,2)===v?' selected':''}>${h}</option>`}).join('')}</select><select name="szn" aria-label="Születésnap napja"><option value="">nap</option>${Array.from({length:31},(_,i)=>{const v=String(i+1).padStart(2,'0');return `<option value="${v}"${p.szul&&p.szul.slice(3)===v?' selected':''}>${i+1}.</option>`}).join('')}</select></div><small style="color:var(--halk)">Az évszám nem kell. Csak a jóváhagyók és a főadmin látja.</small></fieldset>
  ${adm&&!fo?`<label>Jogosultság<select name="jog"><option value="uv">Kérelmet ad be</option><option value="jov"${p.jog==='jov'?' selected':''}>Jóváhagyó</option></select></label><div id="felvl"${p.jog==='jov'?'':' hidden'}><label class="pipa"><input type="checkbox" name="felvehet"${p.felvehet?' checked':''}> Dolgozót is felvehet és archiválhat</label><label class="pipa"><input type="checkbox" name="tilthat"${p.tilthat?' checked':''}> Tiltott napokat is rögzíthet (például a területi vezető a saját szabadságát)</label></div>`:''}
  <small style="color:var(--halk)">Az üzletvezetőnek nem kell belépnie. A jóváhagyó e-mailben kap linket a jelszava megadásához.</small>${DH}<div class="gombok">${uj||p.jog!=='jov'?'':`<button type="button" class="gomb v" data-meghivo="${p.id}" style="margin-right:auto">Meghívó küldése újra</button>`}<button type="button" class="gomb v" data-zar>Mégse</button><button class="gomb">${uj?'Felvétel':'Mentés'}</button></div></form>`)}
-function tiltAblak(t,ter){const uj=!t,e=+S.ma.slice(0,4);t=t||{a:'',b:'',ok:ter?'Területi vezető szabadságon':'',nap:'',mod:'teljes'};
- ablak(`<h2 id="dlgc">${ter?'Területi vezető szabadsága':uj?'Új tiltott nap':'Tiltás szerkesztése'}</h2>${ter?'<p>Ebben az időszakban senki nem kérhet szabadságot.</p>':''}<form id="tiltf" data-id="${uj?'':t.id}"><div class="par"><label>Első nap<input required type="date" name="a" min="${e}-01-01" max="${e+1}-12-31" value="${t.a}"></label><label>Utolsó nap<input required type="date" name="b" min="${e}-01-01" max="${e+1}-12-31" value="${t.b}"></label></div><label${ter?' hidden':''}>Miért tiltott?<input required name="ok" maxlength="80" value="${esc(t.ok)}"></label><div class="par"${ter?' hidden':''}><label>Mely napokra szól?<select name="nap"><option value="">Az időszak minden napjára</option>${[1,2,3,4,5].map(i=>`<option value="${i}"${t.nap===String(i)?' selected':''}>Csak: ${NAPN[i]}</option>`).join('')}</select></label><label>Mennyire szigorú?<select name="mod"><option value="teljes">Tilos, nem kérhető</option><option value="engedely"${t.mod==='engedely'?' selected':''}>Kérhető, külön engedéllyel</option></select></label></div>${DH}<div class="gombok"><button type="button" class="gomb v" data-zar>Mégse</button><button class="gomb">Mentés</button></div></form>`)}
+function tiltAblak(t,ter){const uj=!t,e=evek(),hat=`min="${e[0]}-01-01" max="${e[e.length-1]}-12-31"`;t=t||{a:'',b:'',ok:ter?'Területi vezető szabadságon':'',nap:'',mod:'teljes'};
+ ablak(`<h2 id="dlgc">${ter?'Területi vezető szabadsága':uj?'Új tiltott nap':'Tiltás szerkesztése'}</h2>${ter?'<p>Ebben az időszakban senki nem kérhet szabadságot.</p>':''}<form id="tiltf" data-id="${uj?'':t.id}"><div class="par"><label>Első nap<input required type="date" name="a" ${hat} value="${t.a}"></label><label>Utolsó nap<input required type="date" name="b" ${hat} value="${t.b}"></label></div><label${ter?' hidden':''}>Miért tiltott?<input required name="ok" maxlength="80" value="${esc(t.ok)}"></label><div class="par"${ter?' hidden':''}><label>Mely napokra szól?<select name="nap"><option value="">Az időszak minden napjára</option>${[1,2,3,4,5].map(i=>`<option value="${i}"${t.nap===String(i)?' selected':''}>Csak: ${NAPN[i]}</option>`).join('')}</select></label></div>${DH}<div class="gombok"><button type="button" class="gomb v" data-zar>Mégse</button><button class="gomb">Mentés</button></div></form>`)}
 /* a napok kiválasztása után: név, ellenőrzés; határidőn túl az SOS-kérdés is itt jön fel */
 function kerAblak(){
  const a=kezd,b=veg||kezd,l=uvk().sort((x,y)=>x.nev.localeCompare(y.nev,'hu')),p=l.find(x=>x.id===+ki);let r='';
@@ -617,6 +612,13 @@ function ujJelszo(t){kapu(`<h1>Jelszó megadása</h1><form id="ujj" class="oszlo
 async function kapuKuld(f,fn){const g=f.querySelector('.gomb'),s=g.textContent;if(g.disabled)return;g.disabled=true;g.textContent='Kis türelmet…';$('bhiba').hidden=true;
  try{await fn()}catch(e){if($('bhiba')){$('bhiba').textContent=e.message;$('bhiba').hidden=false}}finally{if(g.isConnected){g.disabled=false;g.textContent=s}}}
 const bejott=d=>{tarol(d.token);api('belepesUtan',{}).catch(()=>{});allit(d.allapot);ful='';kezd=veg=null;maiHo();uzenet=hiba='';$('dlg').close();rajz()};
+/* a Csapatnaptár: minden naposzlop pontosan egyforma széles (egész képpont), a maradék a névoszlopé */
+const mv=document.createElement('canvas').getContext('2d');
+function meretez(){const t=document.querySelector('.terv');if(!t)return;const r=devicePixelRatio||1,W=Math.floor(t.parentElement.getBoundingClientRect().width-4),n=t.querySelectorAll('.nf').length,nevek=[...t.querySelectorAll('th[scope=row]')];
+ mv.font=getComputedStyle(nevek[0]).font;let nev=Math.min(Math.ceil(Math.max(...nevek.map(x=>mv.measureText(x.textContent).width)))+20,innerWidth<700?132:220);
+ const nap=Math.max(Math.floor((W-134-nev)/n*r),Math.ceil(26*r))/r;nev=Math.max(nev,W-134-nap*n);
+ t.style.cssText=`--nev:${nev}px;--nap:${nap}px;width:${nev+134+nap*n}px`}
+addEventListener('resize',meretez);if(document.fonts)document.fonts.ready.then(meretez);
 function rajz(){
  const p=en==null?null:ember(en),v=S.kerelmek.filter(k=>k.al==='var').length;let f=FULEK[p?p.jog:'nyilt'];
  if(p&&p.jog==='jov'){if(!p.felvehet)f=f.filter(x=>x[0]!=='emb');if(p.tilthat)f=[...f,['tilt','Tiltott napok']]}
@@ -624,7 +626,7 @@ function rajz(){
  $('belep').hidden=!!p;$('kilep').hidden=!p;$('ki').textContent=p?p.nev:'';
  $('nav').innerHTML=f.map(([k,n])=>`<button data-ful="${k}"${ful===k?' aria-current="page"':''}>${n}${k==='dont'&&v?`<span class="sz">${v}</span>`:''}</button>`).join('');
  if(!p||p.jog==='jov')$('nav').insertAdjacentHTML('beforeend','<button id="szabgomb">Szabályok</button>');
- $('m').innerHTML=N[ful]();$('el').textContent=hiba||uzenet;
+ $('m').innerHTML=N[ful]();meretez();$('el').textContent=hiba||uzenet;
 }
 document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||b.disabled)return;const d=b.dataset,q=k=>k in d;
  if(b.id==='elf')return kero();if(b.id==='vissza'||b.id==='belep')return belepo();
