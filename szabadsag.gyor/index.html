@@ -230,6 +230,8 @@ body>main:has(.terv){max-width:none;margin-inline:-.5vw}
 .lapoz em{font-style:normal}.lapoz svg{width:26px;height:26px;flex:none;color:#8a4513}.lapoz button:first-child{padding-left:12px}.lapoz button:last-child{padding-right:12px}
 .lapoz button:hover:not(:disabled){border-color:#8a4513}.lapoz button:disabled{opacity:.4;cursor:default}.lapoz button:focus-visible{outline:3px solid #8a4513;outline-offset:2px}
 @media(max-width:699px){.lapoz{gap:6px}.lapoz em{display:none}.lapoz button{font-size:16px;min-height:48px;padding:6px 10px;gap:5px}.lapoz button:first-child{padding-left:6px}.lapoz button:last-child{padding-right:6px}.lapoz svg{width:22px;height:22px}}
+/* nyitott ablak mögött a háttér nem görgethető; a görgetősáv helye megmarad, hogy semmi ne ugorjon */
+html{scrollbar-gutter:stable}html:has(dialog[open]){overflow:hidden;background:#a38f7e}body{min-height:100vh}dialog,.gorgo{overscroll-behavior:contain}
 
 </style>
 </head>
@@ -395,7 +397,7 @@ function levelTest(lev, nev) {
 }
 /* ===== KÖZÖS MAG VÉGE ===== */
 
-const LAP='55554f2ab59f';
+const LAP='246b73660af1';
 const API="https://script.google.com/macros/s/AKfycbwDV67fw_8zfo2asQhy6d9Zrjwq72E1EQZK8RRO4tlnGzJ0bC9dsrwxo5F6He39ByOY/exec",TK='szabadsag-gyor-kulcs';
 const $=i=>document.getElementById(i);
 let token=null,en=0,ful='',ho='',kezd=null,veg=null,uzenet='',hiba='',elut=null,igen=null,ki='',sajat=[],visszaKod=null,dsz=null,dlev=null,tev='',frissult=0,dolgozik=false,sos='',sosSz='',elfogadta=false,kapuban=false,neved=null,oda=false,varoD=[],alap='',valt=0;
