@@ -224,6 +224,8 @@ body>main:has(.terv){max-width:none;margin-inline:-.5vw}
 .dnapok button{height:40px;border:1px solid #e7d3b0;border-radius:8px;background:#fff;color:var(--kakao);font:inherit;font-size:17px;cursor:pointer;padding:0}
 .dnapok button:hover{border-color:var(--barna)}.dnapok .hv{background:#dcdbd5;color:#5c5c57}.dnapok .u{background:#d3222a;border-color:#a3161d;color:#fff}.dnapok .k{background:var(--barna);border-color:var(--barna);color:#fff;font-weight:700}.dnapok button:disabled{opacity:.4;cursor:default}
 .ujd{display:inline-flex;align-items:center;gap:8px}.ujd b{font-size:24px;line-height:1}.ujd svg{width:22px;height:22px;fill:currentColor;stroke:none}
+.hofej{position:relative;flex-wrap:wrap;row-gap:8px}.maho{position:absolute;left:70px;top:50%;transform:translateY(-50%)}
+@media(max-width:699px){.maho{position:static;transform:none;order:3;margin:0 auto}.maho~h2{flex:1;text-align:center}.hofej:has(.maho)::after{content:'';order:2;width:100%}}
 
 </style>
 </head>
@@ -389,7 +391,7 @@ function levelTest(lev, nev) {
 }
 /* ===== KÖZÖS MAG VÉGE ===== */
 
-const LAP='b00485a78226';
+const LAP='bdaf5e14ef42';
 const API="https://script.google.com/macros/s/AKfycbwDV67fw_8zfo2asQhy6d9Zrjwq72E1EQZK8RRO4tlnGzJ0bC9dsrwxo5F6He39ByOY/exec",TK='szabadsag-gyor-kulcs';
 const $=i=>document.getElementById(i);
 let token=null,en=0,ful='',ho='',kezd=null,veg=null,uzenet='',hiba='',elut=null,igen=null,ki='',sajat=[],visszaKod=null,dsz=null,dlev=null,tev='',frissult=0,dolgozik=false,sos='',sosSz='',elfogadta=false,kapuban=false,neved=null,oda=false,varoD=[],alap='',valt=0;
@@ -423,7 +425,8 @@ const RANG={admin:0,jov:1,uv:2},abc=(a,b)=>RANG[a.jog]-RANG[b.jog]||a.nev.locale
 /* a naptár mindig az aktuális hónappal nyílik; csak a félbehagyott napkijelölés hónapja marad meg az Új kérelemnél */
 /* a felület 2027 januárjától indul, korábbra nem lehet lapozni */
 const KEZDET='2027-01',evek=()=>{const e=+S.ma.slice(0,4);return [e,e+1].filter(x=>x>=+KEZDET.slice(0,4))};
-const maiHo=()=>{ho=(ful==='uj'&&kezd||S.ma).slice(0,7);if(ho<KEZDET)ho=KEZDET};
+const aktHo=()=>{const m=S.ma.slice(0,7);return m<KEZDET?KEZDET:m};
+const maiHo=()=>{ho=ful==='uj'&&kezd?kezd.slice(0,7):aktHo()};
 function allit(d){const ujNap=!S||S.ma!==d.ma;alap=JSON.stringify(d);S={ma:d.ma,emberek:d.emberek.slice().sort(abc),kerelmek:d.kerelmek,tiltasok:d.tiltasok,sz:d.sz,lev:d.lev,lista:d.lista,tablaUrl:d.tablaUrl};varoD.forEach(dAlkalmaz);en=d.en;frissult=Date.now();if(ujNap||!ho)maiHo();if(!tev)tev=String(evek()[0])}
 async function kileptet(sz){varoD=[];elfogadta=true;tarol(null);S=null;en=null;ful='';dsz=dlev=kezd=veg=elut=null;uzenet='';if($('dlg').open)$('dlg').close();await indul();if(sz)belepo(sz)}
 /* egy művelet: elküldi, és a szerver friss állapotát rajzolja ki */
@@ -473,7 +476,7 @@ const hoMas=n=>{const x=new Date(ho+'-01T00:00Z');x.setUTCMonth(x.getUTCMonth()+
 const hoLep=n=>{ho=hoMas(n)||ho};
 const mikor=m=>m?szepEv(m.slice(0,10))+' '+m.slice(11):'–';
 const FULEK={nyilt:[['uj','Új kérelem'],['terv','Csapatnaptár']],jov:[['dont','Kérelmek'],['terv','Csapatnaptár'],['uj','Új kérelem'],['emb','Dolgozók']],admin:[['dont','Kérelmek'],['uj','Új kérelem'],['terv','Csapatnaptár'],['emb','Dolgozók'],['tilt','Szabályok és tiltott napok'],['lev','Reggeli e-mail']]};
-const hofej=()=>`<div class="hofej"><button class="gomb v" data-ho="-1" aria-label="Előző hónap"${hoMas(-1)?'':' style="visibility:hidden"'}>‹</button><h2>${ho.slice(0,4)}. ${HO[+ho.slice(5)-1]}</h2><button class="gomb v" data-ho="1" aria-label="Következő hónap"${hoMas(1)?'':' style="visibility:hidden"'}>›</button></div>`;
+const hofej=()=>`<div class="hofej"><button class="gomb v" data-ho="-1" aria-label="Előző hónap"${hoMas(-1)?'':' style="visibility:hidden"'}>‹</button>${ho===aktHo()?'':'<button class="gomb v maho" data-ho="ma">Aktuális hónap</button>'}<h2>${ho.slice(0,4)}. ${HO[+ho.slice(5)-1]}</h2><button class="gomb v" data-ho="1" aria-label="Következő hónap"${hoMas(1)?'':' style="visibility:hidden"'}>›</button></div>`;
 const uz=()=>(uzenet?`<div class="uz j">${esc(uzenet)}</div>`:'')+(hiba?`<div class="uz h">${esc(hiba)}</div>`:'');
 const jelT='<span><i class="ju"></i>ünnep, tiltott nap</span><span><i class="jh"></i>hétvége</span>';
 const CIM={ok:['j','Jóváhagyva'],var:['f','Elbírálásra vár'],nem:['h','Elutasítva']};
@@ -683,7 +686,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
  if(!q('ho'))uzenet=hiba='';
  if(q('ful')){if(((dsz&&JSON.stringify(dsz)!==JSON.stringify(S.sz))||(dlev&&JSON.stringify(dlev)!==JSON.stringify(S.lev)))&&d.ful!==ful)return biztos('Nem mentetted el a módosítást','<p>Ha továbblépsz, a módosítás elvész.</p>','Továbblépés',()=>{dsz=dlev=null;$('dlg').close();ful=d.ful;maiHo();rajz()});
   dsz=dlev=elut=neved=null;ful=d.ful;maiHo();frissit(20000)}
- else if(q('ho'))hoLep(+d.ho);
+ else if(q('ho')){if(d.ho==='ma')ho=aktHo();else hoLep(+d.ho)}
  else if(q('nap')){if(!kezd||veg||d.nap<kezd){kezd=d.nap;veg=null}else veg=d.nap;if(veg){ki='';rajz();return kerAblak()}}
  else if(b.id==='torol')kezd=veg=null;
  else if(q('nem'))elut=+d.nem;
