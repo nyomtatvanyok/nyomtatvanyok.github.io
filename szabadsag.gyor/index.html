@@ -253,7 +253,7 @@ function vizsgal(e, a, b, id) {
   var te = sz.maxBe && l.find(function (d) { return munkanap(d) && ezen(d, 'ok', e).length >= sz.max; });
   if (te) h.push(szepEv(te) + ' már betelt: ' + sz.max + ' fő van szabadságon.');
   var bo = sz.boltBe && l.find(function (d) { return munkanap(d) && boltban(d, 'ok', p).length >= sz.bolt; });
-  if (bo) { var bk = ember(boltban(bo, 'ok', p)[0].e); h.push(szepEv(bo) + ': ugyanabból az üzletből (' + bk.uzl.filter(function (u) { return p.uzl.indexOf(u) >= 0; }).map(uzlRov).join(', ') + ') már szabadságon van ' + bk.nev + '.'); }
+  if (bo) { var bk = ember(boltban(bo, 'ok', p)[0].e); h.push(szepEv(bo) + ': ugyanabból az üzletből (' + bk.uzl.filter(function (u) { return p.uzl.indexOf(u) >= 0; }).join('; ') + ') már szabadságon van ' + bk.nev + '.'); }
   if (sz.keretBe) for (var ev = +a.slice(0, 4); ev <= +b.slice(0, 4); ev++) {
     var kell = napok({ a: a, b: b }, ev), k = keretE(p, ev); if (!kell) continue;
     if (k === null) { h.push('Nincs megadva a ' + ev + '. évi keret. A főadmin tudja beírni.'); continue; }
@@ -330,7 +330,14 @@ function levelReszek() {
 function targySor(x) { return String(x || '').replace(/(^|\s)mai(?=\s|$)/i, function (m, e) { return e + S.ma.slice(5, 7) + '.' + S.ma.slice(8, 10) + ' napi'; }); }
 /* a név szerinti köszöntés után nem kell még egy „Jó reggelt!” */
 function koszNelkul(x) { return String(x || '').replace(/^\s*jó reggelt\s*[!.,]*\s*/i, ''); }
-/* nev: a címzett neve, vele kezdődik a levél */
+/* egyetlen levél megy: a jóváhagyók a címzettek, a főadmin másolatban van (ha nincs kijelölt jóváhagyó, ő a címzett) */
+function levCimek(lev) {
+  var l = lev.kik.map(ember).filter(function (p) { return p && !p.arch && p.jog !== 'uv' && p.mail; });
+  var jov = l.filter(function (p) { return p.jog === 'jov'; }).sort(function (a, b) { return a.nev.localeCompare(b.nev, 'hu'); });
+  return jov.length ? { to: jov, cc: l.filter(function (p) { return p.jog !== 'jov'; }) } : { to: l, cc: [] };
+}
+function megszolit(lev) { var n = levCimek(lev).to.map(function (p) { return p.nev; }); return n.length > 1 ? n.slice(0, -1).join(', ') + ' és ' + n[n.length - 1] : n[0] || ''; }
+/* nev: a megszólított neve, vele kezdődik a levél */
 function levelTest(lev, nev) {
   var szo = nev ? koszNelkul(lev.szoveg) : lev.szoveg;
   var r = levelReszek(), li = function (l, ures) { return l.length ? sorok(l.map(kerSor)) : ures; };
@@ -342,7 +349,7 @@ function levelTest(lev, nev) {
 }
 /* ===== KÖZÖS MAG VÉGE ===== */
 
-const LAP='fa703d7b3f82';
+const LAP='a5d397389193';
 const API="https://script.google.com/macros/s/AKfycbwDV67fw_8zfo2asQhy6d9Zrjwq72E1EQZK8RRO4tlnGzJ0bC9dsrwxo5F6He39ByOY/exec",TK='szabadsag-gyor-kulcs';
 const $=i=>document.getElementById(i);
 let token=null,en=0,ful='',ho='',kezd=null,veg=null,uzenet='',hiba='',elut=null,igen=null,ki='',sajat=[],visszaKod=null,dsz=null,dlev=null,tev='',frissult=0,dolgozik=false,sos='',sosSz='',elfogadta=false,kapuban=false,neved=null,oda=false,varoD=[],alap='',valt=0;
@@ -479,14 +486,14 @@ tilt(){const adm=ember(en).jog==='admin';if(adm)dsz=dsz||JSON.parse(JSON.stringi
 lev(){dlev=dlev||JSON.parse(JSON.stringify(S.lev));const L=dlev,p=(k,s)=>`<label class="pipa"><input type="checkbox" data-lev="${k}"${L[k]?' checked':''}> ${s}</label>`;
  return `${uz()}<div class="ket" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr))"><div class="oszlop"><h2 style="margin:0">Reggeli összefoglaló</h2>${p('be','<b>Bekapcsolva</b>')}
  <div class="par"><label>Mikor menjen?<br><select data-lev="ora">${[5,6,7,8,9].map(o=>`<option value="${o}"${L.ora==o?' selected':''}>${o} és ${o+1} óra között</option>`).join('')}</select></label><label>Mely napokon?<br><select data-lev="napok"><option value="munkanap">Hétfőtől péntekig</option><option value="minden"${L.napok==='minden'?' selected':''}>Minden nap</option></select></label></div>
- <fieldset><legend>Ki kapja?</legend>${akt().filter(x=>x.jog!=='uv').map(x=>`<label class="pipa"><input type="checkbox" data-kik="${x.id}"${L.kik.includes(x.id)?' checked':''}> ${esc(x.nev)} (${JOG[x.jog].toLowerCase()})</label>`).join('')}</fieldset>
+ <fieldset><legend>Ki kapja?</legend>${akt().filter(x=>x.jog!=='uv').map(x=>`<label class="pipa"><input type="checkbox" data-kik="${x.id}"${L.kik.includes(x.id)?' checked':''}> ${esc(x.nev)} (${x.jog==='admin'?'főadmin, másolatban':'címzett'})</label>`).join('')}<small>Mindenki ugyanazt az egy levelet kapja. Akinél kiveszed a pipát, az nem kapja meg.</small></fieldset>
  <fieldset><legend>Mi legyen benne?</legend>${p('varo','Jóváhagyásra váró kérelmek')+p('ma','Ki van ma szabadságon')+p('naptar','A következő 2 hét naptára')+p('szul','Születésnapok (ma és a következő 2 hétben)')}</fieldset>
  <label>Tárgy<br><input data-lev="targy" value="${esc(L.targy)}" maxlength="120" style="width:100%"></label><label>Bevezető szöveg<br><textarea data-lev="szoveg" rows="2" maxlength="400">${esc(L.szoveg)}</textarea></label>
  <div><button class="gomb" id="levment">Beállítások mentése</button> <span id="levallapot" class="ki"></span></div>
  <section class="lap"><h2>Próbalevél</h2><p>Csak erre a címre megy ki, a mostani beállításokkal.</p><form id="proba" style="margin:0"><label style="flex:1 1 220px">E-mail-cím<input type="email" required name="cim" value="${esc(ember(en).mail)}"></label><button class="gomb v">Próbalevél küldése</button></form><div id="pu" aria-live="polite"></div></section></div>
  <div><h2>Így fog kinézni</h2><div class="level" id="level">${level()}</div></div></div>`}
 };
-function level(){const L=dlev;return `<div class="c">Tárgy: <b style="color:var(--kakao)">${esc(targySor(L.targy))}</b><br>Címzett: ${L.kik.map(ember).filter(p=>p&&!p.arch&&p.jog!=='uv').map(p=>esc(p.nev)).join(', ')||'nincs kiválasztva'}</div><div class="t2">${levelTest(L,ember(en)&&ember(en).nev).replace('cid:logo',LOGO)}</div>`}
+function level(){const L=dlev,c=levCimek(L),nv=l=>l.map(p=>esc(p.nev)).join(', ');return `<div class="c">Tárgy: <b style="color:var(--kakao)">${esc(targySor(L.targy))}</b><br>Címzett: ${nv(c.to)||'nincs kiválasztva'}${c.cc.length?'<br>Másolat: '+nv(c.cc):''}</div><div class="t2">${levelTest(L,megszolit(L)).replace('cid:logo',LOGO)}</div>`}
 const LOGO=(getComputedStyle(document.querySelector('.logo')).backgroundImage.match(/url\("?([^")]+)/)||[])[1]||'';
 const levJel=()=>{$('levallapot').textContent=JSON.stringify(dlev)===JSON.stringify(S.lev)?'':'Nem mentett módosítás';$('level').innerHTML=level()};
 const szJel=()=>{$('szallapot').textContent=JSON.stringify(dsz)===JSON.stringify(S.sz)?'':'Nem mentett módosítás'};
