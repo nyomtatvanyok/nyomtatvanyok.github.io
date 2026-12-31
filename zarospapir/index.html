@@ -13771,7 +13771,7 @@ function cimletNyit(k) {
 let euroLanc = false;   /* a forint leszámolásból jött: az euró után jön a váltópénz ablak */
 let cimletKotelezo = false, cimletKassza = null, cimletLepes = 0, kpSzovegAllapot = null;
 function kpSzovegek() {   /* kasszánkénti leszámolásnál a kezdő ablak és a mező magyarázata is ezt mondja */
-  const sor = kasszankentSor(), kulcs = sor ? sor.join(',') : '';
+  const sor = kasszankentSor(), kulcs = sor ? allapot.bolt + '|' + sor.map(i => (boltValto(allapot.bolt).kasszak[i] || {}).nev).join(',') : '';
   if (kpSzovegAllapot === kulcs) return; kpSzovegAllapot = kulcs;
   const m = $('megj-teljesKp'), el = $('elso-szoveg'), ec = $('elso-cim'), eo = $('elso-ok');
   if (el && ec && eo && el.dataset.eredeti == null) { el.dataset.eredeti = el.innerHTML; ec.dataset.eredeti = ec.innerHTML; eo.dataset.eredeti = eo.textContent; }
@@ -13781,14 +13781,20 @@ function kpSzovegek() {   /* kasszánkénti leszámolásnál a kezdő ablak és 
   if (el && ec && eo) {
   ec.innerHTML = '<small>Kezdd ezzel</small>Számold le a pénzt kasszánként';
   el.innerHTML = `Kasszánként, egymás után számold le címletenként <b><u>minden kasszafiók</u> teljes tartalmát</b> (váltópénz + napi bevétel), ebben a sorrendben:<ol class="el-kasszak">${nevek.map(n => `<li>${n}</li>`).join('')}</ol>A <b><u>borravalót</u></b> és az <b><u>egyéb készpénzt</u></b> annál a kasszánál számold, ahol van.`;
-  eo.textContent = 'Rendben van, kezdem az első kasszával';
+  eo.textContent = `Rendben van, kezdem ${kasszavalNev(v.kasszak[sor[0]].nev)}`;   /* a bolt beállított sorrendje szerinti első kassza */
   }
   if (m) m.innerHTML = `Kattints ide, és <b>kasszánként</b> számold le címletenként: <span class="piros-kiemel"><b><u>mind a ${sor.length} kasszafiók</u></b> teljes tartalmát (váltópénz + napi bevétel), a <u>borravalót</u> és minden <u>egyéb készpénzt</u>.</span>`;
+}
+function kasszaCim(nev) { const n = String(nev || '').trim(); return /kassza$/i.test(n) ? n : `${n} kassza`; }   /* „Bal oldali kassza” marad, „Nagy üzlet – Bal oldali” → „… kassza” */
+function kasszavalNev(nev) {   /* „Bal oldali kassza” → „a Bal oldali kasszával”; „Első kassza” → „az Első kasszával” */
+  const n = kasszaCim(nev), szam = /^(\d+)/.exec(n);
+  const nevelo = (szam ? [1, 5].includes(+szam[1]) : /^[aáeéiíoóöőuúüű]/i.test(n)) ? 'az' : 'a';
+  return `${nevelo} ${n.replace(/kassza$/i, 'kasszával')}`;
 }
 function cimletKasszaMutat() {   /* kasszánkénti leszámolás: melyik kasszánál tart, és mi a következő */
   const v = boltValto(allapot.bolt), sor = cimletKassza, i = sor[cimletLepes], utolso = cimletLepes === sor.length - 1;
   cimletDb = Object.assign({}, allapot.cimlet.kasszaKp[i] || {});
-  $('cimlet-cim').textContent = `${v.kasszak[i].nev} kassza`;
+  $('cimlet-cim').textContent = kasszaCim(v.kasszak[i].nev);
   const l = $('cimlet-lepes'); l.hidden = false; l.textContent = '';
   const szoveg = document.createElement('span'); szoveg.innerHTML = `${cimletLepes + 1}. kassza a ${sor.length}-ből: <b>csak ezt a fiókot</b> számold le`;
   const pontok = document.createElement('span'); pontok.className = 'cl-pontok'; pontok.setAttribute('aria-hidden', 'true');
