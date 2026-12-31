@@ -1007,9 +1007,14 @@ html.vezeto-mod .bevezeto, html.vezeto-mod #l-bolt, html.vezeto-mod #l-datum, ht
 .vf-blokk .vn-tabla tr.ossz td { background: #fffaf2; font-weight: 800; }
 .vn-penz-hely > b { line-height: 1.3; }
 .vn-kassza-kartya { border: 1.5px solid var(--morzsa); border-radius: 14px; overflow: hidden; background: #fff; min-width: 0; }
-.vn-kassza-kartya > b { display: block; padding: 8px 12px; font-size: 15.5px; color: var(--kakao); background: #fffaf2; border-bottom: 1px solid var(--morzsa); }
+.vn-kassza-kartya > b { display: block; padding: 8px 12px; font-size: 15.5px; color: #fff; background: #8a5a32; border-bottom: 1px solid #7a4a22; }   /* a kassza neve kivételesen sötétebb sávban */
 .vn-kassza-kartya .vn-tabla-hely { border: 0; margin: 0; }
-.vn-kassza-kartya .vn-tabla th, .vn-kassza-kartya .vn-tabla td { border-left: 0; border-right: 0; }
+.vn-kassza-kartya .vn-tabla { table-layout: fixed; }
+.vn-kassza-kartya .vn-tabla th, .vn-kassza-kartya .vn-tabla td { border: 1px solid var(--morzsa); }
+.vn-kassza-kartya .vn-tabla tr > :first-child { border-left: 0; width: 24%; }
+.vn-kassza-kartya .vn-tabla tr > :last-child { border-right: 0; }
+.vn-kassza-kartya .vn-tabla thead th { border-top: 0; font-size: 13px; line-height: 1.25; vertical-align: middle; text-align: center; white-space: normal; }
+.vn-kassza-kartya .vn-tabla tr:last-child td { border-bottom: 0; }
 .vn-kassza-racs { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; padding: 10px; }
 .vf-racs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .vf-racs div { padding: 8px 14px; border-top: 1px solid #f0e6d6; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 15.5px; min-width: 0; }
@@ -12586,7 +12591,7 @@ function vnTabla(fej, sorok) {   // sorok: { cellak: [...], osztaly, th }
   hely.appendChild(t); return hely;
 }
 function vnPenzSorok(a) {   // címletenként: záráskor leszámolt, kasszánként visszarakott, borítékba tett
-  const oszl = [['Záráskor leszámolt készpénz (összes)', a.teljesKp || {}]].concat((a.valto || []).map(v => [`Ennyi kerüljön a kasszába: ${v.nev}`, v.db || {}])).concat([['Borítékba került', (a.boritek && a.boritek.db) || {}]]);
+  const oszl = [['Záráskor leszámolt készpénz (összes)', a.teljesKp || {}]].concat((a.valto || []).map(v => [`Ennyi került vissza a kasszába zárás után: ${v.nev}`, v.db || {}])).concat([['Borítékba került', (a.boritek && a.boritek.db) || {}]]);
   const cimletek = CIMLETEK.map(c => c[0]).filter(c => oszl.some(([, db]) => +db[c] > 0));
   const sorok = cimletek.map(c => [`${szamIr(c)} Ft`].concat(oszl.map(([, db]) => +db[c] > 0 ? `${db[c]} db` : '')));
   const ossz = oszl.map(([, db]) => Object.keys(db).reduce((s, c) => s + c * (+db[c] || 0), 0));
@@ -13461,7 +13466,7 @@ async function vfReszlet(z, ablakban) {
       const v = vl[i] || {}, volt = kk[i] || {}, bent = v.db || {};
       const c = CIMLETEK.map(x => x[0]).filter(x => +volt[x] > 0 || +bent[x] > 0);
       const k = document.createElement('div'); k.className = 'vn-kassza-kartya'; const t = document.createElement('b'); t.textContent = v.nev || `${i + 1}. kassza`; k.appendChild(t);
-      k.appendChild(vnTabla(['Címlet', 'Ennyi volt a kasszában', 'Ennyi kerüljön a kasszába'],
+      k.appendChild(vnTabla(['Címlet', 'Ennyi volt a kasszában záráskor', 'Ennyi került vissza a kasszába zárás után'],
         c.map(x => ({ cellak: [`${szamIr(x)} Ft`, +volt[x] > 0 ? `${volt[x]} db` : '–', +bent[x] > 0 ? `${bent[x]} db` : '–'] }))
           .concat([{ cellak: ['Összesen', `${szamIr(cimletOsszeg(volt))} Ft`, `${szamIr(cimletOsszeg(bent))} Ft`], osztaly: 'ossz' }])));
       racs.appendChild(k);
