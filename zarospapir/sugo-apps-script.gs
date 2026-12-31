@@ -51,7 +51,7 @@ function tabla() { return SpreadsheetApp.getActive() || SpreadsheetApp.openById(
 /* ===================== Belépési pont ===================== */
 
 function doGet() {
-  return valasz({ ok: true, data: { nev: 'Lipóti – Zárós papír súgók', verzio: '2026.12.30. – előző zárások részletes javítása (javított zárás e-mail nélkül, kitöltött űrlap mentése)', ido: new Date().toISOString() } });
+  return valasz({ ok: true, data: { nev: 'Lipóti – Zárós papír súgók', verzio: '2026.12.31. – rossz napra került zárás áthelyezése a javításnál (admin és területi vezető)', ido: new Date().toISOString() } });
 }
 
 function doPost(e) {
@@ -75,6 +75,7 @@ function doPost(e) {
       case 'sajatJelszo':      return ok(sajatJelszo(belepettKell(kulcs), p));
       case 'vezetoZarasok':    return ok(vezetoZarasok(belepettKell(kulcs), p));
       case 'vezetoKep':        return ok(vezetoKep(belepettKell(kulcs), p));
+      case 'athelyezInfo':     return ok(athelyezInfo(belepettKell(kulcs), p));
       case 'zarasArchiv':      return ok(zarasArchiv(p));
       case 'elozoAllas':       return ok(elozoAllas(p));
       case 'qrMentes':         return ok(qrMentes(szerkesztoKell(kulcs), p));
@@ -591,10 +592,20 @@ function zarasArchiv(p) {
   catch (e) { if (azon) cache.remove(azon); throw e; }   // nem sikerült: a telefon később újra küldheti
   var kitolto = String(p.nev || '').trim().slice(0, 100);
   // „Előző zárások részletes javítása”: belépett felhasználó javította (a saját üzletét). Ilyenkor a riport felülíródik, de e-mail nem megy ki.
-  var javito = '';
-  if (p.javito) { try { var jt = belepettKell(String(p.javito)); if (jt.boltok.indexOf(bolt) >= 0) javito = String(jt.nev || jt.email || '').slice(0, 100); } catch (e) {} }
+  var javito = '', javSzerep = '';
+  if (p.javito) { try { var jt = belepettKell(String(p.javito)); if (jt.boltok.indexOf(bolt) >= 0) { javito = String(jt.nev || jt.email || '').slice(0, 100); javSzerep = jt.szerep; } } catch (e) {} }
+  // „Rossz napra került a zárás?”: az admin vagy a területi vezető a javításnál másik napra tette át (a régi napról a téves változatok kikerülnek)
+  var ath = null;
+  if (javito && (javSzerep === 'admin' || javSzerep === 'vezető') && p.athelyez && typeof p.athelyez === 'object') {
+    var mr = /^(\d{4})\.(\d{2})\.(\d{2})\.$/.exec(String(p.athelyez.regi || '')), kepId = String(p.athelyez.kep || '');
+    var ujIso = datumSzoveg.slice(0, 10).replace(/\./g, '-'), maIso = Utilities.formatDate(new Date(), 'Europe/Budapest', 'yyyy-MM-dd');
+    if (mr && /^[-\w]{25,}$/.test(kepId) && ujIso <= maIso) {
+      var regiIso = mr[1] + '-' + mr[2] + '-' + mr[3], kul = Math.abs(new Date(ujIso + 'T12:00:00Z') - new Date(regiIso + 'T12:00:00Z')) / 864e5;
+      if (regiIso !== ujIso && kul <= 31) ath = { regiIso: regiIso, regi: mr[0], kep: kepId };
+    }
+  }
   try {
-    fajl.setDescription('Zárós papír · ' + bolt + ' · ' + datumSzoveg + (kitolto ? ' · Kitöltötte: ' + kitolto : '') + (javito ? ' · Javította: ' + javito : '') +
+    fajl.setDescription('Zárós papír · ' + bolt + ' · ' + datumSzoveg + (kitolto ? ' · Kitöltötte: ' + kitolto : '') + (javito ? ' · Javította: ' + javito : '') + (ath ? ' · Áthelyezve: ' + ath.regi + ' napról' : '') +
       ' · Feltöltve: ' + Utilities.formatDate(new Date(), 'Europe/Budapest', 'yyyy.MM.dd. HH:mm') + (azon ? ' · Azon: ' + p.azon : ''));
   } catch (e) {}
   var ered = { nev: nev, url: fajl.getUrl() };
@@ -610,7 +621,57 @@ function zarasArchiv(p) {
       catch (e) { console.error(e && e.stack || e); naplo(bolt, datumSzoveg, 'Hiba a riportban: ' + (e && e.message || e)); }
     }
   }
+  if (ath) {   // a régi napról kikerülnek a téves változatok (a kép a kukába, a táblázatok rendezése a várólistán, az új zárás riportja után)
+    try { athelyezTorol(bolt, ath, datumSzoveg, javito); }
+    catch (e) { console.error(e && e.stack || e); naplo(bolt, datumSzoveg, 'Hiba az áthelyezésnél: ' + (e && e.message || e)); }
+  }
   return ered;
+}
+
+/* ----- Zárás áthelyezése másik napra (javításnál, csak admin és területi vezető) -----
+ * A régi napról kikerül a megnyitott (javított) zárás, és minden olyan változat, amelyet a régi nap után
+ * (a következő nap hajnali 5 óra után) töltöttek fel. Ami korábban készült (a nap valódi zárása), az érintetlen marad,
+ * és újra az lesz az érvényes. */
+function athelyezValaszt(bolt, regiIso, kepId) {
+  var arch = archivTabla(), z = arch.getSheetByName('Zárások'), tz = arch.getSpreadsheetTimeZone(), utolso = z.getLastRow(), sorok = [];
+  if (utolso > 1) {
+    var tol = Math.max(2, utolso - 3000), n = utolso - tol + 1;
+    var fej = z.getRange(tol, 1, n, 6).getValues(), kepek = z.getRange(tol, ARCH_KEP_OSZLOP, n, 1).getValues();
+    for (var i = 0; i < n; i++) {
+      var iso = fej[i][1] instanceof Date ? Utilities.formatDate(fej[i][1], tz, 'yyyy-MM-dd') : String(fej[i][1]);
+      if (iso !== regiIso || String(fej[i][2]) !== bolt) continue;
+      var mk = /[-\w]{25,}/.exec(String(kepek[i][0])), b = fej[i][0] instanceof Date ? fej[i][0] : null;
+      sorok.push({ v: Number(fej[i][3]) || 1, ki: String(fej[i][5] || ''), id: mk ? mk[0] : '', ido: b ? Utilities.formatDate(b, 'Europe/Budapest', 'yyyy-MM-dd HH:mm') : '' });
+    }
+  }
+  var nyitott = sorok.filter(function (s) { return s.id && s.id === kepId; })[0];
+  if (!nyitott) return { torol: [], marad: null, nincs: true };
+  var d = new Date(regiIso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + 1);
+  var hatar = Utilities.formatDate(d, 'UTC', 'yyyy-MM-dd') + ' 05:00';
+  var torol = sorok.filter(function (s) { return s === nyitott || (s.id && s.ido >= hatar && s.ido <= nyitott.ido); });
+  var marad = sorok.filter(function (s) { return torol.indexOf(s) < 0; }).sort(function (a, b) { return b.v - a.v; })[0] || null;
+  return { torol: torol, marad: marad };
+}
+function athelyezInfo(t, p) {   // csak olvas: a megerősítő ablakhoz (mi kerül ki a régi napról, mi marad érvényes)
+  if (t.szerep !== 'admin' && t.szerep !== 'vezető') dob('Ehhez nincs jogod.', 'FORBIDDEN');
+  var bolt = String(p && p.bolt || ''), iso = String(p && p.iso || ''), kep = String(p && p.kep || '');
+  if (t.boltok.indexOf(bolt) < 0) dob('Ehhez a bolthoz nincs jogod.', 'FORBIDDEN');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso) || !/^[-\w]{25,}$/.test(kep)) dob('Hibás kérés.', 'BAD');
+  var v = athelyezValaszt(bolt, iso, kep), rov = function (s) { return s ? { ki: s.ki, ido: s.ido.slice(5).replace('-', '.').replace(' ', '. '), v: s.v } : null; };
+  return { torol: v.torol.map(rov), marad: rov(v.marad), nincs: !!v.nincs };
+}
+function athelyezTorol(bolt, ath, ujDatum, ki) {
+  var v = athelyezValaszt(bolt, ath.regiIso, ath.kep), db = 0;
+  v.torol.forEach(function (s) {
+    var f; try { f = DriveApp.getFileById(s.id); } catch (e) { return; }
+    try { f.setTrashed(true); } catch (e) {}
+    var sorban = false;
+    try { riportSorLap().appendRow([new Date(), bolt, JSON.stringify({ tipus: 'torles', id: s.id, ki: ki + ' (áthelyezés)', bolt: bolt })]); sorban = true; riportIdozitoBiztosit(); } catch (e) {}
+    if (!sorban) { try { zarasTorolBelso(s.id, ki + ' (áthelyezés)', true); } catch (e) { naplo(bolt, ath.regi, 'Hiba az áthelyezésnél: ' + (e && e.message || e)); } }
+    db++;
+  });
+  naplo(bolt, ujDatum, 'Zárás áthelyezve: ' + ath.regi + ' → ' + ujDatum + ' (' + ki + '). A régi napról kikerült: ' + db + ' változat' +
+    (v.marad ? ', ott újra érvényes: ' + (v.marad.ki || '?') + ' (' + v.marad.ido + ')' : ', ott nem maradt zárás'));
 }
 
 /* ----- Riport várólista: a zárás mentése után a táblázatok és az e-mail a háttérben készülnek ----- */
