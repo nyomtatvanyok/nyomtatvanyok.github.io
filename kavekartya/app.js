@@ -162,8 +162,14 @@
     $('rElozo').disabled = !i; $('rKov').disabled = i === T.szintNev.length - 1;
     $('rElozo').setAttribute('aria-label', T.elozo); $('rKov').setAttribute('aria-label', T.kov);
     if (!$('reszlet').open) { if ($('reszlet').showModal) $('reszlet').showModal(); else $('reszlet').setAttribute('open', ''); }
+    if (document.activeElement === $('rElozo') && !i) $('rKov').focus(); if (document.activeElement === $('rKov') && $('rKov').disabled) $('rElozo').focus();
   }
   $('rElozo').onclick = function () { reszlet(nezett - 1); }; $('rKov').onclick = function () { reszlet(nezett + 1); };
+  document.addEventListener('keydown', function (e) { // a billentyűzet jobbra és balra nyila is lapoz
+    var g = { ArrowLeft: 'rElozo', ArrowRight: 'rKov' }[e.key];
+    if (!g || !$('reszlet').open || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault(); if (!$(g).disabled) $(g).click();
+  });
   $('reszlet').onclick = function (e) { if (e.target === this) this.close(); };
   document.addEventListener('click', function (e) { var g = e.target.closest('[data-szint]'); if (g) reszlet(+g.dataset.szint); });
   /* A pultkód a szervertől jön, 3 percig érvényes, és percenként cserélődik. Lejárt kód nem marad a képernyőn. */
