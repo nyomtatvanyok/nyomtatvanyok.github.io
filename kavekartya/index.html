@@ -70,6 +70,7 @@
   .letra .nyil { width: 9px; }
   .letra b { display: block; font: 800 19px/1.2 var(--cim); color: var(--barna); overflow-wrap: anywhere; } .letra .mi { display: block; margin: 3px 0 4px; font-size: 16px; font-weight: 700; color: var(--halk); }
   .letra .itt button { background: var(--eszpresszo); color: var(--krem); } .letra .itt b { color: #fff; } .letra .itt .mi { color: #f0b95c; }
+  @media (max-width: 359px) { .letra button { grid-template-columns: 76px 1fr 9px; gap: 10px; padding: 12px; } .letra b { font-size: 17px; } }
   dialog { width: min(360px, calc(100% - 40px)); padding: 30px 24px 24px; border: 0; border-radius: 26px; background: var(--eszpresszo); color: var(--krem); text-align: center; }
   dialog::backdrop { background: rgba(30, 12, 3, .72); }
   dialog .kep { display: block; width: 190px; margin: 0 auto 14px; } dialog h1 { margin: 2px 0 10px; font-size: 29px; color: #fff; } dialog form { margin-top: 22px; } dialog button { background: #f0b95c; color: var(--eszpresszo); } dialog button:hover { background: #fff; }
