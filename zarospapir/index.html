@@ -14975,7 +14975,7 @@ try {
   lvFrissit(); const lvIdo = setInterval(() => { lvFrissit(); if (Date.now() >= VEGE) { clearInterval(lvIdo); minden(); } }, 1000);
   function minden() { sor.remove(); st.remove(); if (udv) udv.remove(); if (lv) lv.remove(); if (lu) lu.remove(); if (c) c.remove(); }
   /* időnként egy kis tűzijáték a lap tetején (a konfetti levéve) */
-  let c = null; if (!mozog) return;
+  let c = null; return;   /* a konfetti és a tűzijáték levéve (2026.12.31.): csak a zászlósor, a felirat és a leltár marad */
   c = document.createElement('canvas'); c.id = 'hoeses'; c.className = 'disz'; c.setAttribute('aria-hidden', 'true');
   c.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:2147483000';
   document.body.appendChild(c);
