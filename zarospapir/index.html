@@ -2224,6 +2224,10 @@ html.bill-nyitva .telepito-golyo, html.gorgetve .telepito-golyo, body:has(#nev-p
 .ter-al{margin:0 0 10px;color:#6b5a48;font-size:15.5px;line-height:1.45}
 .ter-uj{display:flex;gap:8px;margin-bottom:12px}.ter-uj input{flex:1;min-width:0}
 .ter-lista{display:grid;gap:12px}
+/* a felső rész (cím, magyarázat, új terület) rögzített, csak a területek listája görög */
+.kezelo-kartya.ter-kartya{display:flex;flex-direction:column;overflow:hidden}
+.ter-kartya>*{flex:none}
+.ter-kartya>.ter-lista{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;align-content:start;grid-auto-rows:max-content;margin:0 -6px;padding:12px 6px 6px;border-top:2px solid var(--morzsa)}
 .ter-csop{border:2px solid #e8dccb;border-radius:16px;background:#fff;overflow:hidden}
 .ter-csop.nincs{border-style:dashed;background:#fbf6ec}
 .ter-fej{display:flex;align-items:center;gap:8px;padding:10px 12px;background:#f6eadb;border-bottom:1px solid #e8dccb}
