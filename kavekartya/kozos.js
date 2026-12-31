@@ -14,7 +14,7 @@ var KK = {
       })
       .catch(function (h) {
         if (h.szerver) throw h;
-        var n = new Error({ hu: 'Nincs kapcsolat. Ellenőrizze az internetet, és próbálja újra.', en: 'No connection. Check your internet and try again.', de: 'Keine Verbindung. Prüfen Sie das Internet und versuchen Sie es erneut.' }[KK.nyelv]);
+        var n = new Error({ te: 'Nincs kapcsolat. Ellenőrizd az internetet, és próbáld újra.', hu: 'Nincs kapcsolat. Ellenőrizze az internetet, és próbálja újra.', en: 'No connection. Check your internet and try again.', de: 'Keine Verbindung. Prüfen Sie das Internet und versuchen Sie es erneut.' }[KK.nyelv]);
         n.halozat = true; throw n;
       })
       .finally(function () { clearTimeout(ora); });

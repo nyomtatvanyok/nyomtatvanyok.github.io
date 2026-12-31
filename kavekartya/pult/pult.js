@@ -1,5 +1,6 @@
 /* Kávékártya: eladói oldal */
 (function () {
+  KK.nyelv = 'te'; // az eladót tegezzük, a szerver üzenetei is tegezők
   var KELL = KK.KELL, token = KK.olvas('elado'), k = null, utolso = '', folyam = null, kamFut = 0, fuggo = null, kameraJo = false;
   var $ = function (id) { return document.getElementById(id); };
   var SZINTEK = ['Morzsavadász', 'Pogácsapajti', 'Kiflikapitány', 'Csigabajnok', 'Kalácsgróf', 'Kenyérkirály'];
@@ -7,9 +8,9 @@
   function teli(p) { return p >= KELL ? KELL : p; }
   var minta = Math.floor(Math.random() * LATTE.db), ontes = 0;
   function hos(n) {
-    var be = n === 'belepes', van = be || n === 'kezdo', o = new Date().getHours(); $('hos').hidden = !van; clearTimeout(ontes); if (!van) return;
-    $('koszon').textContent = o < 9 ? 'Jó reggelt!' : o < 18 ? 'Jó napot!' : 'Jó estét!';
-    $('hosSzoveg').textContent = be ? 'Jöhet az első kávé? Lépjen be, és kezdje a pecsételést.' : 'Minden készen áll, jöhet a következő kávés vevő.';
+    var be = n === 'belepes', van = be || n === 'kezdo'; $('hos').hidden = !van; clearTimeout(ontes); if (!van) return;
+    $('koszon').textContent = 'Szia!';
+    $('hosSzoveg').textContent = be ? 'Lépj be az üzleted belépőkódjával.' : 'Jöhet a következő vevő.';
     (function ont() { if (!document.hidden) LATTE.rak($('hosLatte'), minta++, 4600); ontes = setTimeout(ont, 10000); })();
   }
   function lap(n) {
@@ -27,7 +28,7 @@
   function belepesLap(szoveg) {
     lap('var');
     KK.hiv('boltok').then(function (v) {
-      $('bolt').textContent = ''; $('bolt').add(new Option('Válasszon üzletet', ''));
+      $('bolt').textContent = ''; $('bolt').add(new Option('Válassz üzletet', ''));
       v.boltok.forEach(function (b) { $('bolt').add(new Option(b.nev, b.nev)); });
       $('bolt').value = KK.olvas('bolt'); if ($('bolt').selectedIndex < 0) $('bolt').value = '';
       $('belepokod').value = ''; lap('belepes'); if (szoveg) hiba('bHiba', szoveg);
@@ -37,8 +38,8 @@
     e.preventDefault();
     var g = this.querySelector('button'); if (g.disabled) return;
     if ($('bolt').options.length < 2) return belepesLap();
-    if (!$('bolt').value) return hiba('bHiba', 'Válassza ki az üzletet.');
-    if (!$('belepokod').value.trim()) return hiba('bHiba', 'Írja be a belépőkódot.');
+    if (!$('bolt').value) return hiba('bHiba', 'Válaszd ki az üzletet.');
+    if (!$('belepokod').value.trim()) return hiba('bHiba', 'Írd be a belépőkódot.');
     g.disabled = true; $('bHiba').hidden = true;
     KK.hiv('eladobe', { bolt: $('bolt').value, belepokod: $('belepokod').value }).then(function (v) {
       token = v.token; KK.ir('elado', token); KK.ir('bolt', v.bolt); lap('kezdo');
@@ -70,9 +71,9 @@
   function kameraKi() { kamFut++; if (folyam) folyam.getTracks().forEach(function (t) { t.stop(); }); folyam = null; $('video').srcObject = null; }
   function keziLap(szoveg) { $('kodMezo').value = ''; lap('kezi'); if (szoveg) hiba('zHiba', szoveg); $('kodMezo').focus(); }
   function beolvas() {
-    lap('kamera'); $('kamSzoveg').textContent = 'Tartsa a vevő QR-kódját a keretbe.';
+    lap('kamera'); $('kamSzoveg').textContent = 'Tartsd a vevő QR-kódját a keretbe.';
     var en = ++kamFut;
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return keziLap('Ezen az eszközön nem érhető el a kamera. Írja be a kódot.');
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return keziLap('Ezen az eszközön nem érhető el a kamera. Írd be a kódot.');
     Promise.all([olvasoBe(), navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 } } }).then(function (f) {
       if (en !== kamFut) { f.getTracks().forEach(function (t) { t.stop(); }); return; }
       folyam = f; $('video').srcObject = f; return $('video').play();
@@ -89,7 +90,7 @@
           setTimeout(kor, 120);
         });
       })();
-    }).catch(function () { if (en === kamFut) keziLap('A kamera nem indult el. Engedélyezze a böngészőben, vagy írja be a kódot.'); });
+    }).catch(function () { if (en === kamFut) keziLap('A kamera nem indult el. Engedélyezd a böngészőben, vagy írd be a kódot.'); });
   }
   $('olvas').onclick = beolvas;
   $('kezi').onclick = $('kamKezi').onclick = function () { keziLap(); };
@@ -102,7 +103,7 @@
 
   function megnez(kod) {
     lap('var');
-    KK.hiv('nez', { token: token, pultkod: kod }).then(function (v) { fuggo = null; vevoLap(v); }).catch(function (h) { if (h.belepes && /^Lépjen/.test(h.message)) return kilep(h.message); lap('kezdo'); hiba('kHiba', h.message); });
+    KK.hiv('nez', { token: token, pultkod: kod }).then(function (v) { fuggo = null; vevoLap(v); }).catch(function (h) { if (h.belepes && /^Lépj/.test(h.message)) return kilep(h.message); lap('kezdo'); hiba('kHiba', h.message); });
   }
   function allas(p) { var aj = Math.floor(p / KELL), m = p % KELL; return !aj ? p + ' pecsét a 10-ből' : (aj > 1 ? aj + ' ajándék kávé jár' : 'Ajándék kávé jár') + (m ? ', és ' + m + ' pecsét a következő kártyán' : ''); }
   function vevoLap(v) {
@@ -114,7 +115,7 @@
     // A korlátokról a vevőt fizetés előtt tájékoztatni kell, ezért már itt látszanak.
     var kevert = !v.varj && v.marad < 6;
     $('varj').hidden = !kevert && (!v.varj || v.varj === v.tilt);
-    $('varj').textContent = kevert ? 'Ma még ' + v.marad + ' pecsét kerülhet erre a kártyára. Szóljon a vevőnek fizetés előtt.' : v.varj + ' Szóljon a vevőnek fizetés előtt.';
+    $('varj').textContent = kevert ? 'Ma még ' + v.marad + ' pecsét kerülhet erre a kártyára. Szólj a vevőnek fizetés előtt.' : v.varj + ' Szólj a vevőnek fizetés előtt.';
     $('kerdes').hidden = $('darab').hidden = !!v.varj;
     Array.from($('darab').children).forEach(function (g, i) { g.hidden = i >= v.marad; });
     lap('vevo'); LATTE.racs($('racs'), teli(v.pecset), KELL);
@@ -123,16 +124,16 @@
   /* ---- könyvelés: megszakadt kapcsolatnál ugyanaz az azonosító megy újra, így semmi sem számít kétszer ---- */
   function tilt(be) { document.querySelectorAll('[data-lap=vevo] button, [data-lap=kesz] button').forEach(function (g) { g.disabled = be; }); }
   function vegzetes(h, hely) {
-    if (h.belepes && /^Lépjen/.test(h.message)) return kilep(h.message);
-    if (/Olvassa be újra|le van tiltva|már nem él/.test(h.message)) { lap('kezdo'); return hiba('kHiba', h.message); }
-    hiba(hely, h.halozat ? 'Megszakadt a kapcsolat. Koppintson újra ugyanarra a gombra.' : h.message);
+    if (h.belepes && /^Lépj/.test(h.message)) return kilep(h.message);
+    if (/Olvas(sa|d) be újra|le van tiltva|már nem él/.test(h.message)) { lap('kezdo'); return hiba('kHiba', h.message); }
+    hiba(hely, h.halozat ? 'Megszakadt a kapcsolat. Koppints újra ugyanarra a gombra.' : h.message);
   }
   function konyvel(fn, db, szoveg, hely) {
     var jel = fn + db + k.kartya;
     if (!fuggo || fuggo.jel !== jel) fuggo = { jel: jel, id: azon() };
     var id = fuggo.id; tilt(true); $(hely).hidden = true;
     KK.hiv(fn, { token: token, munka: k.munka, db: db, id: id }).then(function (v) {
-      var ujSzint = fn === 'pecset' && v.szint !== k.szint; $('szintUj').hidden = !ujSzint; $('szintKep').innerHTML = szintKep(v.szint); $('szintUjSzoveg').textContent = 'Szintet lépett: ' + v.szint + '! Gratuláljon neki.';
+      var ujSzint = fn === 'pecset' && v.szint !== k.szint; $('szintUj').hidden = !ujSzint; $('szintKep').innerHTML = szintKep(v.szint); $('szintUjSzoveg').textContent = 'Szintet lépett: ' + v.szint + '! Gratulálj neki.';
       var elott = fn === 'pecset' ? teli(k.pecset) : KELL;
       fuggo = null; utolso = id; k = v; $('kesz').textContent = szoveg; $('keszAllas').textContent = v.nev + ': ' + allas(v.pecset).replace(/^A/, 'a');
       $('keszKiad').hidden = v.pecset < KELL || !!v.tilt; lap('kesz'); $('keszRacs').textContent = ''; LATTE.racs($('keszRacs'), teli(v.pecset), elott);
