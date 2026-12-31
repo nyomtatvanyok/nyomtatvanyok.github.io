@@ -2215,6 +2215,13 @@ html.bill-nyitva .telepito-golyo, html.gorgetve .telepito-golyo, body:has(#nev-p
 .jv-al{margin:0 0 8px;color:#6b5a48;font-size:15.5px;line-height:1.45}
 .jv-cimke{display:block;font-weight:800;font-size:15px;color:#5a2d0c;margin:8px 0 6px}
 .jv-lista{display:grid;gap:8px;margin:0 0 4px}
+.kereso.bv{max-width:none}
+.bv .kereso-gomb{min-height:54px;font-size:18px}
+.bv .kereso-panel.bv-panel{position:static;margin-top:6px}
+.bv .kereso-mezo input{font-size:18px;min-height:46px;padding:8px 0}
+.bv .kereso-lista li{font-size:18px;padding:10px 14px}
+.bv .kereso-lista li:focus-visible{outline:3px solid rgba(138,69,19,.35);outline-offset:-3px}
+.bv .kereso-lista li.kereso-elvalaszto{font-size:14px}
 .jv-sor{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:12px 14px;border-radius:14px;border:2px solid #e8dccb;background:#fff;font:inherit;color:inherit;cursor:pointer}
 .jv-sor b{flex:1;font-size:17px}
 .jv-sor .jv-nap{font-size:14px;font-weight:700;padding:4px 10px;border-radius:999px;background:#fff6dc;color:#7a4a12;white-space:nowrap}
@@ -10449,6 +10456,55 @@ $('boltok-urlap').addEventListener('submit', async e => {
 /* --- Boltváltás a „Bolt beállításai” ablakon belül (mentés nélküli módosításnál figyelmeztet) --- */
 let boltUjAlap = '';
 // Legördülő listák boltjai a szokásos csoportokban: Aktív boltok / Hamarosan / Rejtve, csoportonként ABC-sorrendben
+/* Szép üzletválasztó: a böngésző saját legördülő listája helyett saját lista (területenként csoportosítva, kereséssel).
+   A rejtett <select> marad az adatforrás, így minden régi kód (value, change) ugyanúgy működik. Választás után bezáródik. */
+function boltValaszto(sel) {
+  if (!sel || sel.dataset.bv) return; sel.dataset.bv = '1';
+  /* ugyanaz a kinézet, mint a dolgozók üzletválasztója (kereso) */
+  const hely = jvEl('div', 'kereso bv'), gomb = jvEl('button', 'kereso-gomb'), felirat = jvEl('span', ''), panel = jvEl('div', 'kereso-panel bv-panel'), mezo = jvEl('div', 'kereso-mezo'), keres = document.createElement('input'), lista = jvEl('ul', 'kereso-lista');
+  gomb.type = 'button'; gomb.setAttribute('aria-haspopup', 'listbox'); gomb.setAttribute('aria-expanded', 'false');
+  gomb.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  gomb.prepend(felirat); panel.hidden = true; lista.setAttribute('role', 'listbox');
+  mezo.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+  keres.type = 'text'; keres.placeholder = 'Keresés'; keres.autocomplete = 'off'; keres.setAttribute('aria-label', 'Üzlet keresése'); mezo.append(keres);
+  panel.append(mezo, lista); hely.append(gomb, panel); sel.classList.add('rejtett-valaszto'); sel.after(hely);
+  const cimke = () => { const o = sel.options[sel.selectedIndex]; felirat.textContent = o ? o.textContent : '–'; };
+  const zar = fokusz => { panel.hidden = true; gomb.setAttribute('aria-expanded', 'false'); if (fokusz) gomb.focus(); };
+  const valaszt = o => { const v = sel.value !== o.value; sel.value = o.value; cimke(); zar(true); if (v) sel.dispatchEvent(new Event('change', { bubbles: true })); };
+  const rajz = () => {
+    lista.textContent = ''; const q = keres.value.trim().toLocaleLowerCase('hu'); let db = 0;
+    const sor = o => {
+      if (q && !o.textContent.toLocaleLowerCase('hu').includes(q)) return null;
+      const li = jvEl('li', '', o.textContent); li.tabIndex = 0; li.setAttribute('role', 'option'); li.setAttribute('aria-selected', String(o.selected));
+      li.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); valaszt(o); });
+      li.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); valaszt(o); } });
+      db++; return li;
+    };
+    [...sel.children].forEach(c => {
+      if (c.tagName === 'OPTGROUP') { const l = [...c.children].map(sor).filter(Boolean); if (l.length) lista.append(jvEl('li', 'kereso-elvalaszto', c.label), ...l); }
+      else { const li = sor(c); if (li) lista.append(li); }
+    });
+    if (!db) lista.append(jvEl('li', 'nincs-talalat', 'Nincs ilyen üzlet.'));
+  };
+  gomb.addEventListener('click', e => {
+    e.preventDefault(); e.stopPropagation();
+    if (!panel.hidden) { zar(false); return; }
+    keres.value = ''; mezo.hidden = sel.options.length < 9; rajz(); panel.hidden = false; gomb.setAttribute('aria-expanded', 'true');
+    const v = lista.querySelector('[aria-selected="true"]'); if (v) v.scrollIntoView({ block: 'nearest' });
+    (mezo.hidden ? (v || lista.querySelector('li[role="option"]')) : keres)?.focus({ preventScroll: true });
+    panel.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  });
+  keres.addEventListener('input', rajz);
+  keres.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); const l = lista.querySelectorAll('li[role="option"]'); if (l.length === 1) l[0].click(); } });
+  mezo.addEventListener('click', e => e.stopPropagation());
+  panel.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); zar(true); } });
+  document.addEventListener('click', e => { if (!panel.hidden && !hely.contains(e.target)) zar(false); });
+  new MutationObserver(() => { cimke(); if (!panel.hidden) rajz(); }).observe(sel, { childList: true, subtree: true });
+  sel.addEventListener('change', cimke);
+  const d = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value');
+  Object.defineProperty(sel, 'value', { configurable: true, get() { return d.get.call(this); }, set(v) { d.set.call(this, v); cimke(); } });
+  cimke();
+}
 function boltCsoportokba(sel, lista) {
   const aktiv = vanTerulet() ? teruletCsoportok(lista.filter(b => KESZ.has(b))).map(([t, l]) => [t, b => l.includes(b)]) : [['Aktív üzletek', b => KESZ.has(b)]];
   aktiv.concat([['Hamarosan', b => !KESZ.has(b) && !REJTETT.has(b)], ['Rejtve', b => !KESZ.has(b) && REJTETT.has(b)]]).forEach(([cim, f]) => {
@@ -11810,6 +11866,7 @@ $('jv-ablak').addEventListener('click', e => { if (e.target === $('jv-ablak')) j
 $('jv-ablak').addEventListener('keydown', e => { if (e.key === 'Escape') jvZar(); });
 $('szerk-javit').addEventListener('click', jvNyit);
 function jvEl(tag, osztaly, szoveg) { const e = document.createElement(tag); if (osztaly) e.className = osztaly; if (szoveg != null) e.textContent = szoveg; return e; }
+['vn-bolt', 'zt-bolt', 'nyt-bolt', 'bolt-ablak-valaszto', 'bb-forras'].forEach(id => { try { boltValaszto($(id)); } catch (e) { console.error(e); } });
 function jvNapSzoveg(iso) { const d = datumOlvas(iso.replace(/-/g, '.') + '.'); return d ? `${iso.slice(5, 7)}.${iso.slice(8, 10)}. ${d.nap}` : iso; }
 async function jvBetolt() {
   const t = $('jv-tartalom'), sorszam = ++jvKeres; t.textContent = ''; t.append(jvEl('p', 'jv-al', 'Betöltés')); jvValasztott = null;
