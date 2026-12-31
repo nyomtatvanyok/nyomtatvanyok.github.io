@@ -1,0 +1,220 @@
+/* Kávékártya: vevői oldal */
+(function () {
+  var KELL = KK.KELL, T = SZOVEG.hu, token = KK.olvas('vevo'), a = null, volt = null, nincsNet = false;
+  var $ = function (id) { return document.getElementById(id); };
+  var mond = function (s, n) { return s.replace('{n}', n); };
+  function hiba(id, szoveg) { $(id).textContent = szoveg || ''; $(id).hidden = !szoveg; }
+  function tilt(urlap, be) { urlap.querySelectorAll('button').forEach(function (g) { g.disabled = be; }); }
+  try { a = JSON.parse(KK.olvas('allas') || 'null'); } catch (e) { }
+  if (!token) a = null;
+
+  /* ---- oldalak ---- */
+  var LAPOK = { '': 1, regisztracio: 1, belepes: 1, uzletek: 1, szabalyok: 1, fiok: 1, szintek: 1 };
+  function hol() { var h = location.hash.slice(1); return !LAPOK[h] || (h === 'fiok' && !token) || (token && (h === 'regisztracio' || h === 'belepes')) ? '' : h; }
+  function mutat() {
+    var h = hol(), lap = h === '' ? (token ? 'kartya' : 'start') : h === 'regisztracio' || h === 'belepes' ? 'belepo' : h;
+    ['start', 'belepo', 'kartya', 'uzletek', 'szabalyok', 'fiok', 'szintek'].forEach(function (l) { $(l).hidden = l !== lap; });
+    document.querySelectorAll('.menu a').forEach(function (m) {
+      if (m.dataset.m === h || ((lap === 'belepo' || lap === 'szintek') && !m.dataset.m)) m.setAttribute('aria-current', 'page'); else m.removeAttribute('aria-current');
+      if (m.dataset.m === 'fiok') m.hidden = !token;
+    });
+    if (lap === 'belepo') { lepes('cimUrlap'); $('belepoCim').textContent = h === 'belepes' ? T.bel : T.reg; $('nevSor').hidden = $('elfSor').hidden = h === 'belepes'; }
+    if (lap === 'uzletek') boltok();
+    if (lap === 'fiok') fiok();
+    if (lap === 'szintek') letra();
+    if (lap === 'kartya') { rajz(); figyel(); }
+  }
+  function ugrik(h) { if (location.hash.slice(1) === h) mutat(); else if (h) location.hash = h; else { history.pushState(null, '', location.pathname); mutat(); } scrollTo(0, 0); }
+  window.addEventListener('hashchange', function () { mutat(); scrollTo(0, 0); });
+  window.addEventListener('popstate', mutat);
+  document.addEventListener('click', function (e) {
+    var g = e.target.closest('[data-ugras]'), m = e.target.closest('.menu a');
+    if (g) ugrik(g.dataset.ugras);
+    if (m && !m.dataset.m) { e.preventDefault(); ugrik(''); }
+  });
+
+  /* ---- regisztráció és belépés ---- */
+  var cim = '', nevAdat, ujra = 0;
+  function lepes(n) {
+    ['cimUrlap', 'kodUrlap', 'ujUrlap'].forEach(function (u) { $(u).hidden = u !== n; });
+    ['cimHiba', 'kodHiba', 'ujHiba'].forEach(function (h) { hiba(h); });
+  }
+  function kodker(hibaHely, urlap) {
+    hiba(hibaHely); tilt(urlap, true);
+    KK.hiv('kodker', { email: cim }).then(function () {
+      ujra = Date.now() + 60000; lepes('kodUrlap'); $('kodHova').textContent = cim; $('kodMezo').value = ''; szamlal(); $('kodMezo').focus();
+    }).catch(function (h) { hiba(hibaHely, h.message); }).finally(function () { tilt(urlap, false); szamlal(); });
+  }
+  function szamlal() {
+    var mp = Math.ceil((ujra - Date.now()) / 1000);
+    $('ujKod').disabled = mp > 0; $('ujKod').textContent = mp > 0 ? mond(T.ujKodMp, mp) : T.ujKod;
+  }
+  setInterval(function () { if (!$('kodUrlap').hidden) szamlal(); }, 1000);
+  $('cimUrlap').onsubmit = function (e) {
+    e.preventDefault();
+    var reg = hol() === 'regisztracio';
+    cim = $('email').value.trim(); nevAdat = reg ? { nev: $('nev').value.trim(), elfogad: true } : null;
+    if (reg && !nevAdat.nev) { hiba('cimHiba', T.nevKell); return $('nev').focus(); }
+    if (!/^\S+@\S+\.\S+$/.test(cim)) { hiba('cimHiba', T.cimKell); return $('email').focus(); }
+    if (reg && !$('elf').checked) { hiba('cimHiba', T.elfKell); return $('elf').focus(); }
+    kodker('cimHiba', this);
+  };
+  function belep(urlap, hibaHely) {
+    if (urlap.querySelector('button').disabled) return;
+    hiba(hibaHely); tilt(urlap, true);
+    KK.hiv('belepes', Object.assign({ email: cim, kod: $('kodMezo').value }, nevAdat)).then(function (v) {
+      if (v.uj) { lepes('ujUrlap'); $('nev2').focus(); return; }
+      token = v.token; KK.ir('vevo', token); a = null; volt = null; KK.ir('allas', '');
+      history.replaceState(null, '', location.pathname); $('email').value = $('nev').value = $('kodMezo').value = ''; mutat(); scrollTo(0, 0);
+    }).catch(function (h) { hiba(hibaHely, h.message); }).finally(function () { tilt(urlap, false); szamlal(); });
+  }
+  $('kodUrlap').onsubmit = function (e) { e.preventDefault(); if (/^\d{6}$/.test($('kodMezo').value)) belep(this, 'kodHiba'); else hiba('kodHiba', T.kodKell); };
+  $('kodMezo').oninput = function () { this.value = this.value.replace(/\D/g, ''); if (this.value.length === 6) belep($('kodUrlap'), 'kodHiba'); };
+  $('ujUrlap').onsubmit = function (e) {
+    e.preventDefault(); nevAdat = { nev: $('nev2').value.trim(), elfogad: true };
+    if (!nevAdat.nev) return hiba('ujHiba', T.nevKell);
+    if (!$('elf2').checked) return hiba('ujHiba', T.elfKell);
+    belep(this, 'ujHiba');
+  };
+  $('ujKod').onclick = function () { kodker('kodHiba', $('kodUrlap')); };
+  $('masik').onclick = function () { lepes('cimUrlap'); $('email').focus(); };
+  function kilep(uzenet) {
+    token = ''; a = null; volt = null; KK.ir('szint', ''); KK.ir('vevo', ''); KK.ir('allas', ''); kodIdo = 0; kod = '';
+    ugrik(uzenet ? 'belepes' : ''); if (uzenet) { mutat(); hiba('cimHiba', uzenet); }
+  }
+
+  /* ---- kártya ---- */
+  function racs(hova, db, regi) {
+    var h = '';
+    for (var i = 1; i <= KELL; i++) {
+      var van = i <= db, uj = van && i > regi;
+      h += '<li' + (van ? ' class="van' + (uj ? ' uj' : '') + '"' : '') + '>' + (van ? '<svg viewBox="0 0 64 64" aria-hidden="true"' + (uj ? ' style="animation-delay:' + ((i - regi - 1) * 0.13).toFixed(2) + 's"' : '') + '><use href="#pecset"/></svg>' : i) + '</li>';
+    }
+    $(hova).innerHTML = h;
+  }
+  function rajz() {
+    if (!token) return;
+    $('udv').textContent = a ? mond(T.udv, a.nev) : T.tolt;
+    var p = a ? a.pecset : 0, aj = Math.floor(p / KELL), db = aj ? KELL : p, maradek = p % KELL;
+    if (volt === null) volt = db; else if (db < volt) volt = 0;
+    if ($('racs').dataset.db !== String(db) || db > volt) racs('racs', db, volt);
+    $('racs').dataset.db = db; volt = db;
+    $('racs').setAttribute('aria-label', mond(T.pecsetek, db));
+    $('allas').className = 'allas' + (aj ? ' jar' : '');
+    $('allasCim').textContent = !a ? '' : aj > 1 ? mond(T.jar2, aj) : aj ? T.jar : KELL - p === 1 ? T.meg1 : mond(T.meg, KELL - p);
+    $('allasSzoveg').textContent = nincsNet ? T.nincsNet : !a ? '' : !aj ? T.also : a.holnap ? T.holnap : maradek ? mond(T.kerjePlusz, maradek) : T.kerje;
+    szintRajz(); qrAllas();
+  }
+  /* Szintek: a megvásárolt kávék száma számít, beváltáskor nem csökken. */
+  function szint() { return a && a.szintek ? a.szintek.reduce(function (u, h, i) { return a.ossz >= h ? i : u; }, 0) : 0; }
+  function kep(e, i) { e.querySelector('use').setAttribute('href', '#sz' + i); }
+  function szintRajz() {
+    var van = !!(a && a.szintek); $('szintSav').hidden = !van; if (!van) return;
+    var s = szint(), kov = a.szintek[s + 1], tol = a.szintek[s];
+    kep($('szintSav'), s); $('szintNev').textContent = T.szintNev[s];
+    $('mero').style.width = (kov ? Math.round((a.ossz - tol) / (kov - tol) * 100) : 100) + '%';
+    $('szintMeg').textContent = kov ? mond(T.szintMeg, kov - a.ossz) + T.szintNev[s + 1] : T.szintTop;
+    var latott = KK.olvas('szint');
+    if (latott !== '' && s > Number(latott)) {
+      kep($('lepes'), s); $('lepesNev').textContent = T.szintNev[s]; $('lepesSzoveg').textContent = T.szintSzoveg[s];
+      if ($('lepes').showModal && !$('lepes').open) $('lepes').showModal();
+    }
+    KK.ir('szint', String(s));
+  }
+  function letra() {
+    var h = a && a.szintek || [0, 10, 25, 50, 100], s = szint();
+    $('letra').innerHTML = h.map(function (n, i) {
+      return '<li class="' + (token && i === s ? 'itt' : token && i > s ? 'zart' : '') + '"><svg aria-hidden="true"><use href="#sz' + i + '"/></svg><div><b>' + T.szintNev[i] + '</b><span class="mi">' + (i ? mond(T.szintTol, n) : T.szintKezd) + (token && i === s ? ' · ' + T.szintItt : '') + '</span><br>' + T.szintSzoveg[i] + '</div></li>';
+    }).join('');
+  }
+  /* A pultkód a szervertől jön, 3 percig érvényes, és percenként cserélődik. Lejárt kód nem marad a képernyőn. */
+  var kod = '', kodIdo = 0, meddig = 0, fut = false, kertUj = false;
+  function qrRajz() {
+    var q = qrcode(0, 'M'); q.addData('LIPOTI:' + kod, 'Alphanumeric'); q.make();
+    var n = q.getModuleCount(), d = '';
+    for (var y = 0; y < n; y++) for (var x = 0; x < n; x++) if (q.isDark(y, x)) d += 'M' + (x + 3) + ' ' + (y + 3) + 'h1v1h-1z';
+    var s = $('qr').querySelector('svg'); if (s) s.remove();
+    $('qr').insertAdjacentHTML('afterbegin', '<svg viewBox="0 0 ' + (n + 6) + ' ' + (n + 6) + '" role="img" aria-label="QR" shape-rendering="crispEdges"><path d="' + d + '"/></svg>');
+    $('pkod').textContent = kod;
+  }
+  function qrAllas() {
+    var jo = kod && Date.now() - kodIdo < 165000, pihen = Date.now() > meddig;
+    $('qr').classList.toggle('regi', !jo); $('pkod').style.visibility = jo ? '' : 'hidden';
+    $('ujra').hidden = !!jo || (!pihen && !nincsNet);
+    $('qrSzoveg').textContent = jo ? T.megujul : nincsNet ? T.nincsNet : pihen ? '' : T.tolt;
+  }
+  function frissit() {
+    if (!token || fut || $('kartya').hidden) return;
+    var t = token, kell = !kod || kertUj || Date.now() - kodIdo > 60000; fut = true; var kuldve = Date.now();
+    KK.hiv('allas', { token: t, pultkod: kell }).then(function (v) {
+      if (t !== token) return;
+      nincsNet = false;
+      if (v.pultkod) { kod = v.pultkod; kodIdo = kuldve; kertUj = false; qrRajz(); }
+      if (a && a.pecset !== v.pecset) meddig = Date.now() + 300000;
+      a = { nev: v.nev, pecset: v.pecset, holnap: v.holnap, ossz: v.ossz, szintek: v.szintek }; KK.ir('allas', JSON.stringify(a)); rajz();
+    }).catch(function (h) {
+      if (t !== token) return;
+      if (h.belepes) return kilep(h.message);
+      if (h.halozat) { nincsNet = true; rajz(); } else { kod = ''; meddig = 0; rajz(); $('allasSzoveg').textContent = h.message; }
+    }).finally(function () { fut = false; });
+  }
+  // Amíg a kártya a képernyőn van, 5 percig 4 másodpercenként frissül: a pultnál azonnal látszik az új pecsét.
+  // Új megnyitáskor és a kódra koppintva mindig friss kódot kér.
+  function figyel() { kertUj = Date.now() - kodIdo > 3000; meddig = Date.now() + 300000; qrAllas(); frissit(); }
+  setInterval(function () { if (!token || $('kartya').hidden || document.hidden) return; if (Date.now() < meddig) frissit(); qrAllas(); }, 4000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && token && !$('kartya').hidden) figyel(); });
+  $('qr').onclick = figyel;
+
+  /* ---- üzletek, szabályok, fiók ---- */
+  var boltLista = null;
+  var keret = 0;
+  function boltRajz() {
+    $('boltok').textContent = '';
+    var l = (boltLista || []).filter(function (b) { return !b.teszt; });
+    $('boltSzoveg').textContent = !boltLista ? T.tolt : l.length ? mond(T.boltSzoveg, keret) : T.boltNincs;
+    l.forEach(function (b) {
+      var li = document.createElement('li'), d = document.createElement('div'), n = document.createElement('b'), c = document.createElement('span'), t = document.createElement('a');
+      n.textContent = b.nev; c.textContent = b.cim; c.className = 'halk'; d.append(n, c);
+      t.textContent = T.terkep; t.target = '_blank'; t.rel = 'noopener'; t.href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('Lipóti Pékség, ' + b.cim);
+      t.setAttribute('aria-label', T.terkep + ': ' + b.nev); li.append(d, t); $('boltok').append(li);
+    });
+  }
+  function boltok() { boltRajz(); KK.hiv('boltok').then(function (v) { boltLista = v.boltok; keret = v.keret; boltRajz(); }).catch(function (h) { if (!boltLista) $('boltSzoveg').textContent = h.message; }); }
+  var f = null;
+  function fiokRajz() {
+    $('fNev').textContent = f ? f.nev : a ? a.nev : ''; $('fEmail').textContent = f ? f.email : T.tolt; $('fAjandek').textContent = f ? f.ajandek : '–';
+    $('elozmenyNincs').hidden = !f || f.sorok.length > 0; $('elozmeny').textContent = '';
+    (f ? f.sorok : []).forEach(function (s) {
+      var li = document.createElement('li'), d = document.createElement('div'), n = document.createElement('b'), c = document.createElement('span'), t = document.createElement('time');
+      li.className = 'el' + (s.vissza ? ' nem' : ''); n.textContent = mond(T.mi[s.mi] || s.mi, s.db); c.className = t.className = 'halk'; c.textContent = s.bolt + (s.vissza ? ' · ' + T.visszavont : '');
+      t.textContent = new Date(s.ido).toLocaleString(KK.nyelv === 'en' ? 'en-GB' : KK.nyelv, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+      d.append(n, c); li.append(d, t); $('elozmeny').append(li);
+    });
+  }
+  function fiok() {
+    var t = token; f = null; hiba('fiokHiba'); $('torolKerdes').hidden = true; $('torol').hidden = false; fiokRajz();
+    KK.hiv('fiok', { token: t }).then(function (v) { if (t !== token) return; f = v; fiokRajz(); }).catch(function (h) { if (t !== token) return; if (h.belepes) kilep(h.message); else { $('fEmail').textContent = ''; hiba('fiokHiba', h.message); } });
+  }
+  $('kilep').onclick = function () { kilep(); };
+  $('torol').onclick = function () { $('torolKerdes').hidden = false; this.hidden = true; $('torolNem').focus(); };
+  $('torolNem').onclick = function () { $('torolKerdes').hidden = true; $('torol').hidden = false; };
+  $('torolIgen').onclick = function () {
+    var g = this; g.disabled = true; hiba('fiokHiba');
+    KK.hiv('torles', { token: token }).then(function () { kilep(); }).catch(function (h) { hiba('fiokHiba', h.message); scrollTo(0, 0); }).finally(function () { g.disabled = false; });
+  };
+
+  /* ---- nyelv ---- */
+  nyelvvalaszto(function (t) {
+    T = t; document.title = T.cim;
+    document.querySelectorAll('[data-t]').forEach(function (e) { e.textContent = T[e.dataset.t]; });
+    document.querySelectorAll('[data-elf]').forEach(function (e) {
+      var l = document.createElement('a'); l.href = 'szabalyzat/'; l.target = '_blank'; l.textContent = T.elf[1]; e.textContent = ''; e.append(T.elf[0], l, T.elf[2]);
+    });
+    $('szab').textContent = ''; T.szab.forEach(function (s) { var li = document.createElement('li'); li.textContent = s; $('szab').append(li); });
+    document.querySelectorAll('.hiba').forEach(function (h) { h.hidden = true; });
+    $('belepoCim').textContent = hol() === 'belepes' ? T.bel : T.reg;
+    szamlal(); boltRajz(); fiokRajz(); letra(); rajz();
+  });
+  racs('mintaRacs', 7, 7);
+  mutat();
+})();
