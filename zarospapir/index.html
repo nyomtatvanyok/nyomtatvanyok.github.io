@@ -563,6 +563,8 @@ body:has(#valto-ablak:not([hidden])) #atkerdes { z-index: 97; }   /* a váltó a
 #valto-ablak.tomor3 .valto-ablak-kartya { font-size: 14px; }
 #valto-ablak.tomor3 .valto-figy, #valto-ablak.tomor3 .valto-megse { font-size: 14px; }
 #valto-ablak.tomor3 .valto-figy .vf-cim, #valto-ablak.tomor3 .valto-ok { font-size: 16px; }
+#valto-ok:not(.ujra) { white-space: nowrap; contain: inline-size; flex: 1 1 0; width: 100%; max-width: 100%; min-width: 0; overflow: hidden; font-size: clamp(13px, calc((100vw - 70px) / 23), 18px) !important; min-height: 52px; padding-inline: 10px; }   /* egy sorban; ha nagyon keskeny a kijelző, akkor két sorban */
+#valto-ok.tor { white-space: normal; }
 #valto-ablak.tomor3 .valto-lista .vl-fej { font-size: 16px; }
 .valto-gombok { display: flex; gap: 8px; align-items: stretch; }   /* a két gomb egymás mellett, legfeljebb 2 sorban (gombParIllesz) */
 .valto-gombok > button { flex: 1 1 0; min-width: 0; line-height: 1.2; padding-left: 8px; padding-right: 8px; }
@@ -857,16 +859,19 @@ input.cimletes { cursor: pointer; background: var(--feher); }
 .cimlet-lista .cimlet-sor { min-height: var(--sor, 42px); padding-top: 0; padding-bottom: 0; }
 .cimlet-lista .cimlet-sor .pm, .cimlet-lista .cimlet-sor .vezerlo input { height: calc(var(--sor, 42px) - 6px); min-height: 0; }
 .cimlet-lista .cimlet-sor .pm { width: calc(var(--sor, 42px) - 2px); max-width: 46px; font-size: calc(var(--sor, 42px) * .55); }
-.cimlet-lista .cimlet-sor .vezerlo input { font-size: clamp(17px, calc(var(--sor, 42px) * .45), 22px); }
-.cimlet-lista .cimlet-sor .c { font-size: clamp(16px, calc(var(--sor, 42px) * .42), 21px); }
-.cimlet-lista .cimlet-sor .r { font-size: clamp(14px, calc(var(--sor, 42px) * .36), 18px); }
-.cimlet-lab { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 10px 16px calc(16px + var(--also-sav)); border-top: 2px solid var(--morzsa); background: var(--liszt); }
-.cimlet-ossz { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 20px; font-weight: 700; }
+.cimlet-lista .cimlet-sor .vezerlo input { font-size: clamp(18px, calc(var(--sor, 42px) * .5), 24px); }
+.cimlet-lista .cimlet-sor .c { font-size: clamp(17px, calc(var(--sor, 42px) * .48), 24px); }
+.cimlet-lista .cimlet-sor .r { font-size: clamp(15px, calc(var(--sor, 42px) * .4), 19px); }
+.cimlet-lab { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 6px 16px calc(12px + var(--also-sav)); border-top: 2px solid var(--morzsa); background: var(--liszt); }
+.cimlet-ossz { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 19px; font-weight: 700; line-height: 1.2; }
 .cimlet-ossz small.cimlet-auto { display: block; font: 700 11px/1.2 var(--szoveg); color: var(--auto-szoveg, #8a6a4e); opacity: .85; }
 .cimlet-ossz strong { font: 800 28px/1.1 var(--cim); color: var(--barna); font-variant-numeric: tabular-nums; }
-.cimlet-lab .parban button { flex: 1 1 150px; }
-.cimlet-lab .parban button.kozep { flex: 0 1 440px; margin: 0 auto; white-space: nowrap; padding-inline: 18px; min-width: 0; font-size: clamp(15px, calc((100vw - 60px) / 19), 19px); }
-.cimlet-ossz strong { white-space: nowrap; font-size: clamp(22px, 8vw, 28px) !important; }
+.cimlet-lab .parban { gap: 8px; flex-wrap: nowrap; }
+#cimlet-elozo { flex: 0 0 auto; padding-inline: 12px; white-space: nowrap; font-size: clamp(14px, calc((100vw - 60px) / 22), 17px); }
+#cimlet-kesz { white-space: nowrap; font-size: clamp(14px, calc((100vw - 60px) / 22), 17px); }
+.cimlet-lab .parban button { flex: 1 1 140px; min-width: 0; min-height: 44px; padding: 6px 14px; font-size: 17px; line-height: 1.2; }
+.cimlet-lab .parban button.kozep { flex: 0 1 360px; margin: 0 auto; white-space: nowrap; padding-inline: 18px; min-width: 0; font-size: clamp(15px, calc((100vw - 60px) / 21), 17px); }
+.cimlet-ossz strong { white-space: nowrap; font-size: clamp(22px, 7vw, 26px) !important; }
 .cimlet-kezi { justify-self: center; background: none; border: 0; color: var(--link); text-decoration: underline; font-size: 16px; min-height: 44px; padding: 0 8px; }
 
 /* belépő ablak */
@@ -2117,7 +2122,10 @@ html.bill-nyitva .telepito-golyo, html.gorgetve .telepito-golyo, body:has(#nev-p
   html.bill-nyitva .cimlet-fej { padding-top: 10px; padding-bottom: 6px; }
   html.bill-nyitva .cimlet-fej h3 { font-size: clamp(17px, calc((100vw - 112px) * .085), 20px); }
   html.bill-nyitva .cimlet-lab { padding-top: 8px; padding-bottom: 8px; }
-  .cimlet-kartya { width: 100%; max-height: calc(94dvh - var(--billentyu-h, 0px)); border-radius: 16px; }
+  .cimlet-kartya { width: 100%; max-height: calc(100dvh - 16px - var(--billentyu-h, 0px)); border-radius: 16px; }
+  .cimlet-fej { padding: 10px 14px 6px; gap: 2px; }
+  .cimlet-fej h3 { font-size: clamp(17px, calc((100vw - 112px) * .075), 22px); }
+  .cimlet-lepes { margin-top: 2px; font-size: .88em; }
   .vezerlo { justify-content: space-between; }
   .vezerlo input { flex: 1; width: auto; }
   .pm { width: 60px; height: 56px; }
@@ -2713,7 +2721,7 @@ window.ceruzaLap = function (keret) {
     </button>
     <ul class="cimlet-lista" id="cimlet-lista"></ul>
     <div class="cimlet-lab">
-      <div class="cimlet-ossz"><span>Összesen:<small class="cimlet-auto">NEM TUDSZ BELE ÍRNI, AUTOMATA KISZÁMOLÁS</small></span><strong id="cimlet-ossz">0 Ft</strong></div>
+      <div class="cimlet-ossz"><span>Összesen:</span><strong id="cimlet-ossz">0 Ft</strong></div>
       <div class="parban">
         <button type="button" class="gomb-2" id="cimlet-nullaz">Mind nulla</button>
         <button type="button" class="gomb-2" id="cimlet-elozo" hidden>← Előző kassza</button>
@@ -7920,7 +7928,8 @@ function boritekCimletek(van, kiosztas) {   // a leszámolt pénzből ami nem me
   Object.keys(ki).forEach(c => { if (!(ki[c] > 0)) delete ki[c]; });
   return ki;
 }
-function valtoGombFelirat(n) { return n <= 1 ? '✓ A fenti váltópénzt visszaraktam a kasszába' : n === 2 ? '✓ A fenti váltópénzt visszaraktam mindkét kasszába' : `✓ A fenti váltópénzt visszaraktam mind a ${n} kasszába`; }
+function valtoOkTor() { const g = $('valto-ok'); if (!g) return; g.classList.remove('tor'); if (g.scrollWidth > g.clientWidth + 1) g.classList.add('tor'); }   /* egy sorban, ha kifér */
+function valtoGombFelirat(n) { return n <= 1 ? 'A fenti váltópénzt visszaraktam a kasszába' : n === 2 ? 'A fenti váltópénzt visszaraktam mindkét kasszába' : `A fenti váltópénzt visszaraktam mind a ${n} kasszába`; }
 function valtoKartyaRajz() {   // az aláírás alatt: a váltópénz visszahelyezésének állapota, jóváhagyás után részletezve
   const d = $('valto-kartya'); if (!d) return;
   const v = allapot.bolt ? boltValto(allapot.bolt) : null;
@@ -8043,7 +8052,7 @@ function valtoAblakNyit() {
     $('valto-cim').textContent = 'Ellenőrizd a leszámolt pénzt';
     $('valto-ok').textContent = '↻ Újraszámolom, a váltópénzzel együtt'; $('valto-ok').classList.add('ujra');
     $('valto-megse').textContent = 'Jól számoltam, a váltópénz benne van'; $('valto-megse').hidden = false;
-    valtoElozo = document.activeElement; $('valto-ablak').hidden = false; valtoIllesz(); $('valto-ok').focus({ preventScroll: true }); $('valto-ablak').firstElementChild.scrollTop = 0;
+    valtoElozo = document.activeElement; $('valto-ablak').hidden = false; valtoIllesz(); valtoOkTor(); $('valto-ok').focus({ preventScroll: true }); $('valto-ablak').firstElementChild.scrollTop = 0;
     return;
   }
   $('valto-cim').textContent = 'Váltópénz visszahelyezése'; $('valto-megse').textContent = 'Nem tudom felváltani, így rakom vissza';
@@ -8058,13 +8067,13 @@ function valtoAblakNyit() {
   $('valto-ok').textContent = valtoHianyos ? '↻ Felváltottam, újraszámolom' : valtoGombFelirat(v.kasszak.length);
   $('valto-ok').classList.toggle('ujra', valtoHianyos);
   $('valto-megse').hidden = !valtoHianyos;
-  $('valto-megj').hidden = valtoHianyos;   // a két gomb magától értetődő: a figyelmeztető sor csak helyet venne el
+  $('valto-megj').hidden = true;   // nem kell a figyelmeztető sor (a gomb magától értetődő)
   $('valto-ablak').classList.toggle('hianyos', valtoHianyos);
   $('valto-alcim').textContent = v.kasszak.length > 1 ? 'Kasszánként ennyi kerüljön vissza a kasszába.' : 'Ennyi kerüljön vissza a kasszába.';
   $('vk-info').hidden = !v.vissza;
   if (v.vissza) $('vk-info').textContent = `A kiadás miatt ma ${szamIr(v.ossz)} Ft váltó marad a kasszában. A hiányzó ${szamIr(v.vissza)} Ft-ot az üzletvezető holnap reggel tölti vissza.`;
   $('vk-javit').hidden = !vkKell();
-  valtoElozo = document.activeElement; $('valto-ablak').hidden = false; valtoIllesz(); $('valto-ok').focus({ preventScroll: true }); $('valto-ablak').firstElementChild.scrollTop = 0;   // a tetejéről induljon (cím, első kassza)
+  valtoElozo = document.activeElement; $('valto-ablak').hidden = false; valtoIllesz(); valtoOkTor(); $('valto-ok').focus({ preventScroll: true }); $('valto-ablak').firstElementChild.scrollTop = 0;   // a tetejéről induljon (cím, első kassza)
 }
 function gombParIllesz(gs) {   /* egymás melletti gombok: legfeljebb 2 sor, egy szó se lógjon ki, mindkettő egyforma betűméretű */
   const b = [...gs.querySelectorAll(':scope > button')].filter(x => !x.hidden && x.offsetParent); if (!b.length) return;
@@ -13744,7 +13753,7 @@ function cimletMeretez() {   // a sorok magassága úgy, hogy (billentyűzet né
   const fix = kartya.offsetHeight - lista.offsetHeight;
   let sorOssz = 0; sorok.forEach(x => { sorOssz += x.offsetHeight; });
   const egyeb = lista.scrollHeight - sorOssz;
-  const h = Math.max(40, Math.min(60, Math.floor((maxH - fix - egyeb - 10) / sorok.length)));
+  const h = Math.max(34, Math.min(64, Math.floor((maxH - fix - egyeb - 10) / sorok.length)));
   lista.style.setProperty('--sor', h + 'px');
   if (nyit) html.classList.add('bill-nyitva'); if (bh) html.style.setProperty('--billentyu-h', bh);
 }
