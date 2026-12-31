@@ -474,6 +474,12 @@ body:has(#valto-ablak:not([hidden])) #atkerdes { z-index: 97; }   /* a váltó a
   .valto-ablak-fej small { display: block; line-height: 1.3; }
 }   /* kis telefonon rövidebb buborék: „váltópénz: 30 000 Ft” */
 .valto-lista .vl-teendo { font-size: 15px; font-weight: 700; color: var(--kakao); }
+.valto-lista .vl-teendo-sor { display: flex; justify-content: space-between; align-items: center; gap: 6px 8px; flex-wrap: wrap; }
+.valto-lista .vl-teendo-sor .vl-osszeg { margin-left: auto; white-space: nowrap; }
+.valto-lista .vl-teendo-sor .vl-teendo { flex: 0 1 auto; min-width: 0; font-size: 14.5px; }
+.valto-lista .vl-teendo-sor .vl-osszeg { padding: 2px 9px; gap: 4px; }
+.valto-lista .vl-teendo-sor .vl-osszeg small { display: none; }   /* a sor maga mondja meg, mi ez: csak az összeg látszik */
+.valto-lista .vl-teendo-sor .vl-osszeg b { font-size: 16px; }
 .valto-lista .vl-osszeg { display: inline-flex; align-items: baseline; gap: 6px; padding: 3px 12px; border-radius: 999px; background: var(--feher); border: 1px solid var(--morzsa); }
 .valto-lista .vl-osszeg small { font-size: 13px; font-weight: 700; color: var(--masodlagos); }
 .valto-lista .vl-osszeg b { font-size: 18px; }
@@ -859,11 +865,15 @@ input.cimletes { cursor: pointer; background: var(--feher); }
 .cimlet-lista .cimlet-sor { min-height: var(--sor, 42px); padding-top: 0; padding-bottom: 0; }
 .cimlet-lista .cimlet-sor .pm, .cimlet-lista .cimlet-sor .vezerlo input { height: calc(var(--sor, 42px) - 6px); min-height: 0; }
 .cimlet-lista .cimlet-sor .pm { width: calc(var(--sor, 42px) - 2px); max-width: 46px; font-size: calc(var(--sor, 42px) * .55); }
-.cimlet-lista .cimlet-sor .vezerlo input { font-size: clamp(18px, calc(var(--sor, 42px) * .5), 24px); }
-.cimlet-lista .cimlet-sor .c { font-size: clamp(17px, calc(var(--sor, 42px) * .48), 24px); }
+.cimlet-lista .cimlet-sor .vezerlo input { font-size: clamp(19px, calc(var(--sor, 42px) * .52), 25px); }
+.cimlet-lista .cimlet-sor .c { font-size: clamp(18px, calc(var(--sor, 42px) * .52), 26px); -webkit-text-stroke: .6px currentColor; }
+.cimlet-lista .cimlet-sor { border-bottom: 1.5px solid #e6d5bc; border-radius: 0; }
+.cimlet-lista .cimlet-sor:last-child { border-bottom: 0; }
+.cimlet-lista .cimlet-sor.csik { background: #f3ebde; }
+.cimlet-lista .cimlet-csoport { border-top: 2.5px solid #c9a97f; margin: 2px 0; }
 .cimlet-lista .cimlet-sor .r { font-size: clamp(15px, calc(var(--sor, 42px) * .4), 19px); }
-.cimlet-lab { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 6px 16px calc(12px + var(--also-sav)); border-top: 2px solid var(--morzsa); background: var(--liszt); }
-.cimlet-ossz { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 19px; font-weight: 700; line-height: 1.2; }
+.cimlet-lab { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px; padding: 4px 16px calc(10px + var(--also-sav)); border-top: 2px solid var(--morzsa); background: var(--liszt); }
+.cimlet-ossz { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 16px; font-weight: 700; line-height: 1.15; }
 .cimlet-ossz small.cimlet-auto { display: block; font: 700 11px/1.2 var(--szoveg); color: var(--auto-szoveg, #8a6a4e); opacity: .85; }
 .cimlet-ossz strong { font: 800 28px/1.1 var(--cim); color: var(--barna); font-variant-numeric: tabular-nums; }
 .cimlet-lab .parban { gap: 8px; flex-wrap: nowrap; }
@@ -871,7 +881,7 @@ input.cimletes { cursor: pointer; background: var(--feher); }
 #cimlet-kesz { white-space: nowrap; font-size: clamp(14px, calc((100vw - 60px) / 22), 17px); }
 .cimlet-lab .parban button { flex: 1 1 140px; min-width: 0; min-height: 44px; padding: 6px 14px; font-size: 17px; line-height: 1.2; }
 .cimlet-lab .parban button.kozep { flex: 0 1 360px; margin: 0 auto; white-space: nowrap; padding-inline: 18px; min-width: 0; font-size: clamp(15px, calc((100vw - 60px) / 21), 17px); }
-.cimlet-ossz strong { white-space: nowrap; font-size: clamp(22px, 7vw, 26px) !important; }
+.cimlet-ossz strong { white-space: nowrap; font-size: clamp(17px, 4.8vw, 19px) !important; }
 .cimlet-kezi { justify-self: center; background: none; border: 0; color: var(--link); text-decoration: underline; font-size: 16px; min-height: 44px; padding: 0 8px; }
 
 /* belépő ablak */
@@ -7892,7 +7902,7 @@ function valtoListaEpit(hova, kiosztas, multIdo) {   // kasszánként: címlet b
     const sec = document.createElement('section');
     sec.innerHTML = '<div class="vl-fej"><div class="vl-fej-sor"><span class="vl-nev"></span><span class="vl-osszeg"><small>váltópénz<span class="vl-hosszu"> ehhez a kasszához</span>:</small> <b></b></span></div><div class="vl-teendo"></div></div><div class="vl-oszlop" aria-hidden="true"><span>Címlet</span><span>Darab</span></div><ul></ul>';
     sec.querySelector('.vl-nev').textContent = k.nev; sec.querySelector('.vl-osszeg b').textContent = szamIr(k.ossz) + ' Ft';
-    sec.querySelector('.vl-teendo').textContent = multIdo ? 'Ennyi került a kasszába:' : 'Ennyi kerüljön a kasszába:';
+    sec.querySelector('.vl-teendo').textContent = multIdo ? 'Ennyi került vissza a kasszába:' : 'Ennyi kerüljön vissza a kasszába:';
     cimletSorok(sec.querySelector('ul'), k.db);
     if (k.lesz != null) {   /* kasszánkénti leszámolás: ebből a kasszából mennyi megy a borítékba */
       const m = document.createElement('p'); m.className = 'vl-kassza-kp';
@@ -7914,6 +7924,8 @@ function valtoListaEpit(hova, kiosztas, multIdo) {   // kasszánként: címlet b
       h.innerHTML = '⚠ Ide <b>nem jut</b> pénz – lásd lent.';
       sec.appendChild(h);
     }
+    { const t = sec.querySelector('.vl-teendo'), o = sec.querySelector('.vl-osszeg');   /* a váltópénz buborék a „Ennyi kerüljön vissza…” sorba kerül */
+      if (t && o) { const sor = document.createElement('div'); sor.className = 'vl-teendo-sor'; t.before(sor); sor.append(t, o); } }
     hova.appendChild(sec);
   });
 }
@@ -13791,15 +13803,23 @@ function kpSzovegek() {   /* kasszánkénti leszámolásnál a kezdő ablak és 
   if (el && ec && eo && el.dataset.eredeti == null) { el.dataset.eredeti = el.innerHTML; ec.dataset.eredeti = ec.innerHTML; eo.dataset.eredeti = eo.textContent; }
   if (m && m.dataset.eredeti == null) m.dataset.eredeti = m.innerHTML;
   if (!sor) { if (el && el.dataset.eredeti != null) { el.innerHTML = el.dataset.eredeti; ec.innerHTML = ec.dataset.eredeti; eo.textContent = eo.dataset.eredeti; } if (m) m.innerHTML = m.dataset.eredeti; return; }
-  const v = boltValto(allapot.bolt), nevek = sor.map(i => v.kasszak[i].nev.replace(/[<>&]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' })[c]));
+  const v = boltValto(allapot.bolt), nevek = sor.map(i => kasszaCimletCim(v.kasszak[i].nev).replace(/[<>&]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' })[c]));
   if (el && ec && eo) {
   ec.innerHTML = '<small>Kezdd ezzel</small>Számold le a pénzt kasszánként';
   el.innerHTML = `Kasszánként, egymás után számold le címletenként <b><u>minden kasszafiók</u> teljes tartalmát</b> (váltópénz + napi bevétel), ebben a sorrendben:<ol class="el-kasszak">${nevek.map(n => `<li>${n}</li>`).join('')}</ol>A <b><u>borravalót</u></b> és az <b><u>egyéb készpénzt</u></b> annál a kasszánál számold, ahol van.`;
-  eo.textContent = `Rendben van, kezdem ${kasszavalNev(v.kasszak[sor[0]].nev)}`;   /* a bolt beállított sorrendje szerinti első kassza */
+  eo.textContent = `Rendben van, kezdem ${kasszavalNev(kasszaRovid(v.kasszak[sor[0]].nev))}`;   /* a bolt beállított sorrendje szerinti első kassza */
   }
   if (m) m.innerHTML = `Kattints ide, és <b>kasszánként</b> számold le címletenként: <span class="piros-kiemel"><b><u>mind a ${sor.length} kasszafiók</u></b> teljes tartalmát (váltópénz + napi bevétel), a <u>borravalót</u> és minden <u>egyéb készpénzt</u>.</span>`;
 }
 function kasszaCim(nev) { const n = String(nev || '').trim(); return /kassza$/i.test(n) ? n : `${n} kassza`; }   /* „Bal oldali kassza” marad, „Nagy üzlet – Bal oldali” → „… kassza” */
+function kasszaRovid(nev) {   /* a címletezésnél rövid név: „Bal oldali kassza (eladói oldalról)” → „Bal oldali” */
+  const n = String(nev || '').replace(/\s*\([^)]*\)\s*/g, ' ').trim(), r = n.replace(/\s*kassza$/i, '').trim();
+  return r || n;
+}
+function kasszaCimletCim(nev) {   /* a címletező ablak címe: „Bal oldali kassza (eladói oldalról)” → „Bal oldali (eladói oldalról)” */
+  const n = String(nev || '').trim(), m = /^(.*?)\s*(\([^)]*\))\s*$/.exec(n);
+  return m ? `${kasszaRovid(m[1])} ${m[2]}` : kasszaRovid(n);
+}
 function kasszavalNev(nev) {   /* „Bal oldali kassza” → „a Bal oldali kasszával”; „Első kassza” → „az Első kasszával” */
   const n = kasszaCim(nev), szam = /^(\d+)/.exec(n);
   const nevelo = (szam ? [1, 5].includes(+szam[1]) : /^[aáeéiíoóöőuúüű]/i.test(n)) ? 'az' : 'a';
@@ -13808,14 +13828,14 @@ function kasszavalNev(nev) {   /* „Bal oldali kassza” → „a Bal oldali ka
 function cimletKasszaMutat() {   /* kasszánkénti leszámolás: melyik kasszánál tart, és mi a következő */
   const v = boltValto(allapot.bolt), sor = cimletKassza, i = sor[cimletLepes], utolso = cimletLepes === sor.length - 1;
   cimletDb = Object.assign({}, allapot.cimlet.kasszaKp[i] || {});
-  $('cimlet-cim').textContent = kasszaCim(v.kasszak[i].nev);
+  $('cimlet-cim').textContent = kasszaCimletCim(v.kasszak[i].nev);
   const l = $('cimlet-lepes'); l.hidden = false; l.textContent = '';
   const szoveg = document.createElement('span'); szoveg.innerHTML = `${cimletLepes + 1}. kassza a ${sor.length}-ből: <b>csak ezt a fiókot</b> számold le`;
   const pontok = document.createElement('span'); pontok.className = 'cl-pontok'; pontok.setAttribute('aria-hidden', 'true');
   sor.forEach((_, j) => { const p = document.createElement('i'); if (j < cimletLepes) p.className = 'kesz'; else if (j === cimletLepes) p.className = 'most'; pontok.appendChild(p); });
   l.append(pontok, szoveg);
   $('cimlet-segit').hidden = true;
-  $('cimlet-kesz').textContent = utolso ? (euroE() ? 'Tovább: az euró kassza' : 'Tovább: mit tegyek vissza?') : `Tovább: ${v.kasszak[sor[cimletLepes + 1]].nev}`;
+  $('cimlet-kesz').textContent = utolso ? (euroE() ? 'Tovább: az euró kassza' : 'Tovább: mit tegyek vissza?') : `Tovább: ${kasszaRovid(v.kasszak[sor[cimletLepes + 1]].nev)}`;
   $('cimlet-elozo').hidden = !cimletLepes; $('cimlet-kesz').classList.toggle('kozep', !cimletLepes);
 }
 /* A súgók szövege egységes szóhasználattal jelenik meg (a szerkesztőben mentve így is tárolódik):
