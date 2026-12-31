@@ -2528,7 +2528,7 @@ window.ceruzaLap = function (keret) {
   </section>
 
   <section class="lepes letiltva" id="l-datum">
-    <label for="datum"><span class="szam">2</span>Add meg a zárás dátumát<span data-info="datum" data-cim="Dátum"></span><span class="jv-zar datum-zar" id="datum-zar">🔒 nem módosítható</span></label>
+    <label for="datum"><span class="szam">2</span>Add meg a zárás dátumát<span data-info="datum" data-cim="Dátum"></span><span class="jv-zar datum-zar" id="datum-zar" hidden></span></label>
     <div class="datumsor">
       <div class="datum-hely">
         <input type="text" id="datum" readonly inputmode="none" placeholder="ÉÉÉÉ.HH.NN." maxlength="11" autocomplete="off"
@@ -8953,8 +8953,8 @@ function zaroltUI() {
   const g = $('kereso-gomb'); g.classList.add('zarolt'); g.setAttribute('aria-disabled', 'true');
   const tip = $('zarolt-jel').nextElementSibling; if (tip && tip.classList.contains('tipp')) tip.hidden = true;
   const aktiv = KESZ.has(ZAROLT), j = $('zarolt-jel');
-  j.hidden = false; j.className = 'uzenet ' + (aktiv ? 'ok' : 'hiba');
-  j.textContent = aktiv ? `🔒 Ez a link a(z) „${ZAROLT}” bolthoz tartozik. Itt csak ennek a boltnak a zárását tudod elkészíteni.`
+  j.hidden = aktiv; j.className = 'uzenet hiba';   /* bekapcsolt boltnál nincs üzenet; csak a még be nem kapcsolt boltnál szól */
+  j.textContent = aktiv ? ''
                         : `⚠ A(z) „${ZAROLT}” bolt még nincs bekapcsolva. Kérd meg a vezetődet, hogy kapcsolja be a szerkesztőben.`;
   if (!aktiv) { $('urlap').classList.add('letiltva'); $('l-datum').classList.add('letiltva'); }
 }
@@ -12055,9 +12055,8 @@ function javFelulet(be) {
   document.documentElement.classList.toggle('jav-mod', be);
   $('jv-sav').hidden = !be;
   document.querySelectorAll('.jv-zar:not(.datum-zar)').forEach(e => e.remove());
-  if (be && $('bolt-cim')) $('bolt-cim').append(jvEl('span', 'jv-zar', '🔒 nem módosítható'));
   const dz = $('datum-zar'), regi = be && javMod && javMod.regiIso;
-  dz.textContent = regi ? `📅 átírva (eredetileg ${javMod.regiIso.replace(/-/g, '.')}.)` : '🔒 nem módosítható';
+  dz.textContent = regi ? `📅 átírva (eredetileg ${javMod.regiIso.replace(/-/g, '.')}.)` : ''; dz.hidden = !regi;   /* a „nem módosítható” jelzés nem kell, csak az átírt dátum látszik */
   dz.style.color = regi ? '#c62828' : '';
 }
 function javNyit(x, ujIso) {
