@@ -509,6 +509,10 @@ body:has(#valto-ablak:not([hidden])) #atkerdes { z-index: 97; }   /* a váltó a
 .valto-ablak.hianyos .valto-figy .vf-cim { font-size: 17px; margin-bottom: 4px; }
 .valto-ablak.hianyos .valto-figy .vf-lepesek { gap: 3px; }
 .valto-ablak.hianyos .valto-megse { min-height: 44px; }
+.valto-ablak.hianyos .valto-gombok > button { background: #fff; color: var(--barna); border: 3px solid var(--barna); border-radius: 14px; font-weight: 800; }   /* a két gomb egyforma: fehér, vastag barna keret, hogy gombnak látszódjon */
+.valto-ablak.hianyos .valto-gombok > button:hover { background: #fbf3e6; }
+.valto-ablak.hianyos .valto-gombok > button:active { background: #f3e3c9; }
+.valto-ablak.hianyos .valto-gombok > button { font-size: clamp(12px, 3.75vw, 17px) !important; padding-left: 6px; padding-right: 6px; }   /* egyforma betű, legfeljebb 2 sor */
 .valto-ablak.hianyos .valto-boritek { padding-top: 8px; padding-bottom: 8px; }
 .valto-figy .vf-cim { display: block; font-size: 18px; color: var(--hiba); margin-bottom: 6px; }
 .valto-figy .nowrap { white-space: nowrap; }
@@ -2225,6 +2229,7 @@ html.bill-nyitva .telepito-golyo, html.gorgetve .telepito-golyo, body:has(#nev-p
 .ter-uj{display:flex;gap:8px;margin-bottom:12px}.ter-uj input{flex:1;min-width:0}
 .ter-lista{display:grid;gap:12px}
 /* a felső rész (cím, magyarázat, új terület) rögzített, csak a területek listája görög */
+.kotelezo-jel ul li{white-space:nowrap;font-size:clamp(13px,4.3vw,18px)}   /* a „Fontos” doboz 3 sora: egyforma méret, mindegyik egy sorban */
 .kezelo-kartya.ter-kartya{display:flex;flex-direction:column;overflow:hidden}
 .ter-kartya>*{flex:none}
 .ter-kartya>.ter-lista{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;align-content:start;grid-auto-rows:max-content;margin:0 -6px;padding:12px 6px 6px;border-top:2px solid var(--morzsa)}
@@ -2482,8 +2487,8 @@ window.ceruzaLap = function (keret) {
     <p class="szerk-qr" id="szerk-qr" role="status" hidden></p>
     <div class="menu-blokk"><p class="menu-csoport"><span class="szam csoport-ikon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2zM6 9V7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2M11 17.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM5.5 15h.01M16.5 15h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Zárások</p><div class="gombsor">
         <button type="button" class="gomb-2 menu-kartya" id="szerk-javit" hidden><span class="menu-ikon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h5M14 2v4a2 2 0 0 0 2 2h4v3M8 13h4M8 17h2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 21h2.5l5-5a1.8 1.8 0 0 0-2.5-2.5l-5 5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><span class="menu-szoveg"><b>Előző zárások részletes javítása</b><small>Minden beírt adat betöltve, egy hiba is javítható</small></span><svg class="menu-nyil" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-        <button type="button" class="gomb-2 menu-kartya" id="szerk-zarasok" hidden><span class="menu-ikon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2zM6 9V7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2M11 17.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM5.5 15h.01M16.5 15h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="menu-szoveg"><b>Beérkezett zárások</b><small>Papírok, hiányzó zárások</small></span><svg class="menu-nyil" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-        <button type="button" class="gomb-2 menu-kartya" id="szerk-visszanez"><span class="menu-ikon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7zM14 2v4a2 2 0 0 0 2 2h4M8 13h2M14 13h2M8 17h2M14 17h2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="menu-szoveg"><b>Kimutatások</b><small>Időszak, készpénz, Excel</small></span><svg class="menu-nyil" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button type="button" class="gomb-2 menu-kartya" id="szerk-zarasok" hidden><span class="menu-ikon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2zM6 9V7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2M11 17.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM5.5 15h.01M16.5 15h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="menu-szoveg"><b>Beérkezett zárások (utolsó 3)</b><small>Boltonként a legutóbbi 3 zárás, hiányzók</small></span><svg class="menu-nyil" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button type="button" class="gomb-2 menu-kartya" id="szerk-visszanez"><span class="menu-ikon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7zM14 2v4a2 2 0 0 0 2 2h4M8 13h2M14 13h2M8 17h2M14 17h2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="menu-szoveg"><b>Kimutatások és összes zárás</b><small>Grafikon, minden zárás, Excel</small></span><svg class="menu-nyil" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         <button type="button" class="gomb-2 menu-kartya" id="szerk-nyitva" hidden><span class="menu-ikon"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M8 2.5v4M16 2.5v4M3 10h18"/><path d="M8 14.5h.01M12 14.5h.01M16 14.5h.01M8 18h.01M12 18h.01"/></g></svg></span><span class="menu-szoveg"><b>Nyitvatartás</b><small>Zárva tartó napok, ünnepek</small></span><svg class="menu-nyil" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     </div></div>
     <div class="menu-blokk"><p class="menu-csoport"><span class="szam csoport-ikon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9 4.5 4h15L21 9M3 9v1a3 3 0 0 0 6 0V9M9 9v1a3 3 0 0 0 6 0V9M15 9v1a3 3 0 0 0 6 0V9M5 12.5V21h14v-8.5M10 21v-5h4v5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Üzletek és dolgozók</p><div class="gombsor">
@@ -2592,8 +2597,9 @@ window.ceruzaLap = function (keret) {
       <div class="kj-fej"><span class="jel" aria-hidden="true">!</span><h2>Fontos: minden mezőt ki kell tölteni!</h2></div>
       <div>
         <ul>
-          <li class="piros-betu"><b>Ha valami ma nem volt, írj be 0-t (nullát). <u>Ne hagyj üres mezőt.</u></b></li>
-          <li>Amíg valami hiányzik, a zárást <b>nem tudod beküldeni a forgalmas csoportba</b>. <u>A hiányzó mező piros lesz.</u></li>
+          <li class="piros-betu"><b>Ha valami ma nem volt, írj be 0-t (nullát).</b></li>
+          <li class="piros-betu"><b><u>Ne hagyj üres mezőt.</u></b></li>
+          <li>Amíg valami hiányzik, <b>a zárás nem készül el</b>.</li>
         </ul>
       </div>
     </div>
@@ -2830,8 +2836,9 @@ window.ceruzaLap = function (keret) {
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
     </button>
     <div class="zt-teteje">
-      <div class="belepo-fej"><h3 id="vn-cim">Kimutatások</h3></div>
-      <div class="vg-ful" role="tablist" aria-label="Kimutatás fajtája"><button type="button" role="tab" id="vg-ful-graf" aria-selected="true">Grafikon</button><button type="button" role="tab" id="vg-ful-lista" aria-selected="false">Zárások listája</button></div>
+      <div class="belepo-fej"><h3 id="vn-cim">Kimutatások és összes zárás</h3></div>
+      <p class="tipp vn-tipp">Itt <b>az összes beérkezett zárást</b> megtalálod, bármelyik időszakra: grafikonon vagy listában, és Excelbe is letöltheted.</p>
+      <div class="vg-ful" role="tablist" aria-label="Kimutatás fajtája"><button type="button" role="tab" id="vg-ful-graf" aria-selected="true">Grafikon</button><button type="button" role="tab" id="vg-ful-lista" aria-selected="false">Összes zárás</button></div>
       <div class="vn-szurok">
         <label class="zt-szuro"><span>Üzlet</span><select id="vn-bolt"></select></label>
         <div class="vn-idoszak">
@@ -2926,8 +2933,8 @@ window.ceruzaLap = function (keret) {
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
     </button>
     <div class="zt-teteje">
-      <div class="belepo-fej zt-fejlec"><h3 id="zt-cim">Beérkezett zárások</h3></div>
-      <p class="tipp zt-tipp-zaras">Itt látod a beérkezett zárásokat, és azt, <b>hol hiányzik még</b>.</p>
+      <div class="belepo-fej zt-fejlec"><h3 id="zt-cim">Beérkezett zárások (utolsó 3)</h3></div>
+      <p class="tipp zt-tipp-zaras">Itt boltonként a <b>legutóbbi 3 zárást</b> látod, és azt, <b>hol hiányzik még</b>. A korábbi zárásokat a <b>Kimutatások és összes zárás</b> menüpontban, az „Összes zárás” fülön találod.</p>
       <p class="tipp zt-tipp-nyt">Állítsd be, melyik nap van nyitva az üzlet. A zárva tartó bolt <b>nem számít hiányzónak</b>.</p>
     </div>
     <div class="zt-gorget" id="zt-gorget">
@@ -5893,6 +5900,15 @@ const LAYOUT_EUR = (() => {
 const OSSZEVONT_EUR = [['D1', 1, 2], ['E1', 1, 2], ['A16', 2, 1], ['A32', 2, 1], ['D22', 2, 1], ['D23', 2, 1]];
 const EUR_CELLA = { euro: 'B12', utalas: 'B13', borravaloEur: 'E20', boritekEur: 'E37' };
 const FT_CELLA = { utalas: 'B12', elteres: 'B13', megszDb: 'E13', megszOssz: 'E14' };   /* „Ft” mezős (nem euró kasszás) bolt: a NAV-os rész alá „Utalás (Ft)” és az Eltérés; jobb oldalon a Fizető kártya alatt a két megszakítás sor (mint az euró papíron), utána szünet a Kosárérték és a Törlési indokok előtt */
+/* A zárós papír nyomtatott feliratai: a zárójeles magyarázatok nem kellenek (a gép számol mindent).
+   Zárójel csak az euró kasszás bolt borravaló és boríték sorában marad: (Ft) / (€). */
+const PAPIR_UJ_NEV = { 'Forint CASHLINK': 'CASHLINK KP forgalom', 'Név (olvashatóan):': 'Zárós dolgozó neve:', 'Aláírás:': 'Zárós dolgozó aláírása:' };
+function papirFelirat(t) {
+  if (PAPIR_UJ_NEV[t]) return PAPIR_UJ_NEV[t];
+  t = t.replace(/^Ennyi (pénzt|eurót) raktam a borítékba/, 'Ennyi pénz került a borítékba');
+  const marad = euroE() && /^(Borravaló|Ennyi pénz került a borítékba)/.test(t);
+  return marad ? t.replace(/\s*\(borravalóval együtt!\)/, '') : t.replace(/\s*\([^)]*\)/g, '').trim();
+}
 function ftPapirE() { return !entE() && !euroE() && ftE(); }
 function eurCella(c) {   // a normál papír cellája → az euró kasszás papír cellája ('' = nincs rajta)
   if (!c) return '';
@@ -7179,12 +7195,46 @@ function rajzol(canvas) {
   // ezért a jobb oldal eggyel lejjebb csúszik. A bal oldal sorai a jobb oldal soraihoz igazodnak (a Maradék sora normál magas,
   // a Selejt - lejárt az Értékesítés mellé kerül), a különbséget a „Termék eladások” előtti üres sor nyeli el.
   const sorR = sorPx.slice(), sorL = sorPx.slice();
-  if (SZENDV) {
-    const d = SZR - 15;   // euró kasszás papír: minden sor eggyel lejjebb
-    sorR[SZR] = sorPx[SZR] * 2;
-    for (let r = 16 + d; r <= 28 + d; r++) sorL[r] = sorPx[r - 1];
-    let kul = 0; for (let r = SZR; r <= 29 + d; r++) kul += sorR[r] - (r === 29 + d ? 0 : sorL[r]);
-    sorL[29 + d] = kul;
+  if (SZENDV) sorR[SZR] = sorPx[SZR] * 2;   /* két fél: szendvicsüzem, pult munkaóra */
+  if (ENT) {
+    /* Enterprise papír (Tatabánya): jobb oldalon az OTP / SZÉP / Bankkártya a Vevőszám táblázathoz csatlakozik,
+       a Kosárérték táblázat a felszabaduló hely közepére kerül; bal oldalon a Törlési indokok függőlegesen középen a két táblázat között */
+    const H = sorR[4]; sorR[4] = 0; sorR[8] += H / 2; sorR[14] += H / 2;
+    const T = sorL[6] + sorL[9], cimH = 22 * 4 / 3; sorL[9] = (T - cimH) / 2; sorL[6] = T - sorL[9];
+  }
+  if (!ENT) {
+    /* Egyforma sormagasság: minden táblázatban (bal és jobb oldalon külön) a cellák olyan magasak, mint a táblázat legtöbb sora.
+       Kivétel (marad a saját magassága): a „Maradék eltétel másnapra” és az „Egy eladóra jutó árbevétel”.
+       A boríték–név–aláírás táblázat a név sorához igazodik. A két oldal alját a táblázatok közti üres sor egyenlíti ki. */
+    const nevR = +NEV_C.slice(1) - 1;
+    const egyenlit = (sor, c) => {
+      const keretes = r => r < LAY.length && !!(LAY[r][1][c] || [])[2] && r !== KICSI_R;
+      const kivetel = r => /^(Maradék eltétel másnapra|Egy eladóra jutó)/.test((LAY[r][1][c] || [''])[0]);
+      const suly = r => c === 3 && SZENDV && r === SZR ? 2 : 1;
+      for (let r = 0; r < LAY.length; ) {
+        if (!keretes(r) && !(c === 3 && r === 1 && keretes(0))) { r++; continue; }
+        const ujCsop = k => c === 3 && /^(Forint CASHLINK|Kosárérték)/.test((LAY[k][1][c] || [''])[0]);   /* a CASHLINK sora már az alsó (boríték) táblázathoz tartozik */
+        let v = r; while (v + 1 < LAY.length && !ujCsop(v + 1) && (keretes(v + 1) || (c === 3 && v + 1 === 1))) v++;
+        const sorok = []; for (let k = r; k <= v; k++) if (!kivetel(k)) sorok.push(k);
+        let cel;
+        if (c === 3 && nevR >= r && nevR <= v) cel = sorPx[nevR];
+        else { const db = {}; sorok.forEach(k => { const h = Math.round(sorPx[k] * 100) / 100; db[h] = (db[h] || 0) + 1; });
+          cel = +Object.keys(db).sort((x, y) => db[y] - db[x] || x - y)[0]; }
+        sorok.forEach(k => { sor[k] = cel * suly(k); });
+        if (c === 3 && r === 0) { sor[0] = cel; sor[1] = 0; }   /* a Dátum/Nap cella egy sor magas, mint a SZÉP kártya: a jobb oldal feljebb csúszik */
+        r = v + 1;
+      }
+    };
+    egyenlit(sorL, 0); egyenlit(sorR, 3);
+    /* a két oldal alja egy vonalban: a különbséget az alsó táblázatok előtti üres sor nyeli el */
+    /* a két oldal alja egy vonalban: a rövidebb oldalon egy táblázat sorai egyformán magasabbak lesznek
+       (bal: Törlési indokok, jobb: Napi kiadás), így nem marad nagy üres rés */
+    const nyujt = (sor, c, minta) => { let a = -1; for (let r = 0; r < LAY.length; r++) if ((LAY[r][1][c] || [''])[0] === minta) { a = r; break; } if (a < 0) return [];
+      let e = a, v = a; while (e - 1 >= 0 && (LAY[e - 1][1][c] || [])[2]) e--; while (v + 1 < LAY.length && (LAY[v + 1][1][c] || [])[2]) v++;
+      const l = []; for (let k = e; k <= v; k++) if (!/^(Maradék eltétel másnapra|Kiadás összesen|Készpénz számla)/.test((LAY[k][1][c] || [''])[0])) l.push(k); return l; };
+    const ossz = a => a.reduce((x, y) => x + y, 0), kul = ossz(sorR) - ossz(sorL);
+    const nl = kul > 0 ? nyujt(sorL, 0, 'Selejt - lejárt termék') : nyujt(sorR, 3, 'Kiadás összesen');
+    if (nl.length) nl.forEach(k => { (kul > 0 ? sorL : sorR)[k] += Math.abs(kul) / nl.length; });
   }
   // CASHLINK-es bolt: a „Kiadás összesen” és a „Forint CASHLINK” között szünet (ne folyjon össze). A jobb oldalon a CASHLINK sora
   // ennyivel magasabb (a cella a sor alján van), a bal oldalon a különbséget a „Termék eladások” körüli sorok nyelik el.
@@ -7328,6 +7378,7 @@ function rajzol(canvas) {
 
   // szövegek
   ctx.textBaseline = 'middle';
+  let felMeres = false, felMeret = 0;
   const cellaSzoveg = (cell, r, c, fel) => {   // fel: a szendvicsüzemes munkaóra-cella egyik fele (saját magasság, felirat, érték)
     const nev = fel ? fel.nev : cellaNev(r, c);
     if (takart.has(nev)) return;
@@ -7344,6 +7395,7 @@ function rajzol(canvas) {
     if (cimke === 'Forgalom összesen NAV (számlával, MUNCH-val együtt, hibás bevitel nélkül)' && allapot.bolt && boltBeall().navTipus === 'osszekotott') cimke = 'Forgalom összesen NAV (MUNCH-val együtt, hibás bevitel nélkül)';
     if (cimke === 'Vevőszám összesen R_keeper (fizető kártya, munch számla NÉLKÜL)') cimke = `Vevőszám összesen R_keeper (${fizetoNev().toLowerCase()} NÉLKÜL)`;   // a számolás: délelőtt + délután − fizető kártyás nyugták
     if (cimke === 'Ebből próbanapos munkaóra' && SZENDV) cimke = 'Próbanapos munkaóra összesen';   // pult + szendvicsüzem
+    if (cimke && !(nev in ertek) && !(fel && fel.ertek)) cimke = papirFelirat(cimke);   /* a nyomtatott feliratok: zárójeles magyarázat nélkül (a gép számol), új nevek */
     let vanErtek = false;
     let elotag = '';   // nyomtatott felirat a kitöltött érték előtt (pl. „Dátum: ”)
     if (nev === 'D1' || nev === 'E1') { elotag = cell[0] + ' '; cimke = String(ertek[nev] || '').slice(cell[0].length).trim(); vanErtek = !!cimke; }
@@ -7356,11 +7408,20 @@ function rajzol(canvas) {
     const kicsi = r === KICSI_R;
     if (elotag) {   // „Dátum:” / „Nap:” nyomtatva, mellette kék tollal az érték
       const kozepY = (y1 + y2) / 2;
-      ctx.textAlign = 'left'; ctx.fillStyle = '#000'; ctx.font = `700 ${alapBetu}px ${BETU_ALAP}`;
+      /* a Dátum és a Nap: a felirat és az érték is nagy, kitölti a cellát (egyforma méret a két cellában) */
+      const dnMeret = () => {   /* a Nap cellájához igazítva (a leghosszabb nap is kiférjen), a Dátum is ugyanekkora */
+        const ec = (osszevonas[cellaNev(0, 4)] || [1])[0], ew = xs[4 + ec] - xs[4] - 2 * pad - 4 * s;
+        let f = (y2 - y1) * 0.5;
+        for (let i = 0; i < 40; i++) { ctx.font = `700 ${f}px ${BETU_ALAP}`; const w1 = ctx.measureText('Nap: ').width; ctx.font = `700 ${f * 1.15}px ${TOLL_BETU}`;
+          const w2 = Math.max(...NAPOK.map(n => ctx.measureText(n).width));
+          if (w1 + w2 <= ew) break; f *= 0.96; }
+        return f; };
+      const dm = dnMeret();
+      ctx.textAlign = 'left'; ctx.fillStyle = '#000'; ctx.font = `700 ${dm}px ${BETU_ALAP}`;
       ctx.fillText(elotag, x1 + pad, kozepY);
       const w = ctx.measureText(elotag).width;
       if (cimke) {
-        let m = alapBetu * 1.15; ctx.font = `700 ${m}px ${TOLL_BETU}`;
+        let m = dm * 1.15; ctx.font = `700 ${m}px ${TOLL_BETU}`;
         while (ctx.measureText(cimke).width > (x2 - x1) - 2 * pad - w && m > 6) { m *= 0.93; ctx.font = `700 ${m}px ${TOLL_BETU}`; }
         ctx.textBaseline = 'alphabetic';
         const mm = ctx.measureText(cimke), a = mm.actualBoundingBoxAscent || m * 0.8, de = mm.actualBoundingBoxDescent || m * 0.2;
@@ -7376,6 +7437,7 @@ function rajzol(canvas) {
       }
       return;
     }
+    if (felMeres && (vanErtek || elotag)) return;
     if (vanErtek && !kicsi) {   // kék tollas érték: a cellán belül marad (a kézírásos betű magasabb, ezért a valódi méretével számolunk)
       const szovegE = nev === 'B1' || nev === NEV_C || c === 3 || (ENT && c === 0 && r >= 21 && r <= 26);   // nevek balra, számok jobbra
       ctx.textBaseline = 'alphabetic';   // a méréshez és a rajzoláshoz ugyanaz az alapvonal kell, különben a szöveg feljebb csúszik
@@ -7396,9 +7458,10 @@ function rajzol(canvas) {
         if (sk.length * sorH <= belsoH && sk.every(t => ctx.measureText(t).width <= belsoW)) break;
         m *= 0.94;
       }
-      // Üzlet neve: ugyanakkora betű, mint a többi érték; ha nem fér ki, két sorba, balra igazítva, függőlegesen középen
+      // Üzlet neve: fekete, félkövér, ugyanolyan betű, mint az „Üzlet neve:” felirat; ha nem fér ki, két sorba, balra igazítva, függőlegesen középen
       if (nev === 'B1') {
-        m = Math.min(alapBetu * 1.3, (18.75 * 4 / 3) * s * 0.58 / 0.76);
+        const TOLL_BETU = BETU_ALAP;
+        m = felMeret || alapBetu;
         ctx.font = `700 ${m}px ${TOLL_BETU}`;
         if (ctx.measureText(cimke).width > belsoW && cimke.includes(' ')) {
           const sz = cimke.split(' '); let lj = null;
@@ -7440,7 +7503,7 @@ function rajzol(canvas) {
         if (nevSor ? m2 >= m : m2 > m * 1.05) { m = m2; sk = legjobb.ket; asc = a2; desc = d2; sorH = h2; ctx.font = `700 ${m}px ${TOLL_BETU}`; }
         else ctx.font = `700 ${m}px ${TOLL_BETU}`;
       }
-      ctx.fillStyle = nev in kiem ? KIEMELES_SZINTEK[kiem[nev]].betu : TOLL_SZIN; ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = nev in kiem ? KIEMELES_SZINTEK[kiem[nev]].betu : nev === 'B1' ? '#000' : TOLL_SZIN; ctx.textBaseline = 'alphabetic';
       const fent = (y1 + y2) / 2 - sk.length * sorH / 2;
       sk.forEach((t, i) => {
         const y = fent + i * sorH + (sorH - (asc + desc)) / 2 + asc;
@@ -7450,8 +7513,10 @@ function rajzol(canvas) {
       ctx.textBaseline = 'middle';
       return;
     }
-    let meret = kicsi ? alapBetu * 8 / 12 : alapBetu;
-    const szel = (x2 - x1) - 2 * pad, mag = (y2 - y1) - 2 * s;
+    const fCim = /^(Napi kiadás|Törlési indokok|Termék eladások)$/.test(cimke);   /* a táblázatok címei: kicsit nagyobbak, markánsabbak */
+    if (felMeres && fCim) return;
+    let meret = kicsi ? alapBetu * 8 / 12 : (felMeres ? alapBetu * 1.6 : (felMeret || alapBetu) * (fCim ? (ENT ? 1.1 : 1.2) : 1));
+    const szel = (x2 - x1) - 2 * pad, mag = fCim ? (y2 - y1) * 1.7 : (y2 - y1) - 2 * s;   /* a cím a cella fölé is kilóghat egy kicsit */
     let sorok, sorMag;
     for (let i = 0; i < 12; i++) {
       ctx.font = vanErtek && !kicsi ? `700 ${meret}px ${TOLL_BETU}` : `${(felk || vanErtek || (nev in kiem && KIEMELES_SZINTEK[kiem[nev]].felkover)) ? 700 : 400} ${meret}px ${BETU_ALAP}`;
@@ -7459,25 +7524,28 @@ function rajzol(canvas) {
       sorMag = meret * 1.18;
       const tulSzeles = sorok.some(s => ctx.measureText(s).width > szel);
       if (sorok.length * sorMag <= mag && !tulSzeles) break;
-      meret *= 0.93;
+      meret *= felMeres ? 0.98 : 0.93;
     }
+    if (felMeres) { if (!vanErtek && nev !== ONLINE_C) felMeret = Math.min(felMeret || 1e9, meret); return; }
     ctx.fillStyle = nev in kiem ? KIEMELES_SZINTEK[kiem[nev]].betu : vanErtek && !kicsi ? TOLL_SZIN : '#000';
     const kozep = (y1 + y2) / 2 + (vanErtek && !kicsi ? meret * 0.06 : 0);   // a kézírásos betű kicsit magasabban ül, ezt igazítjuk
     let kezd = kozep - (sorok.length - 1) * sorMag / 2;
     if (!ENT && nev === NAPI_C) kezd = y2 - 2 * s - sorMag / 2 - (sorok.length - 1) * sorMag;
     if (r === KICSI_R) kezd = y1 + 2 * s + sorMag / 2;
-    if (ENT && nev === 'D15') kezd = y1 + 2 * s + sorMag / 2;   // Enterprise papír: a képlet-magyarázat közvetlenül az eladóra jutó árbevétel alá
+    if (ENT && nev === 'D15') kezd = y1 + 2 * s + sorMag / 2;
+    if (ENT && nev === 'A7') kezd = y2 - 3 * s - sorMag / 2;   /* Enterprise: a „Törlési indokok” közvetlenül a táblázata fölött */   // Enterprise papír: a képlet-magyarázat közvetlenül az eladóra jutó árbevétel alá
     const alapSzin = ctx.fillStyle;
     const hm = ctx.measureText('H'), capIgazit = vanErtek ? 0 : ((hm.actualBoundingBoxAscent || 0) - (hm.actualBoundingBoxDescent || 0)) / 2;   /* a fekete felirat a nagybetűk magassága szerint kerül a cella közepére (a lelógó szárak helye nem tolja fel) */
     sorok.forEach((s, i) => {
       let x = x1 + pad; ctx.textAlign = 'left';
       if (vanErtek && (c === 1 || c === 4)) { ctx.textAlign = 'right'; x = x2 - pad; }
-      if (igazit === 'c' || (!ENT && (nev === NAPI_C || nev === (EUR ? 'A16' : 'A15') || nev === (EUR ? 'A32' : 'A31'))) || (ENT && (nev === 'A7' || nev === 'A11'))) { ctx.textAlign = 'center'; x = (x1 + x2) / 2; }
+      if (igazit === 'c' || (!ENT && (nev === NAPI_C || nev === (EUR ? 'A16' : 'A15') || nev === (EUR ? 'A32' : 'A31'))) || (ENT && (nev === 'A7' || nev === 'A11' || nev === 'A20'))) { ctx.textAlign = 'center'; x = (x1 + x2) / 2; }
       if (nev === ONLINE_C) { ctx.textAlign = 'right'; x = x2 - pad; }
       ctx.fillStyle = alapSzin;
       ctx.fillText(s, x, kezd + i * sorMag + capIgazit);
     });
   };
+  felMeres = true; felMeret = 0; LAY.forEach((sor, r) => sor[1].forEach((cell, c) => cellaSzoveg(cell, r, c))); felMeres = false;   /* 1. kör: a legnagyobb egyforma feliratméret, ami mindenhol kifér */
   LAY.forEach((sor, r) => sor[1].forEach((cell, c) => cellaSzoveg(cell, r, c)));
   if (feladatok.length) {   // kék kézírással: Területi vezetőnek holnapi feladat
     const bx = FBX, bw = FBW;   // a lap bal szélétől végig, enyhe margóval (a táblázat középen marad)
@@ -7636,7 +7704,7 @@ function listaRajz() {
   latszo = fent.concat(lent);
   lista.textContent = '';
   if (!latszo.length) { const li = document.createElement('li'); li.className = 'kereso-nincs'; li.textContent = 'Nincs ilyen üzlet'; li.setAttribute('aria-disabled', 'true'); lista.appendChild(li); aktivIndex = -1; return; }
-  if (!ZAROLT && !q) {   // első opció: nincs kiválasztott üzlet
+  if (false) {   /* a „– Válaszd ki az üzletet –” sor nem kell a nyitott listában (csak a zárt mezőn látszik) */
     const li0 = document.createElement('li'); li0.className = 'kereso-nincs-valasztva' + (allapot.bolt ? '' : ' kivalasztva'); li0.setAttribute('role', 'option');
     li0.setAttribute('aria-selected', String(!allapot.bolt)); li0.textContent = '– Válaszd ki az üzletet –';
     li0.addEventListener('click', () => { zar(true); boltNelkul(true); });
@@ -7644,7 +7712,7 @@ function listaRajz() {
   }
   latszo.forEach((b, i) => {
     if (i === fent.length && fent.length) { const v = document.createElement('li'); v.className = 'kereso-elvalaszto'; v.setAttribute('role', 'presentation'); v.textContent = 'Hamarosan'; lista.appendChild(v); }
-    if (vanTerulet() && i < fent.length && (i === 0 || boltTerulet(fent[i - 1]) !== boltTerulet(b))) { const v = document.createElement('li'); v.className = 'kereso-terulet'; v.setAttribute('role', 'presentation'); v.textContent = boltTerulet(b); lista.appendChild(v); }
+    if (vanTerulet() && (i === 0 || i === fent.length || boltTerulet(latszo[i - 1]) !== boltTerulet(b))) {   /* a „Hamarosan” alatt is területenként */ const v = document.createElement('li'); v.className = 'kereso-terulet'; v.setAttribute('role', 'presentation'); v.textContent = boltTerulet(b); lista.appendChild(v); }
     const li = document.createElement('li');
     li.setAttribute('role', 'option'); li.id = 'opt-' + i; li.className = 'jeles';
     const sz = document.createElement('span'); sz.textContent = b; li.appendChild(sz);
@@ -8119,7 +8187,7 @@ function valtoAblakNyit() {
     li[1].innerHTML = 'Váltsd fel ' + (nagyok.length ? `a <b>${nagyok.map(c => '<span class="nowrap">' + szamIr(c) + '</span>').join(', ')} Ft-osokat</b>` : 'a nagy címleteket') + ' apróra (<span class="nowrap">1 000</span>, 500 Ft, érme).';
     li[2].innerHTML = 'Kattints a lenti gombra, és számold le újra.';
   }
-  $('valto-ok').textContent = valtoHianyos ? '↻ Felváltottam, újraszámolom' : valtoGombFelirat(v.kasszak.length);
+  $('valto-ok').textContent = valtoHianyos ? 'Felváltottam, újraszámolom' : valtoGombFelirat(v.kasszak.length);
   $('valto-ok').classList.toggle('ujra', valtoHianyos);
   $('valto-megse').hidden = !valtoHianyos;
   $('valto-megj').hidden = true;   // nem kell a figyelmeztető sor (a gomb magától értetődő)
@@ -11639,10 +11707,12 @@ function ztCsoportok() {   // a zárások boltjai a szokásos csoportokban (új 
     ['Rejtve', b => !KESZ.has(b) && REJTETT.has(b) && !TOROLT.has(b)], ['Egyéb', b => !KESZ.has(b) && (!BOLTOK.includes(b) || TOROLT.has(b))]])
     .map(([cim, f]) => [cim, teruletSorrend(boltok.filter(f))]).filter(([, l]) => l.length);
 }
+const ZT_DB = 3;   /* a Beérkezett zárásokban boltonként csak a legutóbbi 3 zárás látszik (a többi a Kimutatásokban) */
+function ztUtolsok(l) { const m = {}; return [...l].sort((a, b) => String(b.datum || '').localeCompare(String(a.datum || ''))).filter(z => (m[z.bolt] = (m[z.bolt] || 0) + 1) <= ZT_DB); }
 function ztValaszto() {   // boltonként hány zárás van, csoportosítva (a választott bolt megmarad)
-  const sel = $('zt-bolt'), regi = sel.value, db = b => ztAdat.filter(z => z.bolt === b).length;
+  const sel = $('zt-bolt'), regi = sel.value, ut = ztUtolsok(ztAdat), db = b => ut.filter(z => z.bolt === b).length;
   sel.textContent = '';
-  const o0 = document.createElement('option'); o0.value = ''; o0.textContent = `Összes üzlet (${ztAdat.length} zárás)`; sel.appendChild(o0);
+  const o0 = document.createElement('option'); o0.value = ''; o0.textContent = 'Összes üzlet'; sel.appendChild(o0);
   let van = false;
   ztCsoportok().forEach(([cim, l]) => {
     const g = document.createElement('optgroup'); g.label = `${cim} (${l.length})`;
@@ -11656,7 +11726,7 @@ function ztRajz() {
   const ul = $('zt-lista'); ul.textContent = '';
   const szuro = $('zt-bolt').value, q = ekezetNelkul(($('zt-kereso').value || '').trim().toLowerCase());
   const talal = z => !q || q.split(/\s+/).every(w => ekezetNelkul(`${ztDatumNap(z)} ${z.kitolto || ''} ${z.bolt}`.toLowerCase()).includes(w));   // több szó: mindegyiknek benne kell lennie
-  const lista = ztAdat.filter(z => (!szuro || z.bolt === szuro) && talal(z));
+  const lista = ztUtolsok(ztAdat).filter(z => (!szuro || z.bolt === szuro) && talal(z));
   if (!lista.length && q) { const li = document.createElement('li'); li.className = 'nincs'; li.textContent = 'Nincs ilyen zárás. Próbálj más keresést.'; ul.appendChild(li); return; }
   // boltonként külön blokk, saját fejléccel (a csoportok: Aktív / Hamarosan / Rejtve / Egyéb)
   const csop = ztCsoportok(), tobbCsop = csop.length > 1;
@@ -12138,7 +12208,7 @@ function javKilep() {
 $('jv-kilep').addEventListener('click', () => kerdez('Kilépsz a javításból?', 'A javítás nem mentődik el.', '', [{ html: 'A zárós papír <b>nem készül el újra</b>, a korábbi marad érvényben.' }],
   'Igen, kilépek', () => javKilep(), { megse: 'Mégse, folytatom a javítást', kozep: true, igenOsztaly: 'rozsa-gomb' }));
 $('szerk-zarasok').addEventListener('click', async () => {
-  $('zt-ablak').classList.toggle('nyt-mod', ztNytMod); $('zt-cim').textContent = ztNytMod ? 'Nyitvatartás' : 'Beérkezett zárások'; ztNytMod = false;
+  $('zt-ablak').classList.toggle('nyt-mod', ztNytMod); $('zt-cim').textContent = ztNytMod ? 'Nyitvatartás' : 'Beérkezett zárások (utolsó 3)'; ztNytMod = false;
   document.body.classList.toggle('zt-nem-admin', !szerkAdmin); document.body.classList.toggle('zt-vezeto', szerkSzerep === 'vezető');
   let d;
   try { d = await kezeloHivas('zarasLista', {}, 'A zárások betöltése'); }
