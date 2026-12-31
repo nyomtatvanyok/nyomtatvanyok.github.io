@@ -2,12 +2,22 @@
 (function () {
   var KELL = KK.KELL, token = KK.olvas('elado'), k = null, utolso = '', folyam = null, kamFut = 0, fuggo = null, kameraJo = false;
   var $ = function (id) { return document.getElementById(id); };
+  var SZINTEK = ['Morzsavadász', 'Pogácsapajti', 'Kiflikapitány', 'Csigabajnok', 'Kenyérkirály'];
+  function szintKep(nev) { var i = SZINTEK.indexOf(nev); return i < 0 ? '' : SZINTKEP(i); }
+  function teli(p) { return p >= KELL ? KELL : p; }
+  var minta = Math.floor(Math.random() * LATTE.db), ontes = 0;
+  function hos(n) {
+    var be = n === 'belepes', van = be || n === 'kezdo', o = new Date().getHours(); $('hos').hidden = !van; clearTimeout(ontes); if (!van) return;
+    $('koszon').textContent = o < 9 ? 'Jó reggelt!' : o < 18 ? 'Jó napot!' : 'Jó estét!';
+    $('hosSzoveg').textContent = be ? 'Jöhet az első kávé? Lépjen be, és kezdje a pecsételést.' : 'Minden készen áll, jöhet a következő kávés vevő.';
+    (function ont() { if (!document.hidden) LATTE.rak($('hosLatte'), minta++, 4600); ontes = setTimeout(ont, 10000); })();
+  }
   function lap(n) {
     if (n !== 'kamera') kameraKi();
     document.querySelectorAll('[data-lap]').forEach(function (d) { d.hidden = d.dataset.lap !== n; });
     document.querySelectorAll('.hiba').forEach(function (h) { h.hidden = true; });
     $('lab').hidden = n !== 'kezdo'; $('boltNev').textContent = token ? KK.olvas('bolt') : 'Kávékártya';
-    scrollTo(0, 0);
+    hos(n); scrollTo(0, 0);
   }
   function hiba(id, szoveg) { $(id).textContent = szoveg; $(id).hidden = false; }
   function azon() { return 'm' + Array.from(crypto.getRandomValues(new Uint8Array(12)), function (b) { return ('0' + b.toString(16)).slice(-2); }).join(''); }
@@ -96,10 +106,9 @@
   }
   function allas(p) { var aj = Math.floor(p / KELL), m = p % KELL; return !aj ? p + ' pecsét a 10-ből' : (aj > 1 ? aj + ' ajándék kávé jár' : 'Ajándék kávé jár') + (m ? ', és ' + m + ' pecsét a következő kártyán' : ''); }
   function vevoLap(v) {
-    k = v; var aj = v.pecset >= KELL, h = '';
+    k = v; var aj = v.pecset >= KELL;
     $('nev').textContent = v.nev; $('szint').textContent = v.szint; $('allas').textContent = allas(v.pecset);
-    for (var i = 1; i <= KELL; i++) h += '<i' + (aj || i <= v.pecset ? ' class="van"' : '') + '></i>';
-    $('pottyok').innerHTML = h;
+    $('vKep').innerHTML = szintKep(v.szint);
     $('kiad').hidden = !aj || !!v.tilt; $('tilt').hidden = !v.tilt; $('tilt').textContent = v.tilt;
     $('kerdes').textContent = aj ? 'Fizet is kávét? Hányat?' : 'Hány kávét fizet?';
     // A korlátokról a vevőt fizetés előtt tájékoztatni kell, ezért már itt látszanak.
@@ -108,7 +117,7 @@
     $('varj').textContent = kevert ? 'Ma még ' + v.marad + ' pecsét kerülhet erre a kártyára. Szóljon a vevőnek fizetés előtt.' : v.varj + ' Szóljon a vevőnek fizetés előtt.';
     $('kerdes').hidden = $('darab').hidden = !!v.varj;
     Array.from($('darab').children).forEach(function (g, i) { g.hidden = i >= v.marad; });
-    lap('vevo');
+    lap('vevo'); LATTE.racs($('racs'), teli(v.pecset), KELL);
   }
 
   /* ---- könyvelés: megszakadt kapcsolatnál ugyanaz az azonosító megy újra, így semmi sem számít kétszer ---- */
@@ -123,9 +132,10 @@
     if (!fuggo || fuggo.jel !== jel) fuggo = { jel: jel, id: azon() };
     var id = fuggo.id; tilt(true); $(hely).hidden = true;
     KK.hiv(fn, { token: token, munka: k.munka, db: db, id: id }).then(function (v) {
-      var ujSzint = fn === 'pecset' && v.szint !== k.szint; $('szintUj').hidden = !ujSzint; $('szintUj').textContent = 'Szintet lépett: ' + v.szint + '! Gratuláljon neki.';
+      var ujSzint = fn === 'pecset' && v.szint !== k.szint; $('szintUj').hidden = !ujSzint; $('szintKep').innerHTML = szintKep(v.szint); $('szintUjSzoveg').textContent = 'Szintet lépett: ' + v.szint + '! Gratuláljon neki.';
+      var elott = fn === 'pecset' ? teli(k.pecset) : KELL;
       fuggo = null; utolso = id; k = v; $('kesz').textContent = szoveg; $('keszAllas').textContent = v.nev + ': ' + allas(v.pecset).replace(/^A/, 'a');
-      $('keszKiad').hidden = v.pecset < KELL || !!v.tilt; lap('kesz');
+      $('keszKiad').hidden = v.pecset < KELL || !!v.tilt; lap('kesz'); $('keszRacs').textContent = ''; LATTE.racs($('keszRacs'), teli(v.pecset), elott);
     }).catch(function (h) { if (!h.halozat) fuggo = null; vegzetes(h, hely); }).finally(function () { tilt(false); });
   }
   function szamok(hova, max, fn, szoveg, hely) {

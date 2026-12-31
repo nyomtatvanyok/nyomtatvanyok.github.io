@@ -7,8 +7,9 @@
 <meta name="theme-color" content="#35190a">
 <title>Kávékártya | Lipóti Pékség</title>
 <link rel="stylesheet" href="/kaves_kupon_betuk/betuk.css">
-<link rel="stylesheet" href="kozos.css?v=6">
-<link rel="stylesheet" href="vevo.css?v=6">
+<link rel="stylesheet" href="kozos.css?v=7">
+<link rel="stylesheet" href="vevo.css?v=7">
+<link rel="stylesheet" href="latte.css?v=7">
 <style>
   body { padding-bottom: calc(78px + env(safe-area-inset-bottom)); }
   .hos { margin-top: -1px; background: var(--eszpresszo); color: var(--krem); padding: 10px 20px 0; }
@@ -21,10 +22,16 @@
   #kodMezo { text-align: center; font: 800 30px var(--cim); letter-spacing: .3em; padding-left: calc(14px + .3em); }
 
   /* Nyitóoldal */
-  #start .hos { padding-top: 18px; padding-bottom: 92px; }
+  #start .hos { padding-top: 18px; padding-bottom: 88px; }
   #start h1 { font-size: clamp(29px, 8.4vw, 36px); line-height: 1.12; color: #fff; }
   #start .hos p { margin-top: 12px; font-size: 19px; }
-  .minta { margin: -68px auto 0; }
+  .minta { margin: -68px auto 0; } .minta h2 { margin-bottom: 14px; text-align: center; }
+  button.arany { background: #f0b95c; color: var(--eszpresszo); font-size: 21px; min-height: 60px; } button.arany:hover { background: #ffd48a; }
+  #start .hos button { display: block; } #start .hos .arany { margin-top: 22px; } #start .hos .link { margin-top: 6px; color: var(--krem); }
+  .rangok { margin-top: 14px; padding-top: 24px; border-top: 1px solid var(--morzsa); display: grid; gap: 12px; }
+  .rangsor { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px 8px; margin: 6px 0; }
+  .rangsor button { grid-column: span 2; min-height: 0; padding: 0; background: none; color: var(--kakao); font-size: 15px; line-height: 1.2; overflow-wrap: anywhere; } .rangsor button:nth-child(4) { grid-column: 2 / span 2; }
+  .rangsor .szk { width: 84px; margin: 0 auto 6px; filter: drop-shadow(0 4px 6px rgba(60, 30, 10, .2)); }
   .gombok { display: grid; gap: 10px; }
   .lepes { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 14px; }
   .lepes li { display: grid; grid-template-columns: 38px 1fr; gap: 14px; align-items: center; }
@@ -33,17 +40,6 @@
   /* A kártya: papírjegy, tintás bélyegzőkkel */
   .jegy { background: #fff; border-radius: 22px; overflow: hidden; box-shadow: 0 16px 40px rgba(53, 25, 10, .2); }
   .jfel { padding: 22px 18px 20px; }
-  .racs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; list-style: none; margin: 0; padding: 0; }
-  .racs li { aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%; background: radial-gradient(closest-side, #fffaf0 0 78%, #e6d6bb 79% 82%, #fff 83% 91%, #dcc096 92% 99%, transparent); color: #86633f; font: 800 16px var(--cim); }
-  .racs li.van:not(.uj) { background: none; }
-  .racs li.van { position: relative; }
-  .csk { position: relative; }
-  .csk svg, .kezben { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-  .csk .alj { filter: drop-shadow(0 3px 4px rgba(60, 30, 10, .26)); }
-  .csk .oldal { transform: scale(.5); }
-  .csk { --p: 260px; } #nagyLatte { --p: 480px; }
-  .csk canvas { position: absolute; left: 11.500%; top: 12%; width: 77%; height: 77%; }
-  .csk .kanna, .csk .tej { opacity: 0; }
   .allas { position: relative; overflow: hidden; margin: 16px -4px -4px; padding: 6px 14px; min-height: 76px; display: grid; grid-template-columns: 58px 1fr; gap: 14px; align-items: center; border-radius: 16px; background: var(--krem); color: var(--gomb); transition: background-color .3s; }
   .allas .nagy { font: 800 19px/1.25 var(--cim); color: var(--barna); }
   .allas p:empty { display: none; }
@@ -64,19 +60,26 @@
   #kartya .jegy { margin-top: -62px; }
 
   .szintsav { display: flex; align-items: center; gap: 14px; margin-top: 14px; padding: 10px 14px; border-radius: 16px; background: rgba(255, 255, 255, .1); color: var(--krem); text-decoration: none; font-weight: 400; }
-  .szintsav > svg:first-child { width: 42px; height: 42px; flex: none; color: #f0b95c; }
-  .szintsav span { flex: 1; min-width: 0; } .szintsav b { display: block; font: 800 18px/1.2 var(--cim); color: #fff; } .szintsav small { display: block; font-size: 15px; line-height: 1.25; }
+  .szintsav .kep { width: 62px; flex: none; }
+  .szintsav .sz { flex: 1; min-width: 0; } .szintsav b { display: block; font: 800 18px/1.2 var(--cim); color: #fff; } .szintsav small { display: block; font-size: 15px; line-height: 1.25; }
   .szintsav .nyil { width: 9px; flex: none; }
   .mero { display: block; height: 7px; margin: 6px 0 5px; border-radius: 9px; background: rgba(255, 255, 255, .22); overflow: hidden; } .mero i { display: block; height: 100%; border-radius: 9px; background: #f0b95c; transition: width .6s; }
-  .letra { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-  .letra li { display: grid; grid-template-columns: 58px 1fr; gap: 14px; align-items: center; padding: 14px; border-radius: 18px; background: #fff; box-shadow: inset 0 0 0 2px var(--morzsa); }
-  .letra svg { width: 58px; height: 58px; padding: 8px; border-radius: 50%; background: var(--krem); color: var(--gomb); }
-  .letra b { display: block; font: 800 19px/1.2 var(--cim); color: var(--barna); } .letra .mi { font-size: 16px; font-weight: 700; color: var(--halk); }
-  .letra .zart svg { background: none; box-shadow: inset 0 0 0 2px var(--morzsa); color: #b59a7c; } .letra .zart b { color: var(--halk); }
-  .letra .itt { background: var(--eszpresszo); color: var(--krem); box-shadow: none; } .letra .itt b { color: #fff; } .letra .itt .mi { color: #f0b95c; } .letra .itt svg { background: rgba(255, 255, 255, .1); color: #f0b95c; }
+  .letra { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  .letra button { width: 100%; display: grid; grid-template-columns: 96px 1fr 9px; gap: 14px; align-items: center; padding: 14px; border-radius: 20px; background: #fff; color: var(--kakao); font-weight: 400; font-size: 17px; line-height: 1.35; text-align: left; box-shadow: 0 6px 18px rgba(53, 25, 10, .1); }
+  .letra button:hover { background: #fffdf8; box-shadow: 0 8px 22px rgba(53, 25, 10, .2); }
+  .letra .szk { filter: drop-shadow(0 4px 6px rgba(60, 30, 10, .22)); }
+  .letra .nyil { width: 9px; }
+  .letra b { display: block; font: 800 19px/1.2 var(--cim); color: var(--barna); overflow-wrap: anywhere; } .letra .mi { display: block; margin: 3px 0 4px; font-size: 16px; font-weight: 700; color: var(--halk); }
+  .letra .itt button { background: var(--eszpresszo); color: var(--krem); } .letra .itt b { color: #fff; } .letra .itt .mi { color: #f0b95c; }
   dialog { width: min(360px, calc(100% - 40px)); padding: 30px 24px 24px; border: 0; border-radius: 26px; background: var(--eszpresszo); color: var(--krem); text-align: center; }
   dialog::backdrop { background: rgba(30, 12, 3, .72); }
-  dialog svg { width: 124px; height: 124px; color: #f0b95c; } dialog h1 { margin: 2px 0 10px; font-size: 29px; color: #fff; } dialog form { margin-top: 22px; } dialog button { background: #f0b95c; color: var(--eszpresszo); } dialog button:hover { background: #fff; }
+  dialog .kep { display: block; width: 190px; margin: 0 auto 14px; } dialog h1 { margin: 2px 0 10px; font-size: 29px; color: #fff; } dialog form { margin-top: 22px; } dialog button { background: #f0b95c; color: var(--eszpresszo); } dialog button:hover { background: #fff; }
+  #reszlet { padding: 24px 20px 20px; } #reszlet .kep { width: min(196px, 100%); margin: 0; } #reszlet h1 { overflow-wrap: anywhere; }
+  .lapoz { display: grid; grid-template-columns: 40px minmax(0, 1fr) 40px; justify-items: center; align-items: center; margin-bottom: 14px; }
+  .lapoz button { width: 40px; min-height: 48px; padding: 0; background: none; color: #f0b95c; } .lapoz button:hover { background: rgba(255, 255, 255, .12); } .lapoz button:disabled { opacity: .2; }
+  .lapoz button svg { width: 28px; height: 28px; display: block; margin: auto; fill: none; stroke: currentColor; stroke-width: 2.600; stroke-linecap: round; stroke-linejoin: round; }
+  #reszlet .tart { color: #f0b95c; font-weight: 700; } #reszlet .idez { font-style: italic; margin-bottom: 12px; } #reszlet .allap { margin-top: 14px; padding: 10px 12px; border-radius: 12px; background: rgba(255, 255, 255, .1); font-weight: 700; }
+  #reszlet form { margin-top: 16px; } #reszlet form button { width: 100%; }
   .lista { list-style: none; margin: 0; padding: 0; }
   .lista li { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 14px 0; border-top: 1px solid var(--morzsa); }
   .lista b { display: block; font-size: 19px; line-height: 1.25; }
@@ -108,44 +111,27 @@
   .menu a[aria-current] { color: var(--barna); box-shadow: inset 0 3px var(--gomb); }
 
   @media (prefers-reduced-motion: no-preference) {
-    dialog[open] svg { animation: ugras .7s cubic-bezier(.2, .9, .3, 1.3); }
+    #lepes[open] .szk { animation: ugras .7s cubic-bezier(.2, .9, .3, 1.3); }
     @keyframes ugras { from { transform: translateY(60px) scale(.3) rotate(-25deg); opacity: 0; } }
     .goz path { animation: goz 2.6s ease-in-out infinite; } .goz path:nth-child(2) { animation-delay: .5s; } .goz path:nth-child(3) { animation-delay: 1s; }
     @keyframes goz { 0% { transform: translateY(5px); opacity: 0; } 45% { opacity: 1; } 100% { transform: translateY(-6px); opacity: 0; } }
-    /* Tejöntés: a kanna megdől, közben a minta a latte.js szerint rajzolódik ki. */
-    /* A csésze a kanna felé dőlve telik meg, aztán kiegyenesedik, és a csészealjon a vevő elé kerül. */
-    .ont .kezben { animation: kezben var(--d) var(--k) backwards; } .ont .oldal { animation: oldal var(--d) var(--k) backwards; } .ont .alj { animation: alj var(--d) var(--k) backwards; }
-    @keyframes kezben {
-      0% { opacity: 0; transform: perspective(var(--p)) translate(-14%, -16%) scale(.9) rotate3d(1, 1, 0, 42deg); }
-      10%, 66% { opacity: 1; transform: perspective(var(--p)) translate(-2%, -6%) scale(1.02) rotate3d(1, 1, 0, 42deg); animation-timing-function: ease-in-out; }
-      80% { transform: perspective(var(--p)) translate(0, -14%) scale(1.16) rotate3d(1, 1, 0, 0deg); animation-timing-function: ease-in; }
-      91% { transform: perspective(var(--p)) translate(0, 1%) scale(.97) rotate3d(1, 1, 0, 0deg); }
-      100% { transform: perspective(var(--p)) translate(0, 0) scale(1) rotate3d(1, 1, 0, 0deg); }
-    }
-    @keyframes oldal { 0%, 66% { transform: none; animation-timing-function: ease-in-out; } 80%, 100% { transform: scale(.5); } }
-    @keyframes alj { 0%, 66% { opacity: 0; transform: translateY(26%) scale(.9); } 80%, 100% { opacity: 1; transform: none; } }
-    .ont .kanna { animation: kanna var(--d) var(--k); } .ont .tej { animation: tej var(--d) var(--k); }
-    @keyframes kanna { 0%, 4% { opacity: 0; transform: translate(30px, -26px) rotate(18deg); } 16%, 64% { opacity: 1; transform: none; } 40% { transform: translate(-2px, 3px); } 76%, 100% { opacity: 0; transform: translate(30px, -26px) rotate(18deg); } }
-    @keyframes tej { 0%, 16% { opacity: 0; } 18%, 63% { opacity: 1; } 65%, 100% { opacity: 0; } }
     .allas.jar { animation: jar .5s cubic-bezier(.2, .9, .3, 1.4); }
     @keyframes jar { from { transform: scale(.93); } }
     .allas.jar::after { content: ''; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, .7) 50%, transparent 65%); transform: translateX(-100%); animation: feny 2.4s .3s infinite; }
     @keyframes feny { 45%, 100% { transform: translateX(100%); } }
-    .racs li.uj { z-index: 2; }
   }
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="bogreG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d9d1c5"/><stop offset=".3" stop-color="#fff"/><stop offset=".62" stop-color="#f6f2eb"/><stop offset="1" stop-color="#bfb4a4"/></linearGradient><linearGradient id="arany" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e9c877"/><stop offset=".5" stop-color="#b98a2f"/><stop offset="1" stop-color="#dcb65c"/></linearGradient><linearGradient id="oldalG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#efe9df"/><stop offset="1" stop-color="#a99c89"/></linearGradient><linearGradient id="porc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#dcd5ca"/></linearGradient><linearGradient id="acel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8f8b87"/><stop offset=".4" stop-color="#f4f2ef"/><stop offset=".7" stop-color="#b5b0ab"/><stop offset="1" stop-color="#6f6a66"/></linearGradient></defs><symbol id="sz0" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 30c0-6 5-8 9-7 1-6 9-7 12-2 5-1 9 3 8 8 0 5-5 7-10 7H17c-5 0-8-2-8-6zM40 12h.1M10 13h.1M27 8h.1M20 30h.1M29 28h.1"/></g></symbol><symbol id="sz1" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 23c0-7 6-11 15-11s15 4 15 11v9c0 4-6 6-15 6S9 36 9 32zM9 24c3 4 8 5 15 5s12-1 15-5M18 17l12 6M30 17l-12 6"/></g></symbol><symbol id="sz2" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 31C6 17 14 9 24 9s18 8 19 22c-4 3-8 2-10-2-2-5-5-7-9-7s-7 2-9 7c-2 4-6 5-10 2zM16 12l3 11M32 12l-3 11M8 22l8 6M40 22l-8 6"/></g></symbol><symbol id="sz3" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M24 25c0-3 4-3 4 0 0 5-9 5-9-1 0-8 14-8 14 2 0 12-20 12-20-2 0-15 26-15 26 3 0 8-5 13-13 13H8"/></g></symbol><symbol id="sz4" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 33c0-7 7-10 16-10s16 3 16 10c0 5-3 7-7 7H15c-4 0-7-2-7-7zM17 27l3 6M24 26l3 6M31 27l3 5M14 18 11 6l7 5 6-8 6 8 7-5-3 12z"/></g></symbol></svg>
 <div class="fent"><div class="sav"><button type="button" class="nyilas" id="vissza" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5.500M11.500 5.500 5 12l6.500 6.500" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="logo" role="img" aria-label="Lipóti Pékség"></span><div id="nyelv"></div></div></div>
 
 <section id="start" hidden>
-  <div class="hos"><h1 data-t="startCim"></h1><p data-t="startSzoveg"></p></div>
+  <div class="hos"><h1 data-t="startCim"></h1><p data-t="startSzoveg"></p><button type="button" class="arany" data-ugras="regisztracio" data-t="kerem"></button><button type="button" class="link" data-ugras="belepes" data-t="van"></button></div>
   <main>
-    <div class="jegy minta" aria-hidden="true"><div class="jfel"><ol class="racs" id="mintaRacs"></ol><div class="allas" id="mintaAllas"><svg class="bogre" viewBox="0 0 72 72" aria-hidden="true"><g class="goz" fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="2.800" stroke-linecap="round"><path d="M21 19c-4-4.500 4-6.500 0-12"/><path d="M31 17c-4-4.500 4-6.500 0-12"/><path d="M41 19c-4-4.500 4-6.500 0-12"/></g><ellipse cx="33" cy="63.500" rx="30" ry="6" fill="#b9ac99"/><ellipse cx="33" cy="61.800" rx="30" ry="6" fill="#fdfbf7"/><ellipse cx="33" cy="61.800" rx="27" ry="5" fill="none" stroke="url(#arany)" stroke-width="1.200"/><ellipse cx="33" cy="61.500" rx="15" ry="2.800" fill="#d8cfc2"/><g fill="none" stroke-linecap="round"><path d="M52 33c17-4 17 18-3 17" stroke="#a89a86" stroke-width="5.600"/><path d="M52 33c17-4 17 18-3 17" stroke="#fdfbf7" stroke-width="3.600"/></g><path d="M9 28h48c0 17-6 28-15 31.500-3 1.500-15 1.500-18 0C15 56 9 45 9 28z" fill="url(#bogreG)" stroke="#b9ac99" stroke-width=".8"/><path d="M10.500 36.500c10 5.500 35 5.500 45 0" fill="none" stroke="url(#arany)" stroke-width="1.600"/><ellipse cx="33" cy="28" rx="24" ry="6.400" fill="#fdfbf7" stroke="url(#arany)" stroke-width="1.300"/><ellipse cx="33" cy="28.700" rx="20.500" ry="4.700" fill="#a45f26"/><path d="M33 32.300c-6-1.200-10-2.200-10-3.700 0-1.700 7.500-2 10-.4 2.500-1.600 10-1.300 10 .4 0 1.500-4 2.500-10 3.700z" fill="#fff4e2"/><path d="M33 31c-3.600-.8-5.600-1.300-5.600-2.200 0-.9 4-1.100 5.600-.2 1.600-.9 5.600-.7 5.600.2 0 .9-2 1.400-5.600 2.200z" fill="none" stroke="#a45f26" stroke-width=".8"/></svg><p class="nagy" id="mintaCim"></p></div></div></div>
+    <div class="jegy minta"><div class="jfel"><h2 data-t="mintaFej"></h2><ol class="racs" id="mintaRacs" aria-hidden="true"></ol><div class="allas" id="mintaAllas"><svg class="bogre" viewBox="0 0 72 72" aria-hidden="true"><g class="goz" fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="2.800" stroke-linecap="round"><path d="M21 19c-4-4.500 4-6.500 0-12"/><path d="M31 17c-4-4.500 4-6.500 0-12"/><path d="M41 19c-4-4.500 4-6.500 0-12"/></g><ellipse cx="33" cy="63.500" rx="30" ry="6" fill="#b9ac99"/><ellipse cx="33" cy="61.800" rx="30" ry="6" fill="#fdfbf7"/><ellipse cx="33" cy="61.800" rx="27" ry="5" fill="none" stroke="url(#arany)" stroke-width="1.200"/><ellipse cx="33" cy="61.500" rx="15" ry="2.800" fill="#d8cfc2"/><g fill="none" stroke-linecap="round"><path d="M52 33c17-4 17 18-3 17" stroke="#a89a86" stroke-width="5.600"/><path d="M52 33c17-4 17 18-3 17" stroke="#fdfbf7" stroke-width="3.600"/></g><path d="M9 28h48c0 17-6 28-15 31.500-3 1.500-15 1.500-18 0C15 56 9 45 9 28z" fill="url(#bogreG)" stroke="#b9ac99" stroke-width=".8"/><path d="M10.500 36.500c10 5.500 35 5.500 45 0" fill="none" stroke="url(#arany)" stroke-width="1.600"/><ellipse cx="33" cy="28" rx="24" ry="6.400" fill="#fdfbf7" stroke="url(#arany)" stroke-width="1.300"/><ellipse cx="33" cy="28.700" rx="20.500" ry="4.700" fill="#a45f26"/><path d="M33 32.300c-6-1.200-10-2.200-10-3.700 0-1.700 7.500-2 10-.4 2.500-1.600 10-1.300 10 .4 0 1.500-4 2.500-10 3.700z" fill="#fff4e2"/><path d="M33 31c-3.600-.8-5.600-1.300-5.600-2.200 0-.9 4-1.100 5.600-.2 1.600-.9 5.600-.7 5.600.2 0 .9-2 1.400-5.600 2.200z" fill="none" stroke="#a45f26" stroke-width=".8"/></svg><p class="nagy" data-t="mintaCim"></p></div></div></div>
     <div class="lap">
-      <div class="gombok"><button type="button" data-ugras="regisztracio" data-t="kerem"></button><button type="button" class="vil" data-ugras="belepes" data-t="van"></button></div>
       <ol class="lepes"><li><b>1</b><span data-t="l1"></span></li><li><b>2</b><span data-t="l2"></span></li><li><b>3</b><span data-t="l3"></span></li></ol>
+      <div class="rangok"><h2 data-t="rangCim"></h2><p data-t="rangLead"></p><div class="rangsor" id="rangsor"></div><button type="button" class="vil" data-ugras="szintek" data-t="rangGomb"></button></div>
     </div>
   </main>
 </section>
@@ -178,7 +164,7 @@
 </div></main></section>
 
 <section id="kartya" hidden>
-  <div class="hos"><h1 id="udv"></h1><a class="szintsav" href="#szintek" id="szintSav" hidden><svg aria-hidden="true"><use/></svg><span><b id="szintNev"></b><i class="mero"><i id="mero"></i></i><small id="szintMeg"></small></span><svg class="nyil" viewBox="0 0 8 12" aria-hidden="true"><path d="m1 1 5 5-5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></a></div>
+  <div class="hos"><h1 id="udv"></h1><a class="szintsav" href="#szintek" id="szintSav" hidden><span class="kep"></span><span class="sz"><b id="szintNev"></b><i class="mero"><i id="mero"></i></i><small id="szintMeg"></small></span><svg class="nyil" viewBox="0 0 8 12" aria-hidden="true"><path d="m1 1 5 5-5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></a></div>
   <main><div class="jegy">
     <div class="jfel">
       <ol class="racs" id="racs"></ol>
@@ -194,8 +180,9 @@
   </div></main>
 </section>
 
-<section id="szintek" hidden><main><div class="lap"><h1 data-t="szintCim"></h1><p data-t="szintLead"></p><ol class="letra" id="letra"></ol></div></main></section>
-<dialog id="lepes"><svg aria-hidden="true"><use/></svg><p data-t="lepett"></p><h1 id="lepesNev"></h1><p id="lepesSzoveg"></p><form method="dialog"><button data-t="koszi"></button></form></dialog>
+<section id="szintek" hidden><main><div class="lap"><h1 data-t="szintCim"></h1><p data-t="szintLead"></p><ol class="letra" id="letra"></ol><p class="halk" data-t="szintJatek"></p><button type="button" id="szintReg" data-ugras="regisztracio" data-t="kerem"></button></div></main></section>
+<dialog id="reszlet" aria-labelledby="rNev"><div class="lapoz"><button type="button" id="rElozo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><span class="kep"></span><button type="button" id="rKov"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></div><p class="tart" id="rTart"></p><h1 id="rNev"></h1><p class="idez" id="rIdez"></p><p id="rLeir"></p><p class="allap" id="rAllap"></p><form method="dialog"><button data-t="bezar"></button></form></dialog>
+<dialog id="lepes"><span class="kep"></span><p data-t="lepett"></p><h1 id="lepesNev"></h1><p id="lepesSzoveg"></p><form method="dialog"><button data-t="koszi"></button></form></dialog>
 <section id="uzletek" hidden><main><div class="lap"><h1 data-t="boltCim"></h1><p id="boltSzoveg"></p><ul class="lista" id="boltok"></ul></div></main></section>
 <section id="szabalyok" hidden><main><div class="lap"><h1 data-t="szabCim"></h1><ul class="szab" id="szab"></ul><a href="szabalyzat/" data-t="teljes"></a></div></main></section>
 <section id="fiok" hidden><main><div class="lap">
@@ -218,10 +205,11 @@
   <a href="#fiok" data-m="fiok" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.500 21a7.500 7.500 0 0 1 15 0"/></svg><span data-t="mFiok"></span></a>
 </div></nav>
 
-<script src="qr.js?v=6"></script>
-<script src="kozos.js?v=6"></script>
-<script src="nyelv.js?v=6"></script>
-<script src="latte.js?v=6"></script>
-<script src="app.js?v=6"></script>
+<script src="qr.js?v=7"></script>
+<script src="kozos.js?v=7"></script>
+<script src="nyelv.js?v=7"></script>
+<script src="latte.js?v=7"></script>
+<script src="szintkep.js?v=7"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>

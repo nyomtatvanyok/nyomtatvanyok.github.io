@@ -63,6 +63,7 @@ var LATTE = (function () {
     sor.push(function () { if (!kesz[k]) { var u = document.createElement('canvas'); u.width = u.height = cv.width; fest(u, n, 1, 2); kesz[k] = u; } cv.getContext('2d').clearRect(0, 0, cv.width, cv.width); cv.getContext('2d').drawImage(kesz[k], 0, 0); });
     if (!megy) { megy = true; (function lep() { var fn = sor.shift(); if (!fn) { megy = false; return; } fn(); setTimeout(lep, 0); })(); }
   }
+  document.body.insertAdjacentHTML('afterbegin', '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="bogreG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d9d1c5"/><stop offset=".3" stop-color="#fff"/><stop offset=".62" stop-color="#f6f2eb"/><stop offset="1" stop-color="#bfb4a4"/></linearGradient><linearGradient id="arany" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e9c877"/><stop offset=".5" stop-color="#b98a2f"/><stop offset="1" stop-color="#dcb65c"/></linearGradient><linearGradient id="oldalG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#efe9df"/><stop offset="1" stop-color="#a99c89"/></linearGradient><linearGradient id="porc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#dcd5ca"/></linearGradient><linearGradient id="acel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8f8b87"/><stop offset=".4" stop-color="#f4f2ef"/><stop offset=".7" stop-color="#b5b0ab"/><stop offset="1" stop-color="#6f6a66"/></linearGradient></defs></svg>');
   var ALJ = '<svg class="alj" viewBox="0 0 100 100"><circle cx="50" cy="51" r="56" fill="url(#porc)" stroke="#b9ac99" stroke-width="1"/><circle cx="50" cy="51" r="53.500" fill="none" stroke="url(#arany)" stroke-width="1.500"/><circle cx="51" cy="53" r="48" fill="#8a7660" fill-opacity=".28"/></svg>';
   // A csésze oldala: csak megdöntve látszik ki a perem alól.
   var OLDAL = '<svg class="oldal" viewBox="0 0 100 100"><path d="M14 20C-2 44-10 66-6 84c3 15 9 21 24 23 18 2 40-6 63-21z" fill="url(#oldalG)" stroke="#b9ac99" stroke-width="1"/><path d="M-6 84c3 15 9 21 24 23" fill="none" stroke="url(#arany)" stroke-width="2"/></svg>';
@@ -87,5 +88,20 @@ var LATTE = (function () {
     })(performance.now());
     var utolso = 0;
   }
-  return { rak: rak, fest: fest, db: MINTA.length };
+  var ONTES = 2600;
+  function racs(hova, db, regi) {
+    var h = '', regiek = hova.children;
+    // Ha csak egy pecsét jött, a többi csészéhez nem nyúlunk: az előző még befejezheti a mozdulatát.
+    if (regi === db - 1 && regiek.length === 10 && hova.querySelectorAll('.van').length === regi) {
+      regiek[regi].className = 'van csk uj'; rak(regiek[regi], regi, ONTES, 0); return;
+    }
+    for (var i = 1; i <= 10; i++) {
+      var van = i <= db, uj = van && i > regi;
+      h += '<li' + (van ? ' class="van csk' + (uj ? ' uj' : '') + '"' : '') + '>' + (van ? '' : i) + '</li>';
+    }
+    hova.innerHTML = h;
+    // Új pecsétnél a szemünk előtt öntjük ki a mintát.
+    hova.querySelectorAll('.van').forEach(function (li, i) { rak(li, i, i >= regi ? ONTES : 0, (i - regi) * 500); });
+  }
+  return { rak: rak, racs: racs, fest: fest, db: MINTA.length };
 })();

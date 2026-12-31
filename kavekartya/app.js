@@ -20,7 +20,7 @@
       if (m.dataset.m === 'fiok') m.hidden = !token;
     });
     $('vissza').hidden = lap !== 'belepo' && lap !== 'szintek';
-    if (lap === 'start') minta();
+    if (lap === 'start') { minta(); rangsor(); }
     if (lap === 'belepo' && !ontunk) { ontunk = true; setTimeout(nagyOnt, 0); }
     if (lap === 'belepo') { lepes('cimUrlap'); $('nevSor').hidden = $('elfSor').hidden = h === 'belepes'; }
     if (lap === 'uzletek') boltok();
@@ -98,26 +98,10 @@
   }
 
   /* ---- kártya ---- */
-  var ONTES = 2600;
-  function racs(hova, db, regi) {
-    var h = '', regiek = $(hova).children;
-    // Ha csak egy pecsét jött, a többi csészéhez nem nyúlunk: az előző még befejezheti a mozdulatát.
-    if (regi === db - 1 && regiek.length === KELL && $(hova).querySelectorAll('.van').length === regi) {
-      regiek[regi].className = 'van csk uj'; LATTE.rak(regiek[regi], regi, ONTES, 0); return;
-    }
-    for (var i = 1; i <= KELL; i++) {
-      var van = i <= db, uj = van && i > regi;
-      h += '<li' + (van ? ' class="van csk' + (uj ? ' uj' : '') + '"' : '') + '>' + (van ? '' : i) + '</li>';
-    }
-    $(hova).innerHTML = h;
-    // Új pecsétnél a szemünk előtt öntjük ki a mintát.
-    $(hova).querySelectorAll('.van').forEach(function (li, i) { LATTE.rak(li, i, i >= regi ? ONTES : 0, (i - regi) * 500); });
-  }
   /* Mintakártya a nyitóoldalon: a csészék sorban megtelnek, a tizedik után jön az ajándék, majd elölről indul. */
   var mdb = 0, mido = 0;
   function mintaRajz(regi) {
-    racs('mintaRacs', mdb, regi); $('mintaAllas').className = 'allas' + (mdb === KELL ? ' jar' : '');
-    $('mintaCim').textContent = mdb === KELL ? T.jar : KELL - mdb === 1 ? T.meg1 : mond(T.meg, KELL - mdb);
+    LATTE.racs($('mintaRacs'), mdb, regi); $('mintaAllas').className = 'allas' + (mdb === KELL ? ' jar' : '');
   }
   function minta() {
     var all = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -136,7 +120,7 @@
     $('udv').textContent = a ? mond(T.udv, a.nev) : T.tolt;
     var p = a ? a.pecset : 0, aj = Math.floor(p / KELL), db = aj ? KELL : p, maradek = p % KELL;
     if (volt === null) volt = db; else if (db < volt) volt = 0;
-    if ($('racs').dataset.db !== String(db) || db > volt) racs('racs', db, volt);
+    if ($('racs').dataset.db !== String(db) || db > volt) LATTE.racs($('racs'), db, volt);
     $('racs').dataset.db = db; volt = db;
     $('racs').setAttribute('aria-label', mond(T.pecsetek, db));
     $('allas').className = 'allas' + (aj ? ' jar' : '');
@@ -146,7 +130,7 @@
   }
   /* Szintek: a megvásárolt kávék száma számít, beváltáskor nem csökken. */
   function szint() { return a && a.szintek ? a.szintek.reduce(function (u, h, i) { return a.ossz >= h ? i : u; }, 0) : 0; }
-  function kep(e, i) { e.querySelector('use').setAttribute('href', '#sz' + i); }
+  function kep(e, i) { e.querySelector('.kep').innerHTML = SZINTKEP(i); }
   function szintRajz() {
     var van = !!(a && a.szintek); $('szintSav').hidden = !van; if (!van) return;
     var s = szint(), kov = a.szintek[s + 1], tol = a.szintek[s];
@@ -160,12 +144,28 @@
     }
     KK.ir('szint', String(s));
   }
+  function hatarok() { return a && a.szintek || [0, 10, 25, 50, 100]; }
+  function tartomany(i) { var h = hatarok(); return h[i + 1] ? T.szintTart.replace('{n}', h[i]).replace('{m}', h[i + 1] - 1) : mond(T.szintTol, h[i]); }
+  function rangsor() { $('rangsor').innerHTML = T.szintNev.map(function (n, i) { return '<button type="button" data-szint="' + i + '">' + SZINTKEP(i) + n + '</button>'; }).join(''); }
   function letra() {
-    var h = a && a.szintek || [0, 10, 25, 50, 100], s = szint();
-    $('letra').innerHTML = h.map(function (n, i) {
-      return '<li class="' + (token && i === s ? 'itt' : token && i > s ? 'zart' : '') + '"><svg aria-hidden="true"><use href="#sz' + i + '"/></svg><div><b>' + T.szintNev[i] + '</b><span class="mi">' + (i ? mond(T.szintTol, n) : T.szintKezd) + (token && i === s ? ' · ' + T.szintItt : '') + '</span><br>' + T.szintSzoveg[i] + '</div></li>';
+    var s = szint(); $('szintReg').hidden = !!token;
+    $('letra').innerHTML = T.szintNev.map(function (n, i) {
+      var itt = token && a && i === s;
+      return '<li' + (itt ? ' class="itt"' : '') + '><button type="button" data-szint="' + i + '">' + SZINTKEP(i) + '<span><b>' + n + '</b><span class="mi">' + tartomany(i) + (itt ? ' · ' + T.szintItt : '') + '</span>' + T.szintSzoveg[i] + '</span><svg class="nyil" viewBox="0 0 8 12" aria-hidden="true"><path d="m1 1 5 5-5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></li>';
     }).join('');
   }
+  var nezett = 0;
+  function reszlet(i) {
+    var s = szint(); nezett = i; kep($('reszlet'), i);
+    $('rTart').textContent = tartomany(i); $('rNev').textContent = T.szintNev[i]; $('rIdez').textContent = T.szintSzoveg[i]; $('rLeir').textContent = T.szintLeir[i];
+    $('rAllap').hidden = !token || !a; if (token && a) $('rAllap').textContent = i === s ? T.szintItt : i < s ? T.szintElert : mond(T.szintHatra, hatarok()[i] - (a.ossz || 0));
+    $('rElozo').disabled = !i; $('rKov').disabled = i === T.szintNev.length - 1;
+    $('rElozo').setAttribute('aria-label', T.elozo); $('rKov').setAttribute('aria-label', T.kov);
+    if (!$('reszlet').open) { if ($('reszlet').showModal) $('reszlet').showModal(); else $('reszlet').setAttribute('open', ''); }
+  }
+  $('rElozo').onclick = function () { reszlet(nezett - 1); }; $('rKov').onclick = function () { reszlet(nezett + 1); };
+  $('reszlet').onclick = function (e) { if (e.target === this) this.close(); };
+  document.addEventListener('click', function (e) { var g = e.target.closest('[data-szint]'); if (g) reszlet(+g.dataset.szint); });
   /* A pultkód a szervertől jön, 3 percig érvényes, és percenként cserélődik. Lejárt kód nem marad a képernyőn. */
   var kod = '', kodIdo = 0, meddig = 0, fut = false, kertUj = false;
   function qrRajz() {
