@@ -2238,6 +2238,7 @@ html.jav-mod #l-bolt, html.jav-mod #l-datum{pointer-events:none}
 html.jav-mod #l-bolt > :not(label), html.jav-mod #l-datum > :not(label){opacity:.7}
 html.jav-mod #tegnap-javit-gomb, html.jav-mod #ma-gomb, html.jav-mod #tegnapi-gomb{display:none !important}
 .datum-zar-mod #datum{background:#f6efe4;cursor:default}.datum-zar-mod .datum-ikon{display:none}
+#ma-gomb[hidden],#tegnap-javit-gomb[hidden],.datum-meg[hidden]{display:none !important}
 #ma-gomb.aktiv,#tegnap-javit-gomb.aktiv{background:#8b4513;color:#fff;border-color:#8b4513}
 .datum-meg{margin-top:10px;background:#fff4e5;border:2px solid #e08a1e;color:#7a3b10;border-radius:14px;padding:12px 14px;font-size:16px;line-height:1.4}
 html.jav-mod .datum-meg{display:none}
@@ -2486,11 +2487,11 @@ window.ceruzaLap = function (keret) {
         </div>
       </div>
       <span class="pirula" id="nap-jel" hidden>–</span>
-      <button type="button" class="gomb-2" id="ma-gomb">Mai nap</button>
-      <button type="button" class="gomb-2" id="tegnap-javit-gomb">Tegnapi zárás javítása</button>
+      <button type="button" class="gomb-2" id="ma-gomb" hidden>Mai nap</button>
+      <button type="button" class="gomb-2" id="tegnap-javit-gomb" hidden>Tegnapi zárás javítása</button>
     </div>
     <p class="uzenet hiba" id="datum-hiba" hidden></p>
-    <p class="uzenet datum-meg" id="datum-meg"></p>
+    <p class="uzenet datum-meg" id="datum-meg" hidden></p>
   </section>
 
   <div id="urlap" class="lepes letiltva" style="gap:28px">
@@ -7630,14 +7631,14 @@ function boltBeallit(b) {
   try { elozoAllasKer(); vanZarasKer(); } catch (e) {}
   $('tegnapi-gomb').hidden = !gasMod;
 }
-/* A dolgozó (QR kód) nem írhatja át a dátumot: csak a mai nap, vagy a „Tegnapi zárás javítása” gombbal a tegnapi nap.
+/* A dolgozó (QR kód) nem írhatja át a dátumot: mindig az adott (mai) nap. A korábbi zárásokat csak a vezető javíthatja.
    Más napra csak az admin és a területi vezető teheti át a zárást, az „Előző zárások részletes javítása” ablakban. */
 document.documentElement.classList.add('datum-zar-mod');
 function tegnapDatum() { return new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(Date.now() - 864e5)).replace(/-/g, '.') + '.'; }
 function datumKorlat() {   /* igaz, ha át kellett állítani a mai napra */
   if (javMod) return false;
   const v = $('datum').value;
-  if (v === maiDatum() || v === tegnapDatum()) return false;
+  if (v === maiDatum()) return false;
   $('datum').value = allapot.datum = maiDatum(); return true;
 }
 function datumFrissit() {
