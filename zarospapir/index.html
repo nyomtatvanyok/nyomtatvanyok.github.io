@@ -7502,10 +7502,11 @@ function mentesMost() {
   clearTimeout(mentesIdozito); mentesIdozito = 0;
   if (javMod) return;   /* javítás: a korábbi zárás adatai nem kerülnek a mai piszkozat helyére */
   if (allapot.bolt) tarol(mentesKulcs(), { datum: allapot.datum, ertek: allapot.ertek, kiadas: allapot.kiadas, cimlet: allapot.cimlet, alairas: allapot.alairas, alairasVonal: allapot.alairasVonal, reszek: allapot.reszek, nincsKiadas: !!allapot.nincsKiadas });
+  if (allapot.bolt && !TESZT && !szerkMod && !vanBeirtAdat()) { try { const m = JSON.parse(localStorage.getItem(MENTO) || 'null'); if (m && m.kpFolyo) mentoTorol(); } catch (e) {} }   /* újrakezdett leszámolás: a régi félbehagyott mentés törlődik */
   if (allapot.bolt && !TESZT && !szerkMod && vanBeirtAdat()) mentoIr();   // a be nem küldött adatok megmaradnak, ha a lapot bezárják / újranyitják (pl. QR-kóddal)
 }
-document.addEventListener('visibilitychange', () => { if (document.hidden && mentesIdozito) mentesMost(); });
-window.addEventListener('pagehide', () => { if (mentesIdozito) mentesMost(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && (mentesIdozito || kpFolyamatban())) mentesMost(); });
+window.addEventListener('pagehide', () => { if (mentesIdozito || kpFolyamatban()) mentesMost(); });
 /* Gépelés közben a mező, amibe írnak, ne mozduljon el a képernyőn. iPhone-on (Safari) nincs automatikus görgetés-rögzítés:
    ha a mező fölött valami magasabb vagy alacsonyabb lesz (üzenet, számolt sor), a lapot (vagy az ablakot) annyival visszagörgetjük. */
 function gorgetoSzulo(el) {
@@ -8340,8 +8341,15 @@ $('letoltes').addEventListener('click', async () => {
 const MENTO = 'zarospapir:mento';
 function mentoIr() {
   if (javMod) return;
-  try { localStorage.setItem(MENTO, JSON.stringify({ bolt: allapot.bolt, ido: Date.now(), adat: { datum: allapot.datum, ertek: allapot.ertek, kiadas: allapot.kiadas, cimlet: allapot.cimlet, alairas: allapot.alairas, alairasVonal: allapot.alairasVonal, reszek: allapot.reszek, nincsKiadas: !!allapot.nincsKiadas } })); } catch (e) {}
+  const kpf = kpFolyamatban() ? { lepes: cimletLepes, db: Object.assign({}, cimletDb), kk: allapot.cimlet.kasszaKp, sor: cimletKassza.slice(),
+    nevek: cimletKassza.map(i => kasszaCimletCim((boltValto(allapot.bolt).kasszak[i] || {}).nev)) } : null;
+  try { localStorage.setItem(MENTO, JSON.stringify({ bolt: allapot.bolt, ido: Date.now(), kpFolyo: kpf, adat: { datum: allapot.datum, ertek: allapot.ertek, kiadas: allapot.kiadas, cimlet: allapot.cimlet, alairas: allapot.alairas, alairasVonal: allapot.alairasVonal, reszek: allapot.reszek, nincsKiadas: !!allapot.nincsKiadas } })); } catch (e) {}
 }
+function kpFolyamatban() {   /* kasszánkénti leszámolás közben, ha legalább egy kasszát már leszámolt és a Tovább gombbal továbblépett */
+  return !!(cimletKassza && cimletKulcs === 'teljesKp' && !$('cimlet-ablak').hidden && allapot.cimlet.kasszaKp
+    && Object.values(allapot.cimlet.kasszaKp).some(d => Object.values(d || {}).some(x => +x)));
+}
+let kpVisszaVar = false;   /* induláskor a „Folytatod a pénz leszámolását?” kérdésre várunk: addig a kezdő ablak nem jön elő */
 function mentoTorol() { try { localStorage.removeItem(MENTO); } catch (e) {} }
 async function zarasKeszites() {
   merfold(30);
@@ -13773,7 +13781,7 @@ function cimletRajz() {
     plusz.setAttribute('aria-label', `Eggyel több ${cNev(c)}`);
     const resz = document.createElement('div'); resz.className = 'r';
     const frissSor = () => {
-      const n = cimletDb[c] || 0;
+      const n = cimletDb[c] || 0; if (kpFolyamatban()) mentesUtemez();   /* félbehagyott leszámolás: a beírt darabszám is megmarad */
       if (document.activeElement !== db) db.value = n ? String(n) : '';
       db.placeholder = '0';
       minusz.disabled = !n;
@@ -13888,7 +13896,7 @@ $('cimlet-nullaz').addEventListener('click', () => { cimletDb = {}; cimletRajz()
 $('cimlet-elozo').addEventListener('click', () => {   /* vissza az előző kasszához: ami ennél be van írva, megmarad */
   if (!cimletKassza || !cimletLepes) return;
   allapot.cimlet.kasszaKp[cimletKassza[cimletLepes]] = Object.assign({}, cimletDb);
-  cimletLepes--; cimletKasszaMutat(); cimletRajz(); cimletMeretez(); $('cimlet-lista').scrollTop = 0;
+  cimletLepes--; cimletKasszaMutat(); cimletRajz(); cimletMeretez(); $('cimlet-lista').scrollTop = 0; mentesUtemez();
 });
 $('cimlet-kesz').addEventListener('click', () => {
   const k = cimletKulcs; if (!k) return;
@@ -13939,7 +13947,7 @@ function kevesEurMutat(valto, ossz) {   /* euró kassza: kevesebb, mint az euró
 }
 $('kv-ok').addEventListener('click', () => {   // újrakezdés: minden beírt címlet törlődik
   $('kv-ablak').hidden = true;
-  if (cimletKassza) { allapot.cimlet.kasszaKp = {}; cimletLepes = 0; cimletKasszaMutat(); }
+  if (cimletKassza) { allapot.cimlet.kasszaKp = {}; cimletLepes = 0; cimletKasszaMutat(); mentesUtemez(); }
   cimletDb = {}; cimletRajz(); $('cimlet-lista').scrollTop = 0;
   { const c = $('cimlet-cim'); c.tabIndex = -1; c.focus({ preventScroll: true }); }   /* az alap címletező marad: nem ugrik mezőbe, a billentyűzet csak koppintásra jön fel */
 });
@@ -13950,7 +13958,7 @@ let elsoMutatva = '', elsoIdozito = null;
 function elsoLepesKell() {
   return allapot.bolt && !TESZT && !kpNelkulE() && !szerkMod   // Tatabányán nincs pénzszámolás; a szerkesztői felületen (ahol zárni sem lehet) nem kér címletezést
     && !$('urlap').classList.contains('letiltva')
-    && !String(allapot.ertek.teljesKp || '').trim() && elsoMutatva !== allapot.bolt + '|' + allapot.datum;
+    && !kpVisszaVar && !String(allapot.ertek.teljesKp || '').trim() && elsoMutatva !== allapot.bolt + '|' + allapot.datum;
 }
 function elsoLepes(varj) {   // ha épp más ablak van nyitva (pl. „Folytatod…?”), megvárjuk, amíg bezárul
   clearTimeout(elsoIdozito); const kezd = Date.now();
@@ -14078,7 +14086,7 @@ const VERZIO_SZAM = '476';   /* hányadik változat (V…); a GitHub Action mind
 function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissítés után is megmarad
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
-function vanBeirtAdat() { return Object.values(allapot.ertek || {}).some(v => String(v || '').trim()) || (allapot.kiadas || []).length > 0 || !!allapot.alairas; }
+function vanBeirtAdat() { return kpFolyamatban() || Object.values(allapot.ertek || {}).some(v => String(v || '').trim()) || (allapot.kiadas || []).length > 0 || !!allapot.alairas; }
 function ujCim(v) { const u = new URL(location.href); u.searchParams.set('v', v); return u.toString(); }
 function nyitottAblak() {
   return ['valto-ablak', 'sugo-ablak', 'cimlet-ablak', 'alairas-ablak', 'atkerdes', 'belepo-ablak', 'kezelo-ablak', 'kesz-oldal', 'bolt-ablak', 'keplet-ablak', 'boltok-ablak', 'kat-ablak', 'qr-ablak', 'elso-ablak', 'tz-ablak'].some(id => $(id) && !$(id).hidden);
@@ -14666,12 +14674,46 @@ if (ZAROLT || allapot.bolt) elsoLepes(true);   // QR-kódos megnyitás / frissí
 if (frissitesUtan && frissitesUtan.datum && Date.now() - frissitesUtan.ido < 120000 && frissitesUtan.bolt === allapot.bolt && datumOlvas(frissitesUtan.datum)) { allapot.datum = frissitesUtan.datum; $('datum').value = frissitesUtan.datum; datumFrissit(); }
 const eredetiBolt = boltBeallit;
 gomb.addEventListener('click', () => {}, { once: true });
+function kpFolytatKerdez(m) {   /* félbehagyott kasszánkénti leszámolás: csak a címletezéssel lehet folytatni */
+  const f = m.kpFolyo, nevek = f.nevek || [], kesz = nevek.filter((_, j) => Object.values(f.kk[f.sor[j]] || {}).some(x => +x));
+  const kov = nevek[Math.min(f.lepes, nevek.length - 1)] || '';
+  kerdez('Folytatod a pénz leszámolását?', 'Megkezdett pénzszámolás:', `${m.bolt}, ${m.adat.datum}`,
+    [{ html: '<span class="piros-betu">Ezen a telefonon már elkezdted a pénz leszámolását kasszánként</span>, <u>és a telefon megőrizte.</u>' },
+     `Már leszámoltad: ${kesz.join(', ')}. Ez jön most: ${kov}.`,
+     'Az „Igen, folytatom” gombbal ott folytatod, ahol abbahagytad. Amíg minden kasszát le nem számolsz, mást nem tudsz kitölteni.',
+     'A „Nem, új zárást kezdek” gombbal a mentés törlődik, és elölről kezded.'],
+    'Igen, folytatom', () => kpFolytat(m),
+    { megse: 'Nem, új zárást kezdek', igenOsztaly: 'visszaallit', megseOsztaly: 'rozsa-gomb', folytat: true,
+      megseFn: () => kerdez('Biztosan új zárást kezdesz?', 'Törlődik:', `${kesz.join(', ')} leszámolt pénze`,
+        ['A már beírt darabszámok elvesznek, és az első kasszától kezded újra.'],
+        'Igen, törlöm', () => { mentoTorol(); kpVisszaVar = false; if (allapot.bolt) elsoLepes(); },
+        { megse: 'Mégse', megseFn: () => kpFolytatKerdez(m) }) });
+}
+function kpFolytat(m) {
+  const f = m.kpFolyo;
+  tarol('zaras:' + m.bolt, Object.assign({}, m.adat, { datum: maiDatum() }));
+  boltBeallit(m.bolt);
+  if (m.adat.datum && datumOlvas(m.adat.datum)) { allapot.datum = m.adat.datum; $('datum').value = m.adat.datum; datumFrissit(); }
+  if (window.__kepletKesz) { reszekRajz(); kepletekFrissit(); }
+  frissit();
+  elsoMutatva = allapot.bolt + '|' + allapot.datum; $('elso-ablak').hidden = true;
+  Promise.resolve(window.__sugokKesz).catch(() => {}).then(() => {   /* a bolt beállításai (kasszák, sorrend) kellenek a címletezéshez */
+    kpVisszaVar = false; $('elso-ablak').hidden = true;
+    const mz = $('m-teljesKp'); if (mz) (mz.closest('.mezo') || mz).scrollIntoView({ block: 'start', behavior: 'instant' });
+    cimletNyit('teljesKp');
+    if (cimletKassza) {
+      allapot.cimlet.kasszaKp = Object.assign({}, f.kk); cimletLepes = Math.max(0, Math.min(+f.lepes || 0, cimletKassza.length - 1));
+      cimletKasszaMutat(); if (f.db) cimletDb = Object.assign({}, f.db); cimletRajz(); cimletMeretez(); $('cimlet-lista').scrollTop = 0; mentesUtemez();
+    }
+  });
+}
 // Félbemaradt zárás: ha a kép készítése közben lefagyott / bezárták / újratöltötték, felajánljuk a beírt adatok visszaállítását
 try {
   const m = JSON.parse(localStorage.getItem(MENTO) || 'null');
   if (m && m.adat && m.bolt && Date.now() - m.ido < 36 * 3600000 && KESZ.has(m.bolt) && (!ZAROLT || ZAROLT === m.bolt)) {
     const db = Object.values(m.adat.ertek || {}).filter(v => String(v || '').trim() !== '').length;
-    setTimeout(() => kerdez('Folytatod a be nem küldött zárást?', 'Be nem küldött zárás:',
+    if (m.kpFolyo && m.kpFolyo.sor && m.kpFolyo.kk) { kpVisszaVar = true; setTimeout(() => kpFolytatKerdez(m), 600); }
+    else setTimeout(() => kerdez('Folytatod a be nem küldött zárást?', 'Be nem küldött zárás:',
       `${m.bolt}, ${m.adat.datum}${m.adat.ertek && m.adat.ertek.nev ? ' – ' + m.adat.ertek.nev : ''} (${db} kitöltött mező)`,
       [{ html: '<span class="piros-betu">Ezen a telefonon legutóbb beírt adatok még nem lettek elküldve (a zárós papír nem készült el)</span>, <u>de a telefon megőrizte őket.</u>' },
        'Az „Igen, folytatom” gombbal minden beírt szám, kiadás, név és aláírás visszakerül, és ott folytathatod, ahol abbahagytad.',
