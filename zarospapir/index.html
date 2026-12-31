@@ -997,7 +997,15 @@ html.vezeto-mod .bevezeto, html.vezeto-mod #l-bolt, html.vezeto-mod #l-datum, ht
 .vf-papir-kep img { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid #eee; cursor: zoom-in; }
 .vf-papir-gombok { display: flex; gap: 8px; margin-top: 10px; } .vf-papir-gombok button { flex: 1; }
 .vf-blokk { background: #fff; border: 1.5px solid var(--morzsa); border-radius: 16px; margin-top: 12px; overflow: hidden; }
-.vf-blokk h4 { margin: 0; padding: 9px 14px; font-size: 13.5px; letter-spacing: .08em; text-transform: uppercase; color: #fff; background: linear-gradient(90deg, var(--kakao), var(--barna)); }
+.vf-blokk h4 { margin: 0; padding: 10px 14px; font-size: 16px; font-weight: 800; color: var(--kakao); background: #faf3e8; border-bottom: 1.5px solid var(--morzsa); }
+.vf-blokk .vn-tabla thead th { background: #faf3e8; color: #7a4a22; font-weight: 700; font-size: 14px; }
+.vf-blokk .vn-tabla tr.ossz td { background: #fffaf2; font-weight: 800; }
+.vn-penz-hely > b { line-height: 1.3; }
+.vn-kassza-kartya { border: 1.5px solid var(--morzsa); border-radius: 14px; overflow: hidden; background: #fff; min-width: 0; }
+.vn-kassza-kartya > b { display: block; padding: 8px 12px; font-size: 15.5px; color: var(--kakao); background: #fffaf2; border-bottom: 1px solid var(--morzsa); }
+.vn-kassza-kartya .vn-tabla-hely { border: 0; margin: 0; }
+.vn-kassza-kartya .vn-tabla th, .vn-kassza-kartya .vn-tabla td { border-left: 0; border-right: 0; }
+.vn-kassza-racs { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; padding: 10px; }
 .vf-racs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .vf-racs div { padding: 8px 14px; border-top: 1px solid #f0e6d6; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 15.5px; min-width: 0; }
 .vf-racs div:nth-child(odd) { border-right: 1px solid #f0e6d6; }
@@ -3431,7 +3439,7 @@ window.ceruzaLap = function (keret) {
 <div class="atkerdes valto-ablak" id="valto-ablak" hidden role="dialog" aria-modal="true" aria-labelledby="valto-cim">
   <div class="atkerdes-kartya valto-ablak-kartya">
     <div class="valto-ablak-fej"><span class="valto-ikon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2 6.5 6 3.5h13l-4 3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M2 6.5v4h4.5M15 6.5v1.5M19 3.5v4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M6.5 8.5h15.5l-3 6H3.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M10.5 8.5 9 11.5M14.5 8.5 13 11.5M18.5 8.5 17 11.5M5 11.5h15.5M9 11.5l-1.5 3M14.5 11.5l-1.5 3" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><path d="M3.5 14.5h15.5v5H3.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M19 14.5l3-6v5l-3 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M6 17h3.5M13 17h3.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><circle cx="11.25" cy="17" r=".95" fill="currentColor"/></svg></span>
-      <div><h3 id="valto-cim">Váltópénz visszahelyezése</h3><small id="valto-alcim">Tedd vissza ezeket a címleteket a kasszákba.</small></div></div>
+      <div><h3 id="valto-cim">Váltópénz visszahelyezése</h3><small id="valto-alcim">Kasszánként ennyi kerüljön vissza a kasszába.</small></div></div>
     <div class="vk-blokk" id="vk-blokk" hidden>
       <div class="vk-sorok" id="vk-sorok"></div>
       <span class="kiadas-gombok" id="vk-gombok"><button type="button" class="gomb-2 kiadas-valaszt" id="vk-uj"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 7.5v9M7.5 12h9" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg><span>Volt kifizetés, rögzítem</span></button>
@@ -7871,11 +7879,11 @@ function valtoListaEpit(hova, kiosztas, multIdo) {   // kasszánként: címlet b
     const sec = document.createElement('section');
     sec.innerHTML = '<div class="vl-fej"><div class="vl-fej-sor"><span class="vl-nev"></span><span class="vl-osszeg"><small>váltópénz<span class="vl-hosszu"> ehhez a kasszához</span>:</small> <b></b></span></div><div class="vl-teendo"></div></div><div class="vl-oszlop" aria-hidden="true"><span>Címlet</span><span>Darab</span></div><ul></ul>';
     sec.querySelector('.vl-nev').textContent = k.nev; sec.querySelector('.vl-osszeg b').textContent = szamIr(k.ossz) + ' Ft';
-    sec.querySelector('.vl-teendo').textContent = (multIdo ? 'Ennyi került vissza ' : 'Ennyit rakj vissza ') + kasszabaNev(k.nev) + ':';
+    sec.querySelector('.vl-teendo').textContent = multIdo ? 'Ennyi került a kasszába:' : 'Ennyi kerüljön a kasszába:';
     cimletSorok(sec.querySelector('ul'), k.db);
     if (k.lesz != null) {   /* kasszánkénti leszámolás: ebből a kasszából mennyi megy a borítékba */
       const m = document.createElement('p'); m.className = 'vl-kassza-kp';
-      m.innerHTML = '<span>Leszámoltad: <b></b></span><span>Borítékba: <b></b></span>';
+      m.innerHTML = '<span>Ennyi volt a kasszában: <b></b></span><span>Borítékba: <b></b></span>';
       const bb = m.querySelectorAll('b'); bb[0].textContent = szamIr(k.lesz) + ' Ft'; bb[1].textContent = szamIr(Math.max(0, k.lesz - k.ossz)) + ' Ft';
       sec.querySelector('.vl-teendo').before(m);
       if (k.kolcson) { const h = document.createElement('p'); h.className = 'vl-kolcson'; h.textContent = 'Ebben a kasszában nem volt elég apró: a váltó egy része a többi kassza pénzéből jön.'; sec.querySelector('.vl-teendo').before(h); }
@@ -8052,7 +8060,7 @@ function valtoAblakNyit() {
   $('valto-megse').hidden = !valtoHianyos;
   $('valto-megj').hidden = valtoHianyos;   // a két gomb magától értetődő: a figyelmeztető sor csak helyet venne el
   $('valto-ablak').classList.toggle('hianyos', valtoHianyos);
-  $('valto-alcim').textContent = v.kasszak.length > 1 ? 'Tedd vissza ezeket a címleteket a kasszákba.' : 'Tedd vissza ezeket a címleteket a kasszába.';
+  $('valto-alcim').textContent = v.kasszak.length > 1 ? 'Kasszánként ennyi kerüljön vissza a kasszába.' : 'Ennyi kerüljön vissza a kasszába.';
   $('vk-info').hidden = !v.vissza;
   if (v.vissza) $('vk-info').textContent = `A kiadás miatt ma ${szamIr(v.ossz)} Ft váltó marad a kasszában. A hiányzó ${szamIr(v.vissza)} Ft-ot az üzletvezető holnap reggel tölti vissza.`;
   $('vk-javit').hidden = !vkKell();
@@ -9426,7 +9434,7 @@ function valtoOszt(kasszak, valasztott) {
 function kasszaNeve(b, i) { return ((b.kasszaNevek || [])[i] || '').trim() || (b.navKassza === 1 ? 'Fő kassza' : `${i + 1}. kassza`); }   // egy kassza: „Fő kassza”
 /* Kasszánkénti leszámolás (csak ezekben a boltokban): a gép kasszánként, ebben a sorrendben kéri a címleteket,
    és mindegyik kasszába a saját pénzéből rakja vissza a váltót (ha abból nem jön ki, a többi kassza pénzéből pótolja). */
-const KASSZANKENT_KP = { 'Bp, Nyugati tér': ['Nagy üzlet – Bal oldali', 'Nagy üzlet – Jobb oldali', 'Kicsi üzlet – Bal oldali', 'Kicsi üzlet – Jobb oldali'] };
+const KASSZANKENT_KP = { 'Bp, Nyugati tér': ['Nagy üzlet – Bal oldali', 'Nagy üzlet – Jobb oldali', 'Kicsi üzlet – Bal oldali', 'Kicsi üzlet – Jobb oldali'], 'Bp, Békásmegyeri Piac': ['Bal oldali kassza', 'Jobb oldali kassza'] };   /* 2026.12.31.: Békásmegyeren is kasszánként számolnak (teszt) */
 function kpSorrendTisztit(t, n) {   /* érvényes sorrend: 0..n-1 mindegyik pontosan egyszer */
   const sor = []; (Array.isArray(t) ? t : []).forEach(x => { const i = Math.floor(+x); if (i >= 0 && i < n && !sor.includes(i)) sor.push(i); });
   for (let i = 0; i < n; i++) if (!sor.includes(i)) sor.push(i);
@@ -12569,7 +12577,7 @@ function vnTabla(fej, sorok) {   // sorok: { cellak: [...], osztaly, th }
   hely.appendChild(t); return hely;
 }
 function vnPenzSorok(a) {   // címletenként: záráskor leszámolt, kasszánként visszarakott, borítékba tett
-  const oszl = [['Záráskor leszámolt készpénz (összes)', a.teljesKp || {}]].concat((a.valto || []).map(v => [`Visszarakva a kasszába: ${v.nev}`, v.db || {}])).concat([['Borítékba került', (a.boritek && a.boritek.db) || {}]]);
+  const oszl = [['Záráskor leszámolt készpénz (összes)', a.teljesKp || {}]].concat((a.valto || []).map(v => [`Ennyi kerüljön a kasszába: ${v.nev}`, v.db || {}])).concat([['Borítékba került', (a.boritek && a.boritek.db) || {}]]);
   const cimletek = CIMLETEK.map(c => c[0]).filter(c => oszl.some(([, db]) => +db[c] > 0));
   const sorok = cimletek.map(c => [`${szamIr(c)} Ft`].concat(oszl.map(([, db]) => +db[c] > 0 ? `${db[c]} db` : '')));
   const ossz = oszl.map(([, db]) => Object.keys(db).reduce((s, c) => s + c * (+db[c] || 0), 0));
@@ -13434,10 +13442,28 @@ async function vfReszlet(z, ablakban) {
   });
   const ki = (a.kiadas || []).filter(k => k.nev || k.osszeg != null);
   if (ki.length) { const r = document.createElement('div'); r.className = 'vf-racs'; ki.forEach(k => sor(r, k.nev || '–', vnErtek(k.osszeg, 'Ft'))); sor(r, 'Kiadás összesen', vnErtek(ki.reduce((s, k) => s + (k.osszeg || 0), 0), 'Ft')); blokk('Kiadások').appendChild(r); }
+  /* kasszánkénti leszámolásnál: kasszánként mennyi volt benne, és mennyi kerüljön vissza (váltópénz) */
+  const kk = a.urlap && a.urlap.cimlet && a.urlap.cimlet.kasszaKp, vl = a.valto || [];
+  const kasszankent = !!(kk && typeof kk === 'object' && vl.length > 1 && vl.some((v, i) => kk[i] && Object.keys(kk[i]).length));
+  if (kasszankent) {
+    const b = blokk('Készpénz kasszánként'), racs = document.createElement('div'); racs.className = 'vn-kassza-racs';
+    let sor = vl.map((v, i) => i); try { const bs = boltBeall(z.bolt).kpSorrend; if (Array.isArray(bs) && bs.length === vl.length) sor = kpSorrendTisztit(bs, vl.length); } catch (e) {}
+    sor.forEach(i => {
+      const v = vl[i] || {}, volt = kk[i] || {}, bent = v.db || {};
+      const c = CIMLETEK.map(x => x[0]).filter(x => +volt[x] > 0 || +bent[x] > 0);
+      const k = document.createElement('div'); k.className = 'vn-kassza-kartya'; const t = document.createElement('b'); t.textContent = v.nev || `${i + 1}. kassza`; k.appendChild(t);
+      k.appendChild(vnTabla(['Címlet', 'Ennyi volt a kasszában', 'Ennyi kerüljön a kasszába'],
+        c.map(x => ({ cellak: [`${szamIr(x)} Ft`, +volt[x] > 0 ? `${volt[x]} db` : '–', +bent[x] > 0 ? `${bent[x]} db` : '–'] }))
+          .concat([{ cellak: ['Összesen', `${szamIr(cimletOsszeg(volt))} Ft`, `${szamIr(cimletOsszeg(bent))} Ft`], osztaly: 'ossz' }])));
+      racs.appendChild(k);
+    });
+    b.appendChild(racs);
+  }
   const p = z.a ? vnPenzSorok(z.a) : { sorok: [] };
   if (p.sorok.length) {
     const b = blokk('Készpénz címletenként'), racs = document.createElement('div'); racs.className = 'vn-penz'; racs.style.padding = '10px';
     p.oszl.forEach(([cim, db], i) => {
+      if (kasszankent && i > 0 && i <= vl.length) return;   /* a kasszák fent, kasszánként láthatók */
       const c = CIMLETEK.map(x => x[0]).filter(x => +db[x] > 0); if (!c.length && !p.ossz[i]) return;
       const k = document.createElement('div'); k.className = 'vn-penz-hely'; const t = document.createElement('b'); t.textContent = cim; k.appendChild(t);
       k.appendChild(vnTabla(['Címlet', 'Darab'], c.map(x => ({ cellak: [`${szamIr(x)} Ft`, `${db[x]} db`] })).concat([{ cellak: ['Összesen', `${szamIr(p.ossz[i])} Ft`], osztaly: 'ossz' }])));
