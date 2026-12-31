@@ -2,7 +2,7 @@
 <html lang="hu">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="only light">
 <meta name="supported-color-schemes" content="light only">
 <meta name="robots" content="noindex, nofollow">
@@ -301,6 +301,7 @@ details.sugo ol { margin: 4px 0 0; padding-left: 22px; }
 /* 4.8 betöltő */
 .betolto { position: fixed; inset: 0; z-index: 900; display: grid; place-items: center; padding: 16px; background: rgba(251,246,236,.78);
   backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); opacity: 0; visibility: hidden; transition: opacity .18s, visibility .18s; }
+html, body { touch-action: pan-x pan-y; }   /* nincs két ujjas nagyítás (Android) */
 .betolto.lathato { opacity: 1; visibility: visible; touch-action: none; }
 html.betolto-nyitva, html.betolto-nyitva body, html.indito-nyitva, html.indito-nyitva body { overflow: hidden !important; overscroll-behavior: none; }   /* a töltő alatt a háttér nem görgethető */
 .betolto-kartya { width: min(360px, 100%); display: grid; justify-items: center; gap: 14px; text-align: center; background: var(--feher);
@@ -11685,13 +11686,15 @@ function tzIllesztes() {
 }
 /* A zárás ablakában a nagyítás tiltva (két ujjal és dupla koppintással sem), bezáráskor újra lehet nagyítani */
 let tzViewportEredeti = null;
-function tzNagyitasTilt(be) {
+function tzNagyitasTilt(be) {   /* a nagyítás már az egész oldalon tiltva (viewport + touch-action), itt nincs teendő */
+  return;
   const mv = document.querySelector('meta[name="viewport"]'); if (!mv) return;
   if (be) { if (tzViewportEredeti == null) tzViewportEredeti = mv.content; mv.content = tzViewportEredeti + ', maximum-scale=1, user-scalable=no'; }
   else if (tzViewportEredeti != null) { mv.content = tzViewportEredeti; tzViewportEredeti = null; }
 }
-['gesturestart', 'gesturechange'].forEach(t => document.addEventListener(t, e => { if (!$('tz-ablak').hidden) e.preventDefault(); }, { passive: false }));   /* iPhone: két ujjas nagyítás */
-$('tz-ablak').addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+/* Két ujjas nagyítás tiltva az egész alkalmazásban (minden ablakban és a zárós papír képén is) */
+['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));   /* iPhone */
+document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
 function tzZar() { tzNagyitasTilt(false); tzFolyamatLeall(false); $('tz-ablak').hidden = true; if (tzElozo && tzElozo.isConnected) tzElozo.focus(); }
 $('tz-x').addEventListener('click', tzZar); $('tz-vissza').addEventListener('click', tzZar);
 $('tz-ablak').addEventListener('mousedown', e => { if (e.target === $('tz-ablak')) tzZar(); });
