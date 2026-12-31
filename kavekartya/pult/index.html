@@ -7,8 +7,8 @@
 <meta name="theme-color" content="#35190a">
 <title>Kávékártya – eladói oldal | Lipóti Pékség</title>
 <link rel="stylesheet" href="/kaves_kupon_betuk/betuk.css">
-<link rel="stylesheet" href="../kozos.css?v=7">
-<link rel="stylesheet" href="../latte.css?v=7">
+<link rel="stylesheet" href="../kozos.css?v=8">
+<link rel="stylesheet" href="../latte.css?v=8">
 <style>
   body { display: flex; flex-direction: column; }
   .fent { background: var(--eszpresszo); color: var(--krem); }
@@ -25,7 +25,8 @@
   .lapka { padding: 22px 20px; background: #fff; border-radius: 22px; box-shadow: 0 16px 40px rgba(53, 25, 10, .2); display: grid; gap: 14px; }
   .lapka input, .lapka select { background: var(--liszt); }
   select { appearance: none; -webkit-appearance: none; padding-right: 44px; text-overflow: ellipsis; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a4513' stroke-width='2.600' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 9 7 7 7-7'/%3E%3C/svg%3E") right 14px center / 22px no-repeat !important; }
-  .menet { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 4px; }
+  .mcim { margin-top: 14px; }
+  .menet { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
   .menet li { display: grid; grid-template-columns: 52px 1fr; gap: 14px; align-items: center; padding: 10px 0; }
   .menet svg { width: 52px; height: 52px; padding: 12px; border-radius: 50%; background: var(--krem); fill: none; stroke: var(--gomb); stroke-width: 1.900; stroke-linecap: round; stroke-linejoin: round; }
   .menet b { display: block; font: 800 17px/1.25 var(--cim); color: var(--barna); }
@@ -69,6 +70,7 @@
       <p class="hiba" id="bHiba" role="alert" hidden></p>
       <button>Belépés</button>
     </form>
+    <h2 class="mcim">Így működik a pultnál</h2>
     <ol class="menet">
       <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9V6.500A1.500 1.500 0 0 1 6.500 5H9M15 5h2.500A1.500 1.500 0 0 1 19 6.500V9M19 15v2.500a1.500 1.500 0 0 1-1.500 1.500H15M9 19H6.500A1.500 1.500 0 0 1 5 17.500V15M8 12h8"/></svg><span><b>Beolvassa a kártyát</b>A vevő a telefonján mutatja a QR-kódot, még fizetés előtt.</span></li>
       <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h13v5a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6zM17 10.500h1.500a2.700 2.700 0 0 1 0 5.500H17M8 3c-1.200 1.400 1.200 2.100 0 3.500M13 3c-1.200 1.400 1.200 2.100 0 3.500"/></svg><span><b>Megadja, hány kávét fizet</b>Egy koppintás, és a pecsétek a vevő kártyáján vannak.</span></li>
@@ -124,9 +126,9 @@
   </section>
 </main>
 <div id="lab" hidden><button type="button" class="link" id="ki">Kilépés</button></div>
-<script src="../kozos.js?v=7"></script>
-<script src="../latte.js?v=7"></script>
-<script src="../szintkep.js?v=7"></script>
-<script src="pult.js?v=7"></script>
+<script src="../kozos.js?v=8"></script>
+<script src="../latte.js?v=8"></script>
+<script src="../szintkep.js?v=8"></script>
+<script src="pult.js?v=8"></script>
 </body>
 </html>
