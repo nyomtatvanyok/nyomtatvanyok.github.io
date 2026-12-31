@@ -18,7 +18,9 @@
       if (m.dataset.m === h || ((lap === 'belepo' || lap === 'szintek') && !m.dataset.m)) m.setAttribute('aria-current', 'page'); else m.removeAttribute('aria-current');
       if (m.dataset.m === 'fiok') m.hidden = !token;
     });
-    if (lap === 'belepo') { lepes('cimUrlap'); $('belepoCim').textContent = h === 'belepes' ? T.bel : T.reg; $('nevSor').hidden = $('elfSor').hidden = h === 'belepes'; }
+    $('vissza').hidden = lap !== 'belepo' && lap !== 'szintek';
+    if (lap === 'start') minta();
+    if (lap === 'belepo') { lepes('cimUrlap'); $('nevSor').hidden = $('elfSor').hidden = h === 'belepes'; }
     if (lap === 'uzletek') boltok();
     if (lap === 'fiok') fiok();
     if (lap === 'szintek') letra();
@@ -34,8 +36,16 @@
   });
 
   /* ---- regisztráció és belépés ---- */
-  var cim = '', nevAdat, ujra = 0;
+  var cim = '', nevAdat, ujra = 0, most = 'cimUrlap';
+  function fejlec() {
+    var bel = hol() === 'belepes';
+    $('belepoCim').textContent = most === 'kodUrlap' ? T.kodCim : most === 'ujUrlap' ? T.ujCim : bel ? T.belCim : T.regCim;
+    $('belepoSzoveg').textContent = most === 'kodUrlap' ? '' : most === 'ujUrlap' ? T.ujSzoveg : bel ? T.belSzoveg : T.regSzoveg;
+    $('valt').textContent = bel ? T.nincs : T.van;
+    $('vissza').setAttribute('aria-label', T.vissza);
+  }
   function lepes(n) {
+    most = n; fejlec();
     ['cimUrlap', 'kodUrlap', 'ujUrlap'].forEach(function (u) { $(u).hidden = u !== n; });
     ['cimHiba', 'kodHiba', 'ujHiba'].forEach(function (h) { hiba(h); });
   }
@@ -77,6 +87,8 @@
     belep(this, 'ujHiba');
   };
   $('ujKod').onclick = function () { kodker('kodHiba', $('kodUrlap')); };
+  $('valt').onclick = function () { ugrik(hol() === 'belepes' ? 'regisztracio' : 'belepes'); };
+  $('vissza').onclick = function () { if (!$('belepo').hidden && most !== 'cimUrlap') lepes('cimUrlap'); else ugrik(''); };
   $('masik').onclick = function () { lepes('cimUrlap'); $('email').focus(); };
   function kilep(uzenet) {
     token = ''; a = null; volt = null; KK.ir('szint', ''); KK.ir('vevo', ''); KK.ir('allas', ''); kodIdo = 0; kod = '';
@@ -92,6 +104,23 @@
     }
     $(hova).innerHTML = h;
   }
+  /* Mintakártya a nyitóoldalon: a csészék sorban megtelnek, a tizedik után jön az ajándék, majd elölről indul. */
+  var mdb = 6, mido = 0;
+  function mintaRajz(regi) {
+    racs('mintaRacs', mdb, regi); $('mintaAllas').className = 'allas' + (mdb === KELL ? ' jar' : '');
+    $('mintaCim').textContent = mdb === KELL ? T.jar : KELL - mdb === 1 ? T.meg1 : mond(T.meg, KELL - mdb);
+  }
+  function minta() {
+    clearTimeout(mido); mintaRajz(mdb);
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    (function kovetkezo() {
+      mido = setTimeout(function () {
+        if ($('start').hidden) return;
+        if (!document.hidden) { mdb = mdb === KELL ? 0 : mdb + 1; mintaRajz(mdb - 1); }
+        kovetkezo();
+      }, mdb === KELL ? 4200 : 800);
+    })();
+  }
   function rajz() {
     if (!token) return;
     $('udv').textContent = a ? mond(T.udv, a.nev) : T.tolt;
@@ -102,7 +131,7 @@
     $('racs').setAttribute('aria-label', mond(T.pecsetek, db));
     $('allas').className = 'allas' + (aj ? ' jar' : '');
     $('allasCim').textContent = !a ? '' : aj > 1 ? mond(T.jar2, aj) : aj ? T.jar : KELL - p === 1 ? T.meg1 : mond(T.meg, KELL - p);
-    $('allasSzoveg').textContent = nincsNet ? T.nincsNet : !a ? '' : !aj ? T.also : a.holnap ? T.holnap : maradek ? mond(T.kerjePlusz, maradek) : T.kerje;
+    $('allasSzoveg').textContent = nincsNet ? T.nincsNet : !aj ? '' : a.holnap ? T.holnap : maradek ? mond(T.kerjePlusz, maradek) : T.kerje;
     szintRajz(); qrAllas();
   }
   /* Szintek: a megvásárolt kávék száma számít, beváltáskor nem csökken. */
@@ -212,9 +241,8 @@
     });
     $('szab').textContent = ''; T.szab.forEach(function (s) { var li = document.createElement('li'); li.textContent = s; $('szab').append(li); });
     document.querySelectorAll('.hiba').forEach(function (h) { h.hidden = true; });
-    $('belepoCim').textContent = hol() === 'belepes' ? T.bel : T.reg;
+    fejlec(); mintaRajz(mdb);
     szamlal(); boltRajz(); fiokRajz(); letra(); rajz();
   });
-  racs('mintaRacs', 7, 7);
   mutat();
 })();
