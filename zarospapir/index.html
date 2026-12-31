@@ -2319,6 +2319,25 @@ html.jav-mod .datum-meg{display:none}
 .jv-ath-jel{margin:10px 0 0;padding:8px 12px;border-radius:10px;background:#fdecea;color:#b71c1c;font-weight:700;font-size:15px}
 .jv-sav s{color:#9a8a7a}.jv-sav .jv-uj{color:#c62828}
 .jv-zar{font-size:13px;font-weight:800;color:#b23c00;background:#fff;border:1px solid #f0b48a;border-radius:999px;padding:3px 9px;margin-left:8px;vertical-align:middle;white-space:nowrap}
+
+/* Vezetői felület: a fejléc, a csoportcímek és a menüpontok a zárós papír lépéscímeinek kinézetét kapják (krém sáv, barna keret, barna kör) */
+.szerk-sav .menu-hero { background: var(--krem) !important; color: var(--kakao); border: 2px solid var(--barna); border-radius: 14px; padding: 12px 14px; box-shadow: 0 2px 0 rgba(122,58,14,.12); }
+.szerk-sav .menu-hero::before { display: none; }
+.szerk-sav .menu-hero .monogram { width: 46px; height: 46px; background: var(--barna); border: 0; color: #fff; font-size: 18px; }
+.szerk-sav .menu-hero .nev { color: var(--kakao); font: 900 22px var(--szoveg); }
+.szerk-sav .menu-hero .szerep { background: #fff; border: 1.5px solid var(--barna); color: var(--barna); }
+.szerk-sav .menu-hero p { color: var(--kakao); }
+.szerk-sav .menu-csoport { display: flex; align-items: center; gap: 10px; margin: 20px 0 10px; padding: 9px 14px; border: 2px solid var(--barna); border-radius: 14px; background: var(--krem);
+  color: var(--kakao); font: 900 18px var(--szoveg); letter-spacing: 0; text-transform: none; box-shadow: 0 2px 0 rgba(122,58,14,.12); }
+.szerk-sav .menu-csoport::before { content: ''; width: 10px; height: 10px; border-radius: 50%; background: var(--barna); flex: none; }
+.szerk-sav .menu-kartya { border: 2px solid var(--morzsa) !important; border-radius: 14px !important; box-shadow: none !important; background: #fff; transform: none !important; }
+.szerk-sav .menu-kartya:hover, .szerk-sav .menu-kartya:focus-visible { border-color: var(--barna) !important; background: #fffaf2; }
+.szerk-sav .menu-ikon { border-radius: 50% !important; background: var(--barna) !important; box-shadow: none !important; }
+.szerk-sav .menu-kartya .menu-szoveg b { color: var(--kakao); font-weight: 800; }
+/* a legördülő listában a területek jobban elkülönülnek */
+.kereso-lista li.kereso-terulet { margin: 10px 4px 4px; padding: 7px 12px !important; border: 2px solid var(--barna); border-radius: 10px; background: var(--krem) !important;
+  color: var(--kakao) !important; font: 900 14px var(--szoveg) !important; letter-spacing: .05em; }
+.kereso-lista li.kereso-terulet:first-child { margin-top: 2px; }
 </style>
 
 <div id="indito" role="status" aria-live="polite" aria-label="Betöltés">
