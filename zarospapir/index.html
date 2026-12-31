@@ -732,6 +732,12 @@ html.szerk-mod .mezo-fej > span { flex: 1 1 140px; }
 .bezar-x.mentes-fent { right: 70px; background: var(--gomb); color: #fff; border-color: var(--gomb); }   /* mentés jobb felül, az X mellett (floppy) */
 .bezar-x.mentes-fent:hover, .bezar-x.mentes-fent:focus-visible { background: var(--gomb-hover, var(--barna)); color: #fff; border-color: var(--barna); }
 .bezar-x.mentes-fent svg { width: 24px; height: 24px; }
+.bezar-x.mentes-fent.dolgozik { pointer-events: none; opacity: .85; }
+.bezar-x.mentes-fent.dolgozik svg { display: none; }
+.bezar-x.mentes-fent.dolgozik::after { content: ''; width: 20px; height: 20px; border-radius: 50%; border: 3px solid rgba(255,255,255,.4); border-top-color: #fff; animation: porog .8s linear infinite; }
+.szerk-jelzes { position: fixed; left: 50%; top: max(16px, var(--felso-sav, 0px)); transform: translateX(-50%); z-index: 2147483600; max-width: min(92vw, 520px);
+  padding: 12px 20px; border-radius: 14px; font-weight: 800; font-size: 16px; box-shadow: 0 8px 24px rgba(74,40,16,.25); background: #2e7d32; color: #fff; text-align: center; }
+.szerk-jelzes.hiba { background: #c62828; }
 .mentes-fent-van h3, .mentes-fent-van h2 { padding-right: 124px !important; }
 .kezelo-kartya .ablak-fej .bezar-x.mentes-fent { right: 70px; }
 @media (max-width: 559px) { .kezelo-kartya .ablak-fej .bezar-x.mentes-fent { right: 58px; width: 42px; height: 42px; top: 16px; } }
@@ -8207,7 +8213,14 @@ let letoltoCap = null;
 if (window.claude && typeof window.claude.use === 'function') {
   window.claude.use('downloads').then(d => { letoltoCap = d; }).catch(() => {});
 }
-function uzenet(szoveg, ok) { const u = $('letoltes-uzenet'); u.hidden = !szoveg; u.textContent = szoveg; u.className = 'uzenet ' + (ok ? 'ok' : 'hiba'); }
+function uzenet(szoveg, ok) { const u = $('letoltes-uzenet'); u.hidden = !szoveg; u.textContent = szoveg; u.className = 'uzenet ' + (ok ? 'ok' : 'hiba');
+  if (szoveg && $('szerk-sav') && !$('szerk-sav').hidden) szerkJelzes(szoveg, ok); }   /* a vezetői felületen a lap alja nem látszik: felül, jól láthatóan is kiírjuk */
+let szerkJelzesIdo = 0;
+function szerkJelzes(szoveg, ok) {
+  let j = document.querySelector('.szerk-jelzes'); if (!j) { j = document.createElement('div'); j.setAttribute('role', 'status'); document.body.appendChild(j); }
+  j.className = 'szerk-jelzes' + (ok ? '' : ' hiba'); j.textContent = szoveg; j.hidden = false;
+  clearTimeout(szerkJelzesIdo); szerkJelzesIdo = setTimeout(() => { j.hidden = true; }, ok ? 2600 : 6000);
+}
 
 const ELTERES_FT = 1000, ELTERES_FO = 10;
 let elteresJovahagyva = false, kuldesSzabalyOk = false;
@@ -12139,6 +12152,7 @@ function mentesFentre(megseId, xId, xVissza) {
   const tarto = megse.parentElement, ment = [...tarto.querySelectorAll('button')].find(b => b !== megse && /Mentés/.test(b.textContent)); if (!ment) return;
   const f = document.createElement('button'); f.type = 'button'; f.className = 'bezar-x mentes-fent'; f.setAttribute('aria-label', 'Mentés'); f.title = 'Mentés'; f.innerHTML = FLOPPY;
   x.before(f); f.addEventListener('click', () => ment.click());
+  new MutationObserver(() => { const d = !!ment.disabled; f.classList.toggle('dolgozik', d); f.setAttribute('aria-busy', d ? 'true' : 'false'); }).observe(ment, { attributes: true, attributeFilter: ['disabled'] });   /* mentés közben forog */
   megse.hidden = true; ment.hidden = true;
   if (![...tarto.children].some(c => !c.hidden)) tarto.hidden = true;
   const resz = tarto.closest('form') || tarto.parentElement, ablak = x.closest('[id$="-ablak"]') || document.body;
