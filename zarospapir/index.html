@@ -729,6 +729,13 @@ html.szerk-mod .mezo-fej > span { flex: 1 1 140px; }
 .bezar-x { position: absolute; top: 12px; right: 12px; width: 48px; height: 48px; display: grid; place-items: center; padding: 0;
   border-radius: 14px; background: linear-gradient(180deg, #fff, #fbf3e6); color: var(--barna); border: 2px solid var(--morzsa); box-shadow: 0 2px 8px rgba(74,40,16,.1); cursor: pointer; }   /* ugyanaz a kinézet, mint a ceruza és a kuka */
 .bezar-x:hover, .bezar-x:focus-visible { border-color: var(--barna); color: var(--barna); }
+.bezar-x.mentes-fent { right: 70px; background: var(--gomb); color: #fff; border-color: var(--gomb); }   /* mentés jobb felül, az X mellett (floppy) */
+.bezar-x.mentes-fent:hover, .bezar-x.mentes-fent:focus-visible { background: var(--gomb-hover, var(--barna)); color: #fff; border-color: var(--barna); }
+.bezar-x.mentes-fent svg { width: 24px; height: 24px; }
+.mentes-fent-van h3, .mentes-fent-van h2 { padding-right: 124px !important; }
+.kezelo-kartya .ablak-fej .bezar-x.mentes-fent { right: 70px; }
+@media (max-width: 559px) { .kezelo-kartya .ablak-fej .bezar-x.mentes-fent { right: 58px; width: 42px; height: 42px; top: 16px; } }
+
 .bezar-x:active { background: var(--barna); border-color: var(--barna); color: #fff; }
 .bezar-x svg { width: 24px; height: 24px; }
 .sugo-ures { padding: 28px; border: 2px dashed var(--morzsa); border-radius: 12px; font-size: 20px; color: var(--masodlagos); text-align: center; }
@@ -12118,6 +12125,29 @@ let kezeloElozo = null, kezeloLista = [], kezeloSzerk = null;
     k.insertBefore(f, k.firstChild); k.classList.add('fej-rogzitett');
   });
 })();
+/* Mentés jobb felül, az X mellett (floppy ikon); a Mégse gomb megszűnik, az X ugyanazt teszi */
+const FLOPPY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11l4 4v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 1-2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8 3v5h7V3M8 21v-7h8v7" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
+function mentesFentre(megseId, xId, xVissza) {
+  const megse = $(megseId), x = $(xId); if (!megse || !x) return;
+  const tarto = megse.parentElement, ment = [...tarto.querySelectorAll('button')].find(b => b !== megse && /Mentés/.test(b.textContent)); if (!ment) return;
+  const f = document.createElement('button'); f.type = 'button'; f.className = 'bezar-x mentes-fent'; f.setAttribute('aria-label', 'Mentés'); f.title = 'Mentés'; f.innerHTML = FLOPPY;
+  x.before(f); f.addEventListener('click', () => ment.click());
+  megse.hidden = true; ment.hidden = true;
+  if (![...tarto.children].some(c => !c.hidden)) tarto.hidden = true;
+  const resz = tarto.closest('form') || tarto.parentElement, ablak = x.closest('[id$="-ablak"]') || document.body;
+  const fej = x.parentElement;
+  const igazit = () => {   /* csak változáskor ír (különben a figyelő önmagát hívná) */
+    const lat = resz.getClientRects().length > 0; if (f.hidden !== !lat) f.hidden = !lat;
+    if (lat) { const cx = getComputedStyle(x), jobb = (parseFloat(cx.right) || 0) + x.offsetWidth + 8 + 'px';   /* az X bal oldalán, ugyanakkora */
+      const st = { right: jobb, top: cx.top, width: x.offsetWidth + 'px', height: x.offsetHeight + 'px' };
+      for (const k in st) if (f.style[k] !== st[k]) f.style[k] = st[k]; }
+    const kell = [...fej.querySelectorAll(':scope > .mentes-fent')].some(b => !b.hidden);
+    if (fej.classList.contains('mentes-fent-van') !== kell) fej.classList.toggle('mentes-fent-van', kell);
+  };
+  new MutationObserver(igazit).observe(ablak, { attributes: true, attributeFilter: ['hidden', 'class', 'style'], subtree: true }); igazit();
+  if (xVissza) x.addEventListener('click', e => { if (!f.hidden) { e.stopImmediatePropagation(); megse.click(); } }, true);   /* űrlap nézetben az X a listához visz vissza (mint eddig a Mégse) */
+}
+[['ter-megse', 'ter-x'], ['ku-sorrend-megse', 'kezelo-x', true], ['ku-megse', 'kezelo-x', true], ['jsz-megse', 'kezelo-x'], ['keplet-megse', 'keplet-x'], ['boltok-megse', 'boltok-x'], ['kat-megse', 'kat-x'], ['bolt-megse', 'bolt-x'], ['ru-megse', 'riport-x', true], ['szerk-bezar', 'sugo-x']].forEach(a => { try { mentesFentre(...a); } catch (e) {} });
 function kezeloNezet(melyik) {
   $('kezelo-lista-nezet').hidden = melyik !== 'lista'; $('kezelo-leiras').hidden = melyik !== 'lista';
   $('kezelo-urlap').hidden = melyik !== 'urlap';
