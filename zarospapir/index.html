@@ -14835,10 +14835,10 @@ try {
 })();
 </script>
 <script>
-/* Szilveszteri díszek: 2027.01.01. végéig (konfetti, kis tűzijáték, zászlósor, „Boldog új évet!”), alatta az év végi leltár visszaszámlálója.
+/* Szilveszteri díszek: 2027.01.01. 00:00-ig (kis tűzijáték, zászlósor, „Boldog új évet!”), alatta az év végi leltár visszaszámlálója.
    Nem fogják meg a kattintást, a papírra és a kész kép nézetére nem kerülnek rá (class="disz"). */
 (function () {
-  const VEGE = new Date(2027, 0, 2, 0, 0, 0).getTime();
+  const VEGE = new Date(2027, 0, 1, 0, 0, 0).getTime();   /* 2027.01.01. 00:00-kor minden dísz (leltár, „Boldog új évet!”, zászlósor, tűzijáték) magától eltűnik, nyitott lapon is */
   const LELTAR = new Date(2026, 11, 31, 12, 0, 0).getTime(), LELTAR_VEGE = new Date(2027, 0, 1, 0, 0, 0).getTime();
   if (Date.now() >= VEGE) return;
   const mozog = !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -14974,7 +14974,7 @@ try {
   }
   lvFrissit(); const lvIdo = setInterval(() => { lvFrissit(); if (Date.now() >= VEGE) { clearInterval(lvIdo); minden(); } }, 1000);
   function minden() { sor.remove(); st.remove(); if (udv) udv.remove(); if (lv) lv.remove(); if (lu) lu.remove(); if (c) c.remove(); }
-  /* konfetti + időnként egy kis tűzijáték a lap tetején */
+  /* időnként egy kis tűzijáték a lap tetején (a konfetti levéve) */
   let c = null; if (!mozog) return;
   c = document.createElement('canvas'); c.id = 'hoeses'; c.className = 'disz'; c.setAttribute('aria-hidden', 'true');
   c.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:2147483000';
@@ -14986,7 +14986,7 @@ try {
   const DB = Math.round(Math.min(38, Math.max(18, innerWidth / 16)));
   const uj = fent => ({ x: Math.random() * W, y: fent ? -10 - Math.random() * 40 : Math.random() * H, w: 3 + Math.random() * 3, h: 5 + Math.random() * 4,
     v: 0.45 + Math.random() * 0.7, l: Math.random() * Math.PI * 2, lv: 0.02 + Math.random() * 0.04, sz: KSZ[Math.floor(Math.random() * KSZ.length)] });
-  const konf = Array.from({ length: DB }, () => uj(false));
+  const konf = [];   /* a konfetti levéve (2026.12.31.), a kis tűzijáték marad */
   let szikra = [], kovTuz = performance.now() + 1500;
   function tuzijatek() {
     const cx = W * (0.15 + Math.random() * 0.7), cy = 60 + Math.random() * Math.min(160, H * 0.2), sz = KSZ[Math.floor(Math.random() * 5)], db = 26;
