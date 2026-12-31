@@ -10,7 +10,8 @@
 .csk { --p: 260px; } #nagyLatte { --p: 480px; }
 .csk canvas { position: absolute; left: 11.500%; top: 12%; width: 77%; height: 77%; }
 .csk .kanna, .csk .tej { opacity: 0; }
-.szk { display: block; width: 100%; height: auto; }
+.szk { display: block; width: 100%; aspect-ratio: 1; padding: 4%; border-radius: 22%; background: radial-gradient(#fffaf0, #f1dfbd); overflow: hidden; }
+.szk img { display: block; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 3px 4px rgba(70, 35, 10, .3)); }
 @media (prefers-reduced-motion: no-preference) {
   /* Tejöntés: a kanna megdől, közben a minta a latte.js szerint rajzolódik ki. */
   /* A csésze a kanna felé dőlve telik meg, aztán kiegyenesedik, és a csészealjon a vevő elé kerül. */

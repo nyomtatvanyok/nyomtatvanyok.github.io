@@ -7,9 +7,9 @@
 <meta name="theme-color" content="#35190a">
 <title>Kávékártya | Lipóti Pékség</title>
 <link rel="stylesheet" href="/kaves_kupon_betuk/betuk.css">
-<link rel="stylesheet" href="kozos.css?v=8">
-<link rel="stylesheet" href="vevo.css?v=8">
-<link rel="stylesheet" href="latte.css?v=8">
+<link rel="stylesheet" href="kozos.css?v=9">
+<link rel="stylesheet" href="vevo.css?v=9">
+<link rel="stylesheet" href="latte.css?v=9">
 <style>
   body { padding-bottom: calc(78px + env(safe-area-inset-bottom)); }
   .hos { margin-top: -1px; background: var(--eszpresszo); color: var(--krem); padding: 10px 20px 0; }
@@ -30,8 +30,8 @@
   #start .hos button { display: block; } #start .hos .arany { margin-top: 22px; } #start .hos .link { margin-top: 6px; color: var(--krem); }
   .rangok { margin-top: 14px; padding-top: 24px; border-top: 1px solid var(--morzsa); display: grid; gap: 12px; }
   .rangsor { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px 8px; margin: 6px 0; }
-  .rangsor button { grid-column: span 2; min-height: 0; padding: 0; background: none; color: var(--kakao); font-size: 15px; line-height: 1.2; overflow-wrap: anywhere; } .rangsor button:nth-child(4) { grid-column: 2 / span 2; }
-  .rangsor .szk { width: 84px; margin: 0 auto 6px; filter: drop-shadow(0 4px 6px rgba(60, 30, 10, .2)); }
+  .rangsor button { grid-column: span 2; min-height: 0; padding: 0; background: none; color: var(--kakao); font-size: 15px; line-height: 1.2; overflow-wrap: anywhere; }
+  .rangsor .szk { width: min(100%, 104px); margin: 0 auto 8px; }
   .gombok { display: grid; gap: 10px; }
   .lepes { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
   .lepes li { display: grid; grid-template-columns: 38px 1fr; gap: 14px; align-items: center; }
@@ -67,7 +67,6 @@
   .letra { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
   .letra button { width: 100%; display: grid; grid-template-columns: 96px 1fr 9px; gap: 14px; align-items: center; padding: 14px; border-radius: 20px; background: #fff; color: var(--kakao); font-weight: 400; font-size: 17px; line-height: 1.35; text-align: left; box-shadow: 0 6px 18px rgba(53, 25, 10, .1); }
   .letra button:hover { background: #fffdf8; box-shadow: 0 8px 22px rgba(53, 25, 10, .2); }
-  .letra .szk { filter: drop-shadow(0 4px 6px rgba(60, 30, 10, .22)); }
   .letra .nyil { width: 9px; }
   .letra b { display: block; font: 800 19px/1.2 var(--cim); color: var(--barna); overflow-wrap: anywhere; } .letra .mi { display: block; margin: 3px 0 4px; font-size: 16px; font-weight: 700; color: var(--halk); }
   .letra .itt button { background: var(--eszpresszo); color: var(--krem); } .letra .itt b { color: #fff; } .letra .itt .mi { color: #f0b95c; }
@@ -79,6 +78,7 @@
   .lapoz button { width: 40px; min-height: 48px; padding: 0; background: none; color: #f0b95c; } .lapoz button:hover { background: rgba(255, 255, 255, .12); } .lapoz button:disabled { opacity: .2; }
   .lapoz button svg { width: 28px; height: 28px; display: block; margin: auto; fill: none; stroke: currentColor; stroke-width: 2.600; stroke-linecap: round; stroke-linejoin: round; }
   #reszlet .tart { color: #f0b95c; font-weight: 700; } #reszlet .idez { font-style: italic; margin-bottom: 12px; } #reszlet .allap { margin-top: 14px; padding: 10px 12px; border-radius: 12px; background: rgba(255, 255, 255, .1); font-weight: 700; }
+  #reszlet .termek { margin-top: 10px; font-size: 15px; opacity: .8; }
   #reszlet form { margin-top: 16px; } #reszlet form button { width: 100%; }
   .lista { list-style: none; margin: 0; padding: 0; }
   .lista li { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 14px 0; border-top: 1px solid var(--morzsa); }
@@ -182,7 +182,7 @@
 </section>
 
 <section id="szintek" hidden><main><div class="lap"><h1 data-t="szintCim"></h1><p data-t="szintLead"></p><ol class="letra" id="letra"></ol><p class="halk" data-t="szintJatek"></p><button type="button" id="szintReg" data-ugras="regisztracio" data-t="kerem"></button></div></main></section>
-<dialog id="reszlet" aria-labelledby="rNev"><div class="lapoz"><button type="button" id="rElozo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><span class="kep"></span><button type="button" id="rKov"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></div><p class="tart" id="rTart"></p><h1 id="rNev"></h1><p class="idez" id="rIdez"></p><p id="rLeir"></p><p class="allap" id="rAllap"></p><form method="dialog"><button data-t="bezar"></button></form></dialog>
+<dialog id="reszlet" aria-labelledby="rNev"><div class="lapoz"><button type="button" id="rElozo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><span class="kep"></span><button type="button" id="rKov"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></div><p class="tart" id="rTart"></p><h1 id="rNev"></h1><p class="idez" id="rIdez"></p><p id="rLeir"></p><p class="termek" id="rTermek"></p><p class="allap" id="rAllap"></p><form method="dialog"><button data-t="bezar"></button></form></dialog>
 <dialog id="lepes"><span class="kep"></span><p data-t="lepett"></p><h1 id="lepesNev"></h1><p id="lepesSzoveg"></p><form method="dialog"><button data-t="koszi"></button></form></dialog>
 <section id="uzletek" hidden><main><div class="lap"><h1 data-t="boltCim"></h1><p id="boltSzoveg"></p><ul class="lista" id="boltok"></ul></div></main></section>
 <section id="szabalyok" hidden><main><div class="lap"><h1 data-t="szabCim"></h1><ul class="szab" id="szab"></ul><a href="szabalyzat/" data-t="teljes"></a></div></main></section>
@@ -206,11 +206,11 @@
   <a href="#fiok" data-m="fiok" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.500 21a7.500 7.500 0 0 1 15 0"/></svg><span data-t="mFiok"></span></a>
 </div></nav>
 
-<script src="qr.js?v=8"></script>
-<script src="kozos.js?v=8"></script>
-<script src="nyelv.js?v=8"></script>
-<script src="latte.js?v=8"></script>
-<script src="szintkep.js?v=8"></script>
-<script src="app.js?v=8"></script>
+<script src="qr.js?v=9"></script>
+<script src="kozos.js?v=9"></script>
+<script src="nyelv.js?v=9"></script>
+<script src="latte.js?v=9"></script>
+<script src="szintkep.js?v=9"></script>
+<script src="app.js?v=9"></script>
 </body>
 </html>

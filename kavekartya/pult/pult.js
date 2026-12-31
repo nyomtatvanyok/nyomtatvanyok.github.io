@@ -2,7 +2,7 @@
 (function () {
   var KELL = KK.KELL, token = KK.olvas('elado'), k = null, utolso = '', folyam = null, kamFut = 0, fuggo = null, kameraJo = false;
   var $ = function (id) { return document.getElementById(id); };
-  var SZINTEK = ['Morzsavadász', 'Pogácsapajti', 'Kiflikapitány', 'Csigabajnok', 'Kenyérkirály'];
+  var SZINTEK = ['Morzsavadász', 'Pogácsapajti', 'Kiflikapitány', 'Csigabajnok', 'Kalácsgróf', 'Kenyérkirály'];
   function szintKep(nev) { var i = SZINTEK.indexOf(nev); return i < 0 ? '' : SZINTKEP(i); }
   function teli(p) { return p >= KELL ? KELL : p; }
   var minta = Math.floor(Math.random() * LATTE.db), ontes = 0;

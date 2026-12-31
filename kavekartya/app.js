@@ -144,7 +144,7 @@
     }
     KK.ir('szint', String(s));
   }
-  function hatarok() { return a && a.szintek || [0, 10, 25, 50, 100]; }
+  function hatarok() { return a && a.szintek || [0, 10, 25, 50, 75, 100]; }
   function tartomany(i) { var h = hatarok(); return h[i + 1] ? T.szintTart.replace('{n}', h[i]).replace('{m}', h[i + 1] - 1) : mond(T.szintTol, h[i]); }
   function rangsor() { $('rangsor').innerHTML = T.szintNev.map(function (n, i) { return '<button type="button" data-szint="' + i + '">' + SZINTKEP(i) + n + '</button>'; }).join(''); }
   function letra() {
@@ -157,7 +157,7 @@
   var nezett = 0;
   function reszlet(i) {
     var s = szint(); nezett = i; kep($('reszlet'), i);
-    $('rTart').textContent = tartomany(i); $('rNev').textContent = T.szintNev[i]; $('rIdez').textContent = T.szintSzoveg[i]; $('rLeir').textContent = T.szintLeir[i];
+    $('rTart').textContent = tartomany(i); $('rNev').textContent = T.szintNev[i]; $('rIdez').textContent = T.szintSzoveg[i]; $('rLeir').textContent = T.szintLeir[i]; $('rTermek').textContent = T.aKepen + T.szintTermek[i];
     $('rAllap').hidden = !token || !a; if (token && a) $('rAllap').textContent = i === s ? T.szintItt : i < s ? T.szintElert : mond(T.szintHatra, hatarok()[i] - (a.ossz || 0));
     $('rElozo').disabled = !i; $('rKov').disabled = i === T.szintNev.length - 1;
     $('rElozo').setAttribute('aria-label', T.elozo); $('rKov').setAttribute('aria-label', T.kov);
