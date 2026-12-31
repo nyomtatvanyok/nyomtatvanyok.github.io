@@ -96,11 +96,13 @@
   }
 
   /* ---- kártya ---- */
+  /* Egy pecsét: csésze felülről, tejből öntött szívvel. */
+  var LATTE = '<g class="cs"><path d="M88 43h6a7 7 0 0 1 0 14h-6z" fill="url(#porc)" stroke="#c9bda9" stroke-width="1.500"/><circle cx="50" cy="50" r="46" fill="url(#porc)" stroke="#c9bda9" stroke-width="1.500"/><circle cx="50" cy="50" r="39.500" fill="url(#kv)"/><g class="r1"><use href="#sziv" fill="#fff3dd"/><g fill="none" stroke="#cf8238" stroke-width="2.600"><use href="#sziv" transform="translate(7 6.500) scale(.86)"/><use href="#sziv" transform="translate(13 12) scale(.74)"/></g></g><g class="r2"><use href="#sziv" fill="#c8772d" transform="translate(18 16.500) scale(.64)"/></g><g class="r3"><use href="#sziv" fill="#fffaf0" transform="translate(25 23) scale(.5)"/></g></g><path class="tej" d="M61 23c-6 5-10 12-10.500 23" fill="none" stroke="#fffaf0" stroke-width="6" stroke-linecap="round"/><g class="kanna"><path d="M93-2c14 2 20 14 12 26" fill="none" stroke="#8f8b87" stroke-width="6" stroke-linecap="round"/><path d="M57 25c2-12 4-24 12-36 6-8 14-12 22-14l24 22c-3 12-10 21-21 27-12 6-25 4-37 1z" fill="url(#acel)" stroke="#7b7671" stroke-width="1.500" stroke-linejoin="round"/></g>';
   function racs(hova, db, regi) {
     var h = '';
     for (var i = 1; i <= KELL; i++) {
       var van = i <= db, uj = van && i > regi;
-      h += '<li' + (van ? ' class="van' + (uj ? ' uj' : '') + '"' : '') + '>' + (van ? '<svg viewBox="0 0 64 64" aria-hidden="true"' + (uj ? ' style="animation-delay:' + ((i - regi - 1) * 0.13).toFixed(2) + 's"' : '') + '><use href="#pecset"/></svg>' : i) + '</li>';
+      h += '<li' + (van ? ' class="van' + (uj ? ' uj' : '') + '"' : '') + '>' + (van ? '<svg class="latte" viewBox="0 0 100 100" aria-hidden="true"' + (uj ? ' style="--k:' + ((i - regi - 1) * 0.4).toFixed(1) + 's"' : '') + '>' + LATTE + '</svg>' : i) + '</li>';
     }
     $(hova).innerHTML = h;
   }
@@ -116,9 +118,9 @@
     (function kovetkezo() {
       mido = setTimeout(function () {
         if ($('start').hidden) return;
-        if (!document.hidden) { mdb = mdb === KELL ? 0 : mdb + 1; mintaRajz(mdb - 1); }
+        if (!document.hidden) { if (mdb === KELL) { mdb = 5; mintaRajz(5); } else { mdb++; mintaRajz(mdb - 1); } }
         kovetkezo();
-      }, mdb === KELL ? 4200 : 800);
+      }, mdb === KELL ? 5200 : 1700);
     })();
   }
   function rajz() {
@@ -244,5 +246,6 @@
     fejlec(); mintaRajz(mdb);
     szamlal(); boltRajz(); fiokRajz(); letra(); rajz();
   });
+  $('nagyLatte').innerHTML = LATTE;
   mutat();
 })();
