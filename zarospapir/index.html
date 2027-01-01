@@ -1796,6 +1796,16 @@ html.vezeto-mod .telepito-golyo, html.szerk-mod .telepito-golyo { display: none 
 #g-rk.mezok { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 #g-rk > :not(.mezo), #g-rk > .mezo.szamolt, #g-rk > .mezo.resz-latszik, #g-rk > label[for="m-cashlink"] { grid-column: 1 / -1; }
 @media (max-width: 359px) { #g-rk.mezok { grid-template-columns: minmax(0, 1fr); } }
+/* munkaórák: a pult és a próbanapos munkaóra egy sorban (szendvicsüzemes boltban: pult + szendvicsüzem egy sorban, alatta a próbanapos) */
+#g-ora.mezok { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#g-ora > * { grid-column: 1 / -1; }
+#g-ora > .mezo:has(#m-munkaora), #g-ora > .mezo:has(#m-probaora) { grid-column: auto; }
+#g-ora:has(#m-szendvicsOra) > .mezo:has(#m-szendvicsOra):not([hidden]) { grid-column: auto; }
+#g-ora:has(> .mezo:not([hidden]) #m-szendvicsOra) > .mezo:has(#m-probaora) { grid-column: 1 / -1; }
+#g-ora > .mezo:is(:has(#m-munkaora), :has(#m-probaora), :has(#m-szendvicsOra)) { display: flex; flex-direction: column; }
+#g-ora > .mezo:is(:has(#m-munkaora), :has(#m-probaora), :has(#m-szendvicsOra)) > .mezo-fej { min-height: 2.6em; align-items: flex-end; }
+#g-ora:has(> .mezo:not([hidden]) #m-szendvicsOra) > .mezo:has(#m-probaora) > .mezo-fej { min-height: 0; }
+@media (max-width: 339px) { #g-ora.mezok { grid-template-columns: minmax(0, 1fr); } #g-ora > .mezo { grid-column: 1 / -1 !important; } }
 .ossz-cim { font-size: 14px; font-weight: 700; color: var(--masodlagos); margin-top: 4px; }
 .szamlalo-sor[hidden] { display: none !important; }
 .szamlalo-sor { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; padding: 12px 14px;
@@ -2284,6 +2294,9 @@ html.bill-nyitva .telepito-golyo, html.gorgetve .telepito-golyo, body:has(#nev-p
 .terminal.ve-var:has(input.hianyzik) .ve-gombok button,.mezo.ve-var:has(input.hianyzik) .ve-gombok button{border-color:var(--hiba);background:#fdf0f0}
 .ve-gombok{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 4px}
 .ve-gombok button{display:flex;align-items:center;justify-content:center;min-height:48px;padding:7px 10px;border:2.5px solid var(--barna);border-radius:12px;background:var(--feher);color:var(--barna);font:inherit;font-size:clamp(13px,3.8vw,15.5px);font-weight:800;line-height:1.2;text-align:center;cursor:pointer;box-shadow:0 2px 0 rgba(90,50,20,.18);-webkit-tap-highlight-color:transparent}
+.mezo:has(#m-probaora) > .ve-gombok{grid-template-columns:1fr;gap:8px;margin-top:6px}
+.mezo:has(#m-probaora) > .ve-gombok button{min-height:46px}
+#g-ora:has(> .mezo:not([hidden]) #m-szendvicsOra) > .mezo:has(#m-probaora) > .ve-gombok{grid-template-columns:1fr 1fr}
 .ve-gombok .ve-nem{color:#8a2a1e;border-color:#8a2a1e}
 .ve-gombok button:active{transform:translateY(1px);box-shadow:none}
 .fontos-kartya .fontos-ikon{background:#c62828;color:#fff}.fontos-kartya h3{font-size:clamp(17px,5vw,22px)}
@@ -6117,8 +6130,8 @@ const MEZOK = {
   ],
   'g-ora': [
     ['munkaora', 'E16', 'Pult munkaóra (próbanapossal együtt)', 'ora'],
-    ['szendvicsOra', '', 'Szendvicsüzem munkaóra (próbanapossal együtt)', 'ora', 'Csak a szendvicsüzemben dolgozók órái. Ez nem számít bele az egy eladóra jutó árbevételbe.'],
-    ['probaora', 'E17', 'Ebből próbanapos munkaóra', 'ora', 'Ha ma nem volt próbanapos, írj be 0-t.'],
+    ['szendvicsOra', '', 'Szendvicsüzem munkaóra (próbanapossal együtt)', 'ora', 'Csak a szendvicsüzemben dolgozók óráit írd ide.'],
+    ['probaora', 'E17', 'Ebből próbanapos munkaóra', 'ora'],
     ['=eladora', 'E19', 'Egy eladóra jutó árbevétel', 'ft', 'Automata kiszámolás: a nagyobb forgalom (NAV teljes vagy R_keeper összesen) ÷ munkaóra × 8']
   ],
   'g-torles': [   // kitöltési sorrend (a papíron és a riportban a sorrend nem változik)
@@ -6363,9 +6376,9 @@ for (const [csoport, lista] of Object.entries(MEZOK)) {
       const rh = document.createElement('div'); rh.className = 'reszek'; rh.id = 'reszek-' + k; rh.hidden = true; wrap.appendChild(rh);
       const ol = document.createElement('small'); ol.className = 'ossz-cim'; ol.id = 'osszcim-' + k; ol.textContent = 'Összesen:'; ol.hidden = true; wrap.appendChild(ol);
     }
-    if ((csoport === 'g-torles' || csoport === 'g-termek') && tipus !== 'szam') {   // „Volt / Nem volt” választás (a „Nem volt” mindenhova 0-t ír)
+    if (((csoport === 'g-torles' || csoport === 'g-termek') && tipus !== 'szam') || k === 'probaora') {   // „Volt / Nem volt” választás (a „Nem volt” mindenhova 0-t ír)
       const vn = document.createElement('div'); vn.className = 've-gombok'; vn.dataset.k = k;
-      const nev = cim;   // a mező pontos neve
+      const nev = k === 'probaora' ? 'próbanapos' : cim;   // a mező pontos neve (próbanapos munkaóra: „Volt próbanapos, rögzítem” / „Nem volt próbanapos”)
       vn.innerHTML = '<button type="button" class="ve-volt"><span></span></button><button type="button" class="ve-nem"><span></span></button>';
       vn.querySelector('.ve-volt span:last-child').textContent = 'Volt ' + nev + ', rögzítem';
       vn.querySelector('.ve-nem span:last-child').textContent = 'Nem volt ' + nev;
@@ -10001,6 +10014,12 @@ function egySorIgazit() {   // a munkaóra-feliratok mindig egy sorba férjenek:
     const el = $('m-' + k), sp = el && el.closest('.mezo').querySelector('.mezo-fej > span');
     if (!sp) continue;
     if (!szendvicsE() || el.closest('.mezo').hidden) { sp.classList.remove('egysor'); el.closest('.mezo').classList.remove('egysor-mezo'); sp.style.fontSize = ''; continue; }   // csak szendvicsüzemes boltban
+    if (k !== 'probaora') {   /* a pult és a szendvicsüzem egymás mellett: a felirat legfeljebb 2 sor (ha kell, kisebb betű) */
+      sp.classList.remove('egysor'); el.closest('.mezo').classList.remove('egysor-mezo'); sp.style.fontSize = '';
+      let f = parseFloat(getComputedStyle(sp).fontSize); const lh = () => parseFloat(getComputedStyle(sp).lineHeight) || f * 1.25;
+      while (sp.getBoundingClientRect().height > lh() * 2 + 2 && f > 12) { f -= 0.5; sp.style.fontSize = f + 'px'; }
+      continue;
+    }
     sp.classList.add('egysor'); el.closest('.mezo').classList.add('egysor-mezo'); sp.style.fontSize = '';
     let f = parseFloat(getComputedStyle(sp).fontSize);
     while (sp.scrollWidth > sp.clientWidth + 0.5 && f > 11) { f -= 0.5; sp.style.fontSize = f + 'px'; }
