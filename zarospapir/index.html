@@ -2167,6 +2167,21 @@ html.bill-nyitva .telepito-golyo, html.gorgetve .telepito-golyo, body:has(#nev-p
   .info { font-size: 12.5px; padding: 3px 7px; gap: 2px; }
   .mezo-fej { gap: 6px; }
   .mezo-fej > span { font-size: 15.5px; }
+  /* telefonon minden felugró ablak a teljes képernyőt eltakarja, keskeny margóval */
+  .atkerdes { padding: 0 !important; place-items: stretch !important; overflow: hidden; }
+  .atkerdes > .atkerdes-kartya { width: 100% !important; height: 100dvh; max-height: 100dvh !important; border-radius: 0 !important; border-width: 6px 0 0 0 !important;
+    align-content: start; align-content: safe center; padding: 20px 12px calc(20px + env(safe-area-inset-bottom, 0px)) !important; box-shadow: none; overflow-y: auto; }
+  .valto-ablak .valto-lista .vl-fej { padding-left: 10px; padding-right: 10px; }
+  .valto-ablak .valto-lista .vl-teendo-sor { flex-wrap: nowrap; }   /* „Ennyi kerüljön vissza a kasszába: 40 000 Ft” egy sorban */
+  .valto-ablak .valto-lista .vl-teendo-sor .vl-teendo { font-size: clamp(13px, 3.9vw, 16px); white-space: nowrap; }
+  .valto-ablak .valto-lista .vl-teendo-sor .vl-osszeg b { font-size: clamp(14px, 4.1vw, 17px); }
+  .kv-ablak { padding: 0 !important; place-items: stretch !important; overflow: hidden; }   /* telefonon a figyelmeztető ablakok a teljes képernyőt eltakarják */
+  .kv-ablak .kv-kartya { width: 100% !important; height: 100dvh; max-height: 100dvh; border-radius: 0 !important; border-width: 0 !important; border-top: 6px solid #c2185b !important;
+    align-content: center; padding: 24px 14px calc(24px + env(safe-area-inset-bottom, 0px)) !important; gap: 18px !important; box-shadow: none; }
+  .kv-ablak .kv-ikon { width: 72px; height: 72px; font-size: 42px; }
+  .kv-ablak .kv-kartya h3 { font-size: 26px !important; }
+  .kv-ablak .kv-szoveg { font-size: 19.5px; }
+  .kv-ablak .kv-ok { min-height: 62px; font-size: 20px; }
   .cimlet-ablak { padding: 0 0 var(--billentyu-h, 0px); place-items: stretch; }   /* telefonon a címletezés a teljes képernyőt betölti */
   html.bill-nyitva .cimlet-fej p, html.bill-nyitva .cimlet-lab .parban { display: none; }   /* nyitott billentyűzetnél a címletek kapják a helyet; a „Tovább” gomb a billentyűzet bezárása után jön vissza */
   html.bill-nyitva .cimlet-fej { padding-top: 10px; padding-bottom: 6px; }
@@ -14120,6 +14135,8 @@ $('cimlet-elozo').addEventListener('click', () => {   /* vissza az előző kassz
 $('cimlet-kesz').addEventListener('click', () => {
   const k = cimletKulcs; if (!k) return;
   if (cimletKassza) {   /* kasszánként: elmenti ezt a kasszát, és jön a következő; a végén a teljes pénz a négy kassza együtt */
+    { const bv = boltValto(allapot.bolt), kv = bv.kasszak[cimletKassza[cimletLepes]] || {}, ko = cimletOssz();
+      if (!boltBeall().valtoKiadasbol && +kv.ossz > 0 && ko < +kv.ossz) { kevesKasszaMutat(kasszaRovid(kv.nev), +kv.ossz, ko); return; } }   /* ebben a kasszában nincs meg a váltó: nem lehet továbblépni */
     allapot.cimlet.kasszaKp[cimletKassza[cimletLepes]] = Object.assign({}, cimletDb);
     if (cimletLepes < cimletKassza.length - 1) { cimletLepes++; cimletKasszaMutat(); cimletRajz(); cimletMeretez(); $('cimlet-lista').scrollTop = 0; mentesUtemez(); return; }
     const egyutt = {}; cimletKassza.forEach(i => { const d = allapot.cimlet.kasszaKp[i] || {}; Object.keys(d).forEach(c => { if (+d[c]) egyutt[c] = (egyutt[c] || 0) + (+d[c]); }); });
@@ -14150,6 +14167,7 @@ $('cimlet-kesz').addEventListener('click', () => {
 });
 
 function kevesValtoMutat(valto, ossz, kiadas) {
+  kvCsakKassza = false; document.querySelector('#kv-ablak .kv-megj').textContent = 'A beírt címletek törlődnek, és elölről kezded a számolást.';
   $('kv-szoveg').innerHTML = ''; $('kv-cim').textContent = 'Kevesebb a pénz, mint a váltópénz';
   const p1 = document.createElement('p'); p1.innerHTML = 'A váltópénzed <b></b> összegű.'; p1.querySelector('b').textContent = szamIr(valto) + ' Ft';
   if (kiadas) { p1.innerHTML = 'A kiadás (<b></b>) levonása után is <b></b> váltónak kell maradnia a kasszában.'; p1.querySelectorAll('b')[0].textContent = szamIr(kiadas) + ' Ft'; p1.querySelectorAll('b')[1].textContent = szamIr(valto) + ' Ft'; }
@@ -14157,6 +14175,16 @@ function kevesValtoMutat(valto, ossz, kiadas) {
   const p3 = document.createElement('p'); p3.className = 'kv-kerdes'; p3.textContent = 'Számold át újra a pénzt!';
   $('kv-szoveg').append(p1, p2, p3);
   billRejt(); $('kv-ablak').hidden = false; $('kv-ok').focus();
+}
+let kvCsakKassza = false;   /* a hibaüzenet csak az éppen számolt kasszára vonatkozik: az „újra számolom” csak azt törli */
+function kevesKasszaMutat(nev, valto, ossz) {
+  kevesValtoMutat(valto, ossz); kvCsakKassza = true;
+  $('kv-cim').textContent = 'Ebben a kasszában nincs meg a váltópénz';
+  const p1 = $('kv-szoveg').querySelector('p'); p1.textContent = ''; p1.append('A(z) ');
+  const b0 = document.createElement('b'); b0.textContent = nev; const b1 = document.createElement('b'); b1.textContent = szamIr(valto) + ' Ft';
+  p1.append(b0, ' kassza váltópénze ', b1, '.');
+  $('kv-szoveg').querySelector('.kv-kerdes').textContent = 'Számold át újra ezt a kasszát!';
+  document.querySelector('#kv-ablak .kv-megj').textContent = 'Csak ennek a kasszának a címletei törlődnek, a többi kassza megmarad.';
 }
 function kevesEurMutat(valto, ossz) {   /* euró kassza: kevesebb, mint az euró váltó */
   kevesValtoMutat(valto, ossz);
@@ -14167,7 +14195,8 @@ function kevesEurMutat(valto, ossz) {   /* euró kassza: kevesebb, mint az euró
 }
 $('kv-ok').addEventListener('click', () => {   // újrakezdés: minden beírt címlet törlődik
   $('kv-ablak').hidden = true;
-  if (cimletKassza) { allapot.cimlet.kasszaKp = {}; cimletLepes = 0; cimletKasszaMutat(); mentesUtemez(); }
+  if (kvCsakKassza) kvCsakKassza = false;   // csak ezt a kasszát kell újraszámolni, a korábbiak megmaradnak
+  else if (cimletKassza) { allapot.cimlet.kasszaKp = {}; cimletLepes = 0; cimletKasszaMutat(); mentesUtemez(); }
   cimletDb = {}; cimletRajz(); $('cimlet-lista').scrollTop = 0;
   { const c = $('cimlet-cim'); c.tabIndex = -1; c.focus({ preventScroll: true }); }   /* az alap címletező marad: nem ugrik mezőbe, a billentyűzet csak koppintásra jön fel */
 });
