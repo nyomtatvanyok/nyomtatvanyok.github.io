@@ -6966,7 +6966,8 @@ async function elozoAllasVar() {   /* a papír rajzolása előtt: ha az előző 
 }
 // Lehetetlen esetek (piros, tiltás)
 const SZENDVICS_CIM = { munkaora: 'Pult munkaóra (próbanapossal együtt)', probaora: 'Próbanapos munkaóra összesen (pult + szendvicsüzem)' };   // csak a felületen; a papír fix
-function cimMost(k) { return (entE() && ENT_CIM[k]) || (szendvicsE() && SZENDVICS_CIM[k]) || mezoInfo[k].cim; }
+const FELULET_CIM = { probaora: 'Próbanapos munkaóra összesen' };   // csak a felületen (a papíron továbbra is „Ebből próbanapos munkaóra”)
+function cimMost(k) { return (entE() && ENT_CIM[k]) || (szendvicsE() && SZENDVICS_CIM[k]) || FELULET_CIM[k] || mezoInfo[k].cim; }
 function fagyiE() { return !allapot.bolt || boltBeall().fagyi !== false; }
 function szendvicsE() { return !!allapot.bolt && boltBeall().szendvics; }
 function euroE(bolt) { const b = bolt || allapot.bolt; return !!b && !entE(b) && !!boltBeall(b).euro; }
