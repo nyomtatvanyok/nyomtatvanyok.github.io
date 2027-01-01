@@ -905,6 +905,7 @@ input.cimletes { cursor: pointer; background: var(--feher); }
 .cimlet-lista .cimlet-sor .vezerlo { gap: 3px; }
 .cimlet-lista .cimlet-sor .pm { max-width: 44px !important; }
 .cimlet-lista .cimlet-sor .r { font-size: var(--r-meret, clamp(15px, calc(var(--sor, 42px) * .5), 26px)) !important; overflow: hidden; padding-left: 6px; }   /* a soronkénti összeg a lehető legnagyobb (ha nem fér ki, a gép kisebbíti) */
+.cimlet-ablak.eur .cimlet-lista .cimlet-sor { grid-template-columns: minmax(var(--csz, 0px), 1fr) auto minmax(var(--csz, 84px), 1fr); }   /* euró: a címlet és az összeg oszlopa egyforma széles, így a beíró rész pont középre kerül */
 .cimlet-lista.mer .cimlet-sor { grid-template-columns: max-content auto minmax(84px, 1fr); }
 .cimlet-lab { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px; padding: 4px 16px calc(10px + var(--also-sav)); border-top: 2px solid var(--morzsa); background: var(--liszt); }
 .cimlet-ossz { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 16px; font-weight: 700; line-height: 1.15; }
@@ -14149,6 +14150,7 @@ function cimletNyit(k) {
   cimletKotelezo = valtoGomb; $('cimlet-x').hidden = true;   // az ablakot nem lehet bezárni: csak a lenti gombbal lehet továbblépni
   cimletKassza = k === 'teljesKp' && valtoGomb ? kasszankentSor() : null; $('cimlet-elozo').hidden = true; $('cimlet-lepes').hidden = true;
   $('cimlet-segit').hidden = false;
+  $('cimlet-cim').closest('.cimlet-ablak').classList.toggle('eur', k === 'teljesEur');   /* euró kassza: a beíró rész (− db +) középen */
   $('cimlet-segit').innerHTML = k === 'teljesEur' ? 'Írd be, <b>hány darab</b> van az egyes euró pénzekből.' : 'Írd be, <b>hány darab</b> van az egyes pénzekből.';
   if (cimletKassza) { cimletLepes = 0; if (!allapot.cimlet.kasszaKp || !kasszaKpRendben(allapot.cimlet.teljesKp)) allapot.cimlet.kasszaKp = {}; cimletKasszaMutat(); }
   cimletRajz();
