@@ -1833,9 +1833,8 @@ html.vezeto-mod .telepito-golyo, html.szerk-mod .telepito-golyo { display: none 
 .nev-alairas .alairas-doboz img { max-height: 64px; }
 .nev-alairas .alairas-gombok { flex-direction: column; gap: 6px; }
 .nev-alairas .alairas-gombok button { flex: none; min-height: 44px; font-size: 15px; }
-.nev-alairas #nev-gomb.ures-valasztas #nev-felirat { white-space: nowrap; overflow-wrap: normal; text-overflow: clip; font-size: clamp(14px, 3.75vw, 16px); letter-spacing: -.015em; }   /* „Válaszd ki a neved” egy sorban */
+.nev-alairas #nev-gomb.ures-valasztas #nev-felirat { white-space: normal; overflow-wrap: normal; text-overflow: clip; overflow: visible; font-size: 16px; line-height: 1.25; }   /* „Kattints ide, és válaszd ki” két sorban, mint az aláírásnál */
 .nev-alairas #nev-gomb.ures-valasztas { padding-left: 10px; padding-right: 6px; gap: 4px; }
-@media (max-width: 379px) { .nev-alairas { grid-template-columns: minmax(0, 1fr); } .nev-alairas #nev-gomb, .nev-alairas .alairas-doboz { min-height: 60px; } }   /* nagyon keskeny telefonon a név és az aláírás egymás alatt, hogy a felirat kiférjen */
 .alairas-doboz { width: 100%; max-width: 560px; min-height: 120px; display: grid; place-items: center; padding: 10px; background: var(--feher);
   border: 3px dashed var(--morzsa); border-radius: 14px; color: var(--ures); font-size: 21px; font-weight: 700; }
 .alairas-doboz:hover { border-color: var(--gomb); }
@@ -6152,7 +6151,7 @@ const MEZOK = {
     ['=borravalo', 'E18', 'Borravaló', 'ft', 'Automata kiszámolás: a borítékba tett pénz − a várt készpénz, 5 Ft-ra kerekítve'],
     ['=boritekEur', '', 'Ennyi euró kerül a borítékba', 'eur', 'Automata kiszámolás: teljes leszámolt euró − euró váltó. Ez kerül a zárós papírra.'],
     ['=borravaloEur', '', 'Borravaló (€)', 'eur', 'Automata kiszámolás: a borítékba tett euró − euró forgalom'],
-    ['nev', 'E37', 'Kitöltő neve (válaszd ki)', 'szoveg']
+    ['nev', 'E37', 'Kitöltő neve', 'szoveg']
   ]
 };
 const ME = { ft: 'Ft', db: 'db', ora: 'óra', eur: '€', szam: '', szoveg: '' };
@@ -6375,7 +6374,7 @@ for (const [csoport, lista] of Object.entries(MEZOK)) {
     if (k === 'nev') {   // név: legördülő lista a bolt dolgozóival + „Új dolgozó” kézi beírással
       const kv = document.createElement('div'); kv.className = 'kereso nev-valaszto'; kv.id = 'nev-valaszto';
       kv.innerHTML = '<button type="button" class="kereso-gomb ures-valasztas" id="nev-gomb" aria-haspopup="listbox" aria-expanded="false">'
-        + '<span id="nev-felirat">Válaszd ki a neved</span>'
+        + '<span id="nev-felirat">Kattints ide, és válaszd ki</span>'
         + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'
         + '<div class="kereso-panel" id="nev-panel" hidden><div class="kereso-mezo" id="nev-kereso-mezo">'
         + '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
@@ -9224,7 +9223,7 @@ function nevValasztoFrissit() {
   $('m-nev').closest('.mezo').querySelector('.bemenet').hidden = !nevKezi;
   const g = $('nev-gomb');
   g.classList.toggle('ures-valasztas', !n && !nevKezi);
-  $('nev-felirat').textContent = nevKezi ? 'Új vagyok – írd be lent a neved' : (n || 'Válaszd ki a neved');
+  $('nev-felirat').textContent = nevKezi ? 'Új vagyok – írd be lent a neved' : (n || 'Kattints ide, és válaszd ki');
 }
 function nevListaRajz() {
   const q = ekezetNelkul($('nev-kereso').value.trim()), lista = allapot.bolt ? boltBeall().dolgozok : [];
