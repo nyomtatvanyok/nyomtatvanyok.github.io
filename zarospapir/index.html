@@ -896,11 +896,12 @@ input.cimletes { cursor: pointer; background: var(--feher); }
 .cimlet-lista .cimlet-sor.csik { background: #f3ebde; }
 .cimlet-lista .cimlet-csoport { border-top: 2.5px solid #c9a97f; margin: 2px 0; }
 .cimlet-lista .cimlet-sor .r { font-size: clamp(15px, calc(var(--sor, 42px) * .36), 23px); }
-.cimlet-lista .cimlet-sor .vezerlo input { width: min(82px, calc(var(--sor, 42px) * 1.5)); padding-left: 2px; padding-right: 2px; }   /* 4 számjegy is beférjen */
+.cimlet-lista .cimlet-sor .vezerlo input { width: min(72px, calc(var(--sor, 42px) * 1.35)); padding-left: 2px; padding-right: 2px; }   /* 4 számjegy is beférjen */
 .cimlet-lista .cimlet-sor { grid-template-columns: var(--csz, minmax(0,1fr)) auto minmax(84px, 1fr); }   /* a címlet oszlopa csak a leghosszabb címletnyi: a beíró rész közelebb kerül */
-.cimlet-lista .cimlet-sor { column-gap: 6px; }
-.cimlet-lista .cimlet-sor .pm { max-width: 50px !important; }
-.cimlet-lista .cimlet-sor .r { font-size: clamp(13px, 3.7vw, 17px) !important; }
+.cimlet-lista .cimlet-sor { column-gap: 5px; }
+.cimlet-lista .cimlet-sor .vezerlo { gap: 3px; }
+.cimlet-lista .cimlet-sor .pm { max-width: 44px !important; }
+.cimlet-lista .cimlet-sor .r { font-size: var(--r-meret, clamp(15px, calc(var(--sor, 42px) * .5), 26px)) !important; overflow: hidden; padding-left: 6px; }   /* a soronkénti összeg a lehető legnagyobb (ha nem fér ki, a gép kisebbíti) */
 .cimlet-lista.mer .cimlet-sor { grid-template-columns: max-content auto minmax(84px, 1fr); }
 .cimlet-lab { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px; padding: 4px 16px calc(10px + var(--also-sav)); border-top: 2px solid var(--morzsa); background: var(--liszt); }
 .cimlet-ossz { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 16px; font-weight: 700; line-height: 1.15; }
@@ -14005,6 +14006,12 @@ let cimletKulcs = null, cimletDb = {}, cimletElozo = null;
 function cimletLista() { return cimletKulcs === 'teljesEur' ? CIMLETEK_EUR : CIMLETEK; }
 function cimletPenz(n) { return cimletKulcs === 'teljesEur' ? eurIr(n) + ' €' : szamIr(n) + ' Ft'; }
 function cimletOssz() { return Math.round(cimletLista().reduce((a, [c]) => a + c * (cimletDb[c] || 0), 0) * 100) / 100; }
+function cimletOsszIllesz() {   /* a jobb oldali összegek egyforma méretűek, és akkorák, amekkora a leghosszabb mellett is kifér */
+  const l = $('cimlet-lista'); if (!l) return; const rr = [...l.querySelectorAll('.cimlet-sor .r')]; if (!rr.length) return;
+  l.style.removeProperty('--r-meret'); let f = Infinity;
+  rr.forEach(el => { const w = el.clientWidth; if (!w) return; const a = parseFloat(getComputedStyle(el).fontSize); f = Math.min(f, el.scrollWidth > w ? a * w / el.scrollWidth : a); });
+  if (isFinite(f)) l.style.setProperty('--r-meret', Math.max(11, Math.floor(f * 10) / 10) + 'px');
+}
 function cimletRajz() {
   const ul = $('cimlet-lista'); ul.textContent = '';
   let elozoFajta = '', csik = 0;
@@ -14029,7 +14036,7 @@ function cimletRajz() {
       if (document.activeElement !== db) db.value = n ? String(n) : '';
       db.placeholder = '0';
       minusz.disabled = !n;
-      resz.textContent = cimletPenz(Math.round(n * c * 100) / 100); resz.classList.toggle('van', n > 0);
+      resz.textContent = cimletPenz(Math.round(n * c * 100) / 100); resz.classList.toggle('van', n > 0); cimletOsszIllesz();
       $('cimlet-ossz').textContent = cimletPenz(cimletOssz());
     };
     minusz.addEventListener('click', () => { cimletDb[c] = Math.max(0, (cimletDb[c] || 0) - 1); frissSor(); });
@@ -14041,6 +14048,7 @@ function cimletRajz() {
     frissSor();
   });
   $('cimlet-ossz').textContent = cimletPenz(cimletOssz());
+  requestAnimationFrame(cimletOsszIllesz);
 }
 function cimletMeretez() {   // a sorok magassága úgy, hogy (billentyűzet nélkül) mind a 12 címlet egyszerre, a lehető legnagyobban látszódjon
   const ab = $('cimlet-ablak'); if (ab.hidden) return;
@@ -14057,6 +14065,7 @@ function cimletMeretez() {   // a sorok magassága úgy, hogy (billentyűzet né
   lista.style.removeProperty('--csz'); lista.classList.add('mer');   /* a leghosszabb címlet szélessége lesz a címlet oszlopa */
   let csz = 0; sorok.forEach(x => { const c = x.querySelector('.c'); if (c) csz = Math.max(csz, c.getBoundingClientRect().width); });
   lista.classList.remove('mer'); if (csz) lista.style.setProperty('--csz', Math.ceil(csz + 2) + 'px');
+  cimletOsszIllesz();
   if (nyit) html.classList.add('bill-nyitva'); if (bh) html.style.setProperty('--billentyu-h', bh);
 }
 addEventListener('resize', () => { if (!document.documentElement.classList.contains('bill-nyitva')) cimletMeretez(); });
