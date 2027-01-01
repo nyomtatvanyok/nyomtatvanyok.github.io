@@ -861,7 +861,7 @@ textarea:focus-visible { outline: 3px solid var(--gomb); outline-offset: 2px; }
 /* címletszámláló */
 input.cimletes { cursor: pointer; background: var(--feher); }
 .cimlet-ablak { position: fixed; inset: 0; z-index: 85; display: grid; place-items: center; padding: 16px; background: rgba(74,40,16,.35); }
-.cimlet-kartya { position: relative; width: min(600px, 100%); max-height: calc(100dvh - 32px); display: grid; grid-template-rows: auto 1fr auto; grid-template-columns: minmax(0, 1fr);
+.cimlet-kartya { position: relative; width: min(600px, 100%); max-height: calc(100dvh - 32px); display: grid; grid-template-rows: auto minmax(0, 1fr) auto; grid-template-columns: minmax(0, 1fr);
   background: var(--feher); border: 4px solid var(--barna); border-radius: 16px; box-shadow: 0 18px 50px rgba(74,40,16,.25); overflow: hidden; }
 .cimlet-fej { padding: 12px 16px 8px 16px; display: grid; gap: 4px; border-bottom: 2px solid var(--morzsa); }
 .cimlet-fej h3 { margin: 0; padding-right: 60px; font-size: clamp(17px, calc((100vw - 112px) * .085), 24px); line-height: 1.2; color: var(--barna); }
@@ -885,14 +885,16 @@ input.cimletes { cursor: pointer; background: var(--feher); }
 .cimlet-sor .vezerlo input { width: 56px; height: 38px; min-height: 38px; padding: 2px 4px; font-size: 18px; }
 .cimlet-lista .cimlet-sor { min-height: var(--sor, 42px); padding-top: 0; padding-bottom: 0; }
 .cimlet-lista .cimlet-sor .pm, .cimlet-lista .cimlet-sor .vezerlo input { height: calc(var(--sor, 42px) - 6px); min-height: 0; }
-.cimlet-lista .cimlet-sor .pm { width: calc(var(--sor, 42px) - 2px); max-width: 46px; font-size: calc(var(--sor, 42px) * .55); }
-.cimlet-lista .cimlet-sor .vezerlo input { font-size: clamp(19px, calc(var(--sor, 42px) * .52), 25px); }
-.cimlet-lista .cimlet-sor .c { font-size: clamp(18px, calc(var(--sor, 42px) * .52), 26px); -webkit-text-stroke: .6px currentColor; }
+.cimlet-lista .cimlet-sor .pm { width: calc(var(--sor, 42px) - 2px); max-width: 62px; font-size: min(calc(var(--sor, 42px) * .55), 32px); }
+.cimlet-lista .cimlet-sor .vezerlo input { font-size: clamp(19px, calc(var(--sor, 42px) * .5), 32px); }
+.cimlet-lista .cimlet-sor .c { font-size: clamp(18px, calc(var(--sor, 42px) * .5), 32px); -webkit-text-stroke: .6px currentColor; }
 .cimlet-lista .cimlet-sor { border-bottom: 1.5px solid #e6d5bc; border-radius: 0; }
 .cimlet-lista .cimlet-sor:last-child { border-bottom: 0; }
 .cimlet-lista .cimlet-sor.csik { background: #f3ebde; }
 .cimlet-lista .cimlet-csoport { border-top: 2.5px solid #c9a97f; margin: 2px 0; }
-.cimlet-lista .cimlet-sor .r { font-size: clamp(15px, calc(var(--sor, 42px) * .4), 19px); }
+.cimlet-lista .cimlet-sor .r { font-size: clamp(15px, calc(var(--sor, 42px) * .36), 23px); }
+.cimlet-lista .cimlet-sor .vezerlo input { width: min(72px, calc(var(--sor, 42px) * 1.05)); }
+.cimlet-lista .cimlet-sor { grid-template-columns: minmax(0,1fr) auto minmax(84px, auto); }
 .cimlet-lab { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px; padding: 4px 16px calc(10px + var(--also-sav)); border-top: 2px solid var(--morzsa); background: var(--liszt); }
 .cimlet-ossz { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 16px; font-weight: 700; line-height: 1.15; }
 .cimlet-ossz small.cimlet-auto { display: block; font: 700 11px/1.2 var(--szoveg); color: var(--auto-szoveg, #8a6a4e); opacity: .85; }
@@ -2165,19 +2167,21 @@ html.bill-nyitva .telepito-golyo, html.gorgetve .telepito-golyo, body:has(#nev-p
   .info { font-size: 12.5px; padding: 3px 7px; gap: 2px; }
   .mezo-fej { gap: 6px; }
   .mezo-fej > span { font-size: 15.5px; }
-  .cimlet-ablak { padding: 0 8px calc(8px + var(--billentyu-h, 0px)); place-items: end stretch; }   /* telefonon is körben keretes, lebegő ablak */
+  .cimlet-ablak { padding: 0 0 var(--billentyu-h, 0px); place-items: stretch; }   /* telefonon a címletezés a teljes képernyőt betölti */
   html.bill-nyitva .cimlet-fej p, html.bill-nyitva .cimlet-lab .parban { display: none; }   /* nyitott billentyűzetnél a címletek kapják a helyet; a „Tovább” gomb a billentyűzet bezárása után jön vissza */
   html.bill-nyitva .cimlet-fej { padding-top: 10px; padding-bottom: 6px; }
   html.bill-nyitva .cimlet-fej h3 { font-size: clamp(17px, calc((100vw - 112px) * .085), 20px); }
   html.bill-nyitva .cimlet-lab { padding-top: 8px; padding-bottom: 8px; }
-  .cimlet-kartya { width: 100%; max-height: calc(100dvh - 16px - var(--billentyu-h, 0px)); border-radius: 16px; }
+  .cimlet-kartya { width: 100%; height: calc(100dvh - var(--billentyu-h, 0px)); max-height: calc(100dvh - var(--billentyu-h, 0px)); border-radius: 0; border-left: 0; border-right: 0; }
   .cimlet-fej { padding: 10px 14px 6px; gap: 2px; }
+  .cimlet-lab { padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }   /* teljes képernyőn a „Tovább” gomb a lap legalján: nem hagyunk alatta üres sávot */
   .cimlet-fej h3 { font-size: clamp(17px, calc((100vw - 112px) * .075), 22px); }
   .cimlet-lepes { margin-top: 2px; font-size: .88em; }
   .vezerlo { justify-content: space-between; }
   .vezerlo input { flex: 1; width: auto; }
   .pm { width: 60px; height: 56px; }
-  .cimlet-lista { padding: 4px 6px; }
+  .cimlet-lista { padding: 4px 6px; display: flex; flex-direction: column; }
+  .cimlet-lista > * { flex: 1 0 auto; }   /* a maradék helyet a sorok egyenlően kitöltik, alul nincs üres rész */
   .cimlet-sor .vezerlo input { flex: none; width: 52px; }
   .cimlet-sor .pm { width: 40px; height: 38px; }
   @media (max-width: 370px) { .cimlet-sor { gap: 6px; padding: 4px 6px; grid-template-columns: minmax(0,1fr) auto 70px; } .cimlet-sor .c { font-size: 16px; } .cimlet-sor .c small { font-size: 12px; } .cimlet-sor .r { font-size: 14px; } .cimlet-sor .pm { width: 36px; } .cimlet-sor .vezerlo input { width: 46px; } }
@@ -14018,13 +14022,13 @@ function cimletMeretez() {   // a sorok magassága úgy, hogy (billentyűzet né
   const html = document.documentElement, nyit = html.classList.contains('bill-nyitva'), bh = html.style.getPropertyValue('--billentyu-h');
   if (nyit) html.classList.remove('bill-nyitva'); if (bh) html.style.removeProperty('--billentyu-h');
   const kartya = ab.querySelector('.cimlet-kartya'), lista = $('cimlet-lista'), sorok = lista.querySelectorAll('.cimlet-sor');
-  lista.style.setProperty('--sor', '40px');
+  lista.style.setProperty('--sor', '40px'); kartya.style.height = 'auto'; kartya.style.alignSelf = 'start';   /* méréshez a kártya a tartalmához igazodik (telefonon egyébként teljes képernyős) */
   const maxH = parseFloat(getComputedStyle(kartya).maxHeight) || innerHeight * 0.94;
   const fix = kartya.offsetHeight - lista.offsetHeight;
   let sorOssz = 0; sorok.forEach(x => { sorOssz += x.offsetHeight; });
   const egyeb = lista.scrollHeight - sorOssz;
-  const h = Math.max(34, Math.min(64, Math.floor((maxH - fix - egyeb - 10) / sorok.length)));
-  lista.style.setProperty('--sor', h + 'px');
+  const h = Math.max(34, Math.min(84, Math.floor((maxH - fix - egyeb - 10) / sorok.length)));
+  lista.style.setProperty('--sor', h + 'px'); kartya.style.height = ''; kartya.style.alignSelf = '';
   if (nyit) html.classList.add('bill-nyitva'); if (bh) html.style.setProperty('--billentyu-h', bh);
 }
 addEventListener('resize', () => { if (!document.documentElement.classList.contains('bill-nyitva')) cimletMeretez(); });
