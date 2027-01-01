@@ -14935,7 +14935,7 @@ try {
    és a Vezetői belépés; belépve a redőny felmegy, kilépéskor visszaereszkedik. 01.02. 00:00-kor magától kinyit, nyitott lapon is. */
 (function () {
   const NYIT = Date.parse('2027-01-02T00:00:00+01:00');
-  if (Date.now() >= NYIT) return;
+  if (Date.now() >= NYIT || true) return;   /* 2027.01.01.: a program korábban kinyitott, a redőny kikapcsolva */
   const st = document.createElement('style');
   st.textContent = 'html.redony-le, html.redony-le body { overflow: hidden !important; }'
     + '.redony { position: fixed; left: 0; right: 0; bottom: 0; z-index: 87; overflow: hidden; pointer-events: auto; }'
