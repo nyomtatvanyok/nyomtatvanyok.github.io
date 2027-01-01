@@ -14044,7 +14044,7 @@ function cimletNyit(k) {
   cimletKotelezo = valtoGomb; $('cimlet-x').hidden = true;   // az ablakot nem lehet bezárni: csak a lenti gombbal lehet továbblépni
   cimletKassza = k === 'teljesKp' && valtoGomb ? kasszankentSor() : null; $('cimlet-elozo').hidden = true; $('cimlet-lepes').hidden = true;
   $('cimlet-segit').hidden = false;
-  $('cimlet-segit').innerHTML = k === 'teljesEur' ? `Írd be, <b>hány darab</b> van az egyes euró pénzekből. A ${eurIr(euroValto())} € váltót a gép levonja.` : 'Írd be, <b>hány darab</b> van az egyes pénzekből.';
+  $('cimlet-segit').innerHTML = k === 'teljesEur' ? 'Írd be, <b>hány darab</b> van az egyes euró pénzekből.' : 'Írd be, <b>hány darab</b> van az egyes pénzekből.';
   if (cimletKassza) { cimletLepes = 0; if (!allapot.cimlet.kasszaKp || !kasszaKpRendben(allapot.cimlet.teljesKp)) allapot.cimlet.kasszaKp = {}; cimletKasszaMutat(); }
   cimletRajz();
   $('cimlet-ablak').hidden = false; cimletMeretez(); requestAnimationFrame(cimletMeretez); if (document.fonts) document.fonts.ready.then(cimletMeretez);
