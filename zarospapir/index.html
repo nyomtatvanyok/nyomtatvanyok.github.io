@@ -92,6 +92,9 @@ h1 { margin: 0; font: 800 clamp(24px, 4vw, 34px)/1.15 var(--cim); color: var(--b
 .lepes > label:has(> .szam) .szam, .lepes > h2:has(> .szam) .szam, .elonezet-fej > h2:has(> .szam) .szam { flex: none; vertical-align: 0; }
 .szam { display: inline-grid; place-items: center; width: 34px; height: 34px; margin-right: 10px; border-radius: 50%;
   background: var(--barna); color: var(--feher); font-size: 19px; vertical-align: 2px; }
+/* a felületen (és a felugró ablakokban) nem lehet szöveget kijelölni; a beírható mezőkben igen */
+html, body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+input, textarea, select, [contenteditable], [contenteditable] * { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
 .lepes.letiltva { opacity: .45; filter: grayscale(1); pointer-events: none; user-select: none; }
 .tipp { margin: 0; font-size: 17px; line-height: 1.3; color: var(--tipp); }
 ul.tipp, ol.tipp { padding-left: 22px; display: grid; gap: 2px; }
@@ -1157,6 +1160,7 @@ html.bill-nyitva .kezelo-kartya.ku-mod .ku-gorgo { overflow: visible; }
 .ku-elem.nyitva .ku-elem-gombok { display: flex; }
 .ku-elem-gombok .ceruza, .ku-elem-gombok .kuka { display: inline-grid; }
 .kezelo-lista li.ku-elem:not(.nyitva) .ku-elem-fej { grid-template-areas: "nev nev nyil" "poz poz nyil"; }
+.ik.ik-alair { width: 1.5em; height: 1.5em; vertical-align: -0.38em; margin: -.3em .35em -.3em 0; }   /* aláírás: toll és aláírás-vonal */
 .ik { width: 1.15em; height: 1.15em; vertical-align: -0.2em; margin-right: .4em; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 .ku-elem-fej .ki { flex: 1 1 auto; min-width: 0; text-align: left; background: none; border: 0; padding: 4px 0; font: inherit; color: inherit; cursor: pointer; }
 .ku-elem-fej .ki span { display: block; }
@@ -2699,7 +2703,7 @@ window.ceruzaLap = function (keret) {
           <div class="mezo-fej"><span>Aláírás rögzítése</span><span data-info="alairas" data-cim="Aláírás"></span></div>
           <button type="button" class="alairas-doboz" id="alairas-doboz" aria-haspopup="dialog">
             <img id="alairas-kep" alt="Az aláírásod" hidden>
-            <span id="alairas-ures"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4zM13.5 6.5l4 4"/></svg>Kattints ide, és írd alá</span>
+            <span id="alairas-ures"><svg class="ik ik-alair" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.2 3.6a2.2 2.2 0 0 1 3.1 3.1L9.6 15.4 5.5 16.5l1.1-4.1z"/><path d="M13.4 5.4l3.1 3.1"/><path d="M3 21c1.6-1.5 3.1-1.5 4.2 0s2.7 1.5 4.2 0 2.7-1.5 4.2 0 2.6 1.5 4.4 0" stroke-width="1.9"/></svg>Kattints ide, és írd alá</span>
           </button>
           <div class="alairas-gombok" id="alairas-gombok" hidden>
             <button type="button" class="gomb-2" id="alairas-ujrair"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4zM13.5 6.5l4 4"/></svg>Újra aláírom</button>
@@ -3211,9 +3215,9 @@ window.ceruzaLap = function (keret) {
   <div class="atkerdes-kartya uv-kartya">
     <span class="uv-nagy-ikon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.3-4.9M4 4v4.5h4.5M4 13a8 8 0 0 0 14.3 4.9M20 20v-4.5h-4.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
     <h3 id="uv-cim">Frissült az alkalmazás!</h3>
-    <p class="uv-le">Új változat érhető el. Kattints a <b>Frissítés most</b> gombra.</p>
+    <p class="uv-le">Új változat érhető el. Kattints az <b>Alkalmazás frissítése</b> gombra.</p>
     <p class="uv-megj" id="uv-megj">A beírt adatok nem vesznek el: frissítés után folytathatod a zárást ott, ahol abbahagytad.</p>
-    <button type="button" class="uv-most" id="uv-most">Frissítés most</button>
+    <button type="button" class="uv-most" id="uv-most">Alkalmazás frissítése</button>
   </div>
 </div>
 <div class="uj-valtozat" id="uj-valtozat" hidden role="status">
@@ -8990,7 +8994,7 @@ async function valtozatOr() {
   }
   if (ujValtozat) {
     try { ujValtozatJelez(); } catch (e) {}
-    const e = new Error('Közben új változat jött ki, ezért ez a mentés nem ment el. Nyomd meg a „Frissítés most” gombot, utána csináld újra.'); e.code = 'UJ_VALTOZAT'; throw e;
+    const e = new Error('Közben új változat jött ki, ezért ez a mentés nem ment el. Nyomd meg az „Alkalmazás frissítése” gombot, utána csináld újra.'); e.code = 'UJ_VALTOZAT'; throw e;
   }
 }
 function gasHivas(action, payload) {
@@ -10613,7 +10617,7 @@ $('qrn-nyomtat').addEventListener('click', async () => {
 /* ---------- Kategória (lépés) leírások: alapszöveg + a szerkesztő által mentett változat („kategoria-leirasok”, minden boltra) ---------- */
 const KAT_KULCS = 'kategoria-leirasok';
 const KAT_ALAP = {
-  'g-kassza': 'Kattints a mezőre, és számold le <b>címletenként</b> az összes készpénzt.',
+  'g-kassza': '',   // a készpénznél nincs leírás (a címletező ablak maga vezet végig)
   'g-nav': 'Vedd elő a <b>NAV-os pénztárgép napi zárás blokkját</b>, és arról írd be.',
   'g-rk': 'Vedd elő a <b>kártyaterminál zárását</b> és az <b>R_keeper napi jelentését</b>.',
   'g-rk-ent': 'Vedd elő a <b>kártyaterminál zárását</b> és az <b>Enterprise POS napi jelentését</b>.',
@@ -14361,7 +14365,15 @@ function onFrissitesElott() {   // a kiválasztott dátum az automatikus frissí
   try { sessionStorage.setItem('zarospapir:datum', JSON.stringify({ datum: allapot.datum, bolt: allapot.bolt, ido: Date.now() })); } catch (e) {}
 }
 function vanBeirtAdat() { return kpFolyamatban() || Object.values(allapot.ertek || {}).some(v => String(v || '').trim()) || (allapot.kiadas || []).length > 0 || !!allapot.alairas; }
-function ujCim(v) { const u = new URL(location.href); u.searchParams.set('v', v); return u.toString(); }
+function ujCim(v) { const u = new URL(location.href); u.searchParams.set('v', v); u.searchParams.set('f', Date.now().toString(36)); return u.toString(); }   /* minden frissítés egyedi címet kap: a tárhely biztosan a friss változatot adja */
+function frissitesKorlat(v) {   /* körbe-frissítés ellen: ha ugyanarra a változatra 2 percen belül már 3× frissített, és mégis a régi jön, nem próbálja újra */
+  try {
+    const k = 'zarospapir:frissites', m = JSON.parse(sessionStorage.getItem(k) || 'null'), most = Date.now();
+    const db = m && m.v === v && most - m.ido < 120000 ? m.db + 1 : 1;
+    sessionStorage.setItem(k, JSON.stringify({ v, db, ido: m && m.v === v && db > 1 ? m.ido : most }));
+    return db <= 3;
+  } catch (e) { return true; }
+}
 function nyitottAblak() {
   return ['valto-ablak', 'sugo-ablak', 'cimlet-ablak', 'alairas-ablak', 'atkerdes', 'belepo-ablak', 'kezelo-ablak', 'kesz-oldal', 'bolt-ablak', 'keplet-ablak', 'boltok-ablak', 'kat-ablak', 'qr-ablak', 'elso-ablak', 'fontos-ablak', 'tz-ablak'].some(id => $(id) && !$(id).hidden);
 }
@@ -14378,12 +14390,12 @@ async function valtozatEllenoriz(elso) {
     ujValtozat = m[1];
     // A fő oldal magától frissül, ha még nincs beírt adat (a bolt és a dátum választása nem számít, azok megmaradnak).
     // Ha már van beírt szám, kiadás vagy aláírás, nem frissül: ekkor jelenik meg a „Frissítés” kártya.
-    if (elso || (!nyitottAblak() && !vanBeirtAdat())) { onFrissitesElott(); location.replace(ujCim(ujValtozat)); }
+    if (elso || (!nyitottAblak() && !vanBeirtAdat())) { if (!frissitesKorlat(ujValtozat)) { ujValtozat = null; return; } onFrissitesElott(); location.replace(ujCim(ujValtozat)); }
     else ujValtozatJelez();   // feltűnő, középen felugró ablak
   } catch (e) { /* offline: marad a mostani */ }
   finally { ellenorzesFut = false; }
 }
-// Új változat: középen felugró, feltűnő ablak; csak a „Frissítés most” gombbal zárható be (a beírt adatok megmaradnak).
+// Új változat: középen felugró, feltűnő ablak; csak az „Alkalmazás frissítése” gombbal zárható be (a beírt adatok megmaradnak).
 let uvHalasztva = 0;
 function ujValtozatJelez() {   // csak a középen felugró ablak (a régi felső kártya nem jelenik meg)
   if (!$('uv-ablak').hidden) return;   // minden más ablak fölött jelenik meg: régi változattal nem lehet tovább dolgozni
@@ -14395,8 +14407,21 @@ function ujValtozatFrissit() {
   try { if (vanBeirtAdat() && allapot.bolt && !TESZT && !szerkMod) { mentesMost(); mentoIr(); } } catch (e) {}   // a beírt adatok megmaradnak: frissítés után folytatható
   onFrissitesElott(); location.replace(ujCim(ujValtozat || Date.now()));
 }
-$('uv-most').addEventListener('click', ujValtozatFrissit);
-$('uv-ablak').addEventListener('keydown', e => { if (e.key === 'Escape') e.preventDefault(); });   // csak a „Frissítés most” gombbal zárható be
+async function ujValtozatToltve() {   /* „Alkalmazás frissítése”: töltő felület, előre letölti az új változatot, utána újraindít */
+  const g = $('uv-most'); if (g.disabled) return; g.disabled = true;
+  $('uv-ablak').hidden = true; betoltoMutat('Alkalmazás frissítése'); merfold(85);
+  try {
+    const u = new URL(location.href); u.searchParams.set('_', Date.now());
+    const ac = typeof AbortController === 'function' ? new AbortController() : null; const t = setTimeout(() => ac && ac.abort(), 8000);
+    const v = await fetch(u.toString(), { cache: 'no-store', signal: ac ? ac.signal : undefined }); clearTimeout(t);
+    if (v.ok) { const m = /const VALTOZAT = '(\d{14})'/.exec(await v.text()); if (m && m[1] !== VALTOZAT) ujValtozat = m[1]; }
+  } catch (e) {}
+  clearInterval(kuszIdozito); szazalek(100); $('betolto-szoveg').textContent = 'Újraindítás';
+  setTimeout(() => { try { location.reload(); } catch (e) {} }, 6000);   /* ha a böngésző nem váltana lapot, magától újratölt */
+  ujValtozatFrissit();
+}
+$('uv-most').addEventListener('click', ujValtozatToltve);
+$('uv-ablak').addEventListener('keydown', e => { if (e.key === 'Escape') e.preventDefault(); });   // csak az „Alkalmazás frissítése” gombbal zárható be
 $('uj-valtozat-gomb').addEventListener('click', ujValtozatFrissit);
 valtozatEllenoriz(true);
 // az oldal alján: melyik változat fut, és kézi frissítés-keresés
