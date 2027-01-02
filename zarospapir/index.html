@@ -2323,6 +2323,7 @@ html.bill-nyitva .telepito-golyo, html.gorgetve .telepito-golyo, body:has(#nev-p
 /* a felső rész (cím, magyarázat, új terület) rögzített, csak a területek listája görög */
 .kotelezo-jel ul li{white-space:nowrap;font-size:clamp(13px,4.3vw,18px)}
 .mezo.ve-var > .reszek, .mezo.ve-var > .ossz-cim, .mezo.ve-var > .bemenet{display:none !important}
+.vn-kassza-kartya .vn-kg .vn-tabla tr > :first-child{width:62%;white-space:nowrap}
 .mezo:not(.ve-var) > .ve-gombok{display:none}
 .terminal.ve-var > .resz{display:none !important}
 .terminal:not(.ve-var) > .ve-gombok{display:none}
@@ -10038,7 +10039,7 @@ function kgAblakNyit(inp) {
 function kgAblakZar() { $('kg-ablak').hidden = true; try { billRejt(); } catch (e) {} }
 KG_MEZOK.forEach(k => $('kg-' + k).addEventListener('input', e => { tagolva(e.target); $('kg-hiba').hidden = true; kgSzamol(); }));
 $('kg-vissza').addEventListener('click', () => {   /* vissza az előző géphez: a már beírt számok megmaradnak */
-  const i = kgIndex(kgCel); allapot.kgAuto = allapot.kgAuto || {}; allapot.kgAuto[i] = {}; KG_MEZOK.forEach(k => { allapot.kgAuto[i][k] = kgSzam(k); });
+  const i = kgIndex(kgCel); allapot.kgAuto = allapot.kgAuto || {}; allapot.kgAuto[i] = { nev: kgGepNev(i) }; KG_MEZOK.forEach(k => { allapot.kgAuto[i][k] = kgSzam(k); });
   const v = kgSzamol(); if (v != null && v >= 0) { kgCel.value = tagolSzoveg(String(v)); kgCel.dispatchEvent(new Event('input', { bubbles: true })); }
   mentesUtemez(); const el = kgCelMezok()[i - 1]; if (el) kgAblakNyit(el);
 });
@@ -10046,7 +10047,7 @@ $('kg-ok').addEventListener('click', () => {
   const v = kgSzamol(), h = $('kg-hiba');
   if (v == null) { h.textContent = 'Minden mezőt ki kell tölteni. Ha valamelyikből nem volt, írj be 0-t.'; h.hidden = false; return; }
   if (v < 0) { h.textContent = 'A levonandók összege nem lehet több, mint a Total Cups. Ellenőrizd a számokat.'; h.hidden = false; return; }
-  const i = kgIndex(kgCel); allapot.kgAuto = allapot.kgAuto || {}; allapot.kgAuto[i] = {}; KG_MEZOK.forEach(k => { allapot.kgAuto[i][k] = kgSzam(k); });
+  const i = kgIndex(kgCel); allapot.kgAuto = allapot.kgAuto || {}; allapot.kgAuto[i] = { nev: kgGepNev(i) }; KG_MEZOK.forEach(k => { allapot.kgAuto[i][k] = kgSzam(k); });
   const cel = kgCel;
   cel.value = tagolSzoveg(String(v)); cel.dispatchEvent(new Event('input', { bubbles: true })); cel.dispatchEvent(new Event('blur'));
   mentesUtemez(); kgInditoRajz();
@@ -13994,6 +13995,33 @@ async function vfReszlet(z, ablakban) {
     });
     blokk(cs.cim).appendChild(r);
   });
+  /* automata kávégép: gépenként a kijelzőről beírt számok (Total Cups és a levont, nem kávé tételek) */
+  { const kg = a.urlap && a.urlap.kgAuto;
+    const gepek = kg && typeof kg === 'object' ? Object.keys(kg).filter(i => kg[i] && KG_MEZOK.some(m => kg[i][m] != null)).sort((x, y) => x - y) : [];
+    if (gepek.length) {
+      let sorKg = null; (a.csoportok || []).forEach(cs => (cs.sorok || []).forEach(x => { if (x.k === 'kavegep') sorKg = x; }));
+      let bn = []; try { bn = boltBeall(z.bolt).kavegepNevek || []; } catch (e) {}
+      const nev = i => { if (kg[i].nev) return String(kg[i].nev);   /* a zárásnál elmentett gépnév; régebbi zárásnál a bolt beállításából */
+        const f = String(bn[i] || '').trim(), al = f.replace(/\s*kávégép\s*\/\s*daráló\s+mérő\s+óraállás\s*$/i, '').trim();
+        return al && al !== f ? al + ' kávégép' : (f || (gepek.length > 1 ? `${+i + 1}. kávégép` : 'Kávégép')); };
+      const db = v => v == null || v === '' ? '–' : `${szamIr(+v)} db`;
+      const b = blokk('Automata kávégép – a kijelzőről beírt számok'), racs = document.createElement('div'); racs.className = 'vn-kassza-racs';
+      gepek.forEach(i => {
+        const m = kg[i], t0 = +m.total || 0, le = ['hw', 'mf', 'wm', 'hc'].reduce((s2, k) => s2 + (+m[k] || 0), 0);
+        const papir = sorKg && sorKg.reszek && sorKg.reszek[i] && sorKg.reszek[i].ertek != null ? sorKg.reszek[i].ertek : (gepek.length === 1 && sorKg && sorKg.ertek != null ? sorKg.ertek : t0 - le);
+        const k = document.createElement('div'); k.className = 'vn-kassza-kartya'; const t = document.createElement('b'); t.textContent = nev(i); k.appendChild(t);
+        const tb = vnTabla(['A kijelzőn', 'Darab'], [
+          { cellak: ['Total Cups', db(m.total)] },
+          { cellak: ['− Hot Water', db(m.hw)] },
+          { cellak: ['− Milk Foam', db(m.mf)] },
+          { cellak: ['− Warm Milk', db(m.wm)] },
+          { cellak: ['− Hot Chocolate', db(m.hc)] },
+          { cellak: ['Ez került a papírra', db(papir)], osztaly: 'ossz' }]);
+        tb.classList.add('vn-kg'); k.appendChild(tb);
+        racs.appendChild(k);
+      });
+      b.appendChild(racs);
+    } }
   const ki = (a.kiadas || []).filter(k => k.nev || k.osszeg != null);
   if (ki.length) { const r = document.createElement('div'); r.className = 'vf-racs'; ki.forEach(k => sor(r, k.nev || '–', vnErtek(k.osszeg, 'Ft'))); sor(r, 'Kiadás összesen', vnErtek(ki.reduce((s, k) => s + (k.osszeg || 0), 0), 'Ft')); blokk('Kiadások').appendChild(r); }
   /* kasszánkénti leszámolásnál: kasszánként mennyi volt benne, és mennyi kerüljön vissza (váltópénz) */
