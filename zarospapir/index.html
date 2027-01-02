@@ -7704,6 +7704,7 @@ function rajzol(canvas) {
     if (!cimke && !elotag) return;
     const kicsi = r === KICSI_R;
     if (elotag) {   // „Dátum:” / „Nap:” nyomtatva, mellette kék tollal az érték
+      if (felMeres) return;   /* a mérő körben nem rajzolunk (a felirat mérete a mérés eredményétől függ) */
       const kozepY = (y1 + y2) / 2;
       /* a Dátum és a Nap: a felirat és az érték is nagy, kitölti a cellát (egyforma méret a két cellában) */
       const dnMeret = () => {   /* a Nap cellájához igazítva (a leghosszabb nap is kiférjen), a Dátum is ugyanekkora */
@@ -7713,16 +7714,18 @@ function rajzol(canvas) {
           const w2 = Math.max(...NAPOK.map(n => ctx.measureText(n.charAt(0).toUpperCase() + n.slice(1)).width));
           if (w1 + w2 <= ew) break; f *= 0.96; }
         return f; };
-      const dm = dnMeret();
-      ctx.textAlign = 'left'; ctx.fillStyle = '#000'; ctx.font = `700 ${dm}px ${BETU_ALAP}`;
-      ctx.fillText(elotag, x1 + pad, kozepY);
+      const dm = dnMeret(), fm = felMeret || alapBetu;   /* a „Dátum:” / „Nap:” felirat akkora, mint az üzlet neve (és a többi nyomtatott felirat) */
+      ctx.textAlign = 'left'; ctx.fillStyle = '#000'; ctx.font = `700 ${fm}px ${BETU_ALAP}`;
       const w = ctx.measureText(elotag).width;
+      if (!cimke) ctx.fillText(elotag, x1 + pad, kozepY);
       if (cimke) {
         let m = dm * 1.15; ctx.font = `700 ${m}px ${TOLL_BETU}`;
         while (ctx.measureText(cimke).width > (x2 - x1) - 2 * pad - w && m > 6) { m *= 0.93; ctx.font = `700 ${m}px ${TOLL_BETU}`; }
         ctx.textBaseline = 'alphabetic';
         const mm = ctx.measureText(cimke), a = mm.actualBoundingBoxAscent || m * 0.8, de = mm.actualBoundingBoxDescent || m * 0.2;
-        ctx.fillStyle = TOLL_SZIN; ctx.textBaseline = 'alphabetic'; ctx.fillText(cimke, x1 + pad + w, kozepY + (a - de) / 2); ctx.textBaseline = 'middle';
+        const alapY = kozepY + (a - de) / 2;
+        ctx.save(); ctx.fillStyle = '#000'; ctx.font = `700 ${fm}px ${BETU_ALAP}`; ctx.fillText(elotag, x1 + pad, alapY); ctx.restore();   /* a felirat az érték alapvonalán */
+        ctx.fillStyle = TOLL_SZIN; ctx.textBaseline = 'alphabetic'; ctx.fillText(cimke, x1 + pad + w, alapY); ctx.textBaseline = 'middle';
         if (nev === 'D1' && javMod) {   /* javított zárás: a dátum után teli piros címke, fehér ceruzával és „javított” felirattal */
           const dw = ctx.measureText(cimke).width, bh = (y2 - y1) * 0.46, bx = x1 + pad + w + dw + bh * 0.3, by = kozepY - bh / 2;
           ctx.save(); ctx.font = `800 ${bh * 0.56}px ${BETU_ALAP}`; const tw = ctx.measureText('javított').width, ik = bh * 0.56, bw = tw + ik + bh * 0.85;
