@@ -453,6 +453,26 @@ details.bb-csoport > summary:focus-visible { outline: 3px solid var(--gomb); out
 .valto-ablak { z-index: 96; }
 body:has(#valto-ablak:not([hidden])) #atkerdes { z-index: 97; }   /* a váltó ablakából kért törlés kérdése a váltó ablaka fölött látszik */
 .valto-ablak-kartya { width: min(460px, 100%) !important; max-height: calc(100dvh - 24px); overflow-y: auto; gap: 10px !important; }
+.kg-ablak { place-items: start center; }
+.kg-kartya { gap: 12px !important; align-content: start !important; }
+.bill-nyitva .kg-ablak { padding-bottom: 0; }
+.bill-nyitva .kg-kartya { max-height: calc(100dvh - var(--billentyu-h, 0px) - 24px); }
+.kg-sor { display: grid; grid-template-columns: 1fr minmax(120px, 44%); align-items: center; gap: 10px; font: 700 17px var(--szoveg); color: var(--barna); }
+.kg-sor small { display: block; font-size: 13px; font-weight: 400; color: var(--tipp); line-height: 1.25; }
+.kg-sor.kg-fo { padding-bottom: 12px; border-bottom: 2px solid var(--morzsa); }
+.kg-levon-cim { font-size: 15px; font-weight: 700; color: var(--masodlagos); }
+.kg-eredmeny { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 12px 14px; border-radius: 12px; background: #e7f4ea; border: 2px solid #2e7d32; color: #1f5a23; font-size: 17px; font-weight: 700; }
+.kg-eredmeny b { font-size: 24px; }
+.kg-gombok { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.kg-gombok:has(> #kg-vissza[hidden]) { grid-template-columns: 1fr; }
+.kg-gombok .kg-megse { line-height: 1.2; padding: 8px 10px; }
+.kg-gombok .valto-ok { line-height: 1.2; }
+#kg-cim { font-size: 24px; }
+.kg-valt { animation: kg-valt .28s ease-out; }
+@keyframes kg-valt { from { opacity: .2; transform: translateX(28px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .kg-valt { animation: none; } }
+.kg-megse { min-height: 60px; border-radius: 14px; border: 2px solid var(--morzsa); background: var(--feher); color: var(--masodlagos); font: 700 16px var(--szoveg); cursor: pointer; }
+.kg-auto-mezo { cursor: pointer; }
 .valto-ablak-fej { display: flex; align-items: center; gap: 12px; }
 .valto-ablak-fej h3 { margin: 0; font-size: 21px; line-height: 1.2; color: var(--barna); }
 .valto-ablak-fej small { font-size: 15px; line-height: 1.3; color: var(--tipp); }
@@ -3479,6 +3499,10 @@ window.ceruzaLap = function (keret) {
       </div>
       <div id="bb-kavegep-nevek"></div>
       <div class="szamlalo-sor">
+        <span class="cim">Kávégép típusa<small>Automata gépnél a mérőóra helyett a gép „Total Cups” számát írják be, és a program levonja belőle azt, ami nem kávé.</small></span>
+        <span class="bk-valaszto" id="bb-kgtipus" role="radiogroup" aria-label="Kávégép típusa"><button type="button" data-t="karos">Karos</button><button type="button" data-t="automata">Automata</button></span>
+      </div>
+      <div class="szamlalo-sor">
         <span class="cim">Fagyi eladás<small>Ha nincs, a zárásban nem jelenik meg a „Fagyi eladás” és a „Fagyigép mérő óraállás”: mindkettő automatikusan 0 lesz.</small></span>
         <span class="bk-valaszto" id="bb-fagyi" role="radiogroup" aria-label="Fagyi eladás"><button type="button" data-van="0">Nincs</button><button type="button" data-van="1">Van</button></span>
       </div>
@@ -3580,6 +3604,21 @@ window.ceruzaLap = function (keret) {
     <ul id="siker-szoveg"></ul>
     <p class="tipp" id="siker-megj" hidden></p>
     <div class="atkerdes-gombok"><button type="button" class="siker-gomb" id="siker-ok">Rendben</button></div>
+  </div>
+</div>
+<div class="atkerdes kg-ablak" id="kg-ablak" hidden role="dialog" aria-modal="true" aria-labelledby="kg-cim">
+  <div class="atkerdes-kartya valto-ablak-kartya kg-kartya">
+    <div class="valto-ablak-fej"><span class="valto-ikon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 8h11v6a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 3.5c0 1 1 1 1 2M11 3.5c0 1 1 1 1 2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span>
+      <div><h3 id="kg-cim">Kávégép</h3><small id="kg-alcim">Írd be a kijelzőről a számokat.</small></div></div>
+    <label class="kg-sor kg-fo"><span>Total Cups<small>A kijelzőn jobb felül, a „Product Cup” mellett és a dátum alatt</small></span><span class="bemenet"><input type="text" id="kg-total" inputmode="numeric" autocomplete="off" class="szamos vanme"><span class="me">db</span></span></label>
+    <div class="kg-levon-cim">Ezeket levonja a program, mert nem kávé:</div>
+    <label class="kg-sor"><span>Hot Water</span><span class="bemenet"><input type="text" id="kg-hw" inputmode="numeric" autocomplete="off" class="szamos vanme"><span class="me">db</span></span></label>
+    <label class="kg-sor"><span>Milk Foam</span><span class="bemenet"><input type="text" id="kg-mf" inputmode="numeric" autocomplete="off" class="szamos vanme"><span class="me">db</span></span></label>
+    <label class="kg-sor"><span>Warm Milk</span><span class="bemenet"><input type="text" id="kg-wm" inputmode="numeric" autocomplete="off" class="szamos vanme"><span class="me">db</span></span></label>
+    <label class="kg-sor"><span>Hot Chocolate</span><span class="bemenet"><input type="text" id="kg-hc" inputmode="numeric" autocomplete="off" class="szamos vanme"><span class="me">db</span></span></label>
+    <div class="kg-eredmeny"><span>Ez kerül a papírra:</span><b id="kg-eredmeny">–</b></div>
+    <p class="hiany-uzenet" id="kg-hiba" role="alert" hidden></p>
+    <div class="kg-gombok"><button type="button" class="kg-megse" id="kg-vissza" hidden></button><button type="button" class="valto-ok" id="kg-ok">Kész</button></div>
   </div>
 </div>
 <div class="atkerdes valto-ablak" id="valto-ablak" hidden role="dialog" aria-modal="true" aria-labelledby="valto-cim">
@@ -6341,6 +6380,7 @@ function kovetkezoVisz(utan) {
   const jeloltek = [...urlap.querySelectorAll('input, .mezo.ve-var > .ve-gombok, .terminal.ve-var > .ve-gombok, #rontott-kerdes .rontott-gombok, #kiadas-gombok, #nev-gomb, #alairas-doboz')]
     .filter(x => x.offsetParent !== null && !utan.contains(x) && (utan.compareDocumentPosition(x) & 4));
   for (const x of jeloltek) {
+    if (x.tagName === 'INPUT' && x.classList.contains('kg-auto-mezo')) { if (x.value.trim() !== '') continue; if (typeof billRejt === 'function' && billMezo) billRejt(); x.scrollIntoView({ block: 'center' }); kgAblakNyit(x); return; }   /* automata kávégép: a Total Cups ablak nyílik */
     if (x.tagName === 'INPUT') { if (x.readOnly || x.disabled || x.type === 'hidden' || x.value.trim() !== '' || x.closest('.billentyuzet')) continue; }
     else if (x.classList.contains('rontott-gombok')) { if (rontottValasz()) continue; }
     else if (x.id === 'kiadas-gombok') { if (allapot.kiadas.length || allapot.nincsKiadas) continue; }
@@ -7781,7 +7821,7 @@ function mentesUtemez() { clearTimeout(mentesIdozito); mentesIdozito = setTimeou
 function mentesMost() {
   clearTimeout(mentesIdozito); mentesIdozito = 0;
   if (javMod) return;   /* javítás: a korábbi zárás adatai nem kerülnek a mai piszkozat helyére */
-  if (allapot.bolt) tarol(mentesKulcs(), { datum: allapot.datum, ertek: allapot.ertek, kiadas: allapot.kiadas, cimlet: allapot.cimlet, alairas: allapot.alairas, alairasVonal: allapot.alairasVonal, reszek: allapot.reszek, nincsKiadas: !!allapot.nincsKiadas });
+  if (allapot.bolt) tarol(mentesKulcs(), { datum: allapot.datum, ertek: allapot.ertek, kiadas: allapot.kiadas, cimlet: allapot.cimlet, alairas: allapot.alairas, alairasVonal: allapot.alairasVonal, reszek: allapot.reszek, kgAuto: allapot.kgAuto, nincsKiadas: !!allapot.nincsKiadas });
   if (allapot.bolt && !TESZT && !szerkMod && !vanBeirtAdat()) { try { const m = JSON.parse(localStorage.getItem(MENTO) || 'null'); if (m && m.kpFolyo) mentoTorol(); } catch (e) {} }   /* újrakezdett leszámolás: a régi félbehagyott mentés törlődik */
   if (allapot.bolt && !TESZT && !szerkMod && vanBeirtAdat()) mentoIr();   // a be nem küldött adatok megmaradnak, ha a lapot bezárják / újranyitják (pl. QR-kóddal)
 }
@@ -7959,9 +7999,9 @@ function boltBeallit(b) {
   $('kereso-felirat').textContent = b;
   gomb.classList.remove('ures-valasztas');
   const mentett = javBetoltes || olvas(mentesKulcs());   /* javításnál a korábbi zárás adatai */
-  allapot.ertek = {}; allapot.kiadas = []; allapot.cimlet = {}; allapot.alairas = null; allapot.alairasVonal = null; allapot.reszek = {}; for (const k in veValasz) delete veValasz[k]; allapot.nincsKiadas = false;
+  allapot.ertek = {}; allapot.kiadas = []; allapot.cimlet = {}; allapot.alairas = null; allapot.alairasVonal = null; allapot.reszek = {}; allapot.kgAuto = {}; for (const k in veValasz) delete veValasz[k]; allapot.nincsKiadas = false;
   allapot.datum = javBetoltes ? javBetoltes.datum : maiDatum();
-  if (mentett && mentett.datum === allapot.datum) { allapot.ertek = mentett.ertek || {}; allapot.kiadas = mentett.kiadas || []; allapot.cimlet = mentett.cimlet || {}; allapot.alairas = mentett.alairas || null; allapot.alairasVonal = mentett.alairasVonal || null; allapot.reszek = mentett.reszek || {}; allapot.nincsKiadas = !!mentett.nincsKiadas; }
+  if (mentett && mentett.datum === allapot.datum) { allapot.ertek = mentett.ertek || {}; allapot.kiadas = mentett.kiadas || []; allapot.cimlet = mentett.cimlet || {}; allapot.alairas = mentett.alairas || null; allapot.alairasVonal = mentett.alairasVonal || null; allapot.reszek = mentett.reszek || {}; allapot.kgAuto = mentett.kgAuto || {}; allapot.nincsKiadas = !!mentett.nincsKiadas; }
   alairasMutat();
   for (const [k, info] of Object.entries(mezoInfo)) if (!info.auto) $('m-' + k).value = info.tipus === 'szoveg' ? (allapot.ertek[k] || '') : tagolSzoveg(allapot.ertek[k] || '');
   $('m-rontottDb').value = allapot.ertek.rontottDb || '';
@@ -8452,7 +8492,7 @@ $('urites').addEventListener('click', () => kerdez(
   () => { urlapUrites(); window.scrollTo({ top: 0, behavior: 'smooth' }); elsoMutatva = ''; elsoLepes(); }));   // új zárás: azonnal jön a „Kezdd ezzel” → címletezés
 function urlapUrites() {
   mentoTorol();
-  allapot.reszek = {}; for (const k in veValasz) delete veValasz[k];
+  allapot.reszek = {}; allapot.kgAuto = {}; for (const k in veValasz) delete veValasz[k];
   allapot.ertek = {}; allapot.kiadas = []; allapot.cimlet = {}; allapot.alairas = null; allapot.alairasVonal = null; allapot.nincsKiadas = false; alairasMutat(); erintett.clear(); mindetJelol = false;
   for (const [k, info] of Object.entries(mezoInfo)) if (!info.auto) { const i = $('m-' + k); i.value = ''; i.classList.remove('hianyzik'); }
   $('m-rontottDb').value = ''; $('m-rontottDb').classList.remove('hianyzik');
@@ -8633,7 +8673,7 @@ function mentoIr() {
   if (javMod) return;
   const kpf = kpFolyamatban() ? { lepes: cimletLepes, db: Object.assign({}, cimletDb), kk: allapot.cimlet.kasszaKp, sor: cimletKassza.slice(),
     nevek: cimletKassza.map(i => kasszaCimletCim((boltValto(allapot.bolt).kasszak[i] || {}).nev)) } : null;
-  try { localStorage.setItem(MENTO, JSON.stringify({ bolt: allapot.bolt, ido: Date.now(), kpFolyo: kpf, adat: { datum: allapot.datum, ertek: allapot.ertek, kiadas: allapot.kiadas, cimlet: allapot.cimlet, alairas: allapot.alairas, alairasVonal: allapot.alairasVonal, reszek: allapot.reszek, nincsKiadas: !!allapot.nincsKiadas } })); } catch (e) {}
+  try { localStorage.setItem(MENTO, JSON.stringify({ bolt: allapot.bolt, ido: Date.now(), kpFolyo: kpf, adat: { datum: allapot.datum, ertek: allapot.ertek, kiadas: allapot.kiadas, cimlet: allapot.cimlet, alairas: allapot.alairas, alairasVonal: allapot.alairasVonal, reszek: allapot.reszek, kgAuto: allapot.kgAuto, nincsKiadas: !!allapot.nincsKiadas } })); } catch (e) {}
 }
 function kpFolyamatban() {   /* kasszánkénti leszámolás közben, ha legalább egy kasszát már leszámolt és a Tovább gombbal továbblépett */
   return !!(cimletKassza && cimletKulcs === 'teljesKp' && !$('cimlet-ablak').hidden && allapot.cimlet.kasszaKp
@@ -8662,7 +8702,7 @@ async function zarasKeszites() {
   // A zárás elkészült: archívumba mentjük, az űrlapot kiürítjük, és külön oldalon mutatjuk a letöltéshez.
   keszBlob = blob; keszFajlNev = fajl; keszAdat = { bolt: allapot.bolt, datum: d.szoveg, nev: (allapot.ertek.nev || '').trim(), azon: ujAzon() };
   try { keszAdat.adat = riportAdat(); } catch (e) {}
-  try { if (keszAdat.adat) keszAdat.adat.urlap = JSON.parse(JSON.stringify({ ertek: allapot.ertek, kiadas: allapot.kiadas, cimlet: allapot.cimlet, reszek: allapot.reszek, nincsKiadas: !!allapot.nincsKiadas })); } catch (e) {}   // a kitöltött űrlap (a későbbi javításhoz)
+  try { if (keszAdat.adat) keszAdat.adat.urlap = JSON.parse(JSON.stringify({ ertek: allapot.ertek, kiadas: allapot.kiadas, cimlet: allapot.cimlet, reszek: allapot.reszek, kgAuto: allapot.kgAuto, nincsKiadas: !!allapot.nincsKiadas })); } catch (e) {}   // a kitöltött űrlap (a későbbi javításhoz)
   if (javMod && gasToken) keszAdat.javito = gasToken;
   if (javMod && gasToken && javMod.regiIso && javMod.kep) keszAdat.athelyez = { regi: javMod.regiIso.replace(/-/g, '.') + '.', kep: javMod.kep };   // másik napra áthelyezve: a régi napról a szerver kiveszi a téves változatokat   // javított zárás: a riport felülíródik, e-mail nem megy ki   // a riporthoz (e-mail, táblázatok): minden adat számként
   keszDataUrl = 'data:image/png;base64,' + await blobBase64(blob);
@@ -9588,6 +9628,8 @@ const BOLT_INDULO = { 'Bp, Római tér': { navKassza: 2, tartalek: 1, navTipus: 
     dolgozok: ['Csánó Zsoltné', 'Csizsek Nóra', 'Farkas-Járomi Zsuzsanna', 'Hegedüs Bernadett', 'Kovács Veronika', 'Merhaut-Hanzli Krisztina', 'Nagy Noémi', 'Simon Franciska'] } };
 // ha a bolt beállítását még üres dolgozó-listával mentették el, ezek a nevek jelennek meg (amíg a szerkesztő el nem menti a névsort)
 const DOLGOZO_POTLAS = { 'Győr, Bercsényi Liget': BOLT_INDULO['Győr, Bercsényi Liget'].dolgozok, 'Győr, Vásárcsarnok': BOLT_INDULO['Győr, Vásárcsarnok'].dolgozok, 'Győr, Pláza': BOLT_INDULO['Győr, Pláza'].dolgozok, 'Bp, Újpest központ': BOLT_INDULO['Bp, Újpest központ'].dolgozok, 'Szhely, Tesco': BOLT_INDULO['Szhely, Tesco'].dolgozok, 'Sopron, Buszpályaudvar': BOLT_INDULO['Sopron, Buszpályaudvar'].dolgozok, 'Sopron, Ágfalvi út': BOLT_INDULO['Sopron, Ágfalvi út'].dolgozok, 'Sopron, Tesco': BOLT_INDULO['Sopron, Tesco'].dolgozok, 'Móvár, Magyar utca': BOLT_INDULO['Móvár, Magyar utca'], 'Móvár, Kossuth utca': BOLT_INDULO['Móvár, Kossuth utca'].dolgozok, 'Szhely, Király': BOLT_INDULO['Szhely, Király'].dolgozok, 'Szhely, Szűrcsapó': BOLT_INDULO['Szhely, Szűrcsapó'].dolgozok };
+const KG_AUTOMATA_ALAP = ['Bp, Újpest központ', 'Bp, Nyugati tér'];   // ezeknek csak automata kávégépük van (amíg a beállításban nincs elmentve)
+function automataKgE() { return !!allapot.bolt && boltBeall().kavegepTipus === 'automata'; }
 function boltBeall(bolt) {
   const ki = { navKassza: 1, tartalek: 0, kavegep: 1, fagyigep: 1 };
   let dolgozok = [];
@@ -9600,7 +9642,7 @@ function boltBeall(bolt) {
   }
   let valtoKiadasbolMentett = null;
   let euroMentett = null, ftMentett = null, euroValtoMentett = null, szendvicsMentett = null, fagyiMentett = null, cashlinkMentett = null, kezikasszaMentett = null, tipusMentett = '', kpKasszankentMentett = null, kpSorrendMentett = null;
-  let kiemelesMentett, hatarMentett;
+  let kiemelesMentett, hatarMentett, kgTipusMentett = '';
   let tartalekMentve = false, navTipusMentett = null, sablonMentett = '', modMentett = null, valtoMentett = [], nevekMentett = [], gepNevekMentett = [];
   if (t && t.szoveg) { try { const j = JSON.parse(t.szoveg); tartalekMentve = j.tartalek != null; navTipusMentett = j.navTipus || null; sablonMentett = typeof j.sablon === 'string' ? j.sablon : ''; modMentett = j.mod === 'atvetel' || j.mod === 'onallo' ? j.mod : null; for (const k of Object.keys(ki)) if (j[k] != null) ki[k] = Math.max(BOLT_MIN[k], Math.min(BOLT_MAX, Math.floor(+j[k]) || BOLT_MIN[k]));
     if (Array.isArray(j.dolgozok)) dolgozok = j.dolgozok.map(x => String(x).trim()).filter(Boolean);
@@ -9609,6 +9651,7 @@ function boltBeall(bolt) {
     if (Array.isArray(j.valto)) valtoMentett = j.valto; if (Array.isArray(j.kasszaNevek)) nevekMentett = j.kasszaNevek; if (Array.isArray(j.kavegepNevek)) gepNevekMentett = j.kavegepNevek;
     if (typeof j.szendvics === 'boolean') szendvicsMentett = j.szendvics;
     if (typeof j.fagyi === 'boolean') fagyiMentett = j.fagyi;
+    if (j.kavegepTipus === 'automata' || j.kavegepTipus === 'karos') kgTipusMentett = j.kavegepTipus;
     if (typeof j.cashlink === 'boolean') cashlinkMentett = j.cashlink;
     if (typeof j.ft === 'boolean') ftMentett = j.ft;
     if (typeof j.euro === 'boolean') euroMentett = j.euro; if (j.euroValto != null && isFinite(+j.euroValto)) euroValtoMentett = Math.max(0, Math.round(+j.euroValto * 100) / 100);
@@ -9625,6 +9668,7 @@ function boltBeall(bolt) {
   if (kiemelesMentett !== undefined && JSON.stringify(kiemelesTisztit(kiemelesMentett)) === JSON.stringify(kiemelesTisztit(Object.assign({}, KIEMELES_TESZT, { eladora: [135000, 120000, 110000] })))) kiemelesMentett = KIEMELES_TESZT;
   ki.kiemeles = kiemelesTisztit(kiemelesMentett !== undefined ? kiemelesMentett : (KIEMELES_ALAP[bolt || allapot.bolt] || (aktivAdat.boltok.includes(bolt || allapot.bolt) ? KIEMELES_TESZT : null)));   // minden aktív boltnál ez az alap, amíg a szerkesztő mást nem ment
   ki.hatar = hatarTisztit(hatarMentett);
+  ki.kavegepTipus = kgTipusMentett || (KG_AUTOMATA_ALAP.includes(bn) ? 'automata' : 'karos');   /* automata kávégép: a mérőóra helyett Total Cups − levonandók */
   ki.fagyi = fagyiMentett !== false;   // van-e fagyi eladás (ha nincs: a fagyi és a fagyigép óraállás automatikusan 0)
   ki.szendvics = szendvicsMentett === true;   // van-e szendvicsüzem (külön munkaóra)
   ki.cashlink = cashlinkMentett === true;
@@ -9924,7 +9968,69 @@ function tipusFelulet() {
   let n = 3; document.querySelectorAll('#urlap > section.lepes').forEach(sc => { const sz = sc.querySelector('h2 .szam'); if (!sz) return; if (sc.hidden) return; const t = String(n++); if (sz.textContent !== t) sz.textContent = t; });
 }
 let fagyiAuto = false;
+/* Automata kávégép: a mérőóra mezőre koppintva felugrik a „Total Cups” ablak; a papírra a Total Cups − (Hot Water + Milk Foam + Warm Milk + Hot Chocolate) kerül */
+const KG_MEZOK = ['total', 'hw', 'mf', 'wm', 'hc'];
+let kgCel = null;
+function kgCelMezok() { return reszesE('kavegep') ? [...document.querySelectorAll('#reszek-kavegep input')] : [$('m-kavegep')]; }
+function kgAutoBeallit() {
+  document.querySelectorAll('.kg-auto-mezo').forEach(x => { x.classList.remove('kg-auto-mezo'); if (!x.classList.contains('auto')) x.readOnly = false; delete x.dataset.billentyu; });
+  if (!automataKgE()) return;
+  kgCelMezok().forEach(x => { if (!x) return; x.classList.add('kg-auto-mezo'); x.readOnly = true; x.dataset.billentyu = 'kg'; });
+}
+function kgGepNev(i) {   /* a gép neve az ablak címébe (pl. „Jobb oldali kávégép”) */
+  if (!reszesE('kavegep')) return 'Kávégép';
+  const f = String(reszFelirat('kavegep', i) || '').trim(), alap = f.replace(/\s*kávégép\s*\/\s*daráló\s+mérő\s+óraállás\s*$/i, '').trim();
+  if (alap && alap !== f) return alap + ' kávégép';
+  if (/gép$/i.test(f)) return f.replace(/(kávé)?gép$/i, 'kávégép');
+  return f || (i + 1) + '. kávégép';
+}
+function kgIndex(inp) { const m = inp.id.match(/-(\d+)$/); return m ? +m[1] : 0; }
+function kgSzam(id) { const v = String($('kg-' + id).value || '').replace(/\D/g, ''); return v === '' ? null : +v; }
+function kgSzamol() {
+  const t = kgSzam('total'), l = ['hw', 'mf', 'wm', 'hc'].map(kgSzam), e = $('kg-eredmeny');
+  if (t == null || l.some(x => x == null)) { e.textContent = '–'; return null; }
+  const v = t - l.reduce((a, b) => a + b, 0); e.textContent = szamIr(v) + ' db'; return v;
+}
+function kgAblakNyit(inp) {
+  kgCel = inp; const i = kgIndex(inp), m = (allapot.kgAuto || {})[i] || {};
+  KG_MEZOK.forEach(k => { $('kg-' + k).value = m[k] != null ? tagolSzoveg(String(m[k])) : ''; });
+  $('kg-cim').textContent = kgGepNev(i);
+  const elozo = i > 0 && kgCelMezok()[i - 1];
+  $('kg-vissza').hidden = !elozo; if (elozo) $('kg-vissza').textContent = 'Vissza a ' + kgGepNev(i - 1).replace(/^./, c => c.toLowerCase()) + 'hez';
+  const kov = kgCelMezok()[i + 1];
+  $('kg-ok').textContent = kov ? 'Tovább a ' + kgGepNev(i + 1).replace(/^./, c => c.toLowerCase()) + 'hez' : 'Kész';
+  $('kg-hiba').hidden = true; kgSzamol();
+  const kartya = $('kg-ablak').querySelector('.kg-kartya');
+  if (!$('kg-ablak').hidden) { kartya.scrollTop = 0; kartya.classList.remove('kg-valt'); void kartya.offsetWidth; kartya.classList.add('kg-valt'); }   /* a következő gép: az ablak nyitva marad, csak a tartalma vált */
+  $('kg-ablak').hidden = false;
+  const elso = KG_MEZOK.map(k => $('kg-' + k)).find(x => !x.value);   /* már kitöltött gépnél nem nyílik billentyűzet (látszanak a gombok) */
+  if (!elso) { try { billRejt(); } catch (e) {} } else if (SAJAT_BILL) billMutat(elso); else elso.focus();
+}
+function kgAblakZar() { $('kg-ablak').hidden = true; try { billRejt(); } catch (e) {} }
+KG_MEZOK.forEach(k => $('kg-' + k).addEventListener('input', e => { tagolva(e.target); $('kg-hiba').hidden = true; kgSzamol(); }));
+$('kg-vissza').addEventListener('click', () => {   /* vissza az előző géphez: a már beírt számok megmaradnak */
+  const i = kgIndex(kgCel); allapot.kgAuto = allapot.kgAuto || {}; allapot.kgAuto[i] = {}; KG_MEZOK.forEach(k => { allapot.kgAuto[i][k] = kgSzam(k); });
+  const v = kgSzamol(); if (v != null && v >= 0) { kgCel.value = tagolSzoveg(String(v)); kgCel.dispatchEvent(new Event('input', { bubbles: true })); }
+  mentesUtemez(); const el = kgCelMezok()[i - 1]; if (el) kgAblakNyit(el);
+});
+$('kg-ok').addEventListener('click', () => {
+  const v = kgSzamol(), h = $('kg-hiba');
+  if (v == null) { h.textContent = 'Minden mezőt ki kell tölteni. Ha valamelyikből nem volt, írj be 0-t.'; h.hidden = false; return; }
+  if (v < 0) { h.textContent = 'A levonandók összege nem lehet több, mint a Total Cups. Ellenőrizd a számokat.'; h.hidden = false; return; }
+  const i = kgIndex(kgCel); allapot.kgAuto = allapot.kgAuto || {}; allapot.kgAuto[i] = {}; KG_MEZOK.forEach(k => { allapot.kgAuto[i][k] = kgSzam(k); });
+  const cel = kgCel;
+  cel.value = tagolSzoveg(String(v)); cel.dispatchEvent(new Event('input', { bubbles: true })); cel.dispatchEvent(new Event('blur'));
+  mentesUtemez();
+  if (!kgCelMezok()[i + 1]) kgAblakZar();
+  const kov = kgCelMezok()[i + 1];   /* több gépnél: azonnal a következő gép adatai jönnek, az ablak nyitva marad */
+  if (kov) { kgAblakNyit(kov); return; }
+  setTimeout(() => kovetkezoVisz(cel.closest('.mezo')), 280);
+});
+document.addEventListener('click', e => { const x = e.target.closest && e.target.closest('.kg-auto-mezo, label.mezo'); if (!x) return;
+  const inp = x.classList.contains('kg-auto-mezo') ? x : (!e.target.closest('input, button') && x.querySelector('.kg-auto-mezo'));
+  if (inp) { e.preventDefault(); kgAblakNyit(inp); } }, true);
 function reszekRajz() {
+  setTimeout(kgAutoBeallit, 0);
   try { tipusFelulet(); } catch (e) {}
   $('m-cashlink').closest('.mezo').hidden = !cashlinkE();
   $('m-kezikassza').closest('.mezo').hidden = !kezikasszaE();
@@ -10291,7 +10397,7 @@ function hatarBeallRajz() {   // Bolt beállításai › Ellenőrzési határok 
   });
 }
 function boltAblakRajz() { for (const k of Object.keys(boltUj)) { const el = $('bb-' + k); if (el) el.value = boltUj[k]; }
-  dolgozoListaRajz(); navTipusRajz(); fagyiRajz(); szendvicsRajz(); cashlinkRajz(); euroRajz(); valtoKiadasRajz(); modRajz(); valtoBeallRajz(); kavegepNevRajz(); kiemelesBeallRajz(); hatarBeallRajz();
+  dolgozoListaRajz(); navTipusRajz(); kgTipusRajz(); fagyiRajz(); szendvicsRajz(); cashlinkRajz(); euroRajz(); valtoKiadasRajz(); modRajz(); valtoBeallRajz(); kavegepNevRajz(); kiemelesBeallRajz(); hatarBeallRajz();
   document.querySelectorAll('#bolt-urlap .pm').forEach(b => { const v = boltUj[b.dataset.cel] + (+b.dataset.lep); b.disabled = v < BOLT_MIN[b.dataset.cel] || v > BOLT_MAX; }); bbOsszegzes(); }
 /* --- Boltok és QR-kódok: mely boltok aktívak, saját link és QR-kód boltonként --- */
 let bkUj = null, bkElozo = null;
@@ -10957,7 +11063,7 @@ async function beallitasAtvetel(forras) {
   betoltoMutat(`Beállítások átvétele: ${forras} → ${cel}`); merfold(20);
   // 1) kasszák, terminálok, gépek, pénztárgép típusa (a dolgozók maradnak)
   const f = boltBeall(forras);
-  ['navKassza', 'tartalek', 'kavegep', 'fagyigep', 'navTipus'].forEach(k => { boltUj[k] = f[k]; });
+  ['navKassza', 'tartalek', 'kavegep', 'fagyigep', 'navTipus', 'kavegepTipus'].forEach(k => { boltUj[k] = f[k]; });
   boltUj.valto = (f.valto || []).slice(); boltUj.kasszaNevek = (f.kasszaNevek || []).slice(); boltUj.kavegepNevek = (f.kavegepNevek || []).slice();
   boltUj.kiemeles = kiemelesTisztit(f.kiemeles);   // a határérték-figyelés is átjön
   boltUj.hatar = hatarTisztit(f.hatar);
@@ -11071,6 +11177,8 @@ function cashlinkRajz() {
   $('bb-kezikassza-sor').hidden = !boltUj.cashlink;   // a kézi kassza sor csak CASHLINK-es boltnál értelmes
   document.querySelectorAll('#bb-kezikassza button').forEach(g => { const be = !!boltUj.kezikassza === (g.dataset.van === '1'); g.className = be ? 'be-aktiv' : ''; g.setAttribute('aria-checked', String(be)); });
   document.querySelectorAll('#bb-cashlink button').forEach(g => { const be = !!boltUj.cashlink === (g.dataset.van === '1'); g.className = be ? 'be-aktiv' : ''; g.setAttribute('aria-checked', String(be)); g.setAttribute('role', 'radio'); }); }
+function kgTipusRajz() { document.querySelectorAll('#bb-kgtipus button').forEach(g => { const be = (boltUj.kavegepTipus || 'karos') === g.dataset.t; g.className = be ? 'be-aktiv' : ''; g.setAttribute('aria-checked', String(be)); g.setAttribute('role', 'radio'); }); }
+document.querySelectorAll('#bb-kgtipus button').forEach(g => g.addEventListener('click', () => { boltUj.kavegepTipus = g.dataset.t; kgTipusRajz(); boltAblakRajz(); }));
 function fagyiRajz() { document.querySelectorAll('#bb-fagyi button').forEach(g => { const be = boltUj.fagyi !== false === (g.dataset.van === '1'); g.className = be ? 'be-aktiv' : ''; g.setAttribute('aria-checked', String(be)); g.setAttribute('role', 'radio'); }); $('bb-fagyigep-sor').hidden = boltUj.fagyi === false; }
 function szendvicsRajz() { document.querySelectorAll('#bb-szendvics button').forEach(g => { const be = !!boltUj.szendvics === (g.dataset.van === '1'); g.className = be ? 'be-aktiv' : ''; g.setAttribute('aria-checked', String(be)); g.setAttribute('role', 'radio'); }); }
 function navTipusRajz() { document.querySelectorAll('#bb-navTipus button').forEach(g => { const be = boltUj.navTipus === g.dataset.tipus; g.className = be ? 'be-aktiv' : ''; g.setAttribute('aria-checked', String(be)); g.setAttribute('role', 'radio'); }); }
@@ -11130,7 +11238,7 @@ function bbOsszegzes() {   // a csoportok fejlécében röviden: mi van most be�
   const ir = (k, t) => { const el = document.querySelector(`[data-osszeg="${k}"]`); if (el) el.textContent = t; };
   ir('forras', boltUj.mod === 'atvetel' ? (boltUj.sablon ? 'Átvéve: ' + boltUj.sablon : 'Átvétel másik boltból') : 'Önálló');
   ir('kassza', `${boltUj.navKassza} kassza · ${boltUj.tartalek} tartalék terminál · ${boltUj.navTipus === 'osszekotott' ? 'összekötött' : 'különálló'} NAV`);
-  ir('gepek', `${boltUj.kavegep} kávégép · ${boltUj.fagyi === false ? 'nincs fagyi' : boltUj.fagyigep + ' fagyigép'}`);
+  ir('gepek', `${boltUj.kavegep} ${boltUj.kavegepTipus === 'automata' ? 'automata ' : ''}kávégép · ${boltUj.fagyi === false ? 'nincs fagyi' : boltUj.fagyigep + ' fagyigép'}`);
   ir('kulonleges', `Szendvicsüzem: ${boltUj.szendvics ? 'van' : 'nincs'} · CASHLINK: ${boltUj.cashlink ? 'van' : 'nincs'}${boltUj.cashlink && boltUj.kezikassza ? ' (+ kézi kassza)' : ''} · Euró kassza: ${boltUj.euro ? 'van' : 'nincs'}${!boltUj.euro && boltUj.ft ? ' · „Ft” mező: van' : ''}`);
   const vo = (boltUj.valto || []).reduce((a, o) => a + valtoOssz(o), 0);
   ir('valto', vo ? szamIr(vo) + ' Ft összesen' : 'Még nincs megadva!');
@@ -14657,6 +14765,7 @@ function billMezoCim(el) {
   const al = r && r.querySelector('small');
   let t = (fo ? fo.textContent.trim() : '') + (al ? ' – ' + al.textContent.trim() : '');
   if (!t && el.closest('#kiadas-sorok')) t = 'Kiadás összege';
+  if (!t && el.closest('.kg-sor')) t = el.closest('.kg-sor').firstElementChild.firstChild.textContent.trim();
   if (!t && el.closest('.cimlet-sor')) { const sor0 = el.closest('.cimlet-sor'); t = 'Hány darab ' + sor0.querySelector('.c').textContent.trim().replace(/ Ft$/, ' Ft-os') + ' ' + (sor0.dataset.fajta || '') + ' van?'; }
   if (!t && el.closest('.cimlet-ablak')) { const sor = el.closest('tr, .cimlet-sor, label'); t = sor ? sor.textContent.replace(/\s+/g, ' ').trim().slice(0, 40) : 'Címlet'; }
   return t;
@@ -14737,9 +14846,9 @@ function billMutat(el) {
     if (el.id === 'kereso-input') listaIgazit($('kereso-gomb'), $('kereso-panel'), $('kereso-lista')); else nevPanelLathato();
   } else if (el.closest('.cimlet-ablak')) {   // címletezés: a lista görgessen, hogy a mező látszódjon
     el.scrollIntoView({ block: 'nearest' });
-  } else if (el.closest('.belepo-ablak, .sugo-ablak')) {   // ablakban: az ablak görgessen, hogy a mező a billentyűzet fölött legyen
+  } else if (el.closest('.belepo-ablak, .sugo-ablak, .kg-ablak')) {   // ablakban: az ablak görgessen, hogy a mező a billentyűzet fölött legyen
     if (r.bottom > also || r.top < 10) {
-      const ab = el.closest('.belepo-ablak, .sugo-ablak');
+      const ab = el.closest('.belepo-ablak, .sugo-ablak, .kg-ablak');
       el.scrollIntoView({ block: 'center' });
       const r2 = el.getBoundingClientRect(), cel = Math.max(10, (also - r2.height) / 2);   // a billentyűzet fölötti rész közepére (kis telefonon se takarja el)
       if (r2.bottom > also || r2.top < 10) { let g = ab; while (g && g !== document.body && !(g.scrollHeight > g.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(g).overflowY))) g = g.parentElement; if (g && g !== document.body) g.scrollTop += r2.top - cel; }
@@ -14781,7 +14890,7 @@ function billIr(el, k) {
 function billLeptet(irany) {
   frissitFlush();
   const kont = (billMezo && billMezo.closest('.cimlet-ablak, .sugo-ablak, .bolt-ablak, [role="dialog"]')) || $('urlap');
-  const mind = [...kont.querySelectorAll('input')].filter(x => !x.readOnly && !x.disabled && x.offsetParent !== null && x.type !== 'hidden');
+  const mind = [...kont.querySelectorAll('input')].filter(x => (!x.readOnly || (x.classList.contains('kg-auto-mezo') && irany > 0 && !x.value.trim())) && !x.disabled && x.offsetParent !== null && x.type !== 'hidden');
   let i = mind.indexOf(billMezo) + irany;
   if (irany > 0 && kont === $('urlap')) {   // végigvezetés: termékek után a kiadás, kiadás után a név, név után az aláírás
     const kov = mind[i], ben = (el, sel) => !!(el && el.closest(sel));
@@ -14794,11 +14903,12 @@ function billLeptet(irany) {
         g.classList.add('ide-jelzes'); setTimeout(() => g.classList.remove('ide-jelzes'), 1800); return; } }
     if (ben(billMezo, '#g-ora') && !ben(kov, '#g-ora')) { billRejt(); return zarashozVisz(); }   // próbanapos óra után: zárás elkészítése
   }
+  if (mind[i] && mind[i].classList.contains('kg-auto-mezo')) { billRejt(); mind[i].scrollIntoView({ block: 'center' }); kgAblakNyit(mind[i]); return; }   /* automata kávégép: a Total Cups ablak nyílik */
   while (i >= 0 && i < mind.length && !szamMezoE(mind[i])) {   // szöveges mező: odagörgetünk, a billentyűzet elrejtőzik, rá kell koppintani
     if (irany > 0) { const t = mind[i]; billRejt(); t.scrollIntoView({ block: 'center' }); t.classList.add('bill-jelzes'); setTimeout(() => t.classList.remove('bill-jelzes'), 1600); return; }
     i += irany;
   }
-  if (mind[i]) billMutat(mind[i]); else billRejt();
+  if (mind[i]) billMutat(mind[i]); else { billRejt(); if (kont.id === 'kg-ablak') $('kg-ok').scrollIntoView({ block: 'nearest' }); }   /* kávégép ablak: az utolsó szám után látszódjon a Tovább / Kész gomb */
 }
 if (SAJAT_BILL) {
   // Számmező: csak a valódi KOPPINTÁS nyitja meg (görgetés közben nem). A koppintás végén megakadályozzuk,
