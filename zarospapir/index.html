@@ -7141,6 +7141,20 @@ function mezoAktiv(k) {
   return true;
 }
 function papirCella(k) { return entE() ? (ENT_CELLA[k] || '') : euroE() ? (EUR_CELLA[k] || eurCella((mezoInfo[k] || {}).cella || '')) : ftPapirE() ? (FT_CELLA[k] || (mezoInfo[k] || {}).cella || '') : ((mezoInfo[k] || {}).cella || ''); }   // CASHLINK-es bolt (készpénz automata)   // van-e a boltban szendvicsüzem
+/* Kávégép óraállás: soha nem lehet 0, nem kezdődhet 0-val, és nem lehet nagyon kicsi szám (a határt nem írjuk ki) */
+const KG_ORA_MIN = 10;
+function kgOraRossz(x) {
+  const s = String(x == null ? '' : x).replace(/\s/g, '');
+  if (!s) return false;
+  if (/^0/.test(s)) return true;
+  const n = szamOlvas(s); return n != null && !isNaN(n) && n < KG_ORA_MIN;
+}
+const KG_ORA_HIBA = '⚠ Ez nem lehet a kávégép óraállása. Nézd meg a gépen, és írd be az aktuális állapotot.';
+function kavegepOraHiba() {
+  if (!mezoAktiv('kavegep')) return '';
+  const ertekek = reszesE('kavegep') ? Array.from({ length: reszDb('kavegep') }, (_, i) => (allapot.reszek.kavegep || [])[i]) : [allapot.ertek.kavegep];
+  return ertekek.some(kgOraRossz) ? KG_ORA_HIBA : '';
+}
 function tobbletHibak() {
   const n = k => { const x = szamOlvas(allapot.ertek[k]); return x == null || isNaN(x) ? null : x; };
   const e = szamol(), ki = {};
@@ -7153,6 +7167,7 @@ function tobbletHibak() {
   if (md != null && nv != null && md > 0 && md > nv) ki.megszDb = `⚠ A nyugta megszakítások száma (${szamIr(md, true)}) nem lehet több, mint a NAV vevőszám (${szamIr(nv, true)}).`;
   const mo0 = n('megszOssz'), navF = ['f0', 'f5', 'f18', 'f27'].every(k => n(k) != null) ? ['f0', 'f5', 'f18', 'f27'].reduce((a, k) => a + n(k), 0) : null;
   if (!ki.megszDb && mo0 != null && navF != null && mo0 > 0 && mo0 > navF) ki.megszDb = `⚠ A nyugta megszakítások összege (${szamIr(mo0)} Ft) nem lehet több, mint a NAV-os forgalom (${szamIr(navF)} Ft). Valamelyik szám el van írva.`;
+  { const kh = kavegepOraHiba(); if (kh) ki.kavegep = kh; }
   if (e.kosar != null && e.kosar > 0 && vevoKitoltve() && !Object.keys(forgVevoHibak()).length && (e.kosar < KOSAR_TILT_MIN || e.kosar > KOSAR_TILT_MAX))
     ki.kosar = `⚠ A kosárérték ${szamIr(Math.round(e.kosar))} Ft lett. Ez nem lehet (${szamIr(KOSAR_TILT_MIN)} Ft és ${szamIr(KOSAR_TILT_MAX)} Ft között kell lennie). A forgalom vagy a vevőszám biztosan el van írva: nézd át újra.`;
   { const penzKesz = ['g-nav', 'g-rk', 'g-kassza'].every(cs => MEZOK[cs].every(([kk]) => kk.startsWith('=') || !mezoAktiv(kk) || String(allapot.ertek[kk] || '').trim() !== '')) && allapot.kiadas.every(r => String(r.osszeg || '').trim() !== '');
@@ -8001,6 +8016,8 @@ function frissitMostBelso() {
       document.querySelectorAll(`#m-${k}, [id^="m-${k}-"]`).forEach(i => { if (!i.readOnly) i.classList.toggle('rossz', !!h); });
     }
     const tb = tobbletHibak();
+    { /* kávégép óraállás: a szöveg a „narancs-kavegep” helyen jelenik meg (lent), itt csak a rossz rublika lesz piros */
+      document.querySelectorAll('#m-kavegep, [id^="m-kavegep-"]').forEach(i => { if (!i.readOnly) i.classList.toggle('rossz', kgOraRossz(i.value)); }); }
     for (const par of DB_PAROK) { const h = darabHiba(par) || tb[par[1]] || '', f = $('figy-' + par[1]); if (f) { f.hidden = !h; f.textContent = h; } const i = $('m-' + par[1]); if (i) i.classList.toggle('rossz', !!h); }
     { const h = tb.euroDb || euroDbHiba() || '', f = $('figy-euroDb'); if (f) { f.hidden = !h; f.textContent = h; } const i = $('m-euroDb'); if (i) i.classList.toggle('rossz', !!h); }
     const kh = kevesKpHiba(), kf = $('figy-teljesKp');   // a leszámolt pénz kevesebb, mint a váltópénz
@@ -8015,7 +8032,7 @@ function frissitMostBelso() {
       const f = $('narancs-' + k); if (!f) continue;
       const piros = tb[k] || '', h = piros || sz[k] || '', villog = !piros && !!szv[k];
       f.hidden = !h; f.textContent = h; f.classList.toggle('piros', !!piros); f.classList.toggle('villog', villog);
-      const i = $('m-' + k); if (i && !i.readOnly) i.classList.toggle('rossz', !!piros);
+      const i = $('m-' + k); if (i && !i.readOnly && k !== 'kavegep') i.classList.toggle('rossz', !!piros);
       document.querySelectorAll(`#m-${k}, [id^="m-${k}-"]`).forEach(x => x.classList.toggle('elt-villog', villog));
     }
   }
@@ -10146,7 +10163,13 @@ function kgAblakNyit(inp) {
   { const ae = document.activeElement; if (ae && ae.closest && ae.closest('#kg-ablak, #urlap') && ae.blur) ae.blur(); }
 }
 function kgAblakZar() { $('kg-ablak').hidden = true; try { billRejt(); } catch (e) {} }
-KG_MEZOK.forEach(k => $('kg-' + k).addEventListener('input', e => { tagolva(e.target); $('kg-hiba').hidden = true; kgSzamol(); }));
+KG_MEZOK.forEach(k => $('kg-' + k).addEventListener('input', e => { tagolva(e.target); $('kg-hiba').hidden = true; kgSzamol(); kgTotalJelez(); }));
+function kgTotalJelez() {   /* Total Cups: azonnal jelez, ha nem lehet a gép állása (0, 0-val kezdődik, vagy nagyon kicsi) */
+  const t = $('kg-total'), rossz = kgOraRossz(t.value), h = $('kg-hiba');
+  t.classList.toggle('rossz', rossz);
+  if (rossz) { h.textContent = 'Ez nem lehet a Total Cups. Nézd meg a kijelzőn, és írd be az aktuális állapotot.'; h.hidden = false; }
+  return rossz;
+}
 $('kg-vissza').addEventListener('click', () => {   /* vissza az előző géphez: a már beírt számok megmaradnak */
   const i = kgIndex(kgCel); allapot.kgAuto = allapot.kgAuto || {}; allapot.kgAuto[i] = { nev: kgGepNev(i) }; KG_MEZOK.forEach(k => { allapot.kgAuto[i][k] = kgSzam(k); });
   const v = kgSzamol(); if (v != null && v >= 0) { kgCel.value = tagolSzoveg(String(v)); kgCel.dispatchEvent(new Event('input', { bubbles: true })); }
@@ -10156,6 +10179,8 @@ $('kg-ok').addEventListener('click', () => {
   const v = kgSzamol(), h = $('kg-hiba');
   if (v == null) { h.textContent = 'Minden mezőt ki kell tölteni. Ha valamelyikből nem volt, írj be 0-t.'; h.hidden = false; return; }
   if (v < 0) { h.textContent = 'A levonandók összege nem lehet több, mint a Total Cups. Ellenőrizd a számokat.'; h.hidden = false; return; }
+  if (kgTotalJelez()) return;
+  if (kgOraRossz(v)) { h.textContent = 'Ez nem lehet a kávégép óraállása. Nézd meg újra a kijelzőt, és írd be az aktuális számokat.'; h.hidden = false; return; }
   const i = kgIndex(kgCel); allapot.kgAuto = allapot.kgAuto || {}; allapot.kgAuto[i] = { nev: kgGepNev(i) }; KG_MEZOK.forEach(k => { allapot.kgAuto[i][k] = kgSzam(k); });
   const cel = kgCel;
   cel.value = tagolSzoveg(String(v)); cel.dispatchEvent(new Event('input', { bubbles: true })); cel.dispatchEvent(new Event('blur'));
