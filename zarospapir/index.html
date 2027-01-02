@@ -7399,7 +7399,7 @@ function feladatTord(ctx, szoveg, kiem, fb, szel) {
   ctx.restore(); if (akt.length) sorok.push(akt);
   return sorok;
 }
-function feladatSorRajz(ctx, sor, x, alap, fb) {
+function feladatSorRajz(ctx, sor, x, alap, fb, szin) {   /* szin: a nem kiemelt szöveg színe (alapból kék toll) */
   const sz = sor.kiem != null ? KIEMELES_SZINTEK[sor.kiem] : null;
   ctx.font = `400 ${fb}px ${TOLL_BETU}`; const szokoz = ctx.measureText(' ').width;
   const elhely = sor.toks.map(tk => { ctx.font = `${tk.k && sz.felkover ? 700 : 400} ${fb}px ${TOLL_BETU}`; return ctx.measureText(tk.t).width; });
@@ -7409,7 +7409,7 @@ function feladatSorRajz(ctx, sor, x, alap, fb) {
     cx += elhely[i] + szokoz;
   });
   cx = x;
-  sor.toks.forEach((tk, i) => { ctx.font = `${tk.k && sz.felkover ? 700 : 400} ${fb}px ${TOLL_BETU}`; ctx.fillStyle = tk.k ? sz.betu : TOLL_SZIN; ctx.fillText(tk.t, cx, alap); cx += elhely[i] + szokoz; });
+  sor.toks.forEach((tk, i) => { ctx.font = `${tk.k && sz.felkover ? 700 : 400} ${fb}px ${TOLL_BETU}`; ctx.fillStyle = tk.k ? sz.betu : (szin || TOLL_SZIN); ctx.fillText(tk.t, cx, alap); cx += elhely[i] + szokoz; });
 }
 function sorokra(ctx, szoveg, szel) {
   const sorok = [];
@@ -7515,7 +7515,7 @@ function rajzol(canvas) {
   let fSorok = [];
   /* két csoport: „Üzletvezetőnek holnap reggel” (pl. váltó visszatöltése) és a területi vezető feladatai; mindkettő saját piros címmel, saját számozással */
   const fCsop = [{ cim: `Üzletvezetőnek feladat ${uvNapra()} reggelre:`, l: feladatok.filter(f => f.uv) }, { cim: `Területi vezetőnek feladat ${feladatNapra()}:`, l: feladatok.filter(f => !f.uv) }].filter(g => g.l.length);
-  const CIM_N = 1.4, CIM_SOR = 1.55;   /* a csoportcím (pl. „Területi vezetőnek feladat …”) nagyobb, sárga kiemeléssel */
+  const CIM_N = 1.4, CIM_SOR = 1.55, ELV = 16;   /* ELV: a táblázat és a feladatok közti vastag elválasztó vonal helye */   /* a csoportcím (pl. „Területi vezetőnek feladat …”) nagyobb, sárga kiemeléssel */
   const fTord = (szel) => { fSorok = []; fCsop.forEach((g, gi) => { fSorok.push({ cim: g.cim, elso: gi === 0 }); g.l.forEach((f, i) => feladatTord(ctx, `${i + 1}. ${f.t}`, f.kiem, FB, szel).forEach((toks, j) => fSorok.push({ toks, kiem: f.kiem, beh: j > 0, uj: j === 0 && i > 0 }))); }); };   // a számok és a „Ft” nem törnek el; a kiemelt rész a kiemelés színével
   const margoF = margo * 0.8;   // fent-lent kicsit keskenyebb margó: így nagyobb lehet a táblázat (a keret és a szöveg között marad hely)
   const FBX = margo * 1.25, FBW = W - 2 * FBX;   // a feladatok szövege: a keret mellett is marad levegő
@@ -7531,7 +7531,7 @@ function rajzol(canvas) {
       let sB = s0;
       for (let k = 0; k < 3; k++) {   // tördelés a lap teljes szélességére (margóval), a várható nagyítással
         fTord(FBW / sB);
-        fH = 14 + fCsop.length * FSOR * CIM_SOR + (fCsop.length - 1) * FKOZ * 1.6 + fCsop.length * FKOZ * 0.3 + (fSorok.length - fCsop.length) * FSOR + (feladatok.length - fCsop.length) * FKOZ + 6;
+        fH = 14 + ELV + fCsop.length * FSOR * CIM_SOR + (fCsop.length - 1) * FKOZ * 1.6 + fCsop.length * FKOZ * 0.3 + (fSorok.length - fCsop.length) * FSOR + (feladatok.length - fCsop.length) * FKOZ + 6;
         sB = Math.min(s0, (H - 2 * margoF) / (tablaH + fH + FELSO + ALSO));
       }
       const pont = Math.min(FB / 24, sB / s0);
@@ -7812,25 +7812,80 @@ function rajzol(canvas) {
   LAY.forEach((sor, r) => sor[1].forEach((cell, c) => cellaSzoveg(cell, r, c)));
   if (feladatok.length) {   // kék kézírással: Területi vezetőnek holnapi feladat
     const bx = FBX, bw = FBW;   // a lap bal szélétől végig, enyhe margóval (a táblázat középen marad)
+    const FV = 'H1';   /* a feladatrész kinézete: lekerekített sötétkék címke fehér betűvel, a feladatok fekete betűvel (a többi ág korábbi tervezet) */
+    const y0f = ys[ys.length - 1] + 14 * s, be = W * 0.007 + Math.max(7, W * 0.0105);
+    ctx.save(); ctx.font = `400 ${FB * s}px ${TOLL_BETU}`; const behuz = ctx.measureText('9. ').width; ctx.restore();
+    const futtat = (rajz) => {   /* végigmegy a sorokon; rajz=false: csak a magasságot méri */
+      let y = y0f;
+      if (FV === 'E' || FV[0] === 'G' || FV[0] === 'H') y += ELV * 0.35 * s; else if (FV !== 'B') {   /* elválasztó: A = egy vastag fekete vonal, C = dupla fekete vonal */
+        if (rajz) { const lw = Math.max(5, W * 0.0062); ctx.save(); ctx.strokeStyle = '#000';
+          if (FV === 'A' || FV === 'C2') { ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(be, y + ELV * 0.3 * s); ctx.lineTo(W - be, y + ELV * 0.3 * s); ctx.stroke(); }
+          else { ctx.lineWidth = lw * 0.8; [0.05, 0.55].forEach(k => { ctx.beginPath(); ctx.moveTo(be, y + ELV * k * s); ctx.lineTo(W - be, y + ELV * k * s); ctx.stroke(); }); }
+          ctx.restore(); }
+        y += ELV * s;
+      } else y += ELV * 0.6 * s;
+      ctx.save(); ctx.fillStyle = TOLL_SZIN; ctx.strokeStyle = TOLL_SZIN; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.font = `400 ${FB * s}px ${TOLL_BETU}`;
+      fSorok.forEach(sor => {
+        if (sor.cim) {
+          if (!sor.elso) y += FKOZ * 1.6 * s;
+          const cb = FB * CIM_N * s, sav = FSOR * CIM_SOR * s * 0.92, alap = y + sav * 0.5;
+          if (rajz) {
+            let cb2 = cb * (FV === 'B' ? 1.12 : 1.18); ctx.font = `800 ${cb2}px ${BETU_ALAP}`; let cw = ctx.measureText(sor.cim).width;
+            const hely = bw - cb * (FV === 'C' ? 2.2 : 0.8);
+            while (cw > hely && cb2 > cb * 0.6) { cb2 *= 0.95; ctx.font = `800 ${cb2}px ${BETU_ALAP}`; cw = ctx.measureText(sor.cim).width; }
+            const kerek = (x, yy, w, h, r) => { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, yy, w, h, r); else ctx.rect(x, yy, w, h); };
+            ctx.textBaseline = 'middle';
+            if (FV === 'A') {   /* teljes szélességű piros sáv, fehér betű */
+              ctx.fillStyle = '#C00000'; kerek(bx - cb * 0.35, y, bw + cb * 0.7, sav, cb * 0.22); ctx.fill();
+              ctx.fillStyle = '#FFFFFF'; ctx.fillText(sor.cim, bx, alap + cb2 * 0.04);
+            } else if (FV === 'B') {   /* piros keretes doboz: piros cím, alatta a doboz szélességében piros vonal */
+              ctx.fillStyle = '#C00000'; ctx.fillText(sor.cim, bx, alap + cb2 * 0.04);
+              ctx.strokeStyle = '#C00000'; ctx.lineWidth = Math.max(3, 3 * s); ctx.beginPath(); ctx.moveTo(bx - cb * 0.2, y + sav * 0.98); ctx.lineTo(bx + bw + cb * 0.2, y + sav * 0.98); ctx.stroke();
+            } else if (FV[0] === 'G' || FV[0] === 'H') {   /* sáv a szöveg végéig, ikon és elválasztó vonal nélkül */
+              const x0 = bx - cb * 0.35, w0 = cw + cb * 0.7;
+              const hatter = FV === 'G2' ? '#111111' : FV === 'G3' ? '#E9E9E9' : '#1F3A93';
+              ctx.fillStyle = hatter;
+              if (FV === 'H1') { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x0, y, w0, sav, sav / 2); else ctx.rect(x0, y, w0, sav); ctx.fill(); }   /* lekerekített címke */
+              else ctx.fillRect(x0, y, w0, sav);
+              if (FV === 'G3') { ctx.strokeStyle = '#000'; ctx.lineWidth = Math.max(3, 3.2 * s); ctx.strokeRect(x0, y, w0, sav); }
+              ctx.fillStyle = FV === 'G3' ? '#000' : '#fff'; ctx.fillText(sor.cim, bx, alap + cb2 * 0.04);
+            } else {   /* sárga sáv a szöveg végéig: C1 fekete bal csík + piros kör „!”; C2 fekete keret + piros kör „!”; C3 piros bal csík + piros háromszög „!” */
+              const r = sav * 0.32, x0 = bx - cb * 0.35, csik = FV === 'C2' ? 0 : cb * 0.28, cx = bx + cb * 0.3 + r, tx = FV === 'E' ? x0 + csik + cb * 0.35 : cx + r + cb * 0.35;
+              const vege = tx + cw + cb * 0.45;
+              if (FV !== 'E') { ctx.fillStyle = '#FFE600'; ctx.fillRect(x0, y, vege - x0, sav); }   /* E: nincs színes háttér */
+              if (FV === 'C2') { ctx.strokeStyle = '#000'; ctx.lineWidth = Math.max(3, 3.2 * s); ctx.strokeRect(x0, y, vege - x0, sav); }
+              else { ctx.fillStyle = FV === 'C3' ? '#C00000' : '#000'; ctx.fillRect(x0, y, csik, sav); }
+              ctx.fillStyle = '#C00000';
+              if (FV === 'E') {} else if (FV === 'C3') { const h = r * 2.1; ctx.beginPath(); ctx.moveTo(cx, alap - h * 0.55); ctx.lineTo(cx + h * 0.6, alap + h * 0.45); ctx.lineTo(cx - h * 0.6, alap + h * 0.45); ctx.closePath(); ctx.lineJoin = 'round'; ctx.fill(); }
+              else { ctx.beginPath(); ctx.arc(cx, alap, r, 0, Math.PI * 2); ctx.fill(); }
+              if (FV !== 'E') ctx.fillStyle = '#fff', ctx.textAlign = 'center', ctx.font = `900 ${r * (FV === 'C3' ? 1.25 : 1.5)}px ${BETU_ALAP}`, ctx.fillText('!', cx, alap + r * (FV === 'C3' ? 0.2 : 0.06)); ctx.textAlign = 'left';
+              ctx.font = `800 ${cb2}px ${BETU_ALAP}`; ctx.fillStyle = FV === 'C3' ? '#C00000' : '#000'; ctx.fillText(sor.cim, tx, alap + cb2 * 0.04);
+            }
+            ctx.textBaseline = 'alphabetic';
+          }
+          y += FSOR * CIM_SOR * s + FKOZ * 0.3 * s; ctx.fillStyle = TOLL_SZIN; ctx.strokeStyle = TOLL_SZIN; ctx.font = `400 ${FB * s}px ${TOLL_BETU}`;
+          return;
+        }
+        if (sor.uj) y += FKOZ * s;
+        if (rajz) feladatSorRajz(ctx, sor, bx + (sor.beh ? behuz : 0), y + FSOR * s * 0.78, FB * s, FV[0] === 'H' ? '#000' : null);
+        y += FSOR * s; });
+      ctx.restore();
+      return y;
+    };
     fTord(bw / s);   // a valódi szélességre tördelünk
-    let y = ys[ys.length - 1] + 14 * s;
-    ctx.save(); ctx.fillStyle = TOLL_SZIN; ctx.strokeStyle = TOLL_SZIN; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-    ctx.font = `400 ${FB * s}px ${TOLL_BETU}`; const behuz = ctx.measureText('9. ').width;
-    fSorok.forEach(sor => {
-      if (sor.cim) {   // a címsor: nagy, félkövér piros betű sárga kiemeléssel, vastag aláhúzással
-        if (!sor.elso) y += FKOZ * 1.6 * s;
-        const cb = FB * CIM_N * s, alap = y + FSOR * CIM_SOR * s * 0.74;
-        ctx.font = `700 ${cb}px ${TOLL_BETU}`; const cw = ctx.measureText(sor.cim).width;
-        ctx.fillStyle = '#FFFF00'; ctx.fillRect(bx - cb * 0.2, alap - cb * 0.92, cw + cb * 0.4, cb * 1.22);
-        ctx.fillStyle = ctx.strokeStyle = '#C00000'; ctx.fillText(sor.cim, bx, alap);
-        ctx.lineWidth = Math.max(2.5, 2.6 * s); ctx.beginPath(); ctx.moveTo(bx, alap + cb * 0.14); ctx.lineTo(bx + cw, alap + cb * 0.14); ctx.stroke();
-        y += FSOR * CIM_SOR * s + FKOZ * 0.3 * s; ctx.fillStyle = TOLL_SZIN; ctx.font = `400 ${FB * s}px ${TOLL_BETU}`;
-        return;
-      }
-      if (sor.uj) y += FKOZ * s;
-      feladatSorRajz(ctx, sor, bx + (sor.beh ? behuz : 0), y + FSOR * s * 0.78, FB * s);
-      y += FSOR * s; });
-    ctx.restore();
+    if (FV === 'H2' || FV === 'H3') {   /* H2: vékony sötétkék függőleges vonal fogja össze a feladatokat · H3: halványkék háttér a feladatrész mögött */
+      const yv = futtat(false), x1 = bx - FB * s * 0.35, y1 = y0f + ELV * 0.35 * s;
+      ctx.save();
+      if (FV === 'H3') { const xx = bx - FB * s * 0.8, yy = y1 - FB * s * 0.45; ctx.fillStyle = '#EAF0FB'; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(xx, yy, bw + FB * s * 1.6, yv - yy + FB * s * 0.4, FB * s * 0.6); else ctx.rect(xx, yy, bw + FB * s * 1.6, yv - yy + FB * s * 0.4); ctx.fill(); }
+      else { ctx.fillStyle = '#1F3A93'; ctx.fillRect(x1, y1, Math.max(4, FB * s * 0.2), yv - y1); }
+      ctx.restore();
+    }
+    if (FV === 'B') {   /* a teljes feladatrész piros keretben, halvány rózsaszín háttérrel */
+      const yv = futtat(false), x1 = bx - FB * s * 0.9, y1 = y0f + ELV * 0.1 * s, w1 = bw + FB * s * 1.8, h1 = yv - y1 + FB * s * 0.5;
+      ctx.save(); ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x1, y1, w1, h1, FB * s * 0.6); else ctx.rect(x1, y1, w1, h1);
+      ctx.fillStyle = '#FFF1F1'; ctx.fill(); ctx.strokeStyle = '#C00000'; ctx.lineWidth = Math.max(5, W * 0.0055); ctx.stroke(); ctx.restore();
+    }
+    futtat(true);
   }
   if (KG_OK) {   /* bal alul: „Kávé” zöld szöveg és utána zöld pipa */
     const m = 24 * s, y = ys[ys.length - 1] + (fH - OKH / 2) * s, x = FBX;
