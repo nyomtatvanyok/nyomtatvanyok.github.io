@@ -1828,6 +1828,11 @@ html.vezeto-mod .telepito-golyo, html.szerk-mod .telepito-golyo { display: none 
 #g-rk.mezok { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 #g-rk > :not(.mezo), #g-rk > .mezo.szamolt, #g-rk > .mezo.resz-latszik, #g-rk > label[for="m-cashlink"] { grid-column: 1 / -1; }
 @media (max-width: 359px) { #g-rk.mezok { grid-template-columns: minmax(0, 1fr); } }
+/* a párban álló R_keeper cellákban a „Honnan tudod leírni?” gomb a felirat alá kerül (ne lógjon rá a szomszéd cellára); a beviteli mezők egy vonalban */
+#g-rk > .mezo:is(:has(> .bemenet #m-forgDe), :has(> .bemenet #m-vevoDe), :has(> .bemenet #m-forgDu), :has(> .bemenet #m-vevoDu)):not(.szamolt):not(.resz-latszik):not(.kassza-ossz) { display: flex; flex-direction: column; min-width: 0; }
+#g-rk > .mezo:is(:has(> .bemenet #m-forgDe), :has(> .bemenet #m-vevoDe), :has(> .bemenet #m-forgDu), :has(> .bemenet #m-vevoDu)):not(.szamolt):not(.resz-latszik):not(.kassza-ossz) > .mezo-fej { flex-wrap: wrap; align-content: flex-start; align-items: flex-start; row-gap: 6px; flex-grow: 1; min-width: 0; }
+#g-rk > .mezo:is(:has(> .bemenet #m-forgDe), :has(> .bemenet #m-vevoDe), :has(> .bemenet #m-forgDu), :has(> .bemenet #m-vevoDu)):not(.szamolt):not(.resz-latszik):not(.kassza-ossz) > .mezo-fej > span { flex: 1 1 100%; }
+#g-rk > .mezo:is(:has(> .bemenet #m-forgDe), :has(> .bemenet #m-vevoDe), :has(> .bemenet #m-forgDu), :has(> .bemenet #m-vevoDu)):not(.szamolt):not(.resz-latszik):not(.kassza-ossz) > .mezo-fej > .info { max-width: 100%; white-space: nowrap; font-size: min(13px, 3.3vw); padding: 3px 7px; gap: 3px; }
 /* munkaórák: a pult és a próbanapos munkaóra egy sorban (szendvicsüzemes boltban: pult + szendvicsüzem egy sorban, alatta a próbanapos) */
 #g-ora.mezok { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 #g-ora > * { grid-column: 1 / -1; }
@@ -1850,7 +1855,10 @@ html.vezeto-mod .telepito-golyo, html.szerk-mod .telepito-golyo { display: none 
 #g-nav > .mezo:is(:has(> .bemenet #m-f5), :has(> .bemenet #m-f18), :has(> .bemenet #m-f27), :has(> .bemenet #m-f0), :has(> .bemenet #m-megszDb), :has(> .bemenet #m-megszOssz)):not(.resz-latszik):not(.kassza-ossz) > .mezo-fej > .info { max-width: 100%; white-space: nowrap; font-size: min(13px, 3.3vw); padding: 3px 7px; gap: 3px; }
 #g-nav > .mezo.kassza-ossz, #g-rk > .mezo.kassza-ossz { grid-column: 1 / -1 !important; }
 .mezo.kassza-ossz > .mezo-fej > button.info { display: none; }   /* automata összesen sor: nincs rajta súgó gomb (a kártyán a billentyűzet fejlécéből nyílik) */
-.mezo.kassza-ossz > .mezo-fej > span::after { content: ' összesen'; }   /* 2+ kasszás boltban az összesen sorok teljes szélesek, egyformák */
+.mezo.kassza-ossz:not(.kassza-ossz-korr) > .mezo-fej > span::after { content: ' összesen'; }
+.mezo.kassza-ossz-korr > .mezo-fej { display: none; }   /* vevőszám: csak a „NAV nyugta összesen (Korrekciózott)” sor */
+.kassza-blokk .terminal > .resz.teljes { grid-column: 1 / -1; }
+.kassza-blokk .terminal > .resz > small { line-height: 1.2; }   /* 2+ kasszás boltban az összesen sorok teljes szélesek, egyformák */
 @media (max-width: 339px) { #g-nav.mezok { grid-template-columns: minmax(0, 1fr); } #g-nav > .mezo { grid-column: 1 / -1 !important; } }
 @media (max-width: 339px) { #g-ora.mezok { grid-template-columns: minmax(0, 1fr); } #g-ora > .mezo { grid-column: 1 / -1 !important; } }
 .ossz-cim { font-size: 14px; font-weight: 700; color: var(--masodlagos); margin-top: 4px; }
@@ -10180,7 +10188,8 @@ function reszekRajz() {
   for (const k of [...Object.keys(KASSZAS), 'hibas']) {
     const db = reszDb(k), rh = $('reszek-' + k), fo = $('m-' + k), wrap = fo.closest('.mezo'), info = mezoInfo[k];
     rh.textContent = '';
-    wrap.classList.toggle('kassza-ossz', reszesE(k) && kasszaCsopE(k));   /* kasszánkénti kártyák alatt: csak az összesen sor */
+    wrap.classList.toggle('kassza-ossz', reszesE(k) && kasszaCsopE(k));
+    wrap.classList.toggle('kassza-ossz-korr', k === 'navVevo' && reszesE(k) && kasszaCsopE(k));   /* vevőszám: a korrekciózott összesen felirat marad */   /* kasszánkénti kártyák alatt: csak az összesen sor */
     if (reszesE(k)) {
       if (!allapot.reszek[k]) allapot.reszek[k] = [];
       for (let i = 0; i < db && KASSZAS[k] !== 'kartya' && !kasszaCsopE(k); i++) {
@@ -10197,7 +10206,7 @@ function reszekRajz() {
         d.append(sm, be); rh.appendChild(d);
       }
       rh.classList.toggle('szeles', KASSZAS[k] === 'kartya');
-      rh.hidden = db === 0 || KASSZAS[k] === 'kartya' || kasszaCsopE(k); $('osszcim-' + k).hidden = kasszaCsopE(k);   /* kasszánkénti kártyák alatt: vékony automata sor */
+      rh.hidden = db === 0 || KASSZAS[k] === 'kartya' || kasszaCsopE(k); $('osszcim-' + k).hidden = kasszaCsopE(k) && k !== 'navVevo';   /* kasszánkénti kártyák alatt: vékony automata sor */
       $('osszcim-' + k).textContent = MEROORA.has(KASSZAS[k]) ? 'A papírra így kerül (gépenként):'
         : KASSZAS[k] === 'kartya' ? 'Összesen, az összes terminálról:'
         : k === 'navVevo' ? 'NAV nyugta összesen (Korrekciózott):'
@@ -10398,7 +10407,7 @@ function terminalRajz() {
 /* 2 vagy több kasszás boltban a NAV-os és az R_keeper adatok kasszánként egy kártyán (mint a terminálok):
    egy kassza blokkjáról minden egyszerre beírható, nem kell a blokkokat felváltva nézni. Alattuk az összesen sorok. */
 const KASSZA_CSOP = [
-  { id: 'kassza-nav', elso: 'f5', kulcsok: ['f5', 'f18', 'f27', 'f0'], fej: 'NAV-os adatok kasszánként', al: 'Írd le kasszánként a NAV-os zárás blokkjáról.' },
+  { id: 'kassza-nav', elso: 'f5', kulcsok: ['f5', 'f18', 'f27', 'f0', 'navVevo', 'megszDb', 'megszOssz'], fej: 'NAV-os adatok kasszánként', al: 'Írd le kasszánként a NAV-os zárás blokkjáról.' },
   { id: 'kassza-rk', elso: 'forgDe', kulcsok: ['forgDe', 'vevoDe', 'forgDu', 'vevoDu'], fej: 'R_keeper adatok kasszánként', al: 'Írd le kasszánként az R_keeper jelentésről.' },
 ];
 function kasszaCsop(k) { return KASSZA_CSOP.find(c => c.kulcsok.includes(k)); }
@@ -10428,7 +10437,7 @@ function kasszaRajz() {
       for (const k of c.kulcsok) {
         const info = mezoInfo[k], felirat = String(info.cim).replace(/\s*R_keeper\s*/g, ' ').trim();
         if (!allapot.reszek[k]) allapot.reszek[k] = [];
-        const d = document.createElement('label'); d.className = 'resz';
+        const d = document.createElement('label'); d.className = 'resz' + (k === 'navVevo' ? ' teljes' : '');   /* a vevőszám egy teljes sor, alatta a két megszakítás egymás mellett */
         const sm = document.createElement('small'); sm.textContent = felirat;
         const be = document.createElement('div'); be.className = 'bemenet';
         const inp = document.createElement('input'); inp.type = 'text'; inp.id = `m-${k}-${i}`; inp.autocomplete = 'off'; inp.inputMode = 'decimal';
