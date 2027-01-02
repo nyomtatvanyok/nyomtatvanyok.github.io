@@ -7142,7 +7142,7 @@ function mezoAktiv(k) {
 }
 function papirCella(k) { return entE() ? (ENT_CELLA[k] || '') : euroE() ? (EUR_CELLA[k] || eurCella((mezoInfo[k] || {}).cella || '')) : ftPapirE() ? (FT_CELLA[k] || (mezoInfo[k] || {}).cella || '') : ((mezoInfo[k] || {}).cella || ''); }   // CASHLINK-es bolt (készpénz automata)   // van-e a boltban szendvicsüzem
 /* Kávégép óraállás: soha nem lehet 0, nem kezdődhet 0-val, és nem lehet nagyon kicsi szám (a határt nem írjuk ki) */
-const KG_ORA_MIN = 10;
+const KG_ORA_MIN = 21;   /* 0-tól 20-ig tilos */
 function kgOraRossz(x) {
   const s = String(x == null ? '' : x).replace(/\s/g, '');
   if (!s) return false;
