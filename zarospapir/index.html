@@ -2304,6 +2304,13 @@ html.bill-nyitva .telepito-golyo, html.gorgetve .telepito-golyo, body:has(#nev-p
 .mezo:has(#m-probaora) > .ve-gombok{grid-template-columns:1fr;gap:8px;margin-top:6px}
 .mezo:has(#m-probaora) > .ve-gombok button{min-height:46px}
 #g-ora:has(> .mezo:not([hidden]) #m-szendvicsOra) > .mezo:has(#m-probaora) > .ve-gombok{grid-template-columns:1fr 1fr}
+.ve-gombok button{transition:background-color .15s,border-color .15s,color .15s,transform .08s,box-shadow .08s}
+.ve-gombok button:active{transform:translateY(2px) scale(.98);box-shadow:none}
+.ve-gombok button.ve-nyomva,.ve-gombok button.ve-nyomva.ve-nem{background:#e7f4ea;border-color:#2e7d32;color:#1b5e20;box-shadow:none}
+.ve-gombok button.ve-nyomva::before{content:"";flex:none;width:1.15em;height:1.15em;margin-right:.4em;border-radius:50%;background:#2e7d32 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-8.5' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/80% no-repeat}
+.ve-gombok.foglalt button:not(.ve-nyomva){opacity:.55}
+.mezo.ve-nyilt > .reszek:not([hidden]),.mezo.ve-nyilt > .bemenet,.terminal.ve-nyilt > .resz{animation:ve-be .28s ease-out}
+@keyframes ve-be{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 .ve-gombok .ve-nem{color:#8a2a1e;border-color:#8a2a1e}
 .ve-gombok button:active{transform:translateY(1px);box-shadow:none}
 .fontos-kartya .fontos-ikon{background:#c62828;color:#fff}.fontos-kartya h3{font-size:clamp(17px,5vw,22px)}
@@ -6320,10 +6327,31 @@ const VE_NEV = { szamla: 'általunk kiállított számla', munch: 'MUNCH-os vás
 function veNev(k) { return k === 'fizeto' ? fizetoKartyas().replace(' kártyás', 'kártyás') + ' vásárlás' : VE_NEV[k]; }
 function veMezok(k) { const w = $('m-' + k).closest('.mezo'), p = VE_PAR[k] && $('m-' + VE_PAR[k]); return [w, ...(p ? [p.closest('.mezo')] : [])].flatMap(x => [...x.querySelectorAll('.reszek input, .bemenet > input')]).filter(i => !i.readOnly && !i.closest('[hidden]')); }
 function veValaszt(k, v) {   /* a választás után eltűnnek a gombok, és megjelennek a cellák („Nem volt”: mindegyikben 0) */
-  veValasz[k] = v; veRajz();
+  veValasz[k] = v; veRajz(); { const w = $('m-' + k).closest('.mezo'); w.classList.add('ve-nyilt'); setTimeout(() => w.classList.remove('ve-nyilt'), 400); }   /* a megjelenő cellák finoman úsznak be */
   const mezok = veMezok(k);
-  if (v === 'nem') { mezok.forEach(i => { i.value = '0'; i.dispatchEvent(new Event('input', { bubbles: true })); erintett.add(i.id.replace(/^m-/, '').replace(/-(\d+)$/, '#$1')); }); frissit(); }
+  if (v === 'nem') { mezok.forEach(i => { i.value = '0'; i.dispatchEvent(new Event('input', { bubbles: true })); erintett.add(i.id.replace(/^m-/, '').replace(/-(\d+)$/, '#$1')); }); frissit(); const w = $('m-' + (VE_PAR[k] || k)).closest('.mezo'); setTimeout(() => kovetkezoVisz(w), 280); }   /* tovább a következő kitöltendő helyre (a lap megtartó görgetése után) */
   else if (mezok[0]) { const el = mezok[0]; if (SAJAT_BILL && szamMezoE(el)) { el.scrollIntoView({ block: 'center' }); billMutat(el); } else el.focus(); }
+}
+/* Gombnyomás visszajelzése: a megnyomott gomb egy pillanatra kiválasztott (zöld, pipás) lesz, csak utána vált a felület */
+function nyomasUtan(btn, fn) { if (btn.closest('.ve-gombok.foglalt')) return; btn.closest('.ve-gombok').classList.add('foglalt'); btn.classList.add('ve-nyomva'); setTimeout(() => { btn.classList.remove('ve-nyomva'); btn.closest('.ve-gombok').classList.remove('foglalt'); fn(); }, 230); }
+/* „Nem volt / Nincs” után: a következő kitöltendő helyre visz (üres mező, megválaszolatlan gombpár, név, aláírás) */
+function kovetkezoVisz(utan) {
+  if (!utan || !utan.isConnected) return;
+  const urlap = $('urlap') || document.body;
+  const jeloltek = [...urlap.querySelectorAll('input, .mezo.ve-var > .ve-gombok, .terminal.ve-var > .ve-gombok, #rontott-kerdes .rontott-gombok, #kiadas-gombok, #nev-gomb, #alairas-doboz')]
+    .filter(x => x.offsetParent !== null && !utan.contains(x) && (utan.compareDocumentPosition(x) & 4));
+  for (const x of jeloltek) {
+    if (x.tagName === 'INPUT') { if (x.readOnly || x.disabled || x.type === 'hidden' || x.value.trim() !== '' || x.closest('.billentyuzet')) continue; }
+    else if (x.classList.contains('rontott-gombok')) { if (rontottValasz()) continue; }
+    else if (x.id === 'kiadas-gombok') { if (allapot.kiadas.length || allapot.nincsKiadas) continue; }
+    else if (x.id === 'nev-gomb') { if (String(allapot.ertek.nev || '').trim()) continue; }
+    else if (x.id === 'alairas-doboz') { if (!$('alairas-kep').hidden) continue; }
+    if (x.tagName === 'INPUT' && SAJAT_BILL && szamMezoE(x)) { billMutat(x); requestAnimationFrame(() => requestAnimationFrame(() => { if (billMezo === x) billMutat(x); })); return; }   /* másodszor is: a fölötte lévő mezők jelölése utáni újraszámolás ne húzza vissza a lapot */   // a saját billentyűzet maga görget a mezőhöz (a billentyűzet fölé)
+    if (x.tagName === 'INPUT' && !SAJAT_BILL) { x.scrollIntoView({ block: 'center', behavior: LASSU2 ? 'auto' : 'smooth' }); x.focus({ preventScroll: true }); return; }
+    if (typeof billRejt === 'function' && billMezo) billRejt();
+    ideVisz(x.tagName === 'INPUT' ? x : x, x); return;
+  }
+  zarashozVisz();
 }
 function veRajz() {
   document.querySelectorAll('.mezo > .ve-gombok').forEach(g => {
@@ -6395,8 +6423,8 @@ for (const [csoport, lista] of Object.entries(MEZOK)) {
       vn.innerHTML = '<button type="button" class="ve-volt"><span></span></button><button type="button" class="ve-nem"><span></span></button>';
       vn.querySelector('.ve-volt span:last-child').textContent = 'Volt ' + nev + ', rögzítem';
       vn.querySelector('.ve-nem span:last-child').textContent = 'Nem volt ' + nev;
-      vn.querySelector('.ve-volt').addEventListener('click', e => { e.preventDefault(); veValaszt(k, 'volt'); });
-      vn.querySelector('.ve-nem').addEventListener('click', e => { e.preventDefault(); veValaszt(k, 'nem'); });
+      vn.querySelector('.ve-volt').addEventListener('click', e => { e.preventDefault(); nyomasUtan(e.currentTarget, () => veValaszt(k, 'volt')); });
+      vn.querySelector('.ve-nem').addEventListener('click', e => { e.preventDefault(); nyomasUtan(e.currentTarget, () => veValaszt(k, 'nem')); });
       wrap.insertBefore(vn, fej.nextSibling);
     }
     wrap.appendChild(be);
@@ -9809,7 +9837,8 @@ function rontottValaszt(v) {
   if (v === 'nem') { allapot.ertek.rontottDb = '0'; $('m-rontottDb').value = '0'; }
   else if (String(allapot.ertek.rontottDb || '') === '0') { allapot.ertek.rontottDb = ''; $('m-rontottDb').value = ''; }
   reszekRajz(); frissit();
-  const kov = v === 'igen' ? $('m-rontottDb') : $('m-szamla');   // tovább: igennél a darabszám, nemnél a következő mező
+  if (v === 'nem') { setTimeout(() => kovetkezoVisz($('rontott-kerdes').closest('.mezo')), 280); return; }   // nemnél: a következő kitöltendő hely
+  const kov = $('m-rontottDb');   // igennél a darabszám
   setTimeout(() => { if (!kov || !kov.offsetParent) return;
     if (SAJAT_BILL && kov.id === 'm-rontottDb' || (SAJAT_BILL && !String(kov.value || '').trim())) billMutat(kov);
     else { kov.scrollIntoView({ block: 'center', behavior: 'smooth' }); if (!SAJAT_BILL && kov.id === 'm-rontottDb') kov.focus({ preventScroll: true }); } }, 60);
@@ -10117,10 +10146,10 @@ function terminalRajz() {
       kartya.classList.toggle('ve-var', !veValasz[tk]);
       const vn = document.createElement('div'); vn.className = 've-gombok';
       vn.innerHTML = '<button type="button" class="ve-volt"><span>Használtam a tartalék terminált, rögzítem</span></button><button type="button" class="ve-nem"><span>Nem használtam a tartalék terminált</span></button>';
-      vn.querySelector('.ve-volt').addEventListener('click', e => { e.preventDefault(); veValasz[tk] = 'volt'; terminalRajz(); const el = $(`m-bank-${i}`); if (el) { if (SAJAT_BILL && szamMezoE(el)) { el.scrollIntoView({ block: 'center' }); billMutat(el); } else el.focus(); } });
-      vn.querySelector('.ve-nem').addEventListener('click', e => { e.preventDefault(); veValasz[tk] = 'nem';
+      vn.querySelector('.ve-volt').addEventListener('click', e => { e.preventDefault(); nyomasUtan(e.currentTarget, () => { veValasz[tk] = 'volt'; terminalRajz(); const el = $(`m-bank-${i}`); if (el) { if (SAJAT_BILL && szamMezoE(el)) { el.scrollIntoView({ block: 'center' }); billMutat(el); } else el.focus(); } }); });
+      vn.querySelector('.ve-nem').addEventListener('click', e => { e.preventDefault(); nyomasUtan(e.currentTarget, () => { veValasz[tk] = 'nem';
         for (const k of ['bank', 'szep']) { if (!allapot.reszek[k]) allapot.reszek[k] = []; allapot.reszek[k][i] = '0'; erintett.add(k + '#' + i); }
-        terminalRajz(); frissit(); });
+        terminalRajz(); frissit(); const kt = $(`m-bank-${i}`) && $(`m-bank-${i}`).closest('.terminal'); setTimeout(() => kovetkezoVisz(kt), 280); }); });
       kartya.insertBefore(vn, cim.nextSibling);
     }
     racs.appendChild(kartya);
