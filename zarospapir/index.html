@@ -14942,8 +14942,18 @@ function billLeptet(irany) {
         g.classList.add('ide-jelzes'); setTimeout(() => g.classList.remove('ide-jelzes'), 1800); return; } }
     if (ben(billMezo, '#g-ora') && !ben(kov, '#g-ora')) { billRejt(); return zarashozVisz(); }   // próbanapos óra után: zárás elkészítése
   }
-  { const ki = $('kg-indito');   /* automata kávégép beírás előtt: a mezők rejtve, a lépés a Total Cups ablakot nyitja */
-    if (irany > 0 && kont === $('urlap') && ki && ki.offsetParent && billMezo && (billMezo.compareDocumentPosition(ki) & 4) && (!mind[i] || (ki.compareDocumentPosition(mind[i]) & 4))) { billRejt(); ki.scrollIntoView({ block: 'center' }); kgAblakNyit(kgElsoUres()); return; } }
+  if (kont === $('urlap') && billMezo) {   /* a két mező között álló, még meg nem nyomott gombpár (Volt / Nem volt, tartalék terminál, automata kávégép) is megállító hely: Következő / Előző oda visz */
+    const szomsz = mind[i], koztes = x => irany > 0
+      ? (billMezo.compareDocumentPosition(x) & 4) && (!szomsz || (x.compareDocumentPosition(szomsz) & 4))
+      : (billMezo.compareDocumentPosition(x) & 2) && (!szomsz || (x.compareDocumentPosition(szomsz) & 2));
+    const jelolt = [...kont.querySelectorAll('#kg-indito, .mezo.ve-var > .ve-gombok, .terminal.ve-var > .ve-gombok, #rontott-kerdes:not(.valaszolt) .rontott-gombok')].filter(x => x.offsetParent !== null && !billMezo.contains(x) && koztes(x) && !(x.classList.contains('rontott-gombok') && rontottValasz()));
+    const all = irany > 0 ? jelolt[0] : jelolt[jelolt.length - 1];
+    if (all) {
+      billRejt();
+      if (all.id === 'kg-indito') { all.scrollIntoView({ block: 'center' }); const e0 = kgElsoUres(); if (e0) kgAblakNyit(e0); return; }
+      ideVisz(all, all); return;
+    }
+  }
   if (mind[i] && mind[i].classList.contains('kg-auto-mezo')) { billRejt(); mind[i].scrollIntoView({ block: 'center' }); kgAblakNyit(kgElsoUres() || mind[i]); return; }   /* automata kávégép: a Total Cups ablak nyílik */
   while (i >= 0 && i < mind.length && !szamMezoE(mind[i])) {   // szöveges mező: odagörgetünk, a billentyűzet elrejtőzik, rá kell koppintani
     if (irany > 0) { const t = mind[i]; billRejt(); t.scrollIntoView({ block: 'center' }); t.classList.add('bill-jelzes'); setTimeout(() => t.classList.remove('bill-jelzes'), 1600); return; }
