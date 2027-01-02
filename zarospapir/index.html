@@ -10107,7 +10107,7 @@ function reszekRajz() {
       reszOssz(k);
     } else {
       rh.hidden = true; $('osszcim-' + k).hidden = true;
-      fo.readOnly = false; fo.tabIndex = 0; fo.classList.remove('auto'); fo.placeholder = '';
+      fo.readOnly = false; fo.tabIndex = 0; fo.classList.remove('auto'); fo.placeholder = ''; fo.style.width = '';   /* korábbi (kiszámolt) szélesség ne maradjon rajta: a beviteli mező teljes széles */
       wrap.htmlFor = 'm-' + k;
       if (allapot.reszek[k]) { delete allapot.reszek[k]; }
     }
@@ -10204,6 +10204,7 @@ function alairasIllesz() {   /* az aláírás doboz felirata legfeljebb 2 sor (h
 szelesAtmeretez(() => alairasIllesz(), 150);
 function szamoltCimIgazit() {   /* automata (kiszámolt) sorok: az összeg csak annyi helyet foglal, amennyi kell, a felirat egy sorba fér (ha kell, kisebb betűvel) */
   const c = szamIgazit.c || (szamIgazit.c = document.createElement('canvas').getContext('2d'));
+  document.querySelectorAll('#urlap .bemenet > input[style*="width"]').forEach(i => { if (!(i.classList.contains('auto') && i.closest('.mezo.szamolt'))) i.style.width = ''; });   /* beírható mező sosem keskeny (pl. boltváltás után) */
   document.querySelectorAll('.mezo.szamolt').forEach(m => {
     if (!m.offsetParent) return;
     const i = m.querySelector(':scope > .bemenet > input.auto');
