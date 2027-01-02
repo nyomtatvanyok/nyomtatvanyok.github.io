@@ -1835,12 +1835,20 @@ html.vezeto-mod .telepito-golyo, html.szerk-mod .telepito-golyo { display: none 
 #g-ora:has(#m-szendvicsOra) > .mezo:has(#m-szendvicsOra):not([hidden]) { grid-column: auto; }
 #g-ora:has(> .mezo:not([hidden]) #m-szendvicsOra) > .mezo:has(#m-probaora) { grid-column: 1 / -1; }
 #g-ora > .mezo:is(:has(#m-munkaora), :has(#m-probaora), :has(#m-szendvicsOra)) { display: flex; flex-direction: column; }
-#g-ora > .mezo:is(:has(#m-munkaora), :has(#m-probaora), :has(#m-szendvicsOra)) > .mezo-fej { min-height: 2.6em; align-items: flex-end; }
+#g-ora > .mezo:is(:has(#m-munkaora), :has(#m-probaora), :has(#m-szendvicsOra)) > .mezo-fej { min-height: 0; align-items: flex-start; }   /* a felirat a cella tetején, közvetlenül alatta a mező */
 #g-ora:has(> .mezo:not([hidden]) #m-szendvicsOra) > .mezo:has(#m-probaora) > .mezo-fej { min-height: 0; }
 /* fél szélességű cellában a „Honnan tudod leírni?” gomb a felirat alá kerül (ne takarja el a feliratot); a beviteli mezők egy vonalban maradnak */
-#g-ora > .mezo:is(:has(#m-munkaora), :has(#m-probaora), :has(#m-szendvicsOra)) > .mezo-fej { flex-wrap: wrap; align-content: flex-end; row-gap: 6px; flex-grow: 1; }
+#g-ora > .mezo:is(:has(#m-munkaora), :has(#m-probaora), :has(#m-szendvicsOra)) > .mezo-fej { flex-wrap: wrap; align-content: flex-start; row-gap: 6px; flex-grow: 0; }
 #g-ora > .mezo:is(:has(#m-munkaora), :has(#m-probaora), :has(#m-szendvicsOra)) > .mezo-fej > span { flex: 1 1 100%; }
 #g-ora > .mezo:is(:has(#m-munkaora), :has(#m-probaora), :has(#m-szendvicsOra)) > .mezo-fej > .info { max-width: 100%; white-space: nowrap; font-size: min(13px, 3.3vw); padding: 3px 7px; gap: 3px; }
+/* 1 kasszás boltban a NAV-os adatok párban: A + B, C + E, és a két nyugta megszakítás egy sorban (kevesebb helyet foglalnak) */
+#g-nav.mezok { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#g-nav > * { grid-column: 1 / -1; }
+#g-nav > .mezo:is(:has(> .bemenet #m-f5), :has(> .bemenet #m-f18), :has(> .bemenet #m-f27), :has(> .bemenet #m-f0), :has(> .bemenet #m-megszDb), :has(> .bemenet #m-megszOssz)):not(.resz-latszik) { grid-column: auto; display: flex; flex-direction: column; min-width: 0; }
+#g-nav > .mezo:is(:has(> .bemenet #m-f5), :has(> .bemenet #m-f18), :has(> .bemenet #m-f27), :has(> .bemenet #m-f0), :has(> .bemenet #m-megszDb), :has(> .bemenet #m-megszOssz)):not(.resz-latszik) > .mezo-fej { flex-wrap: wrap; align-content: flex-start; align-items: flex-start; row-gap: 6px; flex-grow: 1; min-width: 0; }
+#g-nav > .mezo:is(:has(> .bemenet #m-f5), :has(> .bemenet #m-f18), :has(> .bemenet #m-f27), :has(> .bemenet #m-f0), :has(> .bemenet #m-megszDb), :has(> .bemenet #m-megszOssz)):not(.resz-latszik) > .mezo-fej > span { flex: 1 1 100%; }
+#g-nav > .mezo:is(:has(> .bemenet #m-f5), :has(> .bemenet #m-f18), :has(> .bemenet #m-f27), :has(> .bemenet #m-f0), :has(> .bemenet #m-megszDb), :has(> .bemenet #m-megszOssz)):not(.resz-latszik) > .mezo-fej > .info { max-width: 100%; white-space: nowrap; font-size: min(13px, 3.3vw); padding: 3px 7px; gap: 3px; }
+@media (max-width: 339px) { #g-nav.mezok { grid-template-columns: minmax(0, 1fr); } #g-nav > .mezo { grid-column: 1 / -1 !important; } }
 @media (max-width: 339px) { #g-ora.mezok { grid-template-columns: minmax(0, 1fr); } #g-ora > .mezo { grid-column: 1 / -1 !important; } }
 .ossz-cim { font-size: 14px; font-weight: 700; color: var(--masodlagos); margin-top: 4px; }
 .szamlalo-sor[hidden] { display: none !important; }
