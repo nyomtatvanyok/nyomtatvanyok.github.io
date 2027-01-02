@@ -7339,7 +7339,7 @@ function kitoltottCellak() {
   const d = datumOlvas(allapot.datum);
   out.B1 = allapot.bolt || '';
   out.D1 = 'Dátum: ' + (d ? d.szoveg : '');
-  out.E1 = 'Nap: ' + (d ? d.nap : '');
+  out.E1 = 'Nap: ' + (d ? d.nap.charAt(0).toUpperCase() + d.nap.slice(1) : '');   /* a papíron nagy kezdőbetűvel (pl. Szombat) */
   const ENT = entE(), EUR = !ENT && euroE();
   for (const [k, info0] of Object.entries(mezoInfo)) {
     const cella = ENT ? ENT_CELLA[k] : EUR ? (EUR_CELLA[k] || eurCella(info0.cella)) : ftPapirE() ? (FT_CELLA[k] || info0.cella) : info0.cella;
@@ -7676,7 +7676,7 @@ function rajzol(canvas) {
         const ec = (osszevonas[cellaNev(0, 4)] || [1])[0], ew = xs[4 + ec] - xs[4] - 2 * pad - 4 * s;
         let f = (y2 - y1) * 0.5;
         for (let i = 0; i < 40; i++) { ctx.font = `700 ${f}px ${BETU_ALAP}`; const w1 = ctx.measureText('Nap: ').width; ctx.font = `700 ${f * 1.15}px ${TOLL_BETU}`;
-          const w2 = Math.max(...NAPOK.map(n => ctx.measureText(n).width));
+          const w2 = Math.max(...NAPOK.map(n => ctx.measureText(n.charAt(0).toUpperCase() + n.slice(1)).width));
           if (w1 + w2 <= ew) break; f *= 0.96; }
         return f; };
       const dm = dnMeret();
