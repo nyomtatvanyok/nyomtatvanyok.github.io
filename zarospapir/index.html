@@ -9691,6 +9691,13 @@ function kavegepElteres() {   /* a kávégép óraállás napi növekedése az a
   const no = most - volt;
   return no === 0 || no > kv * 2 ? { no, kv, volt, most, datum: elozoAllas.datum } : null;   /* eltérés: ha jóval többet darált, vagy az óraállás nem változott (elfelejtett leolvasás); ha többet adtak el, mint amennyit darált, az zöld pipa */
 }
+function kavegepCsokkent() {   /* a kávégép óraállása kevesebb, mint az előző zárásnál: a területi vezető kapja feladatba (kávé eladástól függetlenül) */
+  if (!elozoAllas || !elozoAllas.datum || !mezoAktiv('kavegep')) return null;
+  const most = szamOlvas(allapot.ertek.kavegep), volt = elozoAllas.kavegep;
+  if (most == null || isNaN(most) || most <= 0 || volt == null || volt <= 0 || most >= volt) return null;
+  const kv = mezoAktiv('kave') ? szamOlvas(allapot.ertek.kave) : null;
+  return { most, volt, kv: kv != null && !isNaN(kv) && kv > 0 ? kv : null, datum: elozoAllas.datum };
+}
 function kavegepOk() {   /* a kávé fogyás ellenőrizhető volt (van előző óraállás, óraállás és kávé eladás), és nincs eltérés: a papíron bal alul „Kávé” + zöld pipa */
   if (!elozoAllas || !elozoAllas.datum || !mezoAktiv('kave') || !mezoAktiv('kavegep')) return false;
   const most = szamOlvas(allapot.ertek.kavegep), volt = elozoAllas.kavegep, kv = szamOlvas(allapot.ertek.kave);
@@ -9733,7 +9740,9 @@ function holnapiFeladatok(e) {
     });
   }
   const kg = kavegepElteres();
-  if (kg && kg.no === 0) ki.push({ sz: 1, t: `Kávégép óraállás nem változott: az előző zárásnál (${kg.datum}) is ${szamIr(kg.volt, true)} volt, pedig ${szamIr(kg.kv, true)} db kávét adtak el. Valószínűleg elmaradt a leolvasás, vagy az előző napi számot írták be. Nézd meg a kávégép óraállását, és kérd, hogy minden záráskor olvassák le.` });
+  const kc = kavegepCsokkent();
+  if (kc) ki.push({ sz: 1, kiem: 1, t: `\u0002Kávégép óraállás kevesebb, mint az előző zárásnál\u0003: most ${szamIr(kc.most, true)}, az előző zárásnál (${kc.datum}) ${szamIr(kc.volt, true)} volt.${kc.kv ? ` Pedig ${szamIr(kc.kv, true)} db kávét adtak el.` : ''} Ha nem cserélték a gépet vagy a mérőt, valószínűleg elírták a számot. Nézd meg a kávégép óraállását, és javíttasd a zárást.` });   /* piros kiemelés: csak a lényeg */
+  if (kg && kg.no === 0) ki.push({ sz: 1, kiem: 1, t: `\u0002Kávégép óraállás nem változott\u0003: most is ${szamIr(kg.volt, true)}, mint az előző zárásnál (${kg.datum}). Pedig ${szamIr(kg.kv, true)} db kávét adtak el. Valószínűleg elmaradt a leolvasás, vagy az előző napi számot írták be. Nézd meg a kávégép óraállását, és kérd, hogy minden záráskor olvassák le.` });
   else if (kg) ki.push({ sz: 1, t: `Kávégép óraállás és kávé eladás eltérés: óraállás az előző zárásnál (${kg.datum}) ${szamIr(kg.volt, true)}, most ${szamIr(kg.most, true)} (${kg.no === 0 ? 'nem változott' : '+' + szamIr(kg.no, true)}), a kávé eladás viszont ${szamIr(kg.kv, true)} db. Nézd meg a kávégép óraállását, és derítsd ki az eltérés okát (rossz leolvasás, elírt kávé eladás, ingyen kávé, tisztítás, próbafőzés).` });
   const ve = vevoElteres(e);
   if (ve != null) ki.push({ sz: 1, t: `NAV és R_keeper vevőszám eltérés: ${szamIr(ve, true)} fő. Derítsd ki az okát (rontott blokk, kézi nyugta, számla, MUNCH, fizető kártya).` });
