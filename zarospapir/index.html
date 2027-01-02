@@ -950,6 +950,8 @@ html.bill-nyitva .belepo-ablak > * { margin-bottom: 0; max-height: calc(100dvh -
 .belepo-fej .kor { width: 46px; height: 46px; flex: none; border-radius: 50%; background: var(--barna); color: var(--feher); display: grid; place-items: center; }
 .belepo-fej .kor svg { width: 22px; height: 22px; }
 .belepo-fej h3 { margin: 0; font-size: 24px; color: var(--barna); }
+#bolt-ablak-cim { white-space: nowrap; overflow: hidden; min-width: 0; }
+#bolt-ablak .belepo-fej { min-width: 0; overflow: hidden; }
 .belepo-kartya label { font-size: 17px; font-weight: 700; }
 .belepo-kartya input { width: 100%; }
 .jelszo-sor { display: flex; gap: 8px; }
@@ -1830,6 +1832,10 @@ html.vezeto-mod .telepito-golyo, html.szerk-mod .telepito-golyo { display: none 
 #g-ora > .mezo:is(:has(#m-munkaora), :has(#m-probaora), :has(#m-szendvicsOra)) { display: flex; flex-direction: column; }
 #g-ora > .mezo:is(:has(#m-munkaora), :has(#m-probaora), :has(#m-szendvicsOra)) > .mezo-fej { min-height: 2.6em; align-items: flex-end; }
 #g-ora:has(> .mezo:not([hidden]) #m-szendvicsOra) > .mezo:has(#m-probaora) > .mezo-fej { min-height: 0; }
+/* fél szélességű cellában a „Honnan tudod leírni?” gomb a felirat alá kerül (ne takarja el a feliratot); a beviteli mezők egy vonalban maradnak */
+#g-ora > .mezo:is(:has(#m-munkaora), :has(#m-probaora), :has(#m-szendvicsOra)) > .mezo-fej { flex-wrap: wrap; align-content: flex-end; row-gap: 6px; flex-grow: 1; }
+#g-ora > .mezo:is(:has(#m-munkaora), :has(#m-probaora), :has(#m-szendvicsOra)) > .mezo-fej > span { flex: 1 1 100%; }
+#g-ora > .mezo:is(:has(#m-munkaora), :has(#m-probaora), :has(#m-szendvicsOra)) > .mezo-fej > .info { max-width: 100%; white-space: nowrap; font-size: min(13px, 3.3vw); padding: 3px 7px; gap: 3px; }
 @media (max-width: 339px) { #g-ora.mezok { grid-template-columns: minmax(0, 1fr); } #g-ora > .mezo { grid-column: 1 / -1 !important; } }
 .ossz-cim { font-size: 14px; font-weight: 700; color: var(--masodlagos); margin-top: 4px; }
 .szamlalo-sor[hidden] { display: none !important; }
@@ -9223,6 +9229,7 @@ async function sugoMent(k, szoveg, ujBlob, kepId, lathato) {
   return adat;
 }
 const sugoCimek = {};
+const NINCS_SUGO = new Set(['boritek']);   // a boríték összegét a gép számolja: nem kell hozzá magyarázat
 // A magyarázatok (súgók) boltonként külön vannak: „s-<bolt-rövid-neve>-<mező>”. A régi, közös magyarázatok a Bp, Békásmegyeri Piacé.
 const SUGO_REGI_BOLT = 'Bp, Békásmegyeri Piac';
 function sugoKulcsa(k, bolt) { return 's-' + boltSlug(bolt || allapot.bolt) + '-' + k; }
@@ -9239,6 +9246,7 @@ const lathatoE = k => { const a = sugoAdat(k); return (a && typeof a.lathato ===
 
 document.querySelectorAll('[data-info]').forEach(hely => {
   const k = hely.dataset.info, cim = hely.dataset.cim;
+  if (NINCS_SUGO.has(k)) { hely.remove(); return; }   /* ennél a sornál nincs „Honnan tudod leírni?” gomb */
   sugoCimek[k] = cim;
   const b = document.createElement('button');
   b.type = 'button'; b.className = 'info'; b.textContent = 'Honnan tudod leírni? 👈'; b.dataset.kulcs = k;
@@ -11027,22 +11035,25 @@ function boltCsoportokba(sel, lista) {
     sel.appendChild(g);
   });
 }
+let boltAblakUres = false;
 function boltValasztoRajz() {
   const sel = $('bolt-ablak-valaszto'); sel.textContent = '';
-  if (!allapot.bolt) { const o0 = document.createElement('option'); o0.value = ''; o0.textContent = 'Válassz üzletet'; sel.appendChild(o0); }
+  const ures = !allapot.bolt || boltAblakUres;
+  if (ures) { const o0 = document.createElement('option'); o0.value = ''; o0.textContent = 'Válassz üzletet'; sel.appendChild(o0); }
   boltCsoportokba(sel, BOLTOK.filter(b => !TOROLT.has(b)));
-  sel.value = allapot.bolt || ''; sel.disabled = !!ZAROLT;
-  $('bolt-ablak').classList.toggle('nincs-bolt', !allapot.bolt);   /* üzlet nélkül nincs mit beállítani: csak a választó látszik */
+  sel.value = ures ? '' : allapot.bolt; sel.disabled = !!ZAROLT;
+  $('bolt-ablak').classList.toggle('nincs-bolt', ures);   /* üzlet nélkül nincs mit beállítani: csak a választó látszik */
 }
 function boltAblakValt(uj) {
-  boltBeallit(uj); if (uj) tarol('zarospapir:utolsoBolt', uj);
+  boltAblakUres = false;
+  if (uj !== allapot.bolt) boltBeallit(uj); if (uj) tarol('zarospapir:utolsoBolt', uj);
   boltUj = boltBeall(); boltUj.dolgozok = boltUj.dolgozok.slice(); euroArfolyamUj = euroArfolyam(); $('bb-uj-dolgozo').value = '';
   boltValasztoRajz(); $('bolt-hiba').hidden = true; $('bolt-hiba').className = 'uzenet hiba'; forrasListaRajz(); boltAblakRajz(); boltUjAlap = JSON.stringify(boltUj);
 }
 $('bolt-ablak-valaszto').addEventListener('change', () => {
   const sel = $('bolt-ablak-valaszto'), uj = sel.value, regi = allapot.bolt;
-  if (!uj || uj === regi) return;
-  if (!regi || JSON.stringify(boltUj) === boltUjAlap) return boltAblakValt(uj);
+  if (!uj || (uj === regi && !boltAblakUres)) return;
+  if (!regi || boltAblakUres || JSON.stringify(boltUj) === boltUjAlap) return boltAblakValt(uj);
   kerdez('Biztosan átváltasz másik boltra?', 'Nem mentett módosítás ennél a boltnál:', regi,
     ['Ha most átváltasz, a mentés nélküli módosítások elvesznek.', 'Ha meg akarod tartani őket, kattints a „Mégse, maradok” gombra, majd a „Mentés” gombra.'],
     'Igen, átváltok', () => boltAblakValt(uj), { megse: 'Mégse, maradok', megseFn: () => { sel.value = regi; } });
@@ -11139,12 +11150,18 @@ $('bb-atvetel').addEventListener('click', () => {
 });
 
 $('szerk-bolt').addEventListener('click', () => {
-  { const u = olvas('zarospapir:utolsoBolt'); if (!allapot.bolt && !ZAROLT && u && BOLTOK.includes(u) && !TOROLT.has(u)) boltBeallit(u); }   /* az utoljára választott üzlet rögtön megnyílik */
+  boltAblakUres = !ZAROLT;   /* megnyitáskor nincs kiválasztva üzlet: előbb ki kell választani, melyiket állítja be (nem az előzőleg beállított jön elő) */
   document.querySelectorAll('#bolt-urlap details.bb-csoport').forEach(d => { d.open = false; });
   boltElozo = document.activeElement; boltUj = boltBeall(); boltUj.dolgozok = boltUj.dolgozok.slice(); euroArfolyamUj = euroArfolyam(); $('bb-uj-dolgozo').value = '';
   boltValasztoRajz(); $('bolt-hiba').hidden = true; $('bolt-hiba').className = 'uzenet hiba'; forrasListaRajz(); boltAblakRajz(); boltUjAlap = JSON.stringify(boltUj);
-  $('bolt-ablak').hidden = false; $('bolt-x').focus();
+  $('bolt-ablak').hidden = false; $('bolt-x').focus(); boltCimIllesz();
 });
+function boltCimIllesz() {   /* az „Üzletbeállítások” cím egy sorban férjen el (kisebb telefonon kisebb betűvel) */
+  const h = $('bolt-ablak-cim'); if (!h) return; h.style.fontSize = '';
+  let m = parseFloat(getComputedStyle(h).fontSize) || 24;
+  while (m > 15 && h.scrollWidth > h.clientWidth + 1) { m -= 0.5; h.style.fontSize = m + 'px'; }
+}
+addEventListener('resize', () => { if (!$('bolt-ablak').hidden) boltCimIllesz(); });
 function modRajz() {
   const m = boltUj.mod === 'atvetel' ? 'atvetel' : 'onallo';
   document.querySelectorAll('#bb-mod-valaszto button').forEach(g => { const be = g.dataset.mod === m; g.className = be ? 'be-aktiv' : ''; g.setAttribute('role', 'radio'); g.setAttribute('aria-checked', String(be)); });
