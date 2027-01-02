@@ -14047,8 +14047,8 @@ async function vfReszlet(z, ablakban) {
   vfAktiv = z;
   if (!ablakban) $('vf-lista').hidden = true;
   $('vf-reszlet').hidden = false;
-  { const t = $('vf-torol'); t.hidden = !(ablakban && zrOpts && zrOpts.torol && szerkAdmin); const ik = t.querySelector('.zn-kuka'); if (!ik.firstChild) ik.innerHTML = KUKA;
-    const k = $('vf-kuka'); k.hidden = t.hidden; if (!k.firstChild) k.innerHTML = KUKA; }   /* a kuka fent, az X mellett is */
+  { $('vf-torol').hidden = true;   /* alul nincs külön törlés gomb: a kuka fent, az X mellett van */
+    const k = $('vf-kuka'); k.hidden = !(ablakban && zrOpts && zrOpts.torol && szerkAdmin); if (!k.firstChild) k.innerHTML = KUKA; }
   $('vf-r-bolt').textContent = z.bolt;
   const elt = z.a ? vfErt(z.a, 'elteres') : null, nagy = vfEltNagy(elt);
   $('vf-r-jel').className = 'vf-jel' + (nagy ? ' r' : ''); $('vf-r-jel').textContent = nagy ? `Eltérés ${szamIr(Math.abs(Math.round(elt)))} Ft` : 'Rendben';
