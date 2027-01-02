@@ -1844,10 +1844,13 @@ html.vezeto-mod .telepito-golyo, html.szerk-mod .telepito-golyo { display: none 
 /* 1 kasszás boltban a NAV-os adatok párban: A + B, C + E, és a két nyugta megszakítás egy sorban (kevesebb helyet foglalnak) */
 #g-nav.mezok { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 #g-nav > * { grid-column: 1 / -1; }
-#g-nav > .mezo:is(:has(> .bemenet #m-f5), :has(> .bemenet #m-f18), :has(> .bemenet #m-f27), :has(> .bemenet #m-f0), :has(> .bemenet #m-megszDb), :has(> .bemenet #m-megszOssz)):not(.resz-latszik) { grid-column: auto; display: flex; flex-direction: column; min-width: 0; }
-#g-nav > .mezo:is(:has(> .bemenet #m-f5), :has(> .bemenet #m-f18), :has(> .bemenet #m-f27), :has(> .bemenet #m-f0), :has(> .bemenet #m-megszDb), :has(> .bemenet #m-megszOssz)):not(.resz-latszik) > .mezo-fej { flex-wrap: wrap; align-content: flex-start; align-items: flex-start; row-gap: 6px; flex-grow: 1; min-width: 0; }
-#g-nav > .mezo:is(:has(> .bemenet #m-f5), :has(> .bemenet #m-f18), :has(> .bemenet #m-f27), :has(> .bemenet #m-f0), :has(> .bemenet #m-megszDb), :has(> .bemenet #m-megszOssz)):not(.resz-latszik) > .mezo-fej > span { flex: 1 1 100%; }
-#g-nav > .mezo:is(:has(> .bemenet #m-f5), :has(> .bemenet #m-f18), :has(> .bemenet #m-f27), :has(> .bemenet #m-f0), :has(> .bemenet #m-megszDb), :has(> .bemenet #m-megszOssz)):not(.resz-latszik) > .mezo-fej > .info { max-width: 100%; white-space: nowrap; font-size: min(13px, 3.3vw); padding: 3px 7px; gap: 3px; }
+#g-nav > .mezo:is(:has(> .bemenet #m-f5), :has(> .bemenet #m-f18), :has(> .bemenet #m-f27), :has(> .bemenet #m-f0), :has(> .bemenet #m-megszDb), :has(> .bemenet #m-megszOssz)):not(.resz-latszik):not(.kassza-ossz) { grid-column: auto; display: flex; flex-direction: column; min-width: 0; }
+#g-nav > .mezo:is(:has(> .bemenet #m-f5), :has(> .bemenet #m-f18), :has(> .bemenet #m-f27), :has(> .bemenet #m-f0), :has(> .bemenet #m-megszDb), :has(> .bemenet #m-megszOssz)):not(.resz-latszik):not(.kassza-ossz) > .mezo-fej { flex-wrap: wrap; align-content: flex-start; align-items: flex-start; row-gap: 6px; flex-grow: 1; min-width: 0; }
+#g-nav > .mezo:is(:has(> .bemenet #m-f5), :has(> .bemenet #m-f18), :has(> .bemenet #m-f27), :has(> .bemenet #m-f0), :has(> .bemenet #m-megszDb), :has(> .bemenet #m-megszOssz)):not(.resz-latszik):not(.kassza-ossz) > .mezo-fej > span { flex: 1 1 100%; }
+#g-nav > .mezo:is(:has(> .bemenet #m-f5), :has(> .bemenet #m-f18), :has(> .bemenet #m-f27), :has(> .bemenet #m-f0), :has(> .bemenet #m-megszDb), :has(> .bemenet #m-megszOssz)):not(.resz-latszik):not(.kassza-ossz) > .mezo-fej > .info { max-width: 100%; white-space: nowrap; font-size: min(13px, 3.3vw); padding: 3px 7px; gap: 3px; }
+#g-nav > .mezo.kassza-ossz, #g-rk > .mezo.kassza-ossz { grid-column: 1 / -1 !important; }
+.mezo.kassza-ossz > .mezo-fej > button.info { display: none; }   /* automata összesen sor: nincs rajta súgó gomb (a kártyán a billentyűzet fejlécéből nyílik) */
+.mezo.kassza-ossz > .mezo-fej > span::after { content: ' összesen'; }   /* 2+ kasszás boltban az összesen sorok teljes szélesek, egyformák */
 @media (max-width: 339px) { #g-nav.mezok { grid-template-columns: minmax(0, 1fr); } #g-nav > .mezo { grid-column: 1 / -1 !important; } }
 @media (max-width: 339px) { #g-ora.mezok { grid-template-columns: minmax(0, 1fr); } #g-ora > .mezo { grid-column: 1 / -1 !important; } }
 .ossz-cim { font-size: 14px; font-weight: 700; color: var(--masodlagos); margin-top: 4px; }
@@ -6955,7 +6958,7 @@ function hianyok() {
         const el = $(`m-${k}-${i}`), ures = !String(r[i] || '').trim(); osszMezo++;
         const lat = ures && (mindetJelol || erintett.has(k + '#' + i));
         if (el) el.classList.toggle('hianyzik', lat);
-        if (lat) { if (KASSZAS[k] === 'kartya' && el) terminalHiany.add(el.closest('.terminal')); else vanLathato = true; }
+        if (lat) { if ((KASSZAS[k] === 'kartya' || kasszaCsopE(k)) && el) terminalHiany.add(el.closest('.terminal')); else vanLathato = true; }
         if (ures) lista.push({ cim: k === 'hibas' ? `Rontott nyugta – ${i + 1}. rontott nyugta összege` : `${KASSZAS[k] === 'kavegep' && reszFelirat(k, i) !== reszCimke(k, i) ? reszFelirat(k, i) : `${info.cim} – ${reszCimke(k, i)}`}`, el });
       }
       $('m-' + k).classList.remove('hianyzik');
@@ -6970,7 +6973,7 @@ function hianyok() {
     if (k === 'nev') $('nev-gomb').classList.toggle('hianyzik', ures && !nevKezi && (mindetJelol || erintett.has('nev')));
     if (ures) lista.push({ cim: cimMost(k), el: k === 'nev' && !nevKezi ? $('nev-gomb') : $('m-' + k) });
   }
-  document.querySelectorAll('#terminal-blokk .terminal').forEach(t => uresUzenet(t, terminalHiany.has(t), URES_SZOVEG));
+  document.querySelectorAll('#terminal-blokk .terminal, .kassza-blokk .terminal').forEach(t => uresUzenet(t, terminalHiany.has(t), URES_SZOVEG));
   const sorHiany = {};
   allapot.kiadas.forEach((r, i) => {
     const n = $('k-nev-' + i), o = $('k-ossz-' + i);
@@ -10177,9 +10180,10 @@ function reszekRajz() {
   for (const k of [...Object.keys(KASSZAS), 'hibas']) {
     const db = reszDb(k), rh = $('reszek-' + k), fo = $('m-' + k), wrap = fo.closest('.mezo'), info = mezoInfo[k];
     rh.textContent = '';
+    wrap.classList.toggle('kassza-ossz', reszesE(k) && kasszaCsopE(k));   /* kasszánkénti kártyák alatt: csak az összesen sor */
     if (reszesE(k)) {
       if (!allapot.reszek[k]) allapot.reszek[k] = [];
-      for (let i = 0; i < db && KASSZAS[k] !== 'kartya'; i++) {
+      for (let i = 0; i < db && KASSZAS[k] !== 'kartya' && !kasszaCsopE(k); i++) {
         const d = document.createElement('div'); d.className = 'resz';
         const sm = document.createElement('small'); sm.textContent = k === 'hibas' ? `${i + 1}. rontott nyugta összege` : reszFelirat(k, i);
         const be = document.createElement('div'); be.className = 'bemenet';
@@ -10193,7 +10197,7 @@ function reszekRajz() {
         d.append(sm, be); rh.appendChild(d);
       }
       rh.classList.toggle('szeles', KASSZAS[k] === 'kartya');
-      rh.hidden = db === 0 || KASSZAS[k] === 'kartya'; $('osszcim-' + k).hidden = false;
+      rh.hidden = db === 0 || KASSZAS[k] === 'kartya' || kasszaCsopE(k); $('osszcim-' + k).hidden = kasszaCsopE(k);   /* kasszánkénti kártyák alatt: vékony automata sor */
       $('osszcim-' + k).textContent = MEROORA.has(KASSZAS[k]) ? 'A papírra így kerül (gépenként):'
         : KASSZAS[k] === 'kartya' ? 'Összesen, az összes terminálról:'
         : k === 'navVevo' ? 'NAV nyugta összesen (Korrekciózott):'
@@ -10210,6 +10214,7 @@ function reszekRajz() {
     }
   }
   terminalRajz();
+  kasszaRajz();
   try { rontottRajz(); } catch (e) {}
   autoFeliratIgazit();
 }
@@ -10389,6 +10394,56 @@ function terminalRajz() {
   }
   blokk.appendChild(racs);
   ['bank', 'szep'].forEach(k => reszOssz(k));
+}
+/* 2 vagy több kasszás boltban a NAV-os és az R_keeper adatok kasszánként egy kártyán (mint a terminálok):
+   egy kassza blokkjáról minden egyszerre beírható, nem kell a blokkokat felváltva nézni. Alattuk az összesen sorok. */
+const KASSZA_CSOP = [
+  { id: 'kassza-nav', elso: 'f5', kulcsok: ['f5', 'f18', 'f27', 'f0'], fej: 'NAV-os adatok kasszánként', al: 'Írd le kasszánként a NAV-os zárás blokkjáról.' },
+  { id: 'kassza-rk', elso: 'forgDe', kulcsok: ['forgDe', 'vevoDe', 'forgDu', 'vevoDu'], fej: 'R_keeper adatok kasszánként', al: 'Írd le kasszánként az R_keeper jelentésről.' },
+];
+function kasszaCsop(k) { return KASSZA_CSOP.find(c => c.kulcsok.includes(k)); }
+function kasszaCsopAktiv(c) {
+  if (!allapot.bolt || !c) return false;
+  if (allapot.bolt === 'Bp, Nyugati tér') return false;   /* a Nyugatin (4 kassza) más elrendezés lesz: addig a régi marad */
+  return c.kulcsok.every(k => mezoInfo[k] && KASSZAS[k] === 'navKassza' && mezoAktiv(k) && reszDb(k) > 1);
+}
+function kasszaCsopE(k) { return kasszaCsopAktiv(kasszaCsop(k)); }
+function kasszaRajz() {
+  for (const c of KASSZA_CSOP) {
+    let blokk = $(c.id);
+    const akt = kasszaCsopAktiv(c);
+    if (!akt) { if (blokk) blokk.remove(); continue; }
+    if (!blokk) {
+      blokk = document.createElement('div'); blokk.className = 'terminal-blokk kassza-blokk'; blokk.id = c.id;
+      const w = $('m-' + c.elso).closest('.mezo'); w.parentNode.insertBefore(blokk, w);
+    }
+    blokk.textContent = '';
+    const h = document.createElement('div'); h.className = 'terminal-fej';
+    h.innerHTML = `<b>${c.fej}</b><small>${c.al}</small>`;
+    blokk.appendChild(h);
+    const db = reszDb(c.elso), racs = document.createElement('div'); racs.className = 'terminal-racs';
+    for (let i = 0; i < db; i++) {
+      const kartya = document.createElement('div'); kartya.className = 'terminal';
+      const cim = document.createElement('div'); cim.className = 'terminal-cim'; cim.textContent = reszCimke(c.elso, i); kartya.appendChild(cim);
+      for (const k of c.kulcsok) {
+        const info = mezoInfo[k], felirat = String(info.cim).replace(/\s*R_keeper\s*/g, ' ').trim();
+        if (!allapot.reszek[k]) allapot.reszek[k] = [];
+        const d = document.createElement('label'); d.className = 'resz';
+        const sm = document.createElement('small'); sm.textContent = felirat;
+        const be = document.createElement('div'); be.className = 'bemenet';
+        const inp = document.createElement('input'); inp.type = 'text'; inp.id = `m-${k}-${i}`; inp.autocomplete = 'off'; inp.inputMode = 'decimal';
+        inp.className = 'szamos' + (ME[info.tipus] ? ' vanme' : ''); inp.value = tagolSzoveg(allapot.reszek[k][i] || '');
+        inp.setAttribute('aria-label', `${info.cim} – ${reszCimke(k, i)}`); d.htmlFor = inp.id;
+        inp.addEventListener('input', () => { tagolva(inp); allapot.reszek[k][i] = inp.value; reszOssz(k); frissit(); });
+        inp.addEventListener('blur', () => { if (alkalmazasValtas()) return; erintett.add(k + '#' + i); frissit(); });
+        be.appendChild(inp);
+        if (ME[info.tipus]) { const me = document.createElement('span'); me.className = 'me'; me.textContent = ME[info.tipus]; be.appendChild(me); }
+        d.append(sm, be); kartya.appendChild(d);
+      }
+      racs.appendChild(kartya);
+    }
+    blokk.appendChild(racs);
+  }
 }
 let boltUj = null, boltElozo = null;
 function valtoBeallRajz() {   // Bolt beállításai › Váltópénz kasszánként
@@ -14958,7 +15013,9 @@ function nagyKezdo(el) {   // nevek: minden szó nagybetűvel kezdődik; más sz
   return /^(m-nev|bb-uj-dolgozo|ku-nev|ku-poz-uj-mezo)$/.test(el.id) || el.classList.contains('nev-szerk') ? / $/.test(elotte) : false;
 }
 function billSugoGomb(el) {   // a mezőhöz tartozó „Honnan tudod leírni?” gomb, ha a dolgozók számára látszik
-  const m = el && el.closest('.mezo'); const b = m && m.querySelector('button.info');
+  let m = el && el.closest('.mezo');
+  if (el && !m) { const t = /^m-(.+)-\d+$/.exec(el.id || ''), f = t && $('m-' + t[1]); m = f && f.closest('.mezo'); }   /* kasszánkénti / terminál kártya: a mező saját súgója */
+  const b = m && m.querySelector('button.info');
   return b && !b.hidden && !b.classList.contains('rejtve') && !b.classList.contains('ures') ? b : null;
 }
 function billMezoCim(el) {
@@ -14966,7 +15023,8 @@ function billMezoCim(el) {
     const lb = el.id && document.querySelector(`label[for="${el.id}"]`); if (lb && lb.textContent.trim()) return lb.textContent.trim();
     return el.getAttribute('aria-label') || el.placeholder || 'Szöveg'; }
   const m = el.closest('.mezo'), r = el.closest('.resz');
-  const fo = m && m.querySelector('.mezo-fej > span, :scope > span');
+  const kc = !m && el.closest('.terminal'), kcim = kc && kc.querySelector('.terminal-cim');   /* kasszánkénti / terminál kártya: a kártya neve az elején */
+  const fo = (m && m.querySelector('.mezo-fej > span, :scope > span')) || kcim;
   const al = r && r.querySelector('small');
   let t = (fo ? fo.textContent.trim() : '') + (al ? ' – ' + al.textContent.trim() : '');
   if (!t && el.closest('#kiadas-sorok')) t = 'Kiadás összege';
