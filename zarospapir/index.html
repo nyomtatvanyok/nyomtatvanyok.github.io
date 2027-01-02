@@ -1991,6 +1991,29 @@ input.bill-jelzes, .ide-jelzes { box-shadow: 0 0 0 4px rgba(122,58,14,.35) !impo
 .datum-doboz { position: relative; display: block; min-width: 0; }
 .zt-szuro:has(.datum-doboz) { min-width: 0; }
 .datum-gomb { width: 100%; min-width: 0; }
+.nt-ablak { position: fixed; inset: 0; z-index: 120; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(74,40,16,.35); }
+.nt-ablak[hidden] { display: none; }
+.nt-kartya { width: min(380px, 100%); background: #fff; border: 2px solid #8b4513; border-radius: 22px; padding: 16px 16px 14px; box-shadow: 0 14px 40px rgba(74,40,16,.28); color: #3b1d06; }
+.nt-fej { position: relative; display: flex; align-items: center; min-height: 48px; padding-right: 56px; margin-bottom: 6px; }
+.nt-fej h3 { margin: 0; font-size: 20px; color: #5a2d0c; }
+.nt-fej .bezar-x { top: 0; right: 0; }
+.nt-lapoz { display: grid; grid-template-columns: 48px 1fr 48px; align-items: center; gap: 6px; margin: 4px 0 10px; }
+.nt-lapoz b { text-align: center; font-size: 19px; color: #5a2d0c; text-transform: none; }
+.nt-lapoz button { height: 48px; border-radius: 14px; border: 2px solid #e8d5bd; background: #fdf8f1; color: #8b4513; display: grid; place-items: center; }
+.nt-lapoz button svg { width: 22px; height: 22px; }
+.nt-lapoz button:disabled { opacity: .35; }
+.nt-napok, .nt-racs { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.nt-napok span { text-align: center; font-size: 13px; font-weight: 800; color: #8a6a4e; padding: 2px 0 4px; }
+.nt-napok .hetvege, .nt-racs .hetvege { color: #b5651d; }
+.nt-racs button { aspect-ratio: 1; min-height: 40px; border: 0; border-radius: 50%; background: none; font: inherit; font-size: 17px; font-weight: 700; color: #3b1d06; font-variant-numeric: tabular-nums; }
+.nt-racs button.ma { box-shadow: inset 0 0 0 2px #8b4513; }
+.nt-racs button.kiv { background: #8b4513; color: #fff; box-shadow: none; }
+.nt-racs button:disabled { color: #d6c4b0; }
+.nt-racs button:not(:disabled):not(.kiv):active { background: #f5e6d3; }
+.nt-ma-gomb { display: block; width: 100%; margin-top: 12px; min-height: 48px; border-radius: 14px; border: 2px solid #8b4513; background: #fdf8f1; color: #5a2d0c; font: inherit; font-size: 17px; font-weight: 800; }
+.nt-ma-gomb:disabled { opacity: .4; }
+.jv-ath-sor .datum-doboz { display: inline-block; min-width: 190px; }
+.jv-ath-sor .datum-gomb.mas { color: #c62828; border-color: #c62828; }
 @media (max-width: 380px) { .datum-gomb { padding-left: 10px !important; padding-right: 10px !important; } .datum-gomb svg { display: none; } #vn-mutat, #vn-excel { font-size: 16px; padding-left: 8px; padding-right: 8px; } }
 .datum-doboz > input[type="date"] { position: absolute; left: 0; bottom: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
 .datum-gomb .datum-szoveg { flex: 1 1 auto; min-width: 0; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -2937,6 +2960,15 @@ window.ceruzaLap = function (keret) {
   </form>
 </div>
 
+<div class="nt-ablak" id="nt-ablak" hidden role="dialog" aria-modal="true" aria-labelledby="nt-cim">
+  <div class="nt-kartya">
+    <div class="nt-fej"><h3 id="nt-cim">Válassz napot</h3><button type="button" class="bezar-x" id="nt-bezar" aria-label="Naptár bezárása"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></div>
+    <div class="nt-lapoz"><button type="button" id="nt-elozo" aria-label="Előző hónap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><b id="nt-ho"></b><button type="button" id="nt-kov" aria-label="Következő hónap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+    <div class="nt-napok" aria-hidden="true"><span>H</span><span>K</span><span>Sze</span><span>Cs</span><span>P</span><span class="hetvege">Szo</span><span class="hetvege">V</span></div>
+    <div class="nt-racs" id="nt-racs"></div>
+    <button type="button" class="nt-ma-gomb" id="nt-ma">Ma</button>
+  </div>
+</div>
 <div class="belepo-ablak" id="vn-ablak" hidden role="dialog" aria-modal="true" aria-labelledby="vn-cim">
   <div class="belepo-kartya kezelo-kartya vn-kartya">
     <button type="button" class="bezar-x" id="vn-x" aria-label="Ablak bezárása">
@@ -10033,8 +10065,9 @@ function kgAblakNyit(inp) {
   const kartya = $('kg-ablak').querySelector('.kg-kartya');
   if (!$('kg-ablak').hidden) { kartya.scrollTop = 0; kartya.classList.remove('kg-valt'); void kartya.offsetWidth; kartya.classList.add('kg-valt'); }   /* a következő gép: az ablak nyitva marad, csak a tartalma vált */
   $('kg-ablak').hidden = false;
-  const elso = KG_MEZOK.map(k => $('kg-' + k)).find(x => !x.value);   /* már kitöltött gépnél nem nyílik billentyűzet (látszanak a gombok) */
-  if (!elso) { try { billRejt(); } catch (e) {} } else if (SAJAT_BILL) billMutat(elso); else elso.focus();
+  /* megnyitáskor egyik mező sincs kijelölve, a billentyűzet sem nyílik: a dolgozó koppint bele a mezőbe */
+  try { billRejt(); } catch (e) {}
+  { const ae = document.activeElement; if (ae && ae.closest && ae.closest('#kg-ablak, #urlap') && ae.blur) ae.blur(); }
 }
 function kgAblakZar() { $('kg-ablak').hidden = true; try { billRejt(); } catch (e) {} }
 KG_MEZOK.forEach(k => $('kg-' + k).addEventListener('input', e => { tagolva(e.target); $('kg-hiba').hidden = true; kgSzamol(); }));
@@ -12504,11 +12537,11 @@ function jvRajz(nyitott) {
     c.append(jvEl('span', '', 'Rossz napra került a zárás?'));
     const sor = jvEl('label', 'jv-ath-sor'), inp = document.createElement('input');
     inp.type = 'date'; inp.id = 'jv-ath-datum'; inp.min = minIso; inp.max = maIso; inp.value = x.z.iso;
-    sor.append(jvEl('span', '', 'Helyes dátum:'), inp);
+    sor.append(jvEl('span', '', 'Helyes dátum:'), inp); datumSzep(inp);
     const jel = jvEl('p', 'jv-ath-jel'); jel.hidden = true;
     const fr = () => {
       const u = inp.value; jvUjIso = u && u !== x.z.iso && u >= minIso && u <= maIso ? u : '';
-      inp.classList.toggle('mas', !!jvUjIso); jel.hidden = !jvUjIso;
+      inp.classList.toggle('mas', !!jvUjIso); { const dg = $('jv-ath-datum-gomb'); if (dg) dg.classList.toggle('mas', !!jvUjIso); } jel.hidden = !jvUjIso;
       if (jvUjIso) jel.textContent = `${jvNapTeljes(x.z.iso)} → ${jvNapTeljes(jvUjIso)}`;
     };
     inp.addEventListener('input', fr); inp.addEventListener('change', fr);
@@ -12981,7 +13014,49 @@ $('ku-poz-gomb').addEventListener('click', jogZar);
 /* a többi legördülő lista is ugyanilyen: a rejtett <select> tárolja az értéket, a program változatlanul azt használja */
 const VAL_NYIL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 let valNyitott = null;
-function datumSzep(inp) {   /* dátummező: a többi választóhoz hasonló gomb, magyar dátummal; koppintásra a telefon naptára nyílik */
+/* saját naptár: hónap lapozással, a mai nap bekarikázva, a kiválasztott nap kitöltve; napra koppintva azonnal kiválaszt és bezárul */
+const NT_HO = ['január', 'február', 'március', 'április', 'május', 'június', 'július', 'augusztus', 'szeptember', 'október', 'november', 'december'];
+let ntInp = null, ntGomb = null, ntEv = 0, ntHo = 0;
+function ntIso(y, m, d) { return `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`; }
+function ntMa() { try { const m = datumOlvas(maiDatum()); return ntIso(m.y, m.mo - 1, m.d); } catch (e) { const d = new Date(); return ntIso(d.getFullYear(), d.getMonth(), d.getDate()); } }
+function naptarNyit(inp, gomb) {
+  ntInp = inp; ntGomb = gomb || null;
+  const v = /^\d{4}-\d{2}-\d{2}$/.test(inp.value) ? inp.value : ntMa();
+  ntEv = +v.slice(0, 4); ntHo = +v.slice(5, 7) - 1;
+  const lb = inp.closest('label'), c = lb && lb.querySelector(':scope > span:not(.datum-doboz)');
+  $('nt-cim').textContent = (c && c.textContent.trim()) || 'Válassz napot';
+  naptarRajz(); $('nt-ablak').hidden = false;
+  requestAnimationFrame(() => { const x = $('nt-racs').querySelector('.kiv, .ma'); (x || $('nt-bezar')).focus({ preventScroll: true }); });
+}
+function naptarZar() { $('nt-ablak').hidden = true; const g = ntGomb; ntInp = null; ntGomb = null; if (g) try { g.focus({ preventScroll: true }); } catch (e) {} }
+function naptarRajz() {
+  const inp = ntInp; if (!inp) return;
+  const min = inp.min || '', max = inp.max || '', kiv = inp.value, ma = ntMa();
+  $('nt-ho').textContent = `${ntEv}. ${NT_HO[ntHo]}`;
+  const elsoIso = ntIso(ntEv, ntHo, 1), utolso = new Date(ntEv, ntHo + 1, 0).getDate(), utIso = ntIso(ntEv, ntHo, utolso);
+  $('nt-elozo').disabled = !!(min && elsoIso <= min); $('nt-kov').disabled = !!(max && utIso >= max);
+  const racs = $('nt-racs'); racs.textContent = '';
+  const kezd = (new Date(ntEv, ntHo, 1).getDay() + 6) % 7;   /* hétfővel kezdődik a hét */
+  for (let i = 0; i < kezd; i++) racs.appendChild(document.createElement('span'));
+  for (let d = 1; d <= utolso; d++) {
+    const iso = ntIso(ntEv, ntHo, d), b = document.createElement('button'); b.type = 'button'; b.textContent = d;
+    const het = (kezd + d - 1) % 7 >= 5;
+    b.className = (iso === kiv ? 'kiv ' : '') + (iso === ma ? 'ma ' : '') + (het ? 'hetvege' : '');
+    b.setAttribute('aria-label', `${ntEv}. ${NT_HO[ntHo]} ${d}.`);
+    if ((min && iso < min) || (max && iso > max)) b.disabled = true;
+    b.addEventListener('click', () => { const x = ntInp; if (!x) return; x.value = iso; x.dispatchEvent(new Event('input', { bubbles: true })); x.dispatchEvent(new Event('change', { bubbles: true })); naptarZar(); });
+    racs.appendChild(b);
+  }
+  const maB = $('nt-ma'); maB.disabled = !!((min && ma < min) || (max && ma > max));
+}
+function naptarLapoz(l) { ntHo += l; if (ntHo < 0) { ntHo = 11; ntEv--; } if (ntHo > 11) { ntHo = 0; ntEv++; } naptarRajz(); }
+$('nt-elozo').addEventListener('click', () => naptarLapoz(-1));
+$('nt-kov').addEventListener('click', () => naptarLapoz(1));
+$('nt-bezar').addEventListener('click', naptarZar);
+$('nt-ma').addEventListener('click', () => { const m = ntMa(); ntEv = +m.slice(0, 4); ntHo = +m.slice(5, 7) - 1; const b = [...$('nt-racs').querySelectorAll('button')]; naptarRajz(); const x = $('nt-racs').querySelector('.ma'); if (x && !x.disabled) x.click(); });
+$('nt-ablak').addEventListener('click', e => { if (e.target === $('nt-ablak')) naptarZar(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('nt-ablak').hidden) { e.stopPropagation(); naptarZar(); } }, true);
+function datumSzep(inp) {   /* dátummező: a többi választóhoz hasonló gomb, magyar dátummal; koppintásra a saját naptár nyílik */
   if (!inp || inp.dataset.szep) return; inp.dataset.szep = '1';
   const d = document.createElement('span'); d.className = 'datum-doboz'; inp.parentNode.insertBefore(d, inp); d.appendChild(inp);
   const g = document.createElement('button'); g.type = 'button'; g.className = 'poz-gomb valaszto-gomb datum-gomb'; g.id = inp.id + '-gomb';
@@ -12994,7 +13069,7 @@ function datumSzep(inp) {   /* dátummező: a többi választóhoz hasonló gomb
   const dv = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
   Object.defineProperty(inp, 'value', { configurable: true, get() { return dv.get.call(this); }, set(v) { dv.set.call(this, v); sync(); } });
   inp.addEventListener('input', sync); inp.addEventListener('change', sync);
-  g.addEventListener('click', () => { try { inp.showPicker(); } catch (e) { inp.focus(); inp.click(); } });
+  g.addEventListener('click', () => naptarNyit(inp, g));   /* saját, világos naptár (nem a telefon sötét naptára) */
   const lb = inp.closest('label'); if (lb) lb.addEventListener('click', e => { if (e.target === lb || e.target.tagName === 'SPAN' && !g.contains(e.target)) e.preventDefault(); });
   sync();
 }
