@@ -10281,7 +10281,7 @@ function terminalRajz() {
       if (vanErtek && !veValasz[tk]) veValasz[tk] = 'kesz';
       kartya.classList.toggle('ve-var', !veValasz[tk]);
       const vn = document.createElement('div'); vn.className = 've-gombok';
-      vn.innerHTML = '<button type="button" class="ve-volt"><span>Használtam a tartalék terminált, rögzítem</span></button><button type="button" class="ve-nem"><span>Nem használtam a tartalék terminált</span></button>';
+      vn.innerHTML = '<button type="button" class="ve-volt"><span>Használtam ezt a tartalék terminált</span></button><button type="button" class="ve-nem"><span>Nem használtam ezt a tartalék terminált</span></button>';
       vn.querySelector('.ve-volt').addEventListener('click', e => { e.preventDefault(); nyomasUtan(e.currentTarget, () => { veValasz[tk] = 'volt'; terminalRajz(); const el = $(`m-bank-${i}`); if (el) { if (SAJAT_BILL && szamMezoE(el)) { el.scrollIntoView({ block: 'center' }); billMutat(el); } else el.focus(); } }); });
       vn.querySelector('.ve-nem').addEventListener('click', e => { e.preventDefault(); nyomasUtan(e.currentTarget, () => { veValasz[tk] = 'nem';
         for (const k of ['bank', 'szep']) { if (!allapot.reszek[k]) allapot.reszek[k] = []; allapot.reszek[k][i] = '0'; erintett.add(k + '#' + i); }
