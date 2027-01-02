@@ -8090,6 +8090,7 @@ function boltNelkul(kerdezzen) {   // „Válaszd ki az üzletet”: nincs kivá
     urlapUrites(); allapot.bolt = '';
     $('kereso-felirat').textContent = 'Válaszd ki az üzletet'; gomb.classList.add('ures-valasztas');
     $('l-datum').classList.add('letiltva'); $('urlap').classList.add('letiltva');
+    try { uresElonezet(); } catch (e) {}
     try { infoFrissit(); } catch (e) {}
   };
   if (kerdezzen && vanBeirtAdat()) kerdez('Biztosan elveted a beírt adatokat?', 'Ennél a boltnál:', allapot.bolt,
@@ -10046,6 +10047,7 @@ function reszOssz(k) {
 /* Enterprise POS-os bolt: más lépések és feliratok (nincs NAV-os lépés és napi kiadás; a MUNCH a forgalom mellé kerül) */
 const TIPUS_EREDETI = {};
 function tipusFelulet() {
+  if (window.__kepletKesz && !allapot.bolt && !elonezetFut) { uresElonezet(); return; }
   const ENT = entE();
   const felirat = (k, c) => { const sp = $('m-' + k).closest('.mezo').querySelector('.mezo-fej > span'); if (!sp) return;
     if (sp.firstChild && sp.firstChild.nodeType === 3) { if (sp.firstChild.nodeValue !== c) sp.firstChild.nodeValue = c; } else if (sp.textContent !== c) sp.textContent = c; };
@@ -10167,6 +10169,7 @@ document.addEventListener('click', e => { const x = e.target.closest && e.target
   const inp = (x.classList.contains('kg-auto-mezo') || (!e.target.closest('input, button') && x.querySelector('.kg-auto-mezo'))) && (kgElsoUres() || (x.classList.contains('kg-auto-mezo') ? x : x.querySelector('.kg-auto-mezo')));   /* bármelyikre koppint: előbb a még be nem írt első gép jön */
   if (inp) { e.preventDefault(); kgAblakNyit(inp); } }, true);
 function reszekRajz() {
+  if (window.__kepletKesz && !allapot.bolt && !elonezetFut) { uresElonezet(); return; }   /* üres felület: az új elrendezés (minta) */
   setTimeout(kgAutoBeallit, 0);
   try { tipusFelulet(); } catch (e) {}
   $('m-cashlink').closest('.mezo').hidden = !cashlinkE();
@@ -11608,7 +11611,18 @@ $('keplet-urlap').addEventListener('submit', async e => {
     $('keplet-hiba').hidden = false;
   }
 });
+/* Üres felület (nincs kiválasztott üzlet): ugyanazokkal a rajzoló lépésekkel készül, mint egy kiválasztott 1 kasszás
+   boltnál (általános minta-beállítással), csak szürkén, zárolva. Így minden új elrendezést magától követ. */
+const ELONEZET_BOLT = '\u0000elonezet';
+let elonezetFut = false;
+function uresElonezet() {
+  if (allapot.bolt || elonezetFut || !window.__kepletKesz) return;
+  elonezetFut = true; allapot.bolt = ELONEZET_BOLT;
+  try { try { tipusFelulet(); } catch (e) {} try { reszekRajz(); } catch (e) {} try { veRajz(); } catch (e) {} }
+  finally { allapot.bolt = ''; elonezetFut = false; }
+}
 window.__kepletKesz = true;
+uresElonezet();
 
 /* --- TESZT: ?teszt a címben → kitöltött minta (2026.11.27., Békásmegyeri Piac), nem kerül az archívumba --- */
 const TESZT = /[?&]teszt\b/.test(location.search);
